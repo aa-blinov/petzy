@@ -221,6 +221,11 @@ jobs:
               else { admin.createUser({user: user, pwd: pwd, roles: roles}); print("app database account: created"); }'
             docker compose exec -T db sh -c 'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval "$0"' "$app_user_js"
             docker compose up -d --remove-orphans || { sleep 5; clear_stale; docker compose up -d --remove-orphans; }
+            # Only now are the previous images unused: a prune before `up` cannot take them (the old
+            # containers still run them), so without this line one dangling generation of every rebuilt
+            # image survived each deploy until the next one's pre-clean. Rollback stays a redeploy of
+            # the previous commit through CI; the build cache kept above makes that rebuild cheap.
+            docker image prune -f >/dev/null 2>&1 || true
             docker compose ps
             # Files still in GridFS move to object storage; skips what has
             # moved already and does nothing when storage isn't configured.
