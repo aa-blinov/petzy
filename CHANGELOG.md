@@ -26,6 +26,7 @@ All notable changes to petzy. Versions are ordered newest first.
 - The back button on the privacy policy and consent, opened by a direct link while signed out, lands on the sign-in screen instead of the closed feed behind it.
 - Editing a record opens on the record's own pet even when no pet is chosen on this device; a medical record address naming another pet is corrected onto the record's pet, and deleting a medical record now asks first, like every other edit form.
 - Demo seeding works again: the gabapentin course no longer starts with more capsules than its pack holds.
+- The bottom navigation bar is now the specification's 80px with its 64x32 active indicator (a slim variant stays for a phone on its side), pressed controls answer with the 12% state layer only, record rows take the same layer on press, and text fields take the filled field's shape with its indicator line.
 
 ## 0.1.1 — 2026
 

@@ -148,8 +148,9 @@ Checked against the specification's own files, and every value below is taken fr
 | The three easings | `md.sys.motion.easing.standard` (0.2, 0, 0, 1), `…standard-decelerate` (0, 0, 0, 1), `…emphasized-decelerate` (0.05, 0.7, 0.1, 1) | the same three, to the digit (`--motion-ease-standard`, `--motion-ease-decelerate`, `--motion-ease-emphasized`) |
 | The state layer of a control | `md.sys.state.pressed-state-layer-opacity` = 12% over the surface | the same 12%: antd's buttons (the `.adm-button:active` rule) and the app's own controls (`--app-accent-wash`: the card's doors, its «+», its chip, its bottom bar) |
 | The FAB | `md.comp.fab.primary.container.height` and `.width` = 56px, `icon-size` 24px | 56×56, icon 24px (`components/Fab.tsx`) |
+| The navigation bar | `md.comp.navigation-bar.container.height` = 80px, the active indicator 64×32 of primary-container | 80px, the indicator 64×32 of `--app-accent-soft` (primary-container) behind the icon |
 | The elevation | six levels, `md.sys.elevation.level0…level5` = 0, 1, 3, 6, 8, 12; cards at 1, floating layers at 3 | cards at 1 (`--app-shadow`), floating at 3 (`--app-shadow-strong`) |
-| The filled text field | the highest surface container as its fill | `--app-field-fill`, with the app's 12px corner all round |
+| The filled text field | the highest surface container as its fill, `md.sys.shape.corner.medium` (12px) top corners, square bottom corners, a 1px indicator line | `--app-field-fill` with the same shape: 12px top corners, square bottom, the indicator in the outline colour and 2px primary while focused |
 | The type sizes that are left | `md.sys.typescale.body-small.size` 12, `title-small.size` 14, `body-large.size` 16, `title-large.size` 22, `headline-small.size` 24, `headline-medium.size` 28 | `--text-xs` 12, `--text-sm` 14, `--text-md` 16, `--text-lg` 22, `--text-xl` 24, `--text-display` 28 |
 
 **Deviates, and why**
@@ -159,11 +160,8 @@ Checked against the specification's own files, and every value below is taken fr
 | The type scale | 15 roles, `md.sys.typescale.display-large.size` 57 down to `label-small.size` 11 | seven sizes | A phone of records wants fewer sizes than a spec that also describes a TV; every size that is left is one of the spec's own |
 | The corner radii | `md.sys.shape.corner.extra-small` 4, `small` 8, `medium` 12, `large` 16, `extra-large` 28 | one curve, 12px, everywhere | The house is a notebook: one curve, and the children nest inside it. The spec's scale is for a system with many component families; the app has one family of surfaces |
 | The button's height | `md.comp.filled-button.container.height` = 40px | 48px (`--btn-height`), and the smallest target is 44px | The app's targets are bigger than the spec's: a finger on a phone is wider than a spec written for a stylus |
-| The navigation bar | `md.comp.navigation-bar.container.height` = 80px, the active indicator 64×32 of `secondary-container` | 50px plus the safe area, the indicator a full-round pill of `--app-accent-soft` behind the icon | A denser bar for a denser app; the app has no secondary accent, so the indicator takes the primary one |
-| The pressed thing moves | the specification keeps it still | the controls scale to 98% and dim to 85%, the round «+» to 94% | The house's micro-feedback: a card never moves, but a control under the finger answers at once. The layer itself is the specification's 12% |
+| The navigation bar in landscape | `md.comp.navigation-bar.container.height` = 80px | 40px plus the safe area, icon beside the label | A phone on its side is at most 500px tall: the full bar would take a fifth of the screen. The portrait bar follows the specification (see above) |
 | The hover | `md.sys.state.hover-state-layer-opacity` = 8% | a border and a fill change | The same answer, one step louder: the thing the finger is over says so by its edge |
-| The rows of the record | a list item has no state layer of its own | the card's records open a record and do not answer the touch | The record is the card's text; the doors under it are what answer |
-| The filled field's shape | the filled text field keeps its square bottom corners and a 1px indicator line along the bottom edge (`md.comp.filled-text-field`) | a fill, the app's 12px corner all four sides, and the copper ring when focused | The flat bottom and the line were read as a field that had been cut off, with a stray line under the label: the app's own surfaces are rounded on every side, and a field is one of them |
 | The motion durations | 50–600 in steps of 50 | 80 / 160 / 240 / 320 | The app's ladder is one line of its own; the spec's has twelve steps, of which the app would use three |
 | The colour roles | `md.sys.color.primary`, `secondary`, `tertiary` and their containers, `surface` and its five containers, `inverse-surface`, `outline-variant` | one accent (copper) and its soft and deep, the page, the card, the field, the lines, three steps of text, the danger, the success, the info, the violet | The app has no second and no third accent: the secondary and tertiary roles would have nothing to say. The pet's colour is the one thing that may tint a surface, and it does so on the pet's own card, never on the app's buttons |
 | The components | M3's buttons, cards, chips, lists | antd-mobile's parts, restyled | The look follows M3; the parts are Ant's. Every token they read is overwritten with the app's own |
@@ -293,13 +291,15 @@ copper glow. In the dark theme the shadows become black at higher opacity, as be
 - **Copper glow** (`box-shadow: 0 4px 16px rgba(173, 88, 48, 0.45)`): the add button only.
 
 ### Named rules
-**The State Layer Rule (M3).** A pressed control takes a 12% wash of its content colour (buttons) and a 0.98 scale; a card
-never animates its elevation on press. Feedback is a state layer, never a lift.
+**The State Layer Rule (M3).** A pressed control takes a 12% wash of its content colour and nothing else: no scale,
+no dim, no lift. A tappable row or card takes the same layer, so every touch is answered before the screen changes.
 
 ## Shapes
 
-One rectangle for the whole app: every control, card, tile, chip, segment, field, dialog and sheet has the same 12px corner
-(`--radius-md`; the tokens `--radius-xs` … `--radius-xl` and `--radius-pill` all hold it, so one value sets the app). The only round
+One rectangle for the whole app: every control, card, tile, chip, segment, dialog and sheet has the same 12px corner
+(`--radius-md`; the tokens `--radius-xs` … `--radius-xl` and `--radius-pill` all hold it, so one value sets the app). A
+filled field keeps the specification's shape instead: 12px on top, square at the bottom, with its indicator line.
+The only round
 shapes are the ones that are circles by nature: the round add button, avatars, colour swatches and the swipe row's menu
 (`--radius-round`). Nothing is a capsule. Borders are 1px oat hairlines; there are no coloured side borders. Photos are cropped to their frame with the face kept high (object position centre 20%).
 
@@ -310,7 +310,7 @@ M3 buttons: one primary per screen.
 - **Shape:** the common 12px corner (`--radius-md`), the same as every other rectangle; the add button is round.
 - **Outline:** every button has a 1px border. A filled button's border is its fill; an outlined one takes its colour; a text-only one (fill none) takes the oat hairline, copper for the primary.
 - **Label:** weight 500 (medium), not 600.
-- **Press:** a 12% state layer and a 0.98 scale.
+- **Press:** the 12% state layer only, no scale or dim.
 - **Size:** two, picked by `size`, never by hand. **Large** (`size="large"`, 48px, the `--btn-height` token) is the main action of a screen or a sheet and the button stacked with it («Добавить» and «Отмена», «Записать» and «Закрыть»). The **usual** size (44px, `--touch-min`) is for a button inside a card or a row («Дали сейчас», «Загрузить ещё»). The small and mini ones keep their look and get an invisible 44px area to touch. Plain `<button>`s that stand in for a large one (`SpinnerButton`, the sheet buttons) use the same `--btn-height`.
 - **Label:** body size (16px), weight 600, on every size but the small and mini ones, which keep their own size.
 - **Primary:** ginger-deep fill, white text, full width at 48px for the main action of a form or screen («Добавить», «Сохранить», «Принять сейчас»). The sign-in and sign-up buttons use the deepened brand gradient instead.
@@ -318,7 +318,7 @@ M3 buttons: one primary per screen.
 - **Neutral outline:** an oat outline with ink text for the way out («Отмена», «Отклонить»): it takes no colour, so a copper outline always means a step forward.
 - **Text:** a navigation link on the sign-in screens only (plain ginger-deep text). Every action, header or row, is an outlined button (see Outline).
 - **Danger:** a destructive button is red and is never the loudest thing on its screen. At the foot of a form («Удалить питомца», «Удалить лекарство», «Деактивировать») it is an outline button (`FormDangerButton`), set apart from «Сохранить» and «Отмена» by 24px instead of the 12px between buttons. In a row of a list or a sheet («Убрать», «Отозвать») it is a red text button with a 44px target. «Удалить аккаунт» and the confirm button of a dialog stay solid red (dark text on it in the dark theme). Which verb it carries is decided under «Interface wording». Red on a pet's patterned backdrop does not read, so a danger action is never put on one.
-- **Press:** 0.98 scale and the 12% state layer; no hover lift. A visible focus ring for the keyboard.
+- **Press:** the 12% state layer only; no scale, no dim, no hover lift. A visible focus ring for the keyboard.
 
 ### The round «+»
 One way to add on the screens that fill a diary: the round copper button bottom right, above the tab bar (`.app-fab`, 56px, in a portal). Its sheet is one component, `AddSheet` (`components/AddSheet.tsx`), titled «Что добавить?» everywhere and drawn the way the feed's was: coloured tiles (`AddTile`, 56px, two columns, one on a narrow phone or for a single long choice), and quiet copper lines under them (`AddLink`: «Прививка, визит или обработка», «Другие записи», «Настроить типы записей»). What it holds depends on the screen: the feed's lists the pet's types of records, the medical card's blocks ask between two kinds (a vaccination or a treatment, a visit or an operation), the Documents' offers the camera and the files. Nobody draws a sheet of their own for the same job. The reading mode of the card has none, because nothing is added there.
@@ -350,12 +350,12 @@ A fixed list of a few choices (a category, a form of a medicine) is a list sheet
 One convention for every list of objects (a document, a medicine, a record, a pet). A tap on the row opens the object's own screen, and that screen carries a visible «Изменить». A file's own screen is its viewer: the photo or the PDF in full, with «Изменить» at the top and «Закрыть» beside it. The swipe and the «Действия» button are shortcuts to the same acts (open, change, delete, and the object's own: «Прикрепить к записи» on a document), never the only way to one of them.
 
 ### Fields
-Filled text fields, rounded on all four corners. Every form row (`.adm-form-item`) holds a fill (`--app-field-fill`,
-surface-container-highest) and the app's 12px corner (`--radius-md`), like every other filled surface here: a field is a
-box, not a sheet of paper. The focused row takes the 2px copper ring (`--app-accent`) all round and its label the
-deeper copper. Rows are told apart by the gap of their fills, and the hairline between them is gone. The label sits
-above the value, as before. A field that stands outside a form row (the event type's name, `input-row`) is the same box:
-the fill, the app's corner, the copper ring when focused, and no underline of its own.
+Filled text fields in the specification's shape (`md.comp.filled-text-field`): every form row (`.adm-form-item`)
+holds a fill (`--app-field-fill`, surface-container-highest) with the 12px corner on top and square bottom corners,
+and a 1px indicator line along the bottom edge. The focused field takes the 2px primary indicator and its label
+the deeper copper. Rows are told apart by the gap of their fills, and the hairline between them is gone. The label
+sits above the value, as before. A field that stands outside a form row (the event type's name, `input-row`) is the
+same box: the fill, the top corners, the indicator line, and the 2px primary indicator when focused.
 
 ### Chips
 - **Style:** transparent with an oat border and driftwood text; selected fills ginger-deep with white 600 text (weekday chips, choices in forms). Plain selectors mark the choice with copper-ink on the apricot wash.
@@ -377,7 +377,7 @@ A screen's own tabs (here the six parts of a pet's look) sit in one grid of equa
 - **Error:** a red message under the field, announced to screen readers; the field keeps what was typed.
 
 ### Dividers
-- **Separation (M3).** A field is separated by its fill, not by a hairline. Sections keep one hairline between their header and content. A row of choice buttons and the «Запоминать значения» switch are not fields and stay plain, with a hairline above them when they follow a field.
+- **Separation (M3).** A field is separated by its fill and its own indicator line, not by a divider between rows. Sections keep one hairline between their header and content. A row of choice buttons and the «Запоминать значения» switch are not fields and stay plain, with a hairline above them when they follow a field.
 - **One length per screen.** Every divider is as long as every other one, drawn across the content column. A line that starts at a label is a second length of the same rule on one screen, and the eye reads the screen as lines being here and there.
 - **No line where there is nothing to separate.** The first block of a group, and the row right under a section header, whose card already has a line above it.
 - **Below the line:** 12px (`md`) before the first text of the block, the same distance a field has.
@@ -385,7 +385,7 @@ A screen's own tabs (here the six parts of a pet's look) sit in one grid of equa
 
 ### Navigation
 - **Top bar:** milk-card, 64px: the wordmark or a back arrow on the left, the pet picker on the right.
-- **Tab bar (M3 navigation bar):** the current item sits on an active indicator, a pill of primary-container (`--app-accent-soft`) behind its icon. Five sections (Лента, Лекарства, Медкарта, Документы, Настройки; the medical card tab follows the pet chosen in the top bar, and the card's own page has the wordmark, not a back arrow), icon over an 11px label, driftwood at rest, ginger-deep and a slightly larger icon when current. On wide screens the same items stand in the left rail, the current one on an apricot wash.
+- **Tab bar (M3 navigation bar):** an 80px bar; the current item sits on the specification's active indicator, a 64×32 pill of primary-container (`--app-accent-soft`) behind its icon. Five sections (Лента, Лекарства, Медкарта, Документы, Настройки; the medical card tab follows the pet chosen in the top bar, and the card's own page has the wordmark, not a back arrow), icon over a 12px label, driftwood at rest, ginger-deep and a slightly larger icon when current. On wide screens the same items stand in the left rail, the current one on an apricot wash, and a phone on its side keeps a slim 40px variant.
 - **The keyboard:** the keys cover the bottom of the page and only the visual viewport shrinks, so the bars fixed to the bottom step aside while the keys are up (the tab bar and the round «+» cannot be pressed under them), the page gets the room the keys cover, and a button that closes a long form stops floating while the keys are up: it stays where the form ends (the page has the room to scroll it above the keys) and is sticky again the moment the keys go, so it never jumps with the keyboard's animation.
 
 ### Record pill

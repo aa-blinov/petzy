@@ -5,7 +5,8 @@
     position: fixed;
     left: var(--layout-padding-left, 16px);
     right: var(--layout-padding-left, 16px);
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+    /* 16px above the 80px navigation bar. */
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
     z-index: 1002;
     max-width: 560px;
     margin: 0 auto;
@@ -82,9 +83,9 @@
 }
 
 /* Where the feed's «+» button is on screen, sit above it instead of over
-   it (it's at 80px, 56px tall). */
+   it (it's at 96px, 56px tall). */
 body:has(.app-fab) .snackbar {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 148px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 164px);
 }
 
 @media (prefers-reduced-motion: reduce) {

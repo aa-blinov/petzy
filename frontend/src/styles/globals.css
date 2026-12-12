@@ -264,7 +264,7 @@
 
     /* Main Page Content Padding */
     --page-padding-top: calc(var(--safe-area-top) + 88px);
-    --page-padding-bottom: calc(var(--safe-area-bottom) + 80px);
+    --page-padding-bottom: calc(var(--safe-area-bottom) + 96px);
 
     /* Other */
     --app-border-radius: var(--radius-md);
@@ -449,6 +449,16 @@ main#main-content {
         border-color: var(--app-accent);
         background-color: var(--app-accent-soft);
     }
+}
+
+/* Pressed, the same state layer as every control (Material 3, 12%): a record row answers the touch before
+   the screen changes, instead of the tap landing in silence until the form opens. */
+.card-soft--interactive:active {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
+}
+
+html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
 }
 
 /* antd-mobile's Form.Item mode="card" renders a hard-white card by
@@ -742,16 +752,15 @@ button.setting-row:active {
 .app-tab-bar__item,
 .adm-picker-header-button,
 [role="button"] {
-    /* Optimized for 120Hz displays - using cubic-bezier for natural motion */
-    transition: transform var(--motion-duration-instant) var(--motion-ease-standard),
-        opacity var(--motion-duration-instant) var(--motion-ease-standard) !important;
+    transition: background-color var(--motion-duration-instant) var(--motion-ease-standard),
+        background-image var(--motion-duration-instant) var(--motion-ease-standard) !important;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-
-    backface-visibility: hidden;
-    transform: translateZ(0);
 }
 
+/* Material 3 state layer, and nothing else: a pressed control takes a 12% wash of its own content colour over its
+   surface (md.sys.state.pressed-state-layer-opacity). No scale, no dim: the specification keeps the pressed thing
+   still, and one answer is enough. */
 .tap-feedback:active,
 .adm-button:active,
 .adm-list-item-clickable:active,
@@ -759,14 +768,17 @@ button.setting-row:active {
 .app-tab-bar__item:active,
 .adm-picker-header-button:active,
 [role="button"]:active {
-    /* GPU-accelerated scale for smooth feedback */
-    transform: scale(0.98) translateZ(0) !important;
-    opacity: 0.85 !important;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
 }
 
-.active-dim:active {
-    opacity: 0.7 !important;
-    background-color: var(--app-black-05) !important;
+html[data-prefers-color-scheme='dark'] .tap-feedback:active,
+html[data-prefers-color-scheme='dark'] .adm-button:active,
+html[data-prefers-color-scheme='dark'] .adm-list-item-clickable:active,
+html[data-prefers-color-scheme='dark'] .adm-list-item-active-allow:active,
+html[data-prefers-color-scheme='dark'] .app-tab-bar__item:active,
+html[data-prefers-color-scheme='dark'] .adm-picker-header-button:active,
+html[data-prefers-color-scheme='dark'] [role="button"]:active {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
 }
 
 html[data-prefers-color-scheme='dark'] {
@@ -1045,14 +1057,11 @@ select {
     display: flex;
     align-items: stretch;
     max-width: var(--content-max-width);
-    height: 50px;
+    /* Material 3 navigation bar container height (md.comp.navigation-bar.container.height = 80px). */
+    height: 80px;
     margin: 0 auto;
     padding: 0;
     list-style: none;
-    /* The active icon grows to 1.12 and its indicator sits 4px above the icon,
-       which put the indicator's top edge 0.4px over the bar and painted it on
-       the page above. Nothing of the bar belongs over the page, so it is cut
-       at the bar's own edge. The focus ring is already inset by 4px and stays. */
     overflow: hidden;
 }
 
@@ -1079,11 +1088,11 @@ select {
 }
 
 .app-tab-bar__item--active {
-    /* Text-strength copper: the label is 11px text, not just an icon. */
+    /* Text-strength copper: the label is 12px text, not just an icon. */
     color: var(--app-primary-text);
 }
 
-/* Copper and the grey of the other labels are almost the same lightness: at 11px the hue alone did not tell the
+/* Copper and the grey of the other labels are almost the same lightness: at 12px the hue alone did not tell the
    current tab. The weight does. */
 .app-tab-bar__item--active .app-tab-bar__title {
     font-weight: 600;
@@ -1134,12 +1143,11 @@ select {
     content: '';
     position: absolute;
     z-index: -1;
-    /* 28px, not Material's 32: the bar is 50px tall, and a 32px pill reached its top edge and the label. 2px either
-       side keeps it inside the bar and off the text. */
-    top: -2px;
+    /* The specification's active indicator: 64x32 (md.comp.navigation-bar.active-indicator), centred on the icon. */
+    top: -4px;
     left: 50%;
-    width: 56px;
-    height: 28px;
+    width: 64px;
+    height: 32px;
     border-radius: var(--radius-pill);
     background: transparent;
     transform: translateX(-50%);
@@ -1151,8 +1159,9 @@ select {
 }
 
 .app-tab-bar__title {
-    font-size: 11px;
-    line-height: 15px;
+    /* Material 3 navigation bar label: label-medium (12px). */
+    font-size: 12px;
+    line-height: 16px;
     font-weight: 500;
     /* A page zoomed to 200% is 195px wide: five tabs of 39px. A label may be cut with an ellipsis, but its tab stays. */
     display: block;
@@ -1212,9 +1221,9 @@ select {
     border-top: 1px solid var(--app-border-color);
 
     /* Fixed height to prevent jumps during navigation */
-    height: 84px;
-    /* 50px bar + 34px safe area fallback */
-    height: calc(50px + env(safe-area-inset-bottom, 34px));
+    height: 114px;
+    /* 80px bar + 34px safe area fallback */
+    height: calc(80px + env(safe-area-inset-bottom, 34px));
 
     /* Follows the visual viewport when it is panned inside the page (utils/keyboard.ts): 0 almost always. */
     translate: 0 var(--vv-shift, 0px);
@@ -1788,27 +1797,25 @@ textarea:focus-visible,
 
 /* A bare Input outside a Form.Item (the event type form): a row of the same height and hairline as the rows of every other form,
    so that it reads as a field and not as a grey line of text; the accent line under it takes the focus. */
-/* A field that stands outside a form row is the same box as one inside it: the fill of the app's fields, the
-   app's corner all round, and the copper ring when focused. It used to be an underlined line of text, the one
-   field shape left that the rest of the app does not use. */
+/* A field that stands outside a form row is the same filled field as one inside it (Material 3): the fill, the
+   rounded top corners with a square bottom, and the indicator line along the bottom edge. */
 .adm-input.input-row {
     min-height: var(--touch-min);
     padding: 0 var(--spacing-md);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
     background: var(--app-field-fill);
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--app-text-tertiary) 55%, transparent);
     transition: box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .adm-input.input-row:focus-within {
-    box-shadow: inset 0 0 0 2px var(--app-accent);
+    box-shadow: inset 0 -2px 0 var(--app-accent);
 }
 
-/* A form row says it has the cursor: the label turns accent (above) and a line under the row does too, so that
-   keyboard focus is seen without boxing the field on every tap. */
-/* The focus ring of a rounded field: the copper outline all round, the way every other box of the app answers a
-   finger. The old 2px bottom indicator belonged to the flat-bottomed Material 3 field that is no longer there. */
+/* A form row says it has the cursor: the label turns accent (above) and the field's indicator line takes the
+   primary colour and double weight, so keyboard focus is seen without boxing the field on every tap. */
 .adm-form-item:focus-within {
-    box-shadow: inset 0 0 0 2px var(--app-accent);
+    box-shadow: inset 0 -2px 0 var(--app-accent);
 }
 
 /* SearchBar keeps its own focus indicator: library CSS turns
@@ -1910,7 +1917,7 @@ button:focus-visible,
 
     /* The press feedback rule sets its transition with !important on
        more specific selectors than `*`, so the override above never
-       reached it. Keep the dim as feedback, drop the scale. */
+       reached it. The state layer itself stays: it is colour, not motion. */
     .tap-feedback,
     .adm-button,
     .adm-list-item-clickable,
@@ -1919,16 +1926,6 @@ button:focus-visible,
     .adm-picker-header-button,
     [role="button"] {
         transition-duration: 0.01ms !important;
-    }
-
-    .tap-feedback:active,
-    .adm-button:active,
-    .adm-list-item-clickable:active,
-    .adm-list-item-active-allow:active,
-    .app-tab-bar__item:active,
-    .adm-picker-header-button:active,
-    [role="button"]:active {
-        transform: translateZ(0) !important;
     }
 
     /* A shimmer loop has nothing to show instantly; stop it. */
@@ -1987,13 +1984,16 @@ button:focus-visible,
 }
 
 .history-filter-trigger {
-    transition: transform var(--motion-duration-instant) var(--motion-ease-standard),
-        opacity var(--motion-duration-instant) var(--motion-ease-standard);
+    transition: background-color var(--motion-duration-instant) var(--motion-ease-standard),
+        background-image var(--motion-duration-instant) var(--motion-ease-standard);
 }
 
 .history-filter-trigger:active {
-    transform: scale(0.98);
-    opacity: 0.85;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
+}
+
+html[data-prefers-color-scheme='dark'] .history-filter-trigger:active {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
 }
 
 /* Dashboard "add record" button (Dashboard.tsx), pinned above the tab bar. */
@@ -2003,7 +2003,8 @@ button:focus-visible,
        edge of the content column rather than of the screen. */
     /* Material 3: 16dp from the edge of the screen. */
     right: max(16px, calc((100vw - var(--content-max-width)) / 2 + var(--spacing-lg)));
-    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    /* 16px above the 80px navigation bar. */
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     z-index: 200;
     translate: 0 var(--vv-shift, 0px);
     width: 56px;
@@ -2022,7 +2023,11 @@ button:focus-visible,
 }
 
 .app-fab:active {
-    transform: scale(0.94);
+    background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
+}
+
+html[data-prefers-color-scheme='dark'] .app-fab:active {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
 }
 
 /* Stepped aside while the page is read downward: out of the way of the links at the edge, back on a scroll up. */
@@ -2434,7 +2439,7 @@ button.chip::after {
 }
 
 /* ── A phone on its side (landscape, 500px tall or less) ──
-   The 64px top bar and the 50px tab bar with the home indicator took
+   The 64px top bar and the tab bar with the home indicator took
    close to a third of a 390px screen. Both get thinner, the tab labels
    sit beside their icons (there's width to spare), and the side insets
    keep content and tabs clear of the notch. */
@@ -2491,6 +2496,10 @@ button.chip::after {
     body:has(.app-fab) .snackbar {
         bottom: calc(var(--safe-area-bottom) + 108px);
     }
+
+    .form-sticky-action {
+        bottom: calc(var(--safe-area-bottom) + 40px + var(--spacing-sm));
+    }
 }
 
 /* ── Fixed bars and the keyboard ───────────────────────────────────────
@@ -2500,7 +2509,7 @@ button.chip::after {
    bars' heights plus air, so a focused field or an anchor lands clear. */
 html {
     scroll-padding-top: calc(var(--safe-area-top) + 64px + var(--spacing-md));
-    scroll-padding-bottom: calc(var(--safe-area-bottom) + 50px + var(--spacing-lg));
+    scroll-padding-bottom: calc(var(--safe-area-bottom) + 80px + var(--spacing-lg));
 }
 
 @media (min-width: 1024px) {
@@ -2570,7 +2579,7 @@ html.keyboard-open body:has(.app-fab) .snackbar {
 /* The main button of a long form: it stays above the tab bar while the form is scrolled, and sits in its place at the end. */
 .form-sticky-action {
     position: sticky;
-    bottom: calc(var(--safe-area-bottom) + 50px + var(--spacing-sm));
+    bottom: calc(var(--safe-area-bottom) + 80px + var(--spacing-sm));
     z-index: 5;
     /* 24px to the button itself: the 8px of padding above it is part of the 24. */
     margin-top: calc(var(--spacing-xl) - var(--spacing-sm));
@@ -2829,16 +2838,16 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
 }
 
 /* Material 3 filled text fields: every form row (the element antd-mobile gives .adm-form-item, which is a list item itself)
-   holds a fill. A field is a rounded box on all four corners, like every other filled surface of the app: the
-   Material 3 filled field's flat bottom and its 1px indicator line were read as a stray line under the label, and
-   the square bottom corners read as a field that had been cut off. The focused row takes the 2px primary ring
-   instead of the indicator (see .adm-form-item:focus-within above). Rows are told apart by the gap of their fills. */
+   holds a fill with the specification's shape (md.comp.filled-text-field): rounded top corners, a square bottom
+   edge, and a 1px indicator line along that edge, 2px in the primary colour while focused
+   (see .adm-form-item:focus-within above). Rows are told apart by the gap of their fills. */
 .adm-form-item.adm-list-item {
     --border-inner: none !important;
     --border-top: none !important;
     --border-bottom: none !important;
     background: var(--app-field-fill) !important;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--app-text-tertiary) 55%, transparent);
     margin-bottom: var(--spacing-xs);
 }
 

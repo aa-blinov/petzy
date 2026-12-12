@@ -52,15 +52,19 @@ async def main() -> int:
                 await pg.get_by_role("button", name="Понятно").click()
                 await pg.wait_for_timeout(500)
 
-            bar_top, centre = await pg.evaluate("""() => {
+            bar_top, centre, icon_centre_y = await pg.evaluate("""() => {
               const bar = document.querySelector('.bottom-tab-bar-container').getBoundingClientRect();
               const active = document.querySelector('.app-tab-bar__item--active').getBoundingClientRect();
-              return [Math.round(bar.top), Math.round(active.left + active.width / 2)];
+              const icon = document.querySelector('.app-tab-bar__item--active .app-tab-bar__icon').getBoundingClientRect();
+              return [Math.round(bar.top), Math.round(active.left + active.width / 2), Math.round(icon.top + icon.height / 2)];
             }""")
 
-            # The indicator's own paint, read from inside the bar where it is solid.
+            # The indicator's own paint, read at its centre inside the bar where it is solid (the bar's height
+            # moved the pill down from the top edge, so a fixed offset from the top would sample the bar's ground).
             inside = Image.open(
-                io.BytesIO(await pg.screenshot(clip={"x": centre - 12, "y": bar_top + 10, "width": 24, "height": 3}))
+                io.BytesIO(
+                    await pg.screenshot(clip={"x": centre - 12, "y": icon_centre_y - 1, "width": 24, "height": 3})
+                )
             ).convert("RGB")
             reference = _dominant(inside)
 

@@ -186,7 +186,7 @@ export function Navbar() {
                   <button
                     type="button"
                     key={pet._id}
-                    className="tap-feedback active-dim"
+                    className="tap-feedback"
                     onClick={() => handlePetSelect(pet)}
                     aria-label={`Выбрать питомца ${pet.name}`}
                     aria-pressed={pet._id === selectedPetId}
