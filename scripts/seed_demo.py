@@ -276,7 +276,9 @@ def seed(base: str) -> None:
             "default_dose": 1,
             "schedule": {"days": every_day, "times": ["08:00", "20:00"]},
             "inventory_enabled": True,
-            "inventory_total": 30,
+            # The pack is the 35 the comment below counts doses from: a stock
+            # larger than the pack is refused by the server.
+            "inventory_total": 35,
             "inventory_current": 35,
             "inventory_warning_days": 3,
             "comment": "Перед едой",

@@ -17,6 +17,16 @@ All notable changes to petzy. Versions are ordered newest first.
 
 - Nothing yet.
 
+### Fixed
+
+- A repeated account deletion after an interrupted first attempt now still takes the login off the records on pets already handed to their new owner, so a login registered again does not inherit the old account's name on them.
+- The password rules, the most guessed passwords included, are now checked where a password is set (change in Settings, reset link, the admin's account form) and enforced by the admin API as by sign-up; an account made by an administrator is marked with its address still unconfirmed.
+- After «Посмотреть сначала» the empty feed no longer says a pet is being shared with you; it says the feed is empty and offers to add a pet.
+- A medical card opened by a vet's link says in one line what is not filled in yet instead of repeating it block by block, and the link's sheet lists every section the vet will see.
+- The back button on the privacy policy and consent, opened by a direct link while signed out, lands on the sign-in screen instead of the closed feed behind it.
+- Editing a record opens on the record's own pet even when no pet is chosen on this device; a medical record address naming another pet is corrected onto the record's pet, and deleting a medical record now asks first, like every other edit form.
+- Demo seeding works again: the gabapentin course no longer starts with more capsules than its pack holds.
+
 ## 0.1.1 — 2026
 
 ### Added

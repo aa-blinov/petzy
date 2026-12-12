@@ -60,6 +60,11 @@ async def browse_first(pg, username: str) -> None:
         "Здесь будут ваши питомцы" in body and "Добавить питомца" in body and "Кто живёт у вас" not in body,
         body[:120].replace("\n", " | "),
     )
+    check(
+        "looking first is not told a pet is being shared with them",
+        "Здесь пока пусто" in body and "Когда с вами поделятся питомцем" not in body,
+        body[:200].replace("\n", " | "),
+    )
 
 
 async def delete_account(pg, username: str) -> None:
