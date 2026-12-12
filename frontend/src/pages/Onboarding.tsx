@@ -311,12 +311,12 @@ function OnboardingFlow({ initialReplay }: { initialReplay: boolean }) {
       cancelText: 'Добавлю своего',
     });
     if (!confirmed) return;
-    dismissOnboarding(username);
+    dismissOnboarding(username, 'share');
     navigate('/', { replace: true });
   };
 
   const browseFirst = () => {
-    dismissOnboarding(username);
+    dismissOnboarding(username, 'browse');
     navigate('/', { replace: true });
   };
 

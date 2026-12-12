@@ -8,7 +8,7 @@ import { buildEventDisplayConfigs } from '../utils/eventDisplay';
 import { useEventTypes } from '../hooks/useEventTypes';
 import { usePet } from '../hooks/usePet';
 import { useSession } from '../hooks/useSession';
-import { hadPets, isOnboardingDismissed, rememberHavingPets } from '../utils/onboarding';
+import { hadPets, isOnboardingDismissed, onboardingDismissReason, rememberHavingPets } from '../utils/onboarding';
 import { healthRecordsService, type HealthRecord } from '../services/healthRecords.service';
 import { AppPullToRefresh } from '../components/AppPullToRefresh';
 import { HistoryItem, SwipeHint } from '../components/HistoryItem';
@@ -136,9 +136,10 @@ export function Dashboard() {
   };
 
   // A brand-new account lands here with nothing to show: send it through
-  // onboarding (which ends by adding the first pet). Someone who opted to
-  // wait for a shared pet instead gets a plain explanation, not a feed
-  // that offers to log events for a pet that doesn't exist.
+  // onboarding (which ends by adding the first pet). Someone who closed the
+  // знакомство at the species step, whether to wait for a shared pet or to
+  // look around first, instead gets a plain explanation, not a feed that
+  // offers to log events for a pet that doesn't exist.
   // The roster didn't load: that says nothing about whether there are
   // pets, so no onboarding and no «Здесь будут ваши питомцы».
   if (petsFailed) {
@@ -171,6 +172,9 @@ export function Dashboard() {
     }
     const lostAccess = hadPets(username);
     if (!isOnboardingDismissed(username) && !lostAccess) return <Navigate to="/welcome" replace />;
+    // «Посмотреть сначала» is not «Со мной поделятся питомцем»: the empty feed must not promise a shared pet
+    // to someone who only came to look around.
+    const browsingFirst = onboardingDismissReason(username) === 'browse';
     return (
       <div className="page-container">
         <div className="max-width-container">
@@ -181,7 +185,9 @@ export function Dashboard() {
             description={
               lostAccess
                 ? `Владелец закрыл вам доступ или удалил питомца. Если с вами поделятся снова, он появится здесь. Ваш логин: ${username ?? ''}`
-                : `Когда с вами поделятся питомцем, он появится здесь. Ваш логин: ${username ?? ''}`
+                : browsingFirst
+                  ? 'Здесь пока пусто. Добавьте питомца, чтобы начать вести ленту'
+                  : `Когда с вами поделятся питомцем, он появится здесь. Ваш логин: ${username ?? ''}`
             }
             actionLabel="Добавить питомца"
             onAction={() => navigate('/welcome')}

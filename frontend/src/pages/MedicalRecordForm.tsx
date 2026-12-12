@@ -26,6 +26,7 @@ import { fieldNote } from '../components/FieldNote';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
 import { LoadingSpinner } from '../components/LoadingSpinner';
+import { FormDangerButton } from '../components/FormDangerButton';
 import { PickerValue } from '../components/PickerValue';
 import { SpinnerButton } from '../components/SpinnerButton';
 import { PickerField } from '../components/PickerField';
@@ -237,6 +238,16 @@ export function MedicalRecordForm() {
   const courses = useQuery({ ...medicationsListQuery(petId ?? ''), enabled: !!petId });
   const record = useQuery({ queryKey: ['medical-record', recordId], queryFn: () => medicalRecordsService.get(recordId!), enabled: isEditing, staleTime: 0, refetchOnMount: 'always' });
   const documents = useQuery({ ...documentsListQuery(petId ?? ''), select: listedDocuments, enabled: !!petId });
+
+  // The record names its own pet: an address built for another pet (a copied link with the wrong
+  // id) must not edit the record under that pet's card, where the name and the way back lie.
+  // The address is corrected onto the record's pet as soon as the record answers.
+  useEffect(() => {
+    const ownPetId = record.data?.pet_id;
+    if (isEditing && ownPetId && ownPetId !== petId) {
+      navigate(`/pets/${ownPetId}/medical-records/${recordId}`, { replace: true });
+    }
+  }, [isEditing, record.data?.pet_id, petId, recordId, navigate]);
 
   // The kind: from the record being edited, else from the link.
   const kindParam = params.get('kind');
@@ -1130,11 +1141,11 @@ export function MedicalRecordForm() {
             Отмена
           </Button>
           {isEditing && (
-            <Button
-              block
-              size="large"
-              color="danger"
-              onClick={() => {
+            <FormDangerButton
+              label="Удалить запись"
+              confirmTitle="Удаление записи"
+              confirmContent={`Запись «${record.data?.title ?? 'запись'}» будет удалена. Сразу после удаления её можно вернуть кнопкой «Отменить»`}
+              onConfirm={async () => {
                 deleteWithUndo({
                   id: recordId!,
                   path: `/medical-records/${recordId}`,
@@ -1144,9 +1155,7 @@ export function MedicalRecordForm() {
                 release();
                 goBack(navigate, cardPath);
               }}
-            >
-              Удалить запись
-            </Button>
+            />
           )}
         </div>
       </div>

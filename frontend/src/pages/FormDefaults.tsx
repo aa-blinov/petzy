@@ -64,7 +64,7 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
       const type = eventTypesByKey[typeKey];
       const rows: Row[] = Object.entries(values).map(([field, value]) => {
         const def = type?.fields.find((f) => f.name === field);
-        return { typeKey, typeLabel: type?.label ?? 'Удалённый вид записи', field, label: def?.label ?? field, value, def };
+        return { typeKey, typeLabel: type?.label ?? 'Удалённый вид записи', field, label: def?.label ?? 'Удалённое поле', value, def };
       });
       if (rows.length) out.push({ typeKey, label: type?.label ?? 'Удалённый вид записи', rows });
     }
@@ -200,7 +200,8 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
                         <span style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)' }}>{row.label}</span>
                         <span style={{ fontSize: 'var(--text-md)', fontWeight: 500, overflowWrap: 'anywhere' }}>{shown(row)}</span>
                         {/* A field that is no longer in the type keeps its value, and there is nothing to edit it
-                            with: said here, so the inert button and the latin name need no guessing. */}
+                            with: said here, so the inert button needs no guessing. Its name is not shown in
+                            code either: the row reads «Удалённое поле». */}
                         {!row.def && (
                           <span style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)' }}>
                             Поля больше нет в этом виде записи, значение можно только забыть

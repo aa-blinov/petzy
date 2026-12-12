@@ -30,6 +30,7 @@ import { healthRecordsService, type HealthRecord } from '../services/healthRecor
 import { FormField } from '../components/FormField';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { EmptyState } from '../components/EmptyState';
+import { NoPetState } from '../components/NoPetState';
 import { PawPrint } from 'lucide-react';
 import { onInvalidSubmit } from '../utils/formErrors';
 import { wallDate, wallTime } from '../utils/timezone';
@@ -279,7 +280,10 @@ export function HealthRecordForm() {
   };
   useSessionDraft({
     dirty: isDirty,
-    petId: getSelectedPet?._id ?? null,
+    // An edit's draft belongs to the record's pet: the selected pet may be
+    // another one (or none on this device), and a draft handed to the wrong
+    // pet's form would refill somebody else's record.
+    petId: (isEditing ? recordPetId : getSelectedPet?._id) ?? null,
     getValues: methods.getValues,
     reset: methods.reset,
     ready: !!eventType && !isLoading,
@@ -319,11 +323,15 @@ export function HealthRecordForm() {
     return formData;
   }, [fields]);
 
+  // A new record needs the selected pet (the create route also guards this
+  // with RequirePet). An edit is saved to the record's own pet (recordPetId
+  // below), so it must not be bounced home just because this device has no
+  // pet selected: a direct link to a record works on the record's pet.
   useEffect(() => {
-    if (!selectedPetId) {
+    if (!selectedPetId && !isEditing) {
       navigate('/');
     }
-  }, [selectedPetId, navigate]);
+  }, [selectedPetId, isEditing, navigate]);
 
   useEffect(() => {
     if (!eventType) return;
@@ -500,12 +508,8 @@ export function HealthRecordForm() {
     }
   };
 
-  if (!selectedPetId) {
-    return (
-      <div style={{ minHeight: 'var(--app-vh)', padding: '16px', backgroundColor: 'var(--app-page-background)' }}>
-        <p style={{ color: 'var(--app-text-color)' }}>Выберите питомца в меню навигации</p>
-      </div>
-    );
+  if (!selectedPetId && !isEditing) {
+    return <NoPetState what="Записи" />;
   }
 
   if (eventTypesLoading || isLoading) {

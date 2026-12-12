@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from 'antd-mobile';
 import { ChevronLeft } from 'lucide-react';
 import { legalService, LEGAL_QUERY_KEY, type LegalInfo } from '../services/legal.service';
+import { useAuth } from '../hooks/useAuth';
 import { goBack } from '../utils/navigation';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 
@@ -103,6 +104,7 @@ function WriteTo({ info, verb = 'напишите' }: { info?: LegalInfo; verb?:
 
 function LegalPage({ title, children }: { title: string; children: (info?: LegalInfo) => ReactNode }) {
   const navigate = useNavigate();
+  const { username } = useAuth();
   const { data: info, isPending, isError, refetch } = useQuery({
     queryKey: LEGAL_QUERY_KEY,
     queryFn: () => legalService.get(),
@@ -112,7 +114,10 @@ function LegalPage({ title, children }: { title: string; children: (info?: Legal
   return (
     <div className="legal-page">
       <article className="legal-page__body">
-        <button type="button" className="legal-page__back" onClick={() => goBack(navigate, '/')}>
+        {/* A policy opened straight from a letter has no app page behind it:
+            for someone signed out the fallback is the sign-in screen, not
+            the closed feed behind it (which would only bounce them there). */}
+        <button type="button" className="legal-page__back" onClick={() => goBack(navigate, username ? '/' : '/login')}>
           <ChevronLeft size={18} strokeWidth={2} aria-hidden />
           Назад
         </button>

@@ -83,7 +83,7 @@ export function MedicalShareSheet({ visible, petId, petName, onClose }: { visibl
             <div className="shsheet__group">
               <Segmented label="Сколько действует ссылка" value={days} options={DAYS.map((d) => ({ value: d.value, label: d.label }))} onChange={setDays} />
             </div>
-            <p className="shsheet__note">Врач увидит аллергии и состояния, лекарства, прививки и обработки, вес, клинику с телефоном и записи визитов. Отправляйте ссылку только врачу</p>
+            <p className="shsheet__note">Врач увидит разделы «Здоровье и аллергии», «К приёму», «Лекарства», «Вес», «Прививки и обработки», «Визиты и операции», «Анализы и заключения», «Клиника и врачи» с телефонами и «Питание и условия». Отправляйте ссылку только врачу</p>
             <p className="shsheet__note">
               Занято {active} из {MAX_ACTIVE_SHARES} ссылок
               {active >= MAX_ACTIVE_SHARES ? ', отзовите ненужные, чтобы создать новую' : ''}

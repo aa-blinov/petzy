@@ -10,7 +10,7 @@ import { PARASITE_TARGET_LABELS, medicalRecordsService, type MedicalKind, type M
 import { VISIT_CHECKS, VISIT_CHECK_LABELS, type MedicalCard as Card, type MedicalCardCourse, type MedicalCardVaccination, type MedicalClinic, type VisitPrep } from '../services/medicalCard.service';
 import { DOCUMENT_CATEGORY_LABELS, type DocumentCategory } from '../services/documents.service';
 import { recordToInput } from '../utils/documentRecords';
-import { listWords, readinessChecks } from '../utils/medicalReadiness';
+import { listWords, missingReadiness, readinessChecks } from '../utils/medicalReadiness';
 import { formatDate, hasLife, petBirthDate, petFacts, petIdentity, weightDelta } from '../utils/medicalCardFormat';
 import { pluralRu } from '../utils/relativeTime';
 import { getApiErrorMessage } from '../utils/apiError';
@@ -806,8 +806,14 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, onSh
 
       <AttentionZone items={items} canAct={canAct} shared={!!shared} petId={petId} />
 
-      {/* How far the owner is from a complete card is the owner's business: the doctor opens a copy, not a task list. */}
+      {/* How far the owner is from a complete card is the owner's business: the doctor opens a copy, not a task list.
+          An empty copy says so in one line instead: blocks of «Не заполнено» alone read as a broken card. */}
       {!shared && <ReadinessBlock card={card} petId={petId} canAct={canAct} navigate={navigate} />}
+      {shared && firstTime && (
+        <p className="medcard__lead">
+          В карте пока пусто. Не заполнено: {listWords(missingReadiness(card))}
+        </p>
+      )}
 
       {/* What could harm comes first: allergies and conditions are read before anything else on the card. */}
       <DocSection

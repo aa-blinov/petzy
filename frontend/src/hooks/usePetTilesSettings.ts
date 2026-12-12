@@ -41,7 +41,7 @@ export function usePetTilesSettings(petId: string | null) {
     // A refusal is said (the list snaps back to what the server has): silence read as a switch that does not work.
     onError: (err: unknown) => {
       queryClient.invalidateQueries({ queryKey: ['pets'] });
-      showToast.failure(getApiErrorMessage(err, 'Не удалось сохранить плитки'));
+      showToast.failure(getApiErrorMessage(err, 'Не удалось сохранить типы записей'));
     },
   });
 

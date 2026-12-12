@@ -133,7 +133,7 @@ describe('usePetTilesSettings', () => {
     act(() => {
       result.current.updateOrder(['feeding'])
     })
-    await waitFor(() => expect(getSnackbar()?.message).toBe('Не удалось сохранить плитки'))
+    await waitFor(() => expect(getSnackbar()?.message).toBe('Не удалось сохранить типы записей'))
   })
 
   it('после отказа список возвращается к тому, что у сервера', async () => {
@@ -143,7 +143,7 @@ describe('usePetTilesSettings', () => {
     act(() => {
       result.current.updateOrder(['feeding'])
     })
-    await waitFor(() => expect(getSnackbar()?.message).toBe('Не удалось сохранить плитки'))
+    await waitFor(() => expect(getSnackbar()?.message).toBe('Не удалось сохранить типы записей'))
     await waitFor(() => expect(result.current.tilesSettings.order).toEqual(['weight', 'feeding']))
   })
 
@@ -153,7 +153,7 @@ describe('usePetTilesSettings', () => {
     act(() => {
       result.current.updateOrder(['feeding'])
     })
-    await waitFor(() => expect(getSnackbar()?.message).toBe('Не удалось сохранить плитки'))
+    await waitFor(() => expect(getSnackbar()?.message).toBe('Не удалось сохранить типы записей'))
     expect(updatePet).not.toHaveBeenCalled()
   })
 })

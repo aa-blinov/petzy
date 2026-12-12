@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { dismissOnboarding, hadPets, isOnboardingDismissed, rememberHavingPets, resumeIndex } from '../../src/utils/onboarding'
+import { dismissOnboarding, hadPets, isOnboardingDismissed, onboardingDismissReason, rememberHavingPets, resumeIndex } from '../../src/utils/onboarding'
 
 // Node держит свой localStorage и он пустой, поэтому хранилище страницы берём у jsdom
 beforeAll(() => {
@@ -45,6 +45,30 @@ describe('onboarding', () => {
       throw new Error('storage blocked')
     })
     expect(() => dismissOnboarding('anna')).not.toThrow()
+  })
+
+  it('причина «посмотреть сначала» отличает его от ожидания общего питомца', () => {
+    dismissOnboarding('anna', 'browse')
+    expect(onboardingDismissReason('anna')).toBe('browse')
+    expect(isOnboardingDismissed('anna')).toBe(true)
+    dismissOnboarding('petr', 'share')
+    expect(onboardingDismissReason('petr')).toBe('share')
+    expect(onboardingDismissReason('anna')).toBe('browse')
+  })
+
+  it('старое значение отключения читается как ожидание общего питомца', () => {
+    localStorage.setItem('petzy:onboardingDismissed:anna', '1')
+    expect(isOnboardingDismissed('anna')).toBe(true)
+    expect(onboardingDismissReason('anna')).toBe('share')
+  })
+
+  it('без отключения причины нет, при запрещённом хранилище её тоже нет', () => {
+    expect(onboardingDismissReason('anna')).toBeNull()
+    dismissOnboarding('anna', 'browse')
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('storage blocked')
+    })
+    expect(onboardingDismissReason('anna')).toBeNull()
   })
 })
 
