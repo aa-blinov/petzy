@@ -33,7 +33,14 @@ async def main():
         await settle(pg, 150)
         await pg.get_by_text("Лента", exact=True).last.click()
         await settle(pg, 150)
+        # The photo element itself is the wait: on a slow stand 150ms can pass before the feed draws it,
+        # and an absent img would read as «no fade» instead of the fade being checked.
         got = await pg.evaluate(PHOTO)
+        for _ in range(30):
+            if got["opacity"] is not None:
+                break
+            await pg.wait_for_timeout(200)
+            got = await pg.evaluate(PHOTO)
         check(
             "a photo seen before shows at once, without the blurred placeholder", got["placeholder"] is False, str(got)
         )

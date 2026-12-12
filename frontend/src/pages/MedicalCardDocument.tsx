@@ -759,10 +759,16 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, onSh
     <div className="medcard medcard--document">
       <Passport pet={card.pet} weight={weight} chip={card.profile.chip_number ?? null} bloodType={card.profile.blood_type ?? null} canCopy={owner} />
 
+      {/* An untouched copy by a link says so in this same line: a second lead paragraph
+          below would duplicate the element the card's gaps are measured on. */}
       {firstTime && (
         <p className="medcard__lead">
           Это то, что врач спросит на приёме, в том порядке, в каком спрашивает
-          {owner ? '. Чтобы записать своё, нажмите «+» в нужном блоке' : ''}
+          {owner
+            ? '. Чтобы записать своё, нажмите «+» в нужном блоке'
+            : shared
+              ? `. В карте пока пусто. Не заполнено: ${listWords(missingReadiness(card))}`
+              : ''}
         </p>
       )}
 
@@ -806,14 +812,8 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, onSh
 
       <AttentionZone items={items} canAct={canAct} shared={!!shared} petId={petId} />
 
-      {/* How far the owner is from a complete card is the owner's business: the doctor opens a copy, not a task list.
-          An empty copy says so in one line instead: blocks of «Не заполнено» alone read as a broken card. */}
+      {/* How far the owner is from a complete card is the owner's business: the doctor opens a copy, not a task list. */}
       {!shared && <ReadinessBlock card={card} petId={petId} canAct={canAct} navigate={navigate} />}
-      {shared && firstTime && (
-        <p className="medcard__lead">
-          В карте пока пусто. Не заполнено: {listWords(missingReadiness(card))}
-        </p>
-      )}
 
       {/* What could harm comes first: allergies and conditions are read before anything else on the card. */}
       <DocSection

@@ -150,7 +150,7 @@ async def main():
         dialog = await pg.inner_text(".adm-dialog")
         check(
             "the confirmation says what is deleted with the account, not only «это нельзя отменить»",
-            "Удалятся" in dialog and "Рекс" in dialog,
+            ("Удалится" in dialog or "Удалятся" in dialog) and "Рекс" in dialog,
             dialog.replace("\n", " | ")[:160],
         )
         await pg.get_by_role("button", name="Отмена").last.click()

@@ -3,6 +3,7 @@
 Needs the local stack and the demo data (docker compose -p petzy-local ... up, scripts/seed_demo.py)."""
 
 import asyncio
+import tempfile
 
 from common import BASE, api, async_playwright, check, login, new_page, summary, settle
 
@@ -80,9 +81,10 @@ async def main():
         await settle(pg, 150)
         check("the line opens the record", "/medical-records/" in pg.url, pg.url.replace(BASE, ""))
         # the form says at once what is not a photo or a PDF, and does not take it
-        note = "/private/tmp/check_documents_note.txt"
-        with open(note, "w", encoding="utf-8") as f:
+        # The throwaway note lives wherever the OS keeps temporary files: /private/tmp is macOS only.
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", delete=False) as f:
             f.write("not a photo")
+            note = f.name
         await pg.goto(BASE + "/documents/new")
         await settle(pg)
         await pg.locator("#document-file-input").set_input_files(note)
