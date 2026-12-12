@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petzy: как сделать удобнее</title>
+<style>
+  :root{
+    --bg:#FAF4EA; --card:#FFFDF8; --ink:#2B2118; --muted:#85735F;
+    --line:#E9DCC6; --copper:#B85A30; --copper-dark:#9A4520;
+    --copper-soft:#F7E3D3; --green:#3E7C4F; --red:#B23B2E;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:40px 20px 80px}
+  header.hero{text-align:center;padding:24px 0 8px}
+  .logo{font-size:64px;font-weight:900;color:var(--copper);letter-spacing:-2px;line-height:1}
+  h1{font-size:34px;margin:14px 0 8px;letter-spacing:-.5px}
+  .lead{color:var(--muted);max-width:680px;margin:0 auto;font-size:17px}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:26px 0 6px}
+  nav.toc a{text-decoration:none;color:var(--copper-dark);background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
+  nav.toc a:hover{background:var(--copper-soft)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:24px;
+    padding:28px;margin:28px 0;box-shadow:0 10px 30px rgba(90,60,20,.06)}
+  .kicker{color:var(--copper);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+  h2{margin:6px 0 10px;font-size:25px;letter-spacing:-.3px}
+  .cols{display:grid;grid-template-columns:1fr 1.25fr;gap:28px;align-items:start}
+  @media (max-width:860px){.cols{grid-template-columns:1fr}}
+  .now{color:var(--muted)}
+  .better{background:#F3FAF2;border:1px solid #CFE3CB;border-radius:var(--radius);padding:14px 16px;margin:16px 0}
+  .better b{color:var(--green)}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#F5EEDF;
+    border-radius:8px;padding:2px 7px;white-space:nowrap}
+  .files{font-size:14px;color:var(--muted)}
+  .visuals{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .cap{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px;max-width:230px}
+  .cap b{color:var(--ink);display:block;font-size:13px}
+  img.shot{width:200px;border-radius:22px;border:1px solid var(--line);display:block;
+    box-shadow:0 8px 22px rgba(90,60,20,.14)}
+  /* phone mock */
+  .phone{width:300px;border:1.5px solid #D9C9A8;border-radius:38px;background:#FFFBF2;
+    box-shadow:0 14px 34px rgba(90,60,20,.16);overflow:hidden;flex:none}
+  .phone .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .phone .brand{font-weight:900;color:var(--copper);font-size:20px;letter-spacing:-.5px}
+  .phone .switcher{margin-left:auto;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:6px 10px;font-weight:700;font-size:14px}
+  .phone .back{font-size:20px;color:var(--ink);width:24px;text-align:center}
+  .phone .body{padding:16px}
+  .phone h3{margin:2px 0 10px;font-size:24px}
+  .tabs{display:flex;border-top:1px solid var(--line)}
+  .tabs div{flex:1;text-align:center;padding:10px 1px 12px;font-size:10.5px;color:var(--muted);letter-spacing:-.2px}
+  .tabs .ic{font-size:19px;display:block;line-height:1.2}
+  .tabs .lit{color:var(--copper);font-weight:700}
+  .tabs .lit .ic{color:var(--copper)}
+  .btn{display:block;text-align:center;border-radius:14px;padding:13px;font-weight:700;font-size:15px;margin-top:10px}
+  .btn.primary{background:linear-gradient(180deg,#C96F3B,#A84E28);color:#FFF7EC}
+  .btn.ghost{background:transparent;color:var(--copper-dark);border:1px solid var(--line)}
+  .btn.plain{background:transparent;color:var(--muted)}
+  .card{background:#FFFEFA;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px;font-size:14px}
+  .muted{color:var(--muted);font-size:13.5px}
+  .hint{font-size:12.5px;color:var(--muted);background:#FBF3E2;border-radius:10px;padding:8px 10px;margin-top:10px}
+  .variant-toggle{display:flex;gap:8px;margin:0 0 14px}
+  .variant-toggle button{border:1px solid var(--line);background:var(--card);border-radius:999px;
+    padding:8px 16px;font-weight:700;cursor:pointer;font-size:14px;color:var(--muted)}
+  .variant-toggle button.on{background:var(--copper);color:#FFF7EC;border-color:var(--copper)}
+  .hidden{display:none!important}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);
+    background:#FFFBF2;scrollbar-width:none}
+  .chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;
+    padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .chips button.on{background:var(--copper);color:#FFF7EC;border-color:var(--copper)}
+  .mockscroll{height:300px;overflow-y:auto;scroll-behavior:smooth}
+  .mocksec{padding:14px 16px;border-bottom:1px dashed var(--line)}
+  .mocksec h4{margin:0 0 6px;font-size:17px}
+  .bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0 4px}
+  .bars i{flex:1;background:#D8A17E;border-radius:4px 4px 0 0;display:block}
+  .bars.one i{background:var(--green);flex:none;width:26px}
+  footer{color:var(--muted);font-size:13.5px;text-align:center;padding:10px 0 30px}
+  .avatar{width:52px;height:52px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:24px;color:#FFF7EC}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="logo">Petzy</div>
+  <h1>Как сделать удобнее</h1>
+  <p class="lead">Шесть точек трения из карты UX от 12 декабря 2026 и конкретные правки под каждую.
+  Слева живое состояние со скриншотом стенда, справа мокап решения в том же визуальном языке.</p>
+  <nav class="toc">
+    <a href="#pets">1. Мои питомцы и вкладка</a>
+    <a href="#share">2. Поделиться при создании</a>
+    <a href="#welcome">3. Выход из знакомства</a>
+    <a href="#toc">4. Оглавление медкарты</a>
+    <a href="#photo">5. Фото и перезагрузка</a>
+    <a href="#weight">6. Вес в списке</a>
+  </nav>
+</header>
+
+<section id="pets">
+  <div class="kicker">Точка трения 1</div>
+  <h2>«Мои питомцы» подсвечивает «Настройки», но ведёт себя как отдельный экран</h2>
+  <div class="cols">
+    <div>
+      <p class="now">Сейчас список питомцев входит в экраны настроек: вкладка внизу горит,
+      а шапка показывает стрелку назад и не даёт сменить питомца. Человек видит два разных
+      ответа на вопрос «где я».</p>
+      <div class="better"><b>Лучше, вариант А (рекомендую).</b> Список остаётся экраном поверх
+      настроек, но без подсветки вкладки, а в шапку возвращается переключатель питомцев.
+      Так список честно выглядит тем, что он есть: управленческий экран, а не раздел.</div>
+      <p class="now">Вариант Б: сделать список полноценной вкладкой. Тоже честно, но меняет
+      нижнюю навигацию из пяти разделов, и список дублирует переключатель в шапке.</p>
+      <p class="files">Трогать: <span class="code">BottomTabBar.tsx</span> (убрать <span class="code">pets</span>
+      из <span class="code">SETTINGS_PATH</span>), <span class="code">Navbar.tsx</span> (показывать переключатель,
+      когда питомец выбран адресом).</p>
+    </div>
+    <div>
+      <div class="variant-toggle">
+        <button class="on" data-variant="a">Вариант А: переключатель, без подсветки</button>
+        <button data-variant="b">Вариант Б: вкладка</button>
+      </div>
+      <div class="visuals">
+        <figure style="margin:0">
+          <img class="shot" src="screenshots/showcase/07_pets.png" alt="Список питомцев сейчас">
+          <figcaption class="cap"><b>Сейчас</b>подсветка «Настройки» и стрелка назад</figcaption>
+        </figure>
+        <figure style="margin:0" id="variant-a">
+          <div class="phone">
+            <div class="bar"><span class="back">‹</span><span class="brand">Petzy</span>
+              <span class="switcher">Рекс ▾</span></div>
+            <div class="body">
+              <h3>Мои питомцы</h3>
+              <div class="card"><b>Рекс</b>, 5 лет, лабрадор<br><span class="muted">29 кг, Медкарта</span></div>
+              <div class="card"><b>Мурзик</b>, 7 лет, британец<br><span class="muted">4,61 кг, Медкарта</span></div>
+              <p class="hint">Вкладка внизу не подсвечена: список открыт поверх ленты или настроек, и шапка это не скрывает</p>
+            </div>
+            <div class="tabs">
+              <div><span class="ic">▤</span>Лента</div><div><span class="ic">▬</span>Лекарства</div>
+              <div><span class="ic">▣</span>Медкарта</div><div><span class="ic">▭</span>Документы</div>
+              <div><span class="ic">⚙</span>Настройки</div>
+            </div>
+          </div>
+          <figcaption class="cap"><b>Вариант А</b>стрелка назад осталась, рядом переключатель питомца</figcaption>
+        </figure>
+        <figure style="margin:0" id="variant-b" class="hidden">
+          <div class="phone">
+            <div class="bar"><span class="brand">Petzy</span>
+              <span class="switcher">Рекс ▾</span></div>
+            <div class="body">
+              <h3>Мои питомцы</h3>
+              <div class="card"><b>Рекс</b>, 5 лет, лабрадор<br><span class="muted">29 кг, Медкарта</span></div>
+              <div class="card"><b>Мурзик</b>, 7 лет, британец<br><span class="muted">4,61 кг, Медкарта</span></div>
+              <p class="hint">Отдельной вкладки в навигации нет: список открывается переключателем питомца в шапке</p>
+            </div>
+            <div class="tabs">
+              <div><span class="ic">▤</span>Лента</div><div><span class="ic">▬</span>Лекарства</div>
+              <div><span class="ic">▣</span>Медкарта</div><div><span class="ic">▭</span>Документы</div>
+              <div><span class="ic">⚙</span>Настройки</div>
+            </div>
+          </div>
+          <figcaption class="cap"><b>Вариант Б</b>без стрелки назад, вход через переключатель в шапке</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="share">
+  <div class="kicker">Точка трения 2</div>
+  <h2>Поделиться доступом можно только после сохранения питомца</h2>
+  <div class="cols">
+    <div>
+      <p class="now">При создании питомца формы доступа нет. Человек, который заводит питомца
+      сразу для двоих, сохраняет его, возвращается в список и только потом делится. Лишний
+      круг и шанс забыть.</p>
+      <div class="better"><b>Лучше.</b> После создания показывать лист «питомец добавлен» с главным
+      действием «Поделиться доступом» рядом с «Открыть ленту». В самом листе поле логина человека
+      и кнопка приглашения, как в уже существующем окне «Поделиться».</div>
+      <p class="files">Трогать: <span class="code">PetAddedSheet.tsx</span> (кнопка-ссылка на лист доступа),
+      переиспользовать <span class="code">PetShareSheet</span>. В онбординге лист после создания уже есть,
+      ему нужно то же действие.</p>
+    </div>
+    <div class="visuals">
+      <figure style="margin:0">
+        <div class="phone">
+          <div class="bar"><span class="brand">Petzy</span><span class="switcher">Рекс ▾</span></div>
+          <div class="body">
+            <div style="text-align:center;padding-top:8px">
+              <div class="avatar" style="background:linear-gradient(145deg,#C96F3B,#A84E28);margin:0 auto">✓</div>
+              <h3 style="margin-top:12px">Рекс добавлен</h3>
+              <p class="muted">Теперь он выбран в приложении</p>
+            </div>
+            <a class="btn primary" href="#" onclick="return false">Поделиться доступом</a>
+            <a class="btn ghost" href="#" onclick="return false">Открыть ленту</a>
+            <a class="btn plain" href="#" onclick="return false">Оформить карточку</a>
+          </div>
+        </div>
+        <figcaption class="cap"><b>Лист после создания</b>приглашение доступно сразу, не вторым заходом</figcaption>
+      </figure>
+      <figure style="margin:0">
+        <div class="phone">
+          <div class="bar"><span class="back">‹</span><span style="font-weight:700">Новый питомец</span></div>
+          <div class="body">
+            <div class="card"><span class="muted">Имя</span><br><b>Рекс</b></div>
+            <div class="card"><span class="muted">Вид</span><br><b>Собака</b></div>
+            <p class="hint">Или разделите поле ниже: логин человека, которому нужен доступ. Приглашение уйдёт после создания</p>
+            <div class="card"><span class="muted">Поделиться с логином</span><br><span style="color:var(--muted)">например, anna</span></div>
+            <a class="btn primary" href="#" onclick="return false">Добавить</a>
+          </div>
+        </div>
+        <figcaption class="cap"><b>Альтернатива в форме</b>необязательное поле логина под именем</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="welcome">
+  <div class="kicker">Точка трения 3</div>
+  <h2>Выйти из знакомства можно только на шаге вида</h2>
+  <div class="cols">
+    <div>
+      <p class="now">На трёх слайдах есть только «Пропустить», и оно ведёт дальше по знакомству,
+      а не в приложение. Кнопка «Посмотреть сначала» появляется лишь на шаге «Кто живёт у вас?».</p>
+      <div class="better"><b>Лучше.</b> Та же кнопка «Посмотреть сначала» под главным действием уже
+      на первом слайде. Она закрывает знакомство с причиной «browse», и пустая лента после этого
+      говорит своё, а не про общий питомец.</div>
+      <p class="files">Трогать: <span class="code">Onboarding.tsx</span>, шаги <span class="code">welcome</span>,
+      <span class="code">diary</span>, <span class="code">family</span>: вторичная кнопка с существующим
+      <span class="code">browseFirst</span>.</p>
+    </div>
+    <div class="visuals">
+      <figure style="margin:0">
+        <img class="shot" src="screenshots/showcase/11_welcome.png" alt="Первый слайд знакомства сейчас">
+        <figcaption class="cap"><b>Сейчас</b>только «Начать», выхода на слайдах нет</figcaption>
+      </figure>
+      <figure style="margin:0">
+        <div class="phone">
+          <div class="bar"><span class="brand">Petzy</span><span class="switcher" style="margin-left:auto">Пропустить</span></div>
+          <div class="body" style="text-align:center;padding-top:26px">
+            <div class="logo" style="font-size:44px">Petzy</div>
+            <h3 style="margin-top:18px">Забота о питомце<br>в одном месте</h3>
+            <p class="muted">Кормление, вес, лекарства и документы без блокнотов и напоминалок в телефоне</p>
+            <a class="btn primary" href="#" onclick="return false">Начать</a>
+            <a class="btn plain" href="#" onclick="return false">Посмотреть сначала</a>
+          </div>
+        </div>
+        <figcaption class="cap"><b>Лучше</b>второй выход под главным действием на каждом слайде</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="toc">
+  <div class="kicker">Точка трения 4</div>
+  <h2>Медкарта из девяти разделов без оглавления</h2>
+  <div class="cols">
+    <div>
+      <p class="now">Вся карта, аллергии, «К приёму», лекарства, вес, прививки, визиты, анализы,
+      клиника и питание идут одной прокруткой. Готовность и блок «Требует внимания» сверху
+      помогают, но найти середину страницы можно только скроллом.</p>
+      <div class="better"><b>Лучше.</b> Липкая строка чипов под паспортом: девять разделов,
+      горизонтальная прокрутка, тап ведёт к разделу. У разделов уже есть якоря
+      (<span class="code">medcard-risks</span> и другие), остаётся только навигация.</div>
+      <p class="files">Трогать: <span class="code">MedicalCardDocument.tsx</span> (строка чипов после
+      паспорта), секции уже имеют <span class="code">id</span>. Работает и у владельца, и на копии для врача.</p>
+      <p class="muted">Попробуйте ниже: чипы реально прокручивают мокап.</p>
+    </div>
+    <div class="visuals">
+      <figure style="margin:0">
+        <img class="shot" src="screenshots/showcase/04_medical_card.png" alt="Медкарта сейчас">
+        <figcaption class="cap"><b>Сейчас</b>паспорт, кнопки, внимание, готовность, дальше прокрутка</figcaption>
+      </figure>
+      <figure style="margin:0">
+        <div class="phone">
+          <div class="bar"><span class="brand">Petzy</span><span class="switcher">Рекс ▾</span></div>
+          <div class="chips" id="mockchips">
+            <button class="on" data-to="ms-risks">Здоровье</button>
+            <button data-to="ms-prep">К приёму</button>
+            <button data-to="ms-meds">Лекарства</button>
+            <button data-to="ms-weight">Вес</button>
+            <button data-to="ms-prev">Прививки</button>
+            <button data-to="ms-visits">Визиты</button>
+            <button data-to="ms-tests">Анализы</button>
+            <button data-to="ms-clinic">Клиника</button>
+            <button data-to="ms-life">Питание</button>
+          </div>
+          <div class="mockscroll" id="mockscroll">
+            <div class="mocksec" id="ms-risks" style="padding-top:18px"><h4>Здоровье и аллергии</h4><p class="muted">Курица: зуд, амоксициллин: сыпь. Хронические состояния ниже.</p></div>
+            <div class="mocksec" id="ms-prep"><h4>К приёму</h4><p class="muted">Жалоба и что изменилось: врач увидит это первой строкой.</p></div>
+            <div class="mocksec" id="ms-meds"><h4>Лекарства</h4><p class="muted">Дронтал Плюс по расписанию, мелоксидил по необходимости.</p></div>
+            <div class="mocksec" id="ms-weight"><h4>Вес</h4><p class="muted">29 кг, график и замеры по годам.</p></div>
+            <div class="mocksec" id="ms-prev"><h4>Прививки и обработки</h4><p class="muted">Нобивак просрочен, Бравекто просрочен.</p></div>
+            <div class="mocksec" id="ms-visits"><h4>Визиты и операции</h4><p class="muted">Плановые осмотры и процедуры.</p></div>
+            <div class="mocksec" id="ms-tests"><h4>Анализы и заключения</h4><p class="muted">Анализ крови от 02.12.2026.</p></div>
+            <div class="mocksec" id="ms-clinic"><h4>Клиника и врачи</h4><p class="muted">Ортовет, Каримов Д. с телефоном для звонка.</p></div>
+            <div class="mocksec" id="ms-life"><h4>Питание и условия</h4><p class="muted">Сухой корм, квартира, другие животные.</p></div>
+          </div>
+        </div>
+        <figcaption class="cap"><b>Лучше</b>липкие чипы разделов под паспортом, тап ведёт к блоку</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="photo">
+  <div class="kicker">Точка трения 5</div>
+  <h2>Фото знакомства теряется при перезагрузке молча</h2>
+  <div class="cols">
+    <div>
+      <p class="now">Имя, дата и вид после перезагрузки восстанавливаются, а выбранное фото нет:
+      файл нельзя положить в хранилище браузера. Сейчас это просто не происходит, и человек
+      видит пустой аватар без объяснения.</p>
+      <div class="better"><b>Лучше.</b> Одна подсказка под кнопкой фото на шаге имени. Честная и короткая,
+      без обещания невозможного.</div>
+      <p class="files">Трогать: <span class="code">Onboarding.tsx</span>, шаг <span class="code">name</span>,
+      подсказка под аватаром. Текст в мокапе справа.</p>
+    </div>
+    <div class="visuals">
+      <figure style="margin:0">
+        <div class="phone">
+          <div class="bar"><span class="back">‹</span><span style="font-weight:700">Новый питомец</span></div>
+          <div class="body" style="text-align:center">
+            <div class="avatar" style="background:linear-gradient(145deg,#C96F3B,#A84E28);margin:6px auto">▣</div>
+            <p class="hint" style="text-align:left">Фото не сохранится, если приложение закроется: после перезагрузки выберите его ещё раз</p>
+            <div class="card" style="text-align:left"><span class="muted">Имя</span><br><b>Рекс</b></div>
+            <div class="card" style="text-align:left"><span class="muted">Дата рождения</span><br>01.08.2021</div>
+            <a class="btn primary" href="#" onclick="return false">Добавить питомца</a>
+          </div>
+        </div>
+        <figcaption class="cap"><b>Лучше</b>подсказка под кнопкой фото, одна строка</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="weight">
+  <div class="kicker">Точка трения 6</div>
+  <h2>Вес каждого питомца в списке грузится отдельным запросом</h2>
+  <div class="cols">
+    <div>
+      <p class="now">Карточка каждого питомца в списке «Мои питомцы» делает свой запрос
+      последнего веса. На десяти питомцах список открывает десять одинаковых по смыслу
+      запросов и ждёт самого медленного.</p>
+      <div class="better"><b>Лучше.</b> Один запрос на список: последний вес приходит вместе
+      с питомцами или одним пакетом по всем питомцам человека. Карточки рисуются сразу,
+      вес подставляется, когда придёт.</div>
+      <p class="files">Трогать: <span class="code">Pets.tsx</span> (запрос на карточку),
+      <span class="code">web/pets.py</span> (последний вес в ответе списка или отдельный пакетный адрес).</p>
+    </div>
+    <div>
+      <div class="card" style="max-width:420px">
+        <b>Было: 10 питомцев — 10 запросов</b>
+        <div class="bars"><i style="height:78%"></i><i style="height:64%"></i><i style="height:82%"></i><i style="height:55%"></i><i style="height:71%"></i><i style="height:88%"></i><i style="height:60%"></i><i style="height:76%"></i><i style="height:66%"></i><i style="height:80%"></i></div>
+        <span class="muted">каждый столбик — запрос, который ждёт своя карточка</span>
+      </div>
+      <div class="card" style="max-width:420px;margin-top:14px">
+        <b>Стало: 10 питомцев — 1 запрос</b>
+        <div class="bars one"><i style="height:80%"></i></div>
+        <span class="muted">веса приходят пакетом вместе со списком</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Мокапы выше собраны из живых скриншотов локального стенда (screenshots/showcase/) и CSS-копий компонентов приложения. Код приложения не менялся: это страница предложений по карте UX от 12 декабря 2026.
+</footer>
+</div>
+
+<script>
+  // Варианты блока 1
+  document.querySelectorAll('[data-variant]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('[data-variant]').forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      document.getElementById('variant-a').classList.toggle('hidden', btn.dataset.variant !== 'a');
+      document.getElementById('variant-b').classList.toggle('hidden', btn.dataset.variant !== 'b');
+    });
+  });
+  // Чипы оглавления блока 4
+  document.querySelectorAll('#mockchips button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#mockchips button').forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      var target = document.getElementById(btn.dataset.to);
+      var scroller = document.getElementById('mockscroll');
+      if (target && scroller) scroller.scrollTo({top: target.offsetTop - 8, behavior: 'smooth'});
+    });
+  });
+</script>
+</body>
+</html>

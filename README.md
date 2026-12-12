@@ -58,20 +58,18 @@ In production the host runs nginx, which terminates TLS and proxies everything t
 
 ## Screenshots
 
+Current screens from the demo stand (the demo dog Rex, phone viewport):
+
 | | | |
 |---|---|---|
-| ![Sign in](screenshots/00_login.png) | ![Feed](screenshots/dashboard.png) | ![My pets](screenshots/pets.png) |
-| **Sign in** | **Feed** | **My pets** |
-| ![History](screenshots/history.png) | ![Medicines](screenshots/medications.png) | ![Settings](screenshots/settings.png) |
-| **History** | **Medicines** | **Settings** |
-| ![What to record?](screenshots/quick_add_sheet.png) | ![Record: feeding](screenshots/health_form.png) | ![Add a pet](screenshots/pet_form.png) |
-| **What to record?** | **Record: feeding** | **Add a pet** |
-| ![Pet events](screenshots/pet_events.png) | ![Event catalogue](screenshots/event_catalog.png) | ![Defaults](screenshots/form_defaults.png) |
-| **Pet events** | **Event catalogue** | **Defaults** |
-| ![Pet look](screenshots/pet_look.png) | ![Admin panel](screenshots/admin_panel.png) | |
-| **Pet look** | **Admin panel** | |
-| ![Medical card](screenshots/medical_card.png) | ![Medical card: for the vet](screenshots/medical_card_vet.png) | ![Vaccinations and treatments](screenshots/medical_card_prevention.png) |
-| **Medical card** | **Medical card: "for the vet"** | **Vaccinations and treatments** |
+| ![Знакомство](screenshots/showcase/11_welcome.png) | ![Вход](screenshots/showcase/00_login.png) | ![Лента](screenshots/showcase/01_feed.png) |
+| **Знакомство**<br>Три слайда о приложении и первый питомец за минуту | **Вход**<br>Аккаунт, восстановление пароля и согласие на обработку данных | **Лента**<br>День питомца: кормление, выгул, лекарства и напоминания в одном месте |
+| ![Что добавить?](screenshots/showcase/02_add_sheet.png) | ![Новая запись](screenshots/showcase/08_record_form.png) | ![Лекарства](screenshots/showcase/03_medications.png) |
+| **Что добавить?**<br>Круглая кнопка «+» открывает записи под рукой, свои типы тоже сюда | **Новая запись**<br>Когда было, чем раньше кормили, запоминание значений под поле | **Лекарства**<br>Курсы с расписанием, дозами, остатком и отметкой «Дали сейчас» |
+| ![Медкарта](screenshots/showcase/04_medical_card.png) | ![Медкарта для врача](screenshots/showcase/05_medical_card_vet.png) | ![Документы](screenshots/showcase/06_documents.png) |
+| **Медкарта**<br>Паспорт, просроченные прививки и готовность к приёму на одном экране | **Медкарта для врача**<br>Ссылка без входа: только чтение, срок жизни и отзыв в любой момент | **Документы**<br>Фото и PDF из записей: паспорта, анализы, страховки с поиском |
+| ![Мои питомцы](screenshots/showcase/07_pets.png) | ![Настройки](screenshots/showcase/10_settings.png) | |
+| **Мои питомцы**<br>Несколько питомцев, общий доступ для семьи, оформление карточек | **Настройки**<br>Группы по смыслу: питомец, записи, аккаунт и напоминания | |
 
 ## How it works
 
