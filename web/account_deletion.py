@@ -198,7 +198,13 @@ def delete_account(username: str) -> dict:
     app.db.sync_deletions.update_many({"viewers": username}, {"$pull": {"viewers": username}})
     app.db.sync_deletions.delete_many({"viewers": {"$size": 0}})
 
-    remaining_pet_ids = [str(p["_id"]) for p, _ in plan["transferred"]] + [str(p["_id"]) for p in plan["left"]]
+    # A repeat after an interrupted first attempt rebuilds the plan without the pets already handed over
+    # (their owner is the heir now) or already left (the access pull above already ran). The records still
+    # carrying the login name those pets, so they stay in the settling set until the name is taken off.
+    remaining_pet_ids = {str(p["_id"]) for p, _ in plan["transferred"]} | {str(p["_id"]) for p in plan["left"]}
+    for name in AUTHORED_COLLECTIONS:
+        remaining_pet_ids.update(str(pid) for pid in app.db[name].distinct("pet_id", {"username": username}))
+    remaining_pet_ids = list(remaining_pet_ids)
     for name in AUTHORED_COLLECTIONS:
         app.db[name].update_many(
             {"pet_id": {"$in": remaining_pet_ids}, "username": username}, {"$set": {"username": ""}}

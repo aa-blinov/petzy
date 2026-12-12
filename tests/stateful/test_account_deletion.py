@@ -206,6 +206,36 @@ def test_deleting_the_account(client, mock_db, s3_storage, household, regular_us
     assert mock_db["event_types"].find_one({"key": "unused"}) is None
 
 
+def test_an_interrupted_delete_still_takes_the_name_off_handed_over_records(
+    client, mock_db, s3_storage, household, regular_user_token
+):
+    """A first attempt that handed the shared pet to anna and then died before
+    settling the authored records: the repeat builds its plan from the pets
+    testuser still owns or sees, so the handed-over pet is no longer in it.
+    Its records must still lose the login, or the next person to register it
+    inherits the old account's name on them."""
+    shared = household["shared"]
+    mock_db["pets"].update_one(
+        {"_id": ObjectId(shared)},
+        {"$set": {"owner": "anna", "shared_with": [], "share_invites": ["boris"]}, "$unset": {"created_by": ""}},
+    )
+    _event(mock_db, shared, "testuser")
+    mock_db["event_types"].insert_one(
+        {"key": "custom_walk", "label": "Прогулка", "icon": "x", "color": "#000", "created_by": "testuser"}
+    )
+    _event(mock_db, shared, "testuser", type_="custom_walk")
+
+    response = _delete(client, regular_user_token)
+    assert response.status_code == 200, response.get_json()
+
+    assert mock_db["users"].find_one({"username": "testuser"}) is None
+    pet = mock_db["pets"].find_one({"_id": ObjectId(shared)})
+    assert pet["owner"] == "anna"
+    assert mock_db["events"].count_documents({"username": "testuser"}) == 0
+    assert mock_db["events"].count_documents({"pet_id": shared, "username": ""}) == 2
+    assert mock_db["event_types"].find_one({"key": "custom_walk"})["created_by"] == "anna"
+
+
 def test_the_letters(client, mock_db, household, regular_user_token, monkeypatch):
     from web import mail
 

@@ -69,6 +69,30 @@ class TestUserManagement:
         user = db["users"].find_one({"username": "newuser"})
         assert user is not None
         assert user["is_active"] is True
+        # An address nobody confirmed on this account: the admin list marks
+        # it «Не подтверждена», so the field is written, not left out.
+        assert user["email_verified"] is False
+
+    def test_create_user_with_a_guessed_or_short_password_is_refused(self, client, mock_db, auth_headers):
+        """An admin-made account is not weaker than a self-made one: the
+        server's password rules (web/auth.py password_problem) apply here too."""
+        guessed = client.post(
+            "/api/users",
+            json={"username": "weakone", "password": "iloveyou"},
+            headers=auth_headers,
+        )
+        assert guessed.status_code == 422
+        assert guessed.get_json()["code"] == "register_password_weak"
+        assert mock_db["users"].find_one({"username": "weakone"}) is None
+
+        short = client.post(
+            "/api/users",
+            json={"username": "shortone", "password": "abc123"},
+            headers=auth_headers,
+        )
+        assert short.status_code == 422
+        assert short.get_json()["code"] == "register_password_short"
+        assert mock_db["users"].find_one({"username": "shortone"}) is None
 
     def test_create_user_duplicate_username(self, client, mock_db, auth_headers, regular_user):
         """Test creating user with duplicate username."""
@@ -202,6 +226,29 @@ class TestUserManagement:
         assert response.status_code == 404
         data = response.get_json()
         assert "error" in data
+
+    def test_a_guessed_password_is_refused_on_update_and_reset(self, client, mock_db, auth_headers, regular_user):
+        """The same rules on the other two ways an admin sets a password:
+        the old hash stays when the new one is among the most guessed."""
+        before = mock_db["users"].find_one({"username": regular_user["username"]})["password_hash"]
+
+        update = client.put(
+            f"/api/users/{regular_user['username']}",
+            json={"password": "iloveyou"},
+            headers=auth_headers,
+        )
+        assert update.status_code == 422
+        assert update.get_json()["code"] == "register_password_weak"
+
+        reset = client.post(
+            f"/api/users/{regular_user['username']}/reset-password",
+            json={"password": "iloveyou"},
+            headers=auth_headers,
+        )
+        assert reset.status_code == 422
+        assert reset.get_json()["code"] == "register_password_weak"
+
+        assert mock_db["users"].find_one({"username": regular_user["username"]})["password_hash"] == before
 
     def test_update_user_password_gets_hashed(self, client, mock_db, auth_headers, regular_user):
         import bcrypt

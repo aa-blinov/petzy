@@ -31,6 +31,7 @@ from web.schemas import (
     SuccessResponse,
     ErrorResponse,
 )
+from web.auth import password_problem
 from web.errors import error_response
 from web.helpers import utc_iso
 
@@ -219,6 +220,13 @@ def create_user():
         if existing:
             return error_response("user_exists")
 
+        # The same password rules as a self-made account (web/auth.py
+        # password_problem): an admin-made account is not weaker for being
+        # made by hand, so «password1» is refused here too.
+        problem = password_problem(password, username)
+        if problem:
+            return error_response(problem)
+
         password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
         current_user = getattr(request, "current_user", "admin")
@@ -228,6 +236,10 @@ def create_user():
             "password_hash": password_hash,
             "full_name": data.full_name or "",
             "email": data.email or "",
+            # Nobody confirmed this address yet, and the admin list says so:
+            # without the field, an admin-made account showed its address
+            # without the «Не подтверждена» mark a self-made one gets.
+            "email_verified": False,
             "created_at": datetime.now(timezone.utc),
             "created_by": current_user,
             "is_active": True,
@@ -317,6 +329,9 @@ def update_user(username):
         if data.is_active is not None:
             update_data["is_active"] = data.is_active
         if data.password is not None:
+            problem = password_problem(data.password, username)
+            if problem:
+                return error_response(problem)
             # Hash the new password
             password_hash = bcrypt.hashpw(data.password.encode(), bcrypt.gensalt()).decode()
             update_data["password_hash"] = password_hash
@@ -415,6 +430,10 @@ def reset_user_password(username):
         user = app.db["users"].find_one({"username": username})
         if not user:
             return error_response("user_not_found")
+
+        problem = password_problem(new_password, username)
+        if problem:
+            return error_response(problem)
 
         password_hash = bcrypt.hashpw(new_password.encode(), bcrypt.gensalt()).decode()
 
