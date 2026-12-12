@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/react';
 import type { BrowserOptions } from '@sentry/react';
 
 /** A span as the SDK hands it to beforeSendSpan: the streamed format, which the default trace lifecycle sends. */
@@ -62,9 +61,24 @@ function scrubSpan(span: StreamedSpan): StreamedSpan {
   return span;
 }
 
-export function initSentry(): void {
+type SentryReact = typeof import('@sentry/react');
+
+let sdk: SentryReact | null = null;
+let sdkPromise: Promise<SentryReact | null> | null = null;
+let configured = false;
+/** The login asked for before the SDK arrived; undefined until setSentryUser is first called. */
+let pendingUser: string | null | undefined = undefined;
+const pendingErrors: { error: unknown; componentStack?: string }[] = [];
+const MAX_PENDING_ERRORS = 10;
+
+export function initSentry(): Promise<void> {
   const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
-  if (!dsn) return;
+  if (!dsn) return Promise.resolve();
+  configured = true;
+  // The SDK is a few hundred kilobytes next to the whole app: load it apart from the first screen, in
+  // parallel with startup, instead of parsing it on the way to the login form. Errors and the login
+  // that arrive before it lands are queued below and flushed once it initializes.
+  sdkPromise ??= import('@sentry/react').then((Sentry) => {
   Sentry.init({
     dsn,
     environment: (import.meta.env.VITE_SENTRY_ENVIRONMENT as string | undefined) || 'production',
@@ -94,13 +108,32 @@ export function initSentry(): void {
     // The default trace lifecycle sends spans, and beforeSendTransaction runs only for the static one: scrub spans here.
     beforeSendSpan: scrubSpan,
   });
+  sdk = Sentry;
+  if (pendingUser !== undefined) {
+    Sentry.setUser(pendingUser ? { username: pendingUser } : null);
+  }
+  for (const pending of pendingErrors.splice(0)) {
+    Sentry.captureException(
+      pending.error,
+      pending.componentStack ? { contexts: { react: { componentStack: pending.componentStack } } } : undefined,
+    );
+  }
+  return Sentry;
+  }).catch(() => null);
+  return sdkPromise.then(() => undefined);
 }
 
-/** The signed-in login on every event; null after signing out. */
+/** The signed-in login on every event; null after signing out. Before the SDK lands it is remembered
+ *  and applied when it initializes, so an early sign-in is not lost. */
 export function setSentryUser(username: string | null): void {
-  Sentry.setUser(username ? { username } : null);
+  pendingUser = username;
+  sdk?.setUser(username ? { username } : null);
 }
 
 export function reportError(error: unknown, componentStack?: string): void {
-  Sentry.captureException(error, componentStack ? { contexts: { react: { componentStack } } } : undefined);
+  if (sdk) {
+    sdk.captureException(error, componentStack ? { contexts: { react: { componentStack } } } : undefined);
+  } else if (configured && pendingErrors.length < MAX_PENDING_ERRORS) {
+    pendingErrors.push({ error, componentStack });
+  }
 }

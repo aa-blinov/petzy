@@ -105,20 +105,23 @@ FORMS = [
 ]
 
 
-# Поле — коробка, как любая залитая поверхность приложения: полный радиус дома (12px) и никакой
-# линии по нижнему краю. Линия была частью залитого поля Material 3, а на экране читалась как
-# обрезанное поле со случайной чертой под подписью, поэтому её нет.
+# Поле — заполненное поле спецификации M3 (md.comp.filled-text-field): верхние углы дома (12px),
+# квадратный низ и линия-индикатор по нижнему краю (тень inset -1px, в фокусе -2px первичная).
+# Раньше дом держал поле коробкой со всех углов и без линии; решение изменено вместе с DESIGN.md.
 FIELDS = """() => {
   // A field lives in a form row, or stands on its own (`input-row`, the event type's name): both are
-  // the same box now, and both are measured the same way.
+  // the same filled field now, and both are measured the same way.
   const items = [...document.querySelectorAll('.adm-form-item, .adm-input.input-row')];
   if (!items.length) return null;
   const bad = items.filter((el) => {
     const cs = getComputedStyle(el);
     const corners = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius]
       .map((v) => parseFloat(v) || 0);
-    const underline = cs.borderBottomWidth !== '0px' && cs.borderBottomColor !== 'rgba(0, 0, 0, 0)';
-    return corners.some((c) => c < 11.5) || cs.boxShadow.includes('-1px') || underline;
+    const topOk = corners[0] >= 11.5 && corners[1] >= 11.5;
+    const bottomOk = corners[2] <= 0.5 && corners[3] <= 0.5;
+    const indicator = cs.boxShadow.includes('-1px') || cs.boxShadow.includes('-2px')
+      || (cs.borderBottomWidth !== '0px' && cs.borderBottomColor !== 'rgba(0, 0, 0, 0)');
+    return !topOk || !bottomOk || !indicator;
   }).length;
   return { count: items.length, bad };
 }"""
@@ -129,7 +132,7 @@ async def check_fields(pg, name: str) -> None:
     if not got:
         return
     check(
-        f"{name}: поля — коробки с радиусом дома, без линии по нижнему краю",
+        f"{name}: поля по спецификации — верхние углы дома, квадратный низ, линия снизу",
         got["bad"] == 0,
         f"полей {got['count']}, не тех {got['bad']}",
     )

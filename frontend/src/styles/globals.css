@@ -522,7 +522,9 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
     --border-inner: none !important;
     --border-top: none !important;
     --border-bottom: none !important;
-    border-top: 1px solid var(--app-divider-color);
+    /* !important: antd-mobile's list styles now arrive in split chunks that can land after this file,
+       and at equal specificity the later sheet wins — its border-top reads the very variables nulled above. */
+    border-top: 1px solid var(--app-divider-color) !important;
     /* One height for the row, so the hairlines between the fields of a card fall on one
        rhythm whatever the control inside is. A row with a note or a textarea keeps the
        height its content asks for. */
@@ -537,7 +539,7 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
 .adm-form .adm-list-body-inner > :first-child > .adm-list-item,
 .adm-form .adm-list-header + *,
 .adm-form .adm-list-header + * > .adm-list-item {
-    border-top: none;
+    border-top: none !important;
 }
 
 /* The blocks that are not fields — a row of choice buttons, the «Запоминать значения»
@@ -1304,8 +1306,10 @@ a,
 
 /* An empty checkbox's frame is the hairline oat colour (1.1:1 on cream), so an unticked consent
    box looked like nothing was asked. Its frame takes the secondary text colour: 4.5:1 or more on
-   the page in both themes (WCAG 1.4.11 asks 3:1 for a control's visible boundary). */
-.adm-checkbox .adm-checkbox-icon {
+   the page in both themes (WCAG 1.4.11 asks 3:1 for a control's visible boundary). The doubled class
+   is antd-mobile's own specificity trick: the library's styles now arrive in split chunks that can
+   land after this file, and at equal specificity the later sheet wins. */
+.adm-checkbox .adm-checkbox-icon.adm-checkbox-icon {
     border-color: var(--app-text-secondary);
 }
 
@@ -1334,7 +1338,8 @@ a,
    which would cut the extended area off. */
 .adm-selector,
 .adm-selector-item {
-    overflow: visible;
+    /* !important: the library's overflow hidden arrives in a split chunk that can land after this file. */
+    overflow: visible !important;
 }
 
 .adm-selector-item::after {
@@ -2727,10 +2732,10 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
    belong together (a date and the repeat date, the start and the end of a course) sit in one `.datepair`. */
 .datefield-group > .adm-list-item,
 .datefield-group > .datefield + .adm-list-item {
-    border-top: none;
+    border-top: none !important;
 }
 .datefield-group > .datefield > .adm-list-item {
-    border-top: none;
+    border-top: none !important;
 }
 .datepair {
     margin: var(--spacing-sm) 0;

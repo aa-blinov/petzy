@@ -1,15 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { initSentry, scrubUrl } from '../../src/utils/observability'
+import { initSentry, reportError, scrubUrl, setSentryUser } from '../../src/utils/observability'
 
 const sentry = vi.hoisted(() => ({
   init: vi.fn(),
+  setUser: vi.fn(),
+  captureException: vi.fn(),
   replay: vi.fn((options: Record<string, unknown>) => ({ name: 'Replay', options })),
 }))
 
 vi.mock('@sentry/react', () => ({
   init: sentry.init,
-  setUser: vi.fn(),
-  captureException: vi.fn(),
+  setUser: sentry.setUser,
+  captureException: sentry.captureException,
   browserTracingIntegration: () => ({ name: 'BrowserTracing' }),
   replayIntegration: sentry.replay,
 }))
@@ -29,8 +31,10 @@ function options(): SentryOptions {
 
 afterEach(() => {
   vi.unstubAllEnvs()
-  sentry.init.mockClear()
-  sentry.replay.mockClear()
+  // init is not cleared: the module initializes the SDK once and caches that, so later tests read the
+  // same recorded options instead of a fresh call.
+  sentry.setUser.mockClear()
+  sentry.captureException.mockClear()
 })
 
 describe('секрет в адресе', () => {
@@ -48,39 +52,50 @@ describe('секрет в адресе', () => {
 })
 
 describe('что уходит в Sentry', () => {
-  it('без DSN ничего никуда не уходит', () => {
-    initSentry()
+  it('без DSN ничего никуда не уходит', async () => {
+    await initSentry()
     expect(sentry.init).not.toHaveBeenCalled()
   })
 
-  it('в событии адрес чистится до отправки', () => {
+  it('ошибка и логин до загрузки SDK долетают после инициализации', async () => {
     vi.stubEnv('VITE_SENTRY_DSN', 'https://key@example.abc/1')
-    initSentry()
+    const ready = initSentry()
+    const early = new Error('early')
+    reportError(early, 'stack')
+    setSentryUser('earlyuser')
+    await ready
+    expect(sentry.captureException).toHaveBeenCalledWith(early, { contexts: { react: { componentStack: 'stack' } } })
+    expect(sentry.setUser).toHaveBeenCalledWith({ username: 'earlyuser' })
+  })
+
+  it('в событии адрес чистится до отправки', async () => {
+    vi.stubEnv('VITE_SENTRY_DSN', 'https://key@example.abc/1')
+    await initSentry()
     const event = options().beforeSend({ request: { url: '/share/medical/abc123' } })
     const request = event.request as { url: string }
     expect(request.url).toBe('/share/medical/***')
   })
 
-  it('токен из адреса не уезжает', () => {
+  it('токен из адреса не уезжает', async () => {
     vi.stubEnv('VITE_SENTRY_DSN', 'https://key@example.abc/1')
-    initSentry()
+    await initSentry()
     const event = options().beforeSend({ request: { url: '/auth/reset?token=abc123' } })
-    const request = event.request as { url: string }
+    const request = event.request as Record<string, unknown>
     expect(request.url).not.toContain('abc123')
     expect(request.url).toContain('[Filtered]')
   })
 
-  it('куки не уезжают', () => {
+  it('куки не уезжают', async () => {
     vi.stubEnv('VITE_SENTRY_DSN', 'https://key@example.abc/1')
-    initSentry()
+    await initSentry()
     const event = options().beforeSend({ request: { url: '/pets', cookies: 'session=1' } })
     const request = event.request as Record<string, unknown>
     expect(request.cookies).toBeUndefined()
   })
 
-  it('секрет в названии занятого экрана не уезжает', () => {
+  it('секрет в названии занятого экрана не уезжает', async () => {
     vi.stubEnv('VITE_SENTRY_DSN', 'https://key@example.abc/1')
-    initSentry()
+    await initSentry()
     const span = options().beforeSendSpan({
       name: '/share/medical/abc123',
       attributes: { url: '/api/shared/medical-card/xyz789/pdf' },
@@ -89,42 +104,42 @@ describe('что уходит в Sentry', () => {
     expect(span.attributes.url).toBe('/api/shared/medical-card/***/pdf')
   })
 
-  it('текст на экране не попадает в запись', () => {
+  it('текст на экране не попадает в запись', async () => {
     vi.stubEnv('VITE_SENTRY_DSN', 'https://key@example.abc/1')
-    initSentry()
+    await initSentry()
     const replay = sentry.replay.mock.calls.at(-1)?.[0] as Record<string, unknown>
     expect(replay.maskAllText).toBe(true)
     expect(replay.maskAllInputs).toBe(true)
     expect(replay.blockAllMedia).toBe(true)
   })
 
-  it('заголовок авторизации не собирается', () => {
+  it('заголовок авторизации не собирается', async () => {
     vi.stubEnv('VITE_SENTRY_DSN', 'https://key@example.abc/1')
-    initSentry()
+    await initSentry()
     expect(options().dataCollection.httpHeaders.request.deny).toContain('authorization')
     expect(options().dataCollection.httpHeaders.request.deny).toContain('cookie')
   })
 })
 
 describe('токен из ссылки на сброс пароля', () => {
-  it('не уезжает в имени события', () => {
+  it('не уезжает в имени события', async () => {
     vi.stubEnv('VITE_SENTRY_DSN', 'https://key@example.abc/1')
-    initSentry()
+    await initSentry()
     const event = options().beforeSend({ transaction: '/auth/reset?token=abc123' })
     expect(event.transaction).not.toContain('abc123')
     expect(event.transaction).toContain('[Filtered]')
   })
 
-  it('не уезжает в сообщении крошки', () => {
+  it('не уезжает в сообщении крошки', async () => {
     vi.stubEnv('VITE_SENTRY_DSN', 'https://key@example.abc/1')
-    initSentry()
+    await initSentry()
     const event = options().beforeSend({ breadcrumbs: [{ message: 'переход /auth/reset?token=abc123' }] })
     expect(event.breadcrumbs?.[0].message).not.toContain('abc123')
   })
 
-  it('не уезжает в данных крошки', () => {
+  it('не уезжает в данных крошки', async () => {
     vi.stubEnv('VITE_SENTRY_DSN', 'https://key@example.abc/1')
-    initSentry()
+    await initSentry()
     const event = options().beforeSend({ breadcrumbs: [{ data: { to: '/auth/reset?token=abc123' } }] })
     expect(event.breadcrumbs?.[0].data?.to).not.toContain('abc123')
   })

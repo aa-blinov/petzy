@@ -13,7 +13,7 @@ const LAZY_SCREEN_CHUNKS = [
   'MedicalShareSheet', 'medicationDelete', 'MedicationForm', 'MedicationsList', 'Onboarding', 'palette',
   'pendingDocumentFile', 'PetEvents', 'PetForm', 'PetLookSettings', 'Pets', 'PhotoCropModal', 'plus', 'Privacy',
   'ProductPickerSheet', 'Register', 'Segmented', 'Settings', 'SharedMedicalCard', 'shield-alert', 'sparkles',
-  'SpinnerButton', 'UserForm', 'UserProfile', 'users', 'vendor-dnd', 'VisitPrepForm',
+  'SpinnerButton', 'UserForm', 'UserProfile', 'users', 'vendor-dnd', 'vendor-sentry', 'VisitPrepForm',
 ]
 
 // https://vite.dev/config/
@@ -103,13 +103,23 @@ export default defineConfig(() => {
         // Icons and helpers of 600 to 1500 bytes each were two dozen separate requests on the feed alone, queued six at a
         // time over HTTP/1.1: pieces under this size are merged into a neighbour.
         experimentalMinChunkSize: 8_000,
-        manualChunks: {
-          // Split vendor code
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-query': ['@tanstack/react-query'],
-          'vendor-antd': ['antd-mobile', 'antd-mobile-icons'],
-          'vendor-form': ['react-hook-form', '@hookform/resolvers', 'zod'],
-          'vendor-dnd': ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
+        // Split vendor code. antd-mobile is deliberately NOT grouped here: one manual chunk for the
+        // whole library made the first screen download every component any screen uses (459 KB). Left
+        // to Rollup, the parts the shell uses stay in its shared chunk and the rest travel with the
+        // lazy screens that import them. Sentry gets its own chunk (named, so the precache can leave
+        // it out): it is imported dynamically in utils/observability.ts and must never ride along
+        // with the first screen.
+        manualChunks(id) {
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id) || id.includes('react-router')) {
+            return 'vendor-react';
+          }
+          if (id.includes('@tanstack/react-query')) return 'vendor-query';
+          if (id.includes('@hookform') || id.includes('react-hook-form') || /[\\/]zod[\\/]/.test(id)) {
+            return 'vendor-form';
+          }
+          if (id.includes('@dnd-kit/')) return 'vendor-dnd';
+          if (id.includes('@sentry/')) return 'vendor-sentry';
+          return undefined;
         },
       },
     },
