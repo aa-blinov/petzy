@@ -9,12 +9,14 @@ import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
 import { goBack } from '../utils/navigation';
 import { onInvalidSubmit } from '../utils/formErrors';
-import { passwordProblem, retryNote, useRetryLock } from '../utils/authForms';
+import { useSession } from '../hooks/useSession';
+import { COMMON_PASSWORD_NOTE, passwordProblem, retryNote, useCommonPassword, useRetryLock } from '../utils/authForms';
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
 
 /** Настройки → «Пароль». Other devices are signed out; this one stays in. */
 export function AccountPassword() {
   const navigate = useNavigate();
+  const { username } = useSession();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -32,7 +34,13 @@ export function AccountPassword() {
   // leaving, the way every other form here does it.
   const { dialog: leaveDialog, release } = useUnsavedChangesGuard(!!current || !!next || !!repeat);
 
-  const nextError = passwordProblem(next);
+  // The same rules the server applies on a change (web/auth.py
+  // password_problem), login included, and the most-guessed list asked about:
+  // the hint under the field promises all of them, so all of them are checked
+  // here rather than refused after the round trip.
+  const nextRuleError = passwordProblem(next, username ?? '');
+  const commonNext = useCommonPassword(next, nextRuleError);
+  const nextError = commonNext ? COMMON_PASSWORD_NOTE : nextRuleError;
   const repeatError = repeat !== next ? 'Пароли не совпадают' : null;
 
   const leave = (afterSave = false) => {

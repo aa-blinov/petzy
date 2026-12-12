@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
+import { authService } from '../services/auth.service';
 
 /**
  * The sign-in and sign-up forms share two things: the server's password
@@ -9,9 +11,9 @@ import { isAxiosError } from 'axios';
 
 /** The error code web/auth.py `password_problem` would answer with, as words
  *  for the field. An empty password isn't a mistake yet, so nothing is said
- *  about it. The list of the most guessed passwords is left to the server:
- *  it is a dictionary, not a rule, and its answer arrives as the usual error
- *  text. */
+ *  about it. The list of the most guessed passwords stays on the server and
+ *  is asked about separately (useCommonPassword): it is a dictionary, not a
+ *  rule, and the server's refusal remains even when the ask fails. */
 export function passwordProblem(password: string, username = ''): string | null {
   if (!password) return null;
   if (password.length < 8) return 'Не короче 8 символов';
@@ -24,6 +26,43 @@ export function passwordProblem(password: string, username = ''): string | null 
   }
   if (new Set(password).size < 3) return 'Нужно хотя бы три разных символа';
   return null;
+}
+
+/** What the field says when the server keeps the password in its list of the
+ *  most guessed ones. The list never comes to the screen, only this. */
+export const COMMON_PASSWORD_NOTE = 'Это один из самых частых паролей, придумайте другой';
+
+/** How long the typing has to pause before the server is asked about the
+ *  password: long enough not to go out on every letter, short enough to
+ *  answer while the person is still at the field. */
+const COMMON_CHECK_AFTER_MS = 600;
+
+/** The last value of `value`, once it has stopped changing. */
+function useSettled(value: string, delay: number): string {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+  return settled;
+}
+
+/** Whether the server keeps this password among the most guessed ones (POST
+ *  /api/auth/password/common). Asked only once the typed password passes the
+ *  local rules (`ruleError` null) and the typing pauses; a failed ask says
+ *  nothing, because the server still refuses the password on submit. Every
+ *  form that sets a password asks: registration, a reset link, a change in
+ *  Settings and the admin's account form. */
+export function useCommonPassword(password: string, ruleError: string | null): boolean {
+  const settledPassword = useSettled(password, COMMON_CHECK_AFTER_MS);
+  const commonCheck = useQuery({
+    queryKey: ['common-password', settledPassword],
+    queryFn: () => authService.isCommonPassword(settledPassword),
+    enabled: settledPassword === password && !!password && !ruleError,
+    staleTime: Infinity,
+    retry: false,
+  });
+  return commonCheck.data === true;
 }
 
 /** How long the server asked to wait after a 429 (web/app.py puts it in the

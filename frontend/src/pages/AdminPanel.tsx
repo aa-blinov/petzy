@@ -298,7 +298,7 @@ export function AdminPanel() {
                     )}
                     {/* An email set by someone else is never confirmed: only its owner can confirm it, from their
                         own screen. Said here, because otherwise the admin sees a mail and assumes it works. */}
-                    {user.email && user.email_verified === false && (
+                    {user.email && user.email_verified !== true && (
                       <span
                         className="chip"
                         style={{ background: 'var(--app-accent-soft)', color: 'var(--app-accent-deep)', alignSelf: 'flex-start' }}

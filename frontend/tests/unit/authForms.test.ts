@@ -1,7 +1,12 @@
-import { act, createElement } from 'react'
+import { act, createElement, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { passwordProblem, retryAfterSeconds, retryNote, useRetryLock } from '../../src/utils/authForms'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { cleanup, renderHook, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { passwordProblem, retryAfterSeconds, retryNote, useCommonPassword, useRetryLock } from '../../src/utils/authForms'
+
+const isCommonPassword = vi.hoisted(() => vi.fn(async () => true))
+vi.mock('../../src/services/auth.service', () => ({ authService: { isCommonPassword } }))
 
 // React спрашивает, идёт ли проверка через act, иначе ругается на обновления вне act
 ;(globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -89,6 +94,34 @@ describe('retryNote', () => {
 
   it('подсказка говорит, сколько ждать', () => {
     expect(retryNote(30)).toBe('Слишком много попыток с этого адреса. Повторите через 30 с')
+  })
+})
+
+describe('useCommonPassword', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    isCommonPassword.mockClear()
+    isCommonPassword.mockResolvedValue(true)
+  })
+
+  const wrapper = () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    return ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children)
+  }
+
+  it('частый пароль распознаётся после паузы в вводе', async () => {
+    const { result } = renderHook(() => useCommonPassword('iloveyou', null), { wrapper: wrapper() })
+    await waitFor(() => expect(result.current).toBe(true))
+    expect(isCommonPassword).toHaveBeenCalledWith('iloveyou')
+  })
+
+  it('при уже найденной ошибке правила сервер не спрашивают', async () => {
+    const { result } = renderHook(() => useCommonPassword('short', 'Не короче 8 символов'), { wrapper: wrapper() })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 700))
+    })
+    expect(result.current).toBe(false)
+    expect(isCommonPassword).not.toHaveBeenCalled()
   })
 })
 

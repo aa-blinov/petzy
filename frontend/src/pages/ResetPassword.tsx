@@ -10,7 +10,7 @@ import { FieldError } from '../components/FieldError';
 import { useTouched } from '../hooks/useTouched';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
-import { passwordProblem } from '../utils/authForms';
+import { COMMON_PASSWORD_NOTE, passwordProblem, useCommonPassword } from '../utils/authForms';
 
 const linkStyle = { color: 'var(--app-accent-deep)', fontWeight: 500 } as const;
 
@@ -43,7 +43,13 @@ export function ResetPassword() {
   });
   const linkDead = linkSpent || linkCheck.data === false;
 
-  const passwordError = passwordProblem(password);
+  // The login rule can't be checked here (a reset link doesn't name the
+  // account until it is spent), but the most-guessed list is asked about the
+  // same way as at registration, so a password the server will refuse is
+  // named under the field, not after «Сохранить и войти».
+  const passwordRuleError = passwordProblem(password);
+  const commonPassword = useCommonPassword(password, passwordRuleError);
+  const passwordError = commonPassword ? COMMON_PASSWORD_NOTE : passwordRuleError;
   const repeatError = repeat !== password ? 'Пароли не совпадают' : null;
 
   const submit = async () => {

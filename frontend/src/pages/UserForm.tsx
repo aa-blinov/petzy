@@ -8,7 +8,7 @@ import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
 import { Button, Form, Input } from 'antd-mobile';
 import { ShieldAlert, UserRound } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { usersService, type UserCreate, type UserUpdate } from '../services/users.service';
@@ -18,6 +18,7 @@ import { FieldError } from '../components/FieldError';
 import { onInvalidSubmit } from '../utils/formErrors';
 import { FormDangerButton } from '../components/FormDangerButton';
 import { LoadError } from '../components/LoadError';
+import { COMMON_PASSWORD_NOTE, passwordProblem, useCommonPassword } from '../utils/authForms';
 import { useAuth } from '../hooks/useAuth';
 import { useAdmin } from '../hooks/useAdmin';
 import { EmptyState } from '../components/EmptyState';
@@ -30,14 +31,11 @@ const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
     password of one letter passed this form and was refused by the server, with no word about why. */
 const PASSWORD_RULES = 'Не короче 8 символов, не из трёх одинаковых, не простой и не равный логину';
 
-function passwordProblem(password: string, username: string): string | null {
-  if (password.length < 8) return 'Пароль не короче 8 символов';
-  if (password.toLowerCase() === username.toLowerCase()) return 'Пароль не может совпадать с логином';
-  if (new Set(password).size < 3) return 'Пароль не может состоять из трёх одинаковых символов';
-  return null;
-}
-
 // A new user needs a password; an edit leaves it blank to keep the old one.
+// The rules themselves are the shared ones (utils/authForms, the same
+// password_problem the server applies), plus the most-guessed list asked
+// about in the component: this form used to keep its own shorter copy, and
+// «password1» walked through it.
 const buildUserSchema = (isEditing: boolean) => z
   .object({
     username: z
@@ -52,7 +50,7 @@ const buildUserSchema = (isEditing: boolean) => z
     const password = data.password ?? '';
     if (isEditing && !password.trim()) return; // the old password stays
     const problem = passwordProblem(password, data.username);
-    if (problem) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['password'], message: isEditing ? problem : 'Придумайте пароль' });
+    if (problem) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['password'], message: problem });
   });
 
 type UserFormData = z.infer<ReturnType<typeof buildUserSchema>>;
@@ -67,7 +65,7 @@ export function UserForm() {
   // the server refuses every request with a bare error code; here the person is told why and sent back.
   const { isAdmin, isLoading: adminLoading } = useAdmin();
 
-  const { control, handleSubmit, reset, formState: { isSubmitting, isDirty } } = useForm<UserFormData>({
+  const { control, handleSubmit, reset, setError, formState: { isSubmitting, isDirty } } = useForm<UserFormData>({
     // onInvalidSubmit scrolls to and focuses the first error in page order;
     // RHF's own focus picked the first registered ref instead.
     // Validated when a field is left, and after that as it changes: an error
@@ -82,6 +80,10 @@ export function UserForm() {
       email: '',
     }
   });
+
+  const watchedPassword = useWatch({ control, name: 'password' }) ?? '';
+  const watchedUsername = useWatch({ control, name: 'username' }) ?? '';
+  const commonPassword = useCommonPassword(watchedPassword, passwordProblem(watchedPassword, watchedUsername));
 
   // Fetch the one account being edited. It used to fetch the whole list and pick the person out of it: on a long
   // list the person was simply not in the answer (the admin list is now paged), and the screen said «Такого
@@ -160,6 +162,15 @@ export function UserForm() {
   });
 
   const onSubmit = (formData: UserFormData) => {
+    // The most-guessed list is asked about asynchronously, so the schema
+    // can't know it: a password the server names is stopped here, under its
+    // field, instead of going round trip for a bare toast.
+    const typedPassword = formData.password ?? '';
+    if (typedPassword && commonPassword) {
+      setError('password', { type: 'validate', message: COMMON_PASSWORD_NOTE });
+      onInvalidSubmit({ password: { type: 'validate', message: COMMON_PASSWORD_NOTE } });
+      return;
+    }
     const data: UserCreate | UserUpdate = {
       ...(isEditing ? {} : { username: formData.username, password: formData.password || '' }),
       ...(isEditing && formData.password?.trim() && { password: formData.password.trim() }),
@@ -318,6 +329,8 @@ export function UserForm() {
                     description={
                       error?.message ? (
                         <FieldError message={error.message} />
+                      ) : commonPassword && field.value ? (
+                        <FieldError message={COMMON_PASSWORD_NOTE} />
                       ) : isEditing && username !== currentUsername ? (
                         <span style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)' }}>
                           {PASSWORD_RULES}. После смены пароля человеку придётся войти заново
