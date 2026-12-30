@@ -1,0 +1,163 @@
+# Dokploy deployment compose stack for Petzy (https://petzy.blinov.monster).
+# Differences from docker-compose.yml:
+# - No host port bindings on db, web, or nginx (avoids host port collisions; Traefik routes nginx:80 over dokploy-network).
+# - nginx joins external dokploy-network alongside internal app-network.
+# - MongoDB WiredTiger cache and per-service CPU/RAM limits keep resource usage bounded on the shared deploy VPS.
+# - GUNICORN_WORKERS defaults to 3 so gunicorn does not spawn 2*vCPU+1 workers on an 8-core host.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    logging: *default-logging
+    image: mongo:8.2
+    restart: unless-stopped
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - mongodata:/data/db
+    env_file:
+      - .env
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASS}
+      MONGO_INITDB_DATABASE: ${MONGO_DB}
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/27017"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+    networks:
+      - app-network
+
+  web:
+    logging: *default-logging
+    build: .
+    env_file:
+      - .env
+    environment:
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - PETZY_BUILD_SHA=${PETZY_BUILD_SHA:-}
+      - GUNICORN_WORKERS=${GUNICORN_WORKERS:-3}
+    command: "gunicorn -c gunicorn.conf.py web.app:app"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+    networks:
+      - app-network
+
+  frontend:
+    logging: *default-logging
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_SENTRY_DSN: ${SENTRY_DSN:-}
+        VITE_SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+        VITE_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+    volumes:
+      - static_content:/usr/share/nginx/html
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+    networks:
+      - app-network
+
+  nginx:
+    logging: *default-logging
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    volumes:
+      - static_content:/usr/share/nginx/html:ro
+    depends_on:
+      - web
+      - frontend
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    networks:
+      - app-network
+      - dokploy-network
+
+  backup:
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: backup/Dockerfile
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    networks:
+      - app-network
+
+  reminders:
+    logging: *default-logging
+    build: .
+    env_file:
+      - .env
+    command: "python -m scripts.send_medication_reminders"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256M
+    networks:
+      - app-network
+
+  mcp:
+    logging: *default-logging
+    build: ./mcp
+    environment:
+      - PETZY_API_URL=http://web:5000
+    depends_on:
+      - web
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    networks:
+      - app-network
+
+volumes:
+  mongodata:
+  static_content:
+
+networks:
+  app-network:
+    driver: bridge
+  dokploy-network:
+    external: true
