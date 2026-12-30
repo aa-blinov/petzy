@@ -119,7 +119,7 @@ jobs:
           q = urllib.parse.urlencode({"composeId": compose_id})
           _, before = api("GET", f"/api/compose.one?{q}")
           prev_deps = before.get("deployments") or []
-          prev_dep_id = prev_deps[0].get("deploymentId") if prev_deps else None
+          prev_dep_ids = {d.get("deploymentId") for d in prev_deps if d.get("deploymentId")}
 
           raw_env = before.get("env") or ""
           updates = {
@@ -157,17 +157,15 @@ jobs:
 
           deadline = time.time() + 420
           last_state = None
-          seen_new = False
           while time.time() < deadline:
               time.sleep(5)
               _, current = api("GET", f"/api/compose.one?{q}")
               cs = current.get("composeStatus")
               deps = current.get("deployments") or []
-              latest = deps[0] if deps else {}
-              dep_id = latest.get("deploymentId")
+              new_deps = [d for d in deps if d.get("deploymentId") not in prev_dep_ids]
+              seen_new = bool(new_deps)
+              latest = max(new_deps, key=lambda d: d.get("createdAt") or "") if new_deps else {}
               dep_status = latest.get("status")
-              if dep_id and dep_id != prev_dep_id:
-                  seen_new = True
               state = (cs, dep_status, seen_new)
               if state != last_state:
                   print(f"Status: compose={cs}, deployment={dep_status}, new_deployment={seen_new}", flush=True)
