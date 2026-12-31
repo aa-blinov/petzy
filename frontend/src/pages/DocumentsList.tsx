@@ -492,7 +492,7 @@ export function DocumentsList() {
                               )}
                               <div style={{ minWidth: 0, flex: 1 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', flexWrap: 'wrap' }}>
-                                  <h3 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 500 }}>{doc.title}</h3>
+                                  <h3 style={{ margin: 0, fontSize: 'var(--text-card-title)', lineHeight: 1.3, fontWeight: 500 }}>{doc.title}</h3>
                                   {doc.category === 'vaccination' && !inCard && selectedPetId && (
                                     <button
                                       type="button"

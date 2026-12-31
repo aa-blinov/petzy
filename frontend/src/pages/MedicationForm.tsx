@@ -542,9 +542,7 @@ export function MedicationForm() {
                                     description={
                                         errors.name?.message ? (
                                             <FieldError message={errors.name.message} />
-                                        ) : (
-                                            fieldNote({ hint: 'Не нашли в списке? Впишите название в поиске' })
-                                        )
+                                        ) : undefined
                                     }
                                 >
                                     <PickerValue value={field.value} placeholder="Выберите или впишите" />
@@ -607,7 +605,6 @@ export function MedicationForm() {
                                 <Form.Item
                                     label="На упаковке"
                                     description={fieldNote({
-                                        hint: 'Сколько вещества в одной таблетке или в 1 мл, как написано на коробке',
                                         value: field.value,
                                         max: 50,
                                     })}
@@ -640,9 +637,7 @@ export function MedicationForm() {
                                                     the box field sits two rows up, not immediately above. */}
                                                 {formatAmount(typedDose)} {watchedDoseUnit} за раз? Если это миллиграммы с упаковки, впишите их в «На упаковке», а здесь укажите, сколько {PIECES_WORD[watchedDoseUnit ?? ''] ?? 'штук'} давать
                                             </span>
-                                        ) : (
-                                            'Сколько давать за раз. Для половины таблетки впишите 0,5'
-                                        )
+                                        ) : undefined
                                     }
                                 >
                                     <div style={{ display: 'flex', gap: 'var(--spacing-md)', alignItems: 'center' }}>

@@ -469,19 +469,11 @@ function ReadinessBlock({ card, petId, canAct, navigate }: { card: Card; petId: 
   if (missing.length === 0) {
     return (
       <section className="medcard__ready medcard__ready--done" aria-labelledby="medcard-ready">
-        <div className="medcard__ready-top">
-          <span className="medcard__ready-label" id="medcard-ready">
-            <CheckCircle2 size={18} strokeWidth={2.2} aria-hidden />
-            Готовность к приёму
-          </span>
-          <span className="medcard__ready-count">{done} из {checks.length}</span>
-        </div>
-        <div className="medcard__ready-dots" aria-hidden>
-          {checks.map((c) => (
-            <span key={c.key} className="medcard__ready-dot medcard__ready-dot--on" />
-          ))}
-        </div>
-        <p className="medcard__ready-hint">Главное для врача заполнено</p>
+        <span className="medcard__ready-label" id="medcard-ready">
+          <CheckCircle2 size={15} strokeWidth={2.2} aria-hidden />
+          Готовность к приёму
+        </span>
+        <span className="medcard__ready-count">{done} из {checks.length}</span>
       </section>
     );
   }
@@ -780,7 +772,7 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, onSh
       {onPdf && owner && (
         <div className="medcard__topactions">
           <div className="medcard__handover">
-            <button type="button" className="medcard__pdf-button" onClick={onPdf} disabled={saving || !!handoverBlocked} aria-busy={saving} aria-describedby="medcard-handover-hint">
+            <button type="button" className="medcard__pdf-button" onClick={onPdf} disabled={saving || !!handoverBlocked} aria-busy={saving} aria-describedby={handoverBlocked ? 'medcard-handover-hint' : undefined}>
               {saving ? (
                 <Loader2 size={18} strokeWidth={2.2} className="medcard__spin" aria-hidden />
               ) : (
@@ -789,13 +781,13 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, onSh
               Скачать PDF
             </button>
             {onShare && (
-              <button type="button" className="medcard__pdf-button" onClick={onShare} disabled={!!handoverBlocked} aria-describedby="medcard-handover-hint">
+              <button type="button" className="medcard__pdf-button" onClick={onShare} disabled={!!handoverBlocked} aria-describedby={handoverBlocked ? 'medcard-handover-hint' : undefined}>
                 <Link2 size={18} strokeWidth={2.2} aria-hidden />
                 Ссылка для врача
               </button>
             )}
           </div>
-          <p className="medcard__hint" id="medcard-handover-hint">{handoverBlocked ?? 'Скачать заранее: на приёме может не быть связи'}</p>
+          {handoverBlocked && <p className="medcard__hint" id="medcard-handover-hint">{handoverBlocked}</p>}
         </div>
       )}
 
@@ -806,7 +798,6 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, onSh
             {saving && <Loader2 size={18} strokeWidth={2.2} className="medcard__spin" aria-hidden />}
             Скачать PDF
           </button>
-          <p className="medcard__hint">Скачать заранее: на приёме может не быть связи</p>
         </div>
       )}
 

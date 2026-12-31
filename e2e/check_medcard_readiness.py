@@ -15,8 +15,6 @@ import re
 
 from common import BASE, async_playwright, check, login, new_page, summary, settle
 
-MUTED = "rgb(229, 223, 208)"
-
 
 async def main():
     async with async_playwright() as p:
@@ -49,20 +47,20 @@ async def main():
             await pg.wait_for_timeout(900)
 
             got = await pg.evaluate(
-                """(muted) => {
+                """() => {
                     const block = document.querySelector('.medcard__ready');
                     const dots = [...block.querySelectorAll('.medcard__ready-dot')];
                     const row = block.querySelector('.medcard__ready-action-row');
                     const weight = document.querySelector('.medcard__weight-chip');
                     return {
                         count: block.querySelector('.medcard__ready-count').innerText.replace(/\\n/g, ' '),
-                        meter: dots.map((d) => (getComputedStyle(d).backgroundColor === muted ? '.' : 'X')).join(''),
+                        meter: dots.map((d) => (d.classList.contains('medcard__ready-dot--on') ? 'X' : '.')).join(''),
+                        distinct: dots.length >= 2 && getComputedStyle(dots[0]).backgroundColor !== getComputedStyle(dots[1]).backgroundColor,
                         row: row !== null,
                         line: row ? getComputedStyle(row).borderTopWidth : 'нет',
                         weight: weight ? weight.innerText.replace(/\\n/g, ' ') : 'нет веса',
                     };
-                }""",
-                MUTED,
+                }"""
             )
 
             check(
@@ -72,8 +70,8 @@ async def main():
             )
             check(
                 "шкала зажигает точки слева: при «1 из 5» горит первая, а не та, чей пункт заполнили",
-                got["meter"] == "X....",
-                got["meter"],
+                got["meter"] == "X...." and got["distinct"],
+                f"{got['meter']} distinct={got['distinct']}",
             )
             check(
                 "дверь подсказки стоит своей строкой под волосяной линейкой, как на других вкладках",

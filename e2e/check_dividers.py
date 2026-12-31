@@ -110,6 +110,7 @@ FORMS = [
 FIELDS = """() => {
   // Non-input rows (.form-item--plain: switches, checkboxes, chips, species tiles, photos, action buttons)
   // sit on the flat transparent surface instead of taking the filled text field treatment.
+  // Filled fields must also carry no redundant border-top (prevents "double rails").
   const items = [...document.querySelectorAll('.adm-form-item:not(.form-item--plain), .adm-input.input-row')];
   if (!items.length) return null;
   const bad = items.filter((el) => {
@@ -120,7 +121,8 @@ FIELDS = """() => {
     const bottomOk = corners[2] <= 0.5 && corners[3] <= 0.5;
     const indicator = cs.boxShadow.includes('-1px') || cs.boxShadow.includes('-2px')
       || (cs.borderBottomWidth !== '0px' && cs.borderBottomColor !== 'rgba(0, 0, 0, 0)');
-    return !topOk || !bottomOk || !indicator;
+    const noDoubleRail = !el.classList.contains('adm-form-item') || (parseFloat(cs.borderTopWidth) || 0) < 0.5;
+    return !topOk || !bottomOk || !indicator || !noDoubleRail;
   }).length;
   return { count: items.length, bad };
 }"""
@@ -159,8 +161,11 @@ async def open_form(pg, path, ready):
 async def check_lines(pg, name: str, with_gap: bool = True) -> None:
     """Every divider on this form is as long as every other one, and the form does not scroll sideways."""
     got = await pg.evaluate(LINES)
-    if got is None or not got["lines"]:
-        check(f"{name}: есть линии-разделители", False, "ни одной не нашёл")
+    if got is None:
+        return
+    check(f"{name}: горизонтальной прокрутки нет", got["overflow"] == 0, f"{got['overflow']}px")
+    if not got["lines"]:
+        # Forms made purely of filled fields rely on their fill and spacing instead of divider lines.
         return
     widths = sorted({line["w"] for line in got["lines"]})
     check(
@@ -168,7 +173,6 @@ async def check_lines(pg, name: str, with_gap: bool = True) -> None:
         len(widths) == 1,
         f"{len(got['lines'])} линий, длины {widths}" if len(widths) > 1 else f"{len(got['lines'])} линий",
     )
-    check(f"{name}: горизонтальной прокрутки нет", got["overflow"] == 0, f"{got['overflow']}px")
     if not with_gap:
         return
     check(

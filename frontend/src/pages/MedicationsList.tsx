@@ -553,7 +553,7 @@ export function MedicationsList() {
                                                 >
                                                     <FormFactorIcon factor={med.form_factor} />
                                                 </div>
-                                                <h2 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 500 }}>{med.name}</h2>
+                                                <h2 style={{ margin: 0, fontSize: 'var(--text-card-title)', lineHeight: 1.3, fontWeight: 500 }}>{med.name}</h2>
                                                 {courseTag(med) && <span className="course-tag">{courseTag(med)}</span>}
                                             </div>
                                             {/* The strength and the dose stand side by side with a gap. The pipe that was here

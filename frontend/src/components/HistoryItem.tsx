@@ -1,4 +1,4 @@
-import { useState, memo, useCallback } from 'react';
+import { useState, memo } from 'react';
 import { deleteWithUndo } from '../utils/deferredDelete';
 import { showToast } from '../utils/toast';
 import { useNavigate } from 'react-router-dom';
@@ -290,68 +290,3 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
     </>
   );
 });
-
-/** Said once, on the first record of any list of them: how a record is changed or deleted without opening it. */
-const SWIPE_HINT_KEY = 'petzy:swipeHintSeen';
-
-/**
- * The swipe hint, said once for the whole app.
- *
- * The swipes are one code path (HistoryItem) drawn on both the feed and the
- * History screen, so the hint belongs to both: it used to live only on the
- * feed, and someone who started on «История» was never told. One key, so
- * reading it once is enough everywhere.
- */
-export function SwipeHint() {
-    const [seen, setSeen] = useState(() => {
-        try {
-            return localStorage.getItem(SWIPE_HINT_KEY) === '1';
-        } catch {
-            return true;
-        }
-    });
-
-    const dismiss = useCallback(() => {
-        setSeen(true);
-        try {
-            localStorage.setItem(SWIPE_HINT_KEY, '1');
-        } catch {
-            /* seen for this visit only */
-        }
-    }, []);
-
-    if (seen) return null;
-
-    return (
-        <div
-            role="note"
-            style={{
-                margin: '0 0 var(--spacing-md)',
-                padding: 'var(--spacing-md) var(--spacing-lg)',
-                borderRadius: 'var(--md-sys-shape-corner-large)',
-                background: 'var(--md-sys-color-surface-container-high)',
-                color: 'var(--md-sys-color-on-surface)',
-                fontSize: 'var(--text-sm)',
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 'var(--spacing-sm) var(--spacing-md)',
-            }}
-        >
-            <span style={{ flex: '1 1 14em' }}>Смахните запись влево, чтобы удалить, вправо, чтобы изменить</span>
-            <button
-                type="button"
-                className="btn-tonal touch-target"
-                style={{
-                    flexShrink: 0,
-                    minHeight: 36,
-                    padding: '0 18px',
-                }}
-                onClick={dismiss}
-            >
-                Понятно
-            </button>
-        </div>
-    );
-}

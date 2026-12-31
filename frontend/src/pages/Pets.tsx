@@ -353,7 +353,8 @@ function PetCard({
             <div
               className="display-headline"
               style={{
-                fontSize: 'var(--text-lg)',
+                fontSize: 'var(--text-card-title)',
+                lineHeight: 1.3,
                 fontWeight: 600,
                 display: '-webkit-box',
                 WebkitLineClamp: 2,
@@ -388,6 +389,8 @@ function PetCard({
                       gap: '4px',
                       fontSize: 'var(--text-xs)',
                       borderRadius: 'var(--md-sys-shape-corner-small)',
+                      background: 'var(--md-sys-color-surface-container-high)',
+                      color: 'var(--md-sys-color-on-surface-variant)',
                     }}
                   >
                     <Scale size={13} strokeWidth={2.2} style={{ display: 'block' }} aria-hidden />
@@ -403,6 +406,8 @@ function PetCard({
                       gap: '4px',
                       fontSize: 'var(--text-xs)',
                       borderRadius: 'var(--md-sys-shape-corner-small)',
+                      background: 'var(--md-sys-color-surface-container-high)',
+                      color: 'var(--md-sys-color-on-surface-variant)',
                     }}
                   >
                     <UserAvatar username={pet.owner} size={16} />
@@ -418,6 +423,8 @@ function PetCard({
                       gap: '4px',
                       fontSize: 'var(--text-xs)',
                       borderRadius: 'var(--md-sys-shape-corner-small)',
+                      background: 'var(--md-sys-color-surface-container-high)',
+                      color: 'var(--md-sys-color-on-surface-variant)',
                     }}
                   >
                     <div style={{ display: 'flex' }}>
@@ -476,7 +483,7 @@ function PetCard({
           {pet.current_user_is_owner && (
             <button
               type="button"
-              className="btn-tonal touch-target"
+              className="tap-feedback touch-target"
               aria-label={`Оформление: ${pet.name}`}
               onPointerEnter={() => prefetchRoute('/pet-look', queryClient, pet._id)}
               onPointerDown={() => prefetchRoute('/pet-look', queryClient, pet._id)}
@@ -486,11 +493,20 @@ function PetCard({
                 navigate('/pet-look');
               }}
               style={{
+                display: 'inline-flex',
+                alignItems: 'center',
                 minHeight: 36,
                 padding: '0 8px',
                 gap: '4px',
+                border: 'none',
+                borderRadius: 'var(--md-sys-shape-corner-full)',
+                background: 'transparent',
+                color: 'var(--md-sys-color-on-surface-variant)',
+                fontFamily: 'inherit',
                 fontSize: 'var(--text-xs)',
+                fontWeight: 500,
                 whiteSpace: 'nowrap',
+                cursor: 'pointer',
               }}
             >
               <Palette size={13} strokeWidth={2.1} style={{ display: 'block' }} aria-hidden />
@@ -500,18 +516,27 @@ function PetCard({
           {pet.current_user_is_owner && (
             <button
               type="button"
-              className="btn-tonal touch-target"
+              className="tap-feedback touch-target"
               aria-label={`Поделиться: ${pet.name}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onShare();
               }}
               style={{
+                display: 'inline-flex',
+                alignItems: 'center',
                 minHeight: 36,
                 padding: '0 8px',
                 gap: '4px',
+                border: 'none',
+                borderRadius: 'var(--md-sys-shape-corner-full)',
+                background: 'transparent',
+                color: 'var(--md-sys-color-on-surface-variant)',
+                fontFamily: 'inherit',
                 fontSize: 'var(--text-xs)',
+                fontWeight: 500,
                 whiteSpace: 'nowrap',
+                cursor: 'pointer',
               }}
             >
               <Share2 size={13} strokeWidth={2.1} style={{ display: 'block' }} aria-hidden />

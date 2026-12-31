@@ -185,12 +185,11 @@ async def main():
                 vet_lead.replace(chr(10), " | "),
             )
             check(
-                "the file is offered up, with the reason to take it now",
+                "the file is offered up before the blocks",
                 await vet.evaluate(
                     "(() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.includes('Скачать PDF'));"
                     " const m = document.querySelector('#medcard-meds'); return b.getBoundingClientRect().top < m.getBoundingClientRect().top; })()"
-                )
-                and "может не быть связи" in body,
+                ),
             )
             # no connection: not the same as a link that stopped working
             await vet.route("**/api/shared/medical-card/**", lambda route: route.abort())

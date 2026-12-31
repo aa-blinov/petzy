@@ -164,7 +164,6 @@ export function Navbar() {
             )}
             <span className="app-navbar__pet-name">{selectedPetName}</span>
             {canSwitchPet && <ChevronDown size={15} strokeWidth={2.2} aria-hidden style={{ color: 'var(--md-sys-color-on-surface-variant)', flexShrink: 0 }} />}
-            {elsewhere && <span className="app-switcher-dot" aria-hidden />}
           </button>
 
           <Popup

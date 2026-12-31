@@ -362,9 +362,13 @@ Filled text fields in the specification's shape (`md.comp.filled-text-field`): t
 hold a light fill (`--app-field-fill`, surface-container-highest) with the 4px corner on top and square bottom corners,
 while non-input rows (switches, checkboxes, species tiles, photos, chips, notes, and inline action buttons) carry `.form-item--plain` so they sit flat on the transparent surface without a box.
 and a 1px indicator line along the bottom edge. The focused field takes the 2px primary indicator and its label
-the deeper copper. Rows are told apart by the gap of their fills, and the hairline between them is gone. The label
+the deeper copper. Filled fields carry no redundant `border-top` divider (preventing double rails), separated purely
+by their fills and vertical spacing (`8px`); dividers separate sections and plain non-input rows only. The label
 sits above the value, as before. A field that stands outside a form row (the event type's name, `input-row`) is the
-same box: the fill, the top corners, the indicator line, and the 2px primary indicator when focused.
+same box: the fill, the top corners, the indicator line, and the 2px primary indicator when focused. Long forms dock
+their primary action in an opaque flat footer bar (`.form-sticky-action`) flush above the navigation bar so scrolled
+content never bleeds behind it. Settings icons sit monochrome without circular tinted badges, and list card titles
+(pets, documents, medications) use `--text-card-title` (`17px`).
 
 ### Chips
 - **Style:** transparent with an oat border and driftwood text; selected fills ginger-deep with white 600 text (weekday chips, choices in forms). Plain selectors mark the choice with copper-ink on the apricot wash.

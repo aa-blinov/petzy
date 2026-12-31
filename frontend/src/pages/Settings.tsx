@@ -158,7 +158,6 @@ export function Settings() {
             <SettingsRow
               icon={<PawPrint size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Мои питомцы"
-              description="Добавить, изменить или удалить питомца"
               chevron
               onIntent={intent('/pets')}
               onClick={() => navigate('/pets')}
@@ -166,7 +165,6 @@ export function Settings() {
             <SettingsRow
               icon={<Palette size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Оформление питомца"
-              description="Цвет, подпись, рамка и фон"
               chevron
               onIntent={intent('/pet-look')}
               onClick={() => navigate('/pet-look')}
@@ -177,7 +175,7 @@ export function Settings() {
               description={
                 getSelectedPet && getSelectedPet.current_user_is_owner === false
                   ? 'Меняет только владелец питомца'
-                  : 'Какие записи в «+» и порядок'
+                  : undefined
               }
               {...(getSelectedPet && getSelectedPet.current_user_is_owner === false ? {} : { chevron: true, onIntent: intent('/pet-events'), onClick: () => navigate('/pet-events') })}
             />
@@ -186,7 +184,6 @@ export function Settings() {
             <SettingsRow
               icon={<SlidersHorizontal size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Значения по умолчанию"
-              description="Запомненные значения для форм"
               chevron
               onIntent={intent('/form-defaults')}
               onClick={() => navigate('/form-defaults')}
@@ -215,7 +212,6 @@ export function Settings() {
             <SettingsRow
               icon={<Sparkles size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Типы записей"
-              description="Создать и настроить свои типы"
               chevron
               onIntent={intent('/event-types')}
               onClick={() => navigate('/event-types')}
@@ -261,7 +257,6 @@ export function Settings() {
             <SettingsRow
               icon={<UserRound size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Мой профиль"
-              description="Как вас видят при общем доступе"
               chevron
               onIntent={intent(`/users/${username}`)}
               onClick={() => navigate(`/users/${username}`)}
@@ -318,7 +313,6 @@ export function Settings() {
             <SettingsRow
               icon={<Bot size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Доступ для ассистентов"
-              description="Ключи для скриптов и ассистентов"
               chevron
               onIntent={intent('/settings/assistants')}
               onClick={() => navigate('/settings/assistants')}
@@ -326,7 +320,6 @@ export function Settings() {
             <SettingsRow
               icon={<LogOut size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Выйти из аккаунта"
-              description="На этом телефоне"
               onClick={() => setLogoutDialogVisible(true)}
             />
           </Group>
@@ -335,7 +328,6 @@ export function Settings() {
             <SettingsRow
               icon={<CircleHelp size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Справка"
-              description="Вопросы и описание экранов"
               chevron
               onIntent={intent('/help')}
               onClick={() => navigate('/help')}
@@ -343,7 +335,6 @@ export function Settings() {
             <SettingsRow
               icon={<Compass size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Знакомство с Petzy"
-              description="Показать вводные экраны ещё раз"
               chevron
               onIntent={intent('/welcome?replay=1')}
               onClick={() => navigate('/welcome?replay=1')}
@@ -351,7 +342,6 @@ export function Settings() {
             <SettingsRow
               icon={<ShieldCheck size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Политика конфиденциальности"
-              description="Какие данные хранятся и где"
               chevron
               onIntent={intent('/privacy')}
               onClick={() => navigate('/privacy')}
@@ -366,7 +356,6 @@ export function Settings() {
               <SettingsRow
                 icon={<Users size={18} strokeWidth={2} style={{ display: 'block' }} />}
                 label="Пользователи"
-                description="Создание и отключение аккаунтов"
                 chevron
                 onIntent={intent('/admin')}
                 onClick={() => navigate('/admin')}
@@ -379,14 +368,12 @@ export function Settings() {
             <SettingsRow
               icon={<LogOut size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Выйти на всех устройствах"
-              description="Со всех телефонов и браузеров"
               onClick={() => setLogoutEverywhereVisible(true)}
             />
             {!isAdmin ? (
               <SettingsRow
                 icon={<Trash2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
                 label="Удалить аккаунт"
-                description="Насовсем, вместе с данными"
                 danger
                 chevron
                 onIntent={intent('/settings/delete-account')}

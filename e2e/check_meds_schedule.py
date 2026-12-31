@@ -57,10 +57,11 @@ async def main():
             await pg.keyboard.press("Escape")
             await pg.wait_for_timeout(800)
 
-            # The hint under the name row is what says so.
+            # Edit form keeps the name row concise without the removed boilerplate hint.
+            body_low = (await pg.locator("body").inner_text()).lower()
             check(
-                "the name row says the name is typed in the search",
-                "впишите название в поиске" in (await pg.locator("body").inner_text()).lower(),
+                "the name row stays concise without the removed helper paragraph",
+                "название" in body_low and "впишите название в поиске" not in body_low,
             )
 
             before = await days_text(pg)

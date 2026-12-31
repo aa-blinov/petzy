@@ -11,7 +11,7 @@ import { useSession } from '../hooks/useSession';
 import { hadPets, isOnboardingDismissed, onboardingDismissReason, rememberHavingPets } from '../utils/onboarding';
 import { timelineInfiniteQuery, type HealthRecord } from '../services/healthRecords.service';
 import { AppPullToRefresh } from '../components/AppPullToRefresh';
-import { HistoryItem, SwipeHint } from '../components/HistoryItem';
+import { HistoryItem } from '../components/HistoryItem';
 import { useHiddenRecords } from '../utils/deferredDelete';
 import { uniqueById } from '../utils/uniqueById';
 import { Fab } from '../components/Fab';
@@ -219,7 +219,6 @@ export function Dashboard() {
               />
             ) : (
               <>
-                <SwipeHint />
                 {Object.entries(groupedItems).map(([dateStr, itemsForDate]) => (
                   <div key={dateStr} style={{ marginBottom: '16px' }}>
                     {/* Date separator */}

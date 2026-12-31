@@ -243,8 +243,26 @@
     font-weight: 500;
 }
 
+.medcard__ready--done {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    padding: 0 var(--spacing-xs);
+    background: transparent;
+    border: none;
+    border-radius: 0;
+}
+
 .medcard__ready--done .medcard__ready-label {
     color: var(--app-success-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+}
+
+.medcard__ready--done .medcard__ready-count {
+    font-size: var(--text-sm);
+    font-weight: 500;
 }
 
 .medcard__ready-count {
