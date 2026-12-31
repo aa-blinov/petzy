@@ -1,6 +1,7 @@
 """Flask web application for pet health tracking - Petzy."""
 
 import logging
+import os
 import sys
 
 from flask import Flask, jsonify, request
@@ -133,12 +134,23 @@ def _log_personal_token_request(response):
 # Use memory storage for tests, MongoDB for production
 # No default limits - rate limiting applied only to specific endpoints (login)
 # Using empty list [] to disable default limits (recommended in documentation)
+_limiter_storage_uri = RATE_LIMIT_CONFIG["storage_uri"]
+_limiter_kwargs = {}
+if _limiter_storage_uri.startswith("mongodb"):
+    _limiter_kwargs["storage_options"] = {
+        "maxPoolSize": 4,
+        "minPoolSize": 0,
+        "maxIdleTimeMS": 30000,
+        "heartbeatFrequencyMS": 60000,
+        "connect": False,
+    }
 limiter = Limiter(
     app=app,
     key_func=get_remote_address,
     default_limits=RATE_LIMIT_CONFIG["default_limits"],
-    storage_uri=RATE_LIMIT_CONFIG["storage_uri"],
+    storage_uri=_limiter_storage_uri,
     strategy=RATE_LIMIT_CONFIG["strategy"],
+    **_limiter_kwargs,
 )
 
 # Initialize FlaskPydanticSpec for OpenAPI documentation and Pydantic validation
@@ -235,7 +247,7 @@ from web.account import account_bp  # noqa: E402
 from web.personal_tokens import personal_tokens_bp  # noqa: E402
 from web.legal import legal_bp  # noqa: E402
 from web.version import version_bp  # noqa: E402
-from web.openapi_doc import docs_bp, finish_spec  # noqa: E402
+from web.openapi_doc import docs_bp  # noqa: E402
 from web.events import events_bp  # noqa: E402
 from web.medications import medications_bp  # noqa: E402
 from web.documents import documents_bp  # noqa: E402
@@ -268,40 +280,41 @@ app.register_blueprint(medical_records_bp)
 app.register_blueprint(sync_bp)
 app.register_blueprint(image_preview_bp)
 
-# Build the indexes the application relies on. MongoDB makes
-# create_index a no-op when an identical index already exists, so
-# running this at every startup is safe and free.
-ensure_indexes()
+# Under Gunicorn, web.bootstrap runs these once in a short-lived subprocess
+# before workers load web.app, so boto3/botocore and startup connections never
+# stay resident in the web server processes. Tests and dev_local keep running
+# bootstrap inline here.
+if os.getenv("PETZY_BOOTSTRAP_DONE") != "1":
+    # Build the indexes the application relies on. MongoDB makes
+    # create_index a no-op when an identical index already exists, so
+    # running this at every startup is safe and free.
+    ensure_indexes()
 
-# Scans are uploaded from the browser straight to the bucket, which needs
-# CORS rules for the app's origins. Idempotent, best effort: without them
-# only scan uploads fail, and the warning in the log says why.
-from web import storage as _storage  # noqa: E402
+    # Scans are uploaded from the browser straight to the bucket, which needs
+    # CORS rules for the app's origins. Idempotent, best effort: without them
+    # only scan uploads fail, and the warning in the log says why.
+    from web import storage as _storage  # noqa: E402
 
-if _storage.storage_configured():
-    _storage.ensure_bucket_cors(logger)
-    # gunicorn preloads the app and forks: each worker opens its own
-    # connections rather than sharing this process's pool.
-    _storage.reset_client()
+    if _storage.storage_configured():
+        _storage.ensure_bucket_cors(logger)
+        # gunicorn preloads the app and forks: each worker opens its own
+        # connections rather than sharing this process's pool.
+        _storage.reset_client()
 
-# Seed the builtin event types (idempotent — skips any key that already
-# exists, so a user's edits to a builtin type's label/icon/color survive
-# restarts).
-seed_builtin_event_types(db)
-# Tray changes from before the filling was asked for take the first of its options.
-backfill_litter_type(db)
-# The admin's own row: every request checks the account is active, and a
-# sign-up must find the admin's login taken.
-security.ensure_default_admin()
-# Pets still on the old alphabetical «+» order get the frequency one.
-reorder_default_tiles(db)
+    # Seed the builtin event types (idempotent — skips any key that already
+    # exists, so a user's edits to a builtin type's label/icon/color survive
+    # restarts).
+    seed_builtin_event_types(db)
+    # Tray changes from before the filling was asked for take the first of its options.
+    backfill_litter_type(db)
+    # The admin's own row: every request checks the account is active, and a
+    # sign-up must find the admin's login taken.
+    security.ensure_default_admin()
+    # Pets still on the old alphabetical «+» order get the frequency one.
+    reorder_default_tiles(db)
 
-# Register API spec after all blueprints are registered
-api.register(app)
-
-# What the generated spec can't know: sign-in for a native app, errors,
-# time conventions, uploads, files, public endpoints (web/openapi_doc.py).
-finish_spec(api.spec)
+# Register API spec after all blueprints are registered (generated lazily on /api/openapi.json).
+api.register(app, register_route=False)
 app.register_blueprint(docs_bp)
 
 

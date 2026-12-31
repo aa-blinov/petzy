@@ -1,7 +1,11 @@
 """Gunicorn configuration file for production deployment."""
 
+import ctypes
+import gc
 import multiprocessing
 import os
+import subprocess
+import sys
 
 # Server socket
 bind = "0.0.0.0:5000"
@@ -33,11 +37,11 @@ worker_class = "gthread"
 # diminishing returns past 4-8 threads per worker at this app's request
 # cost (~5-10ms of mostly I/O wait), so multiplying both by core count
 # would just add idle threads and idle MongoDB connections.
-workers = int(os.getenv("GUNICORN_WORKERS", 2 * multiprocessing.cpu_count() + 1))
+workers = int(os.getenv("GUNICORN_WORKERS", min(2, max(1, multiprocessing.cpu_count()))))
 threads = int(os.getenv("GUNICORN_THREADS", 4))
 worker_connections = 1000
 timeout = 30
-keepalive = 2
+keepalive = 5
 
 # Logging
 accesslog = "-"  # Log to stdout
@@ -67,10 +71,40 @@ tmp_upload_dir = None
 # certfile = None
 
 # Performance
-preload_app = True
+preload_app = os.getenv("GUNICORN_PRELOAD_APP", "true" if workers > 1 else "false").lower() == "true"
 # Recycling a worker leaks whatever it cannot hand back; the request in flight when
 # it happens is answered by nginx with 502. On the stand there is a single worker
 # (the outbox lives in its memory), so a recycle takes the whole backend down for a
 # moment — which is why the stand keeps it high: GUNICORN_MAX_REQUESTS.
 max_requests = int(os.getenv("GUNICORN_MAX_REQUESTS", 1000))
 max_requests_jitter = int(os.getenv("GUNICORN_MAX_REQUESTS_JITTER", 50))
+
+
+def _ensure_bootstrapped() -> None:
+    """Run startup DB bootstrap once in a short-lived subprocess so boto3 and
+    startup connections never remain resident in Gunicorn master or workers."""
+    if os.getenv("PETZY_BOOTSTRAP_DONE") != "1":
+        subprocess.run([sys.executable, "-m", "web.bootstrap"], check=True)
+        os.environ["PETZY_BOOTSTRAP_DONE"] = "1"
+
+
+# Arbiter.setup() calls app.wsgi() (preload_app) BEFORE on_starting(), so run
+# the one-shot bootstrap here when preloading to avoid loading boto3 or opening
+# MongoDB monitor threads in the master process prior to fork.
+if preload_app:
+    _ensure_bootstrapped()
+
+
+def on_starting(server) -> None:
+    _ensure_bootstrapped()
+
+
+def when_ready(server) -> None:
+    """Freeze preloaded Python objects before fork to preserve copy-on-write pages."""
+    if preload_app:
+        gc.collect()
+        gc.freeze()
+        try:
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+        except Exception:
+            pass

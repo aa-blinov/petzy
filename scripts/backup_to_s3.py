@@ -156,23 +156,25 @@ def is_due(storage, now: datetime) -> bool:
     return not backups or now - backups[0]["modified"] > timedelta(hours=24)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--once", action="store_true", help="make one backup now and exit")
-    args = parser.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+def _storage_env_configured() -> bool:
+    """Env-only check so the sleeping daemon never imports boto3 or web.storage."""
+    return all(_env(n) for n in ("S3_ENDPOINT", "S3_BUCKET", "S3_KEY_ID", "S3_SECRET_KEY"))
 
+
+def _run_one(check_due: bool) -> int:
+    """Import storage/Sentry only inside a short-lived backup run."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from web import storage
     from web.observability import init_sentry
 
     sentry_on = init_sentry("backup")
-
     if not storage.storage_configured():
         logger.error("Object storage is not configured (S3_*); nothing to back up to")
         return 1
     keep = int(_env("BACKUP_KEEP", "3"))
     hour = int(_env("BACKUP_HOUR_UTC", "0"))
+    if check_due and not is_due(storage, datetime.now(timezone.utc)):
+        return 0
 
     def run_backup() -> None:
         """One backup; with Sentry on, also a check-in of the daily monitor,
@@ -187,27 +189,64 @@ def main() -> int:
         with monitor(monitor_slug="petzy-backup", monitor_config=config):
             backup_once(storage, keep)
 
-    if args.once:
-        run_backup()
-        return 0
+    run_backup()
+    return 0
 
-    logger.info(f"Daily backups at {hour:02d}:00 UTC to {backups_prefix(storage)}, keeping the newest {keep}")
-    pending = is_due(storage, datetime.now(timezone.utc))
-    while True:
-        if pending:
-            try:
-                run_backup()
-                pending = False
-            except Exception:
-                # The older backups stay untouched; try again in an hour
-                # rather than leaving a whole day without a fresh copy.
-                logger.exception(f"Backup failed; retrying in {RETRY_AFTER_SECONDS // 60} min")
-                time.sleep(RETRY_AFTER_SECONDS)
-                continue
-        wait = seconds_until_next(datetime.now(timezone.utc), hour)
+
+def _run_child(flag: str) -> int:
+    """Execute one backup in a child process so memory is returned to the OS immediately."""
+    result = subprocess.run([sys.executable, os.path.abspath(__file__), flag], check=False)
+    return result.returncode
+
+
+def run_daemon(
+    hour: int,
+    keep: int,
+    run_child: Callable[[str], int] = _run_child,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    now_fn: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+    max_cycles: Optional[int] = None,
+) -> int:
+    """Sleep between daily runs without holding boto3 or Sentry in resident memory."""
+    prefix = _env("S3_PREFIX").strip("/")
+    backups_loc = f"{prefix}/{FOLDER}" if prefix else FOLDER
+    logger.info(f"Daily backups at {hour:02d}:00 UTC to {backups_loc}, keeping the newest {keep}")
+    flag = "--if-due"
+    cycles = 0
+    while max_cycles is None or cycles < max_cycles:
+        cycles += 1
+        code = run_child(flag)
+        if code != 0:
+            # The older backups stay untouched; try again in an hour
+            # rather than leaving a whole day without a fresh copy.
+            logger.error(
+                f"Backup subprocess ({flag}) exited with code {code}; retrying in {RETRY_AFTER_SECONDS // 60} min"
+            )
+            sleep_fn(RETRY_AFTER_SECONDS)
+            continue
+        wait = seconds_until_next(now_fn(), hour)
         logger.info(f"Next backup in {wait / 3600:.1f} h")
-        time.sleep(wait)
-        pending = True
+        sleep_fn(wait)
+        flag = "--once"
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--once", action="store_true", help="make one backup now and exit")
+    parser.add_argument("--if-due", action="store_true", help="make a backup only if none exists in the last day")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+
+    if args.once or args.if_due:
+        return _run_one(check_due=args.if_due and not args.once)
+
+    if not _storage_env_configured():
+        logger.error("Object storage is not configured (S3_*); nothing to back up to")
+        return 1
+    keep = int(_env("BACKUP_KEEP", "3"))
+    hour = int(_env("BACKUP_HOUR_UTC", "0"))
+    return run_daemon(hour, keep)
 
 
 if __name__ == "__main__":

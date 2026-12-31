@@ -19,28 +19,21 @@ Usage:
     python -m scripts.send_medication_reminders
 """
 
+import ctypes
+import gc
 import logging
 import time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-# Must be imported before web.medications: that module does `import web.app
-# as app` for shared app.db/app.logger access (the convention every
-# blueprint uses), and web/app.py's own bottom-of-file
-# `from web.medications import medications_bp` only succeeds if
-# web.medications is imported as a *side effect* of web.app loading first
-# — importing web.medications directly, as the very first thing this
-# process does, makes Python start loading web.app mid-way through
-# web.medications's own import, which then can't find medications_bp on
-# the still-partially-initialized module. Every other entrypoint (the
-# gunicorn app itself, dev_local.py) happens to import web.app first for
-# unrelated reasons; this script has no such reason of its own, so it
-# has to be explicit.
-import web.app  # noqa: F401
 from web.courses import course_covers
-from web.medical_records import SOON_DAYS, record_states, repeating_document_ids
 from web.dose_slots import open_slots
-from web.medications import UPCOMING_LOOKAHEAD_DAYS, is_as_needed, load_day_intakes
+from web.medical_record_rules import (
+    SOON_DAYS,
+    record_states,
+    repeating_document_ids_for_db as repeating_document_ids,
+)
+from web.medication_rules import UPCOMING_LOOKAHEAD_DAYS, is_as_needed, load_day_intakes
 from web.push_delivery import inactive_usernames, send_push_to_subscriptions
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -169,7 +162,10 @@ def _iter_subscribed_pets(db, now_utc: datetime):
         return
 
     subscribed = list(subscriptions_by_username.keys())
-    for pet in db.pets.find({"$or": [{"owner": {"$in": subscribed}}, {"shared_with": {"$in": subscribed}}]}):
+    for pet in db.pets.find(
+        {"$or": [{"owner": {"$in": subscribed}}, {"shared_with": {"$in": subscribed}}]},
+        {"_id": 1, "name": 1, "owner": 1, "shared_with": 1},
+    ):
         people = [pet.get("owner"), *pet.get("shared_with", [])]
         recipient_subs = [sub for username in people for sub in subscriptions_by_username.get(username, [])]
         if not recipient_subs:
@@ -316,7 +312,10 @@ def find_due_document_expiry_reminders(
         # A certificate that is part of a vaccination or treatment record has that
         # record's reminder; the document's own would be the second push for one shot.
         covered = repeating_document_ids(pet_id, db)
-        for document in db.documents.find({"pet_id": pet_id, "expires_at": {"$nin": [None, ""]}}):
+        for document in db.documents.find(
+            {"pet_id": pet_id, "expires_at": {"$nin": [None, ""]}},
+            {"_id": 1, "title": 1, "expires_at": 1},
+        ):
             if str(document["_id"]) in covered:
                 continue
             expires_at_str = document.get("expires_at")
@@ -361,7 +360,21 @@ def find_due_medical_reminders(db, now_utc: datetime, subscribed_pets=None) -> l
         if now_local.hour < DATE_REMINDER_HOUR:
             continue
         today = now_local.date()
-        records = list(db.medical_records.find({"pet_id": str(pet["_id"]), "kind": {"$in": list(SOON_DAYS)}}))
+        records = list(
+            db.medical_records.find(
+                {"pet_id": str(pet["_id"]), "kind": {"$in": list(SOON_DAYS)}},
+                {
+                    "_id": 1,
+                    "kind": 1,
+                    "title": 1,
+                    "date": 1,
+                    "created_at": 1,
+                    "next_due": 1,
+                    "target": 1,
+                    "protects": 1,
+                },
+            )
+        )
         if not records:
             continue
         states = record_states(records, today)
@@ -563,13 +576,21 @@ if __name__ == "__main__":
 
     vapid_claims = {"sub": f"mailto:{vapid_claims_email}"}
 
-    # Sentry started with the web app's import above; tell this process apart.
-    import sentry_sdk
+    # Only import sentry_sdk when SENTRY_DSN is actually configured.
+    from web.observability import init_sentry
 
-    sentry_sdk.set_tag("component", "reminders")
+    init_sentry("reminders")
 
     from web.storage import cleanup_abandoned_uploads
 
+    def _trim_memory() -> None:
+        gc.collect()
+        try:
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+        except Exception:
+            pass
+
+    _trim_memory()
     logger.info("Reminder sender started (60s poll interval).")
     tick = 0
     while True:
@@ -590,5 +611,6 @@ if __name__ == "__main__":
                     logger.info(f"Removed {removed} abandoned scan upload(s).")
             except Exception:
                 logger.exception("Scan upload cleanup failed")
+            _trim_memory()
         tick += 1
         time.sleep(60)

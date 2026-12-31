@@ -7,9 +7,13 @@ python -m petzy_mcp --stdio      через stdin и stdout, личный дос
 """
 
 import argparse
+import asyncio
+import ctypes
+import gc
 import os
 import sys
 from collections.abc import Mapping, Sequence
+from types import FrameType
 
 import uvicorn
 
@@ -20,6 +24,34 @@ from .server import build_server
 
 ENV_API_URL = "PETZY_API_URL"
 ENV_TOKEN = "PETZY_TOKEN"
+
+
+class _QuietServer(uvicorn.Server):
+    """Uvicorn server without the default 10 Hz ``asyncio.sleep(0.1)`` idle loop."""
+
+    def __init__(self, config: uvicorn.Config) -> None:
+        super().__init__(config)
+        self._exit_event: asyncio.Event | None = None
+        self._loop: asyncio.AbstractEventLoop | None = None
+
+    def handle_exit(self, sig: int, frame: FrameType | None) -> None:
+        super().handle_exit(sig, frame)
+        if self._loop is not None and self._exit_event is not None:
+            self._loop.call_soon_threadsafe(self._exit_event.set)
+
+    async def main_loop(self) -> None:
+        self._loop = asyncio.get_running_loop()
+        self._exit_event = asyncio.Event()
+        if not self.should_exit:
+            await self._exit_event.wait()
+
+
+def _trim_memory() -> None:
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:
+        pass
 
 
 def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = None) -> int:
@@ -37,7 +69,18 @@ def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = 
             return 2
         build_server(api_url, stdio_token=token).run("stdio")
         return 0
-    uvicorn.run(create_app(api_url), host=args.host, port=args.port, log_level="info")
+    config = uvicorn.Config(
+        create_app(api_url),
+        host=args.host,
+        port=args.port,
+        log_level="info",
+        date_header=False,
+        server_header=False,
+        ws="none",
+    )
+    server = _QuietServer(config)
+    _trim_memory()
+    asyncio.run(server.serve())
     return 0
 
 

@@ -130,3 +130,24 @@ def test_sentry_is_started_with_the_log_filter_and_without_bodies_or_locals(monk
     assert started["before_send_log"] is scrub_log
     assert started["max_request_body_size"] == "never"
     assert started["include_local_variables"] is False
+
+
+def test_sentry_sampling_defaults_avoid_continuous_profiling(monkeypatch):
+    import sentry_sdk
+
+    started = {}
+    monkeypatch.setenv("SENTRY_DSN", "https://public@o1.ingest.sentry.io/2")
+    monkeypatch.delenv("SENTRY_TRACES_SAMPLE_RATE", raising=False)
+    monkeypatch.delenv("SENTRY_PROFILE_SAMPLE_RATE", raising=False)
+    monkeypatch.setattr(sentry_sdk, "init", lambda **options: started.update(options))
+    monkeypatch.setattr(sentry_sdk, "set_tag", lambda *args, **kwargs: None)
+    assert init_sentry("web") is True
+    assert started["traces_sample_rate"] == 0.1
+    assert started["profile_session_sample_rate"] == 0.0
+
+    started.clear()
+    monkeypatch.setenv("SENTRY_TRACES_SAMPLE_RATE", "0.25")
+    monkeypatch.setenv("SENTRY_PROFILE_SAMPLE_RATE", "0.05")
+    assert init_sentry("web") is True
+    assert started["traces_sample_rate"] == 0.25
+    assert started["profile_session_sample_rate"] == 0.05

@@ -212,10 +212,11 @@ export function medicationsListQuery(petId: string) {
         // already taken, so a UTC date put the window on the wrong day
         // near midnight.
         queryFn: () => medicationsService.getList(petId, formatDate(new Date())),
-        // Another person may mark a dose: the list is looked at again when the app comes back to the front and every half minute.
+        // Another person may mark a dose: the list is looked at again when the app comes back to the front and every minute while visible.
         refetchOnWindowFocus: true,
-        refetchInterval: 30000,
-        staleTime: 15_000,
+        refetchInterval: 60_000,
+        refetchIntervalInBackground: false,
+        staleTime: 30_000,
     };
 }
 
@@ -223,8 +224,9 @@ export function upcomingDosesQuery(petId: string) {
     return {
         queryKey: ['medications', 'upcoming', petId] as const,
         queryFn: () => medicationsService.getUpcoming(petId, zonedNowStamp(new Date())),
-        refetchInterval: 30_000,
+        refetchInterval: 60_000,
+        refetchIntervalInBackground: false,
         refetchOnWindowFocus: true,
-        staleTime: 15_000,
+        staleTime: 30_000,
     };
 }

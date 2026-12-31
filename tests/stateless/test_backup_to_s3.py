@@ -168,3 +168,25 @@ class TestSchedule:
     def test_due_when_the_newest_is_over_a_day_old(self, s3_storage):
         backup.backup_once(storage, keep=3, run=FakeMongoTools())
         assert backup.is_due(storage, datetime.now(timezone.utc) + timedelta(hours=25))
+
+    def test_daemon_dispatches_subprocesses_and_retries_on_failure(self):
+        calls = []
+        sleeps = []
+        outcomes = iter([1, 0, 0])
+
+        def fake_child(flag):
+            calls.append(flag)
+            return next(outcomes)
+
+        rc = backup.run_daemon(
+            hour=3,
+            keep=3,
+            run_child=fake_child,
+            sleep_fn=sleeps.append,
+            now_fn=lambda: datetime(2026, 9, 26, 1, 30, tzinfo=timezone.utc),
+            max_cycles=3,
+        )
+
+        assert rc == 0
+        assert calls == ["--if-due", "--if-due", "--once"]
+        assert sleeps == [backup.RETRY_AFTER_SECONDS, 90 * 60, 90 * 60]

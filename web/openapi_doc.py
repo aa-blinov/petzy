@@ -8,6 +8,7 @@ app (its own /apidoc stays local).
 """
 
 import re
+import threading
 
 from flask import Blueprint, Response, jsonify
 
@@ -16,6 +17,8 @@ from web.openapi_30 import to_openapi_30
 from web.security import PAT_SCOPE_ATTR, PERSONAL_TOKEN_PREFIX
 
 docs_bp = Blueprint("docs", __name__)
+_spec_lock = threading.Lock()
+_spec_finished = False
 
 # Pinned, with the file's hash: the page runs whatever this URL serves.
 REDOC_VERSION = "2.5.4"
@@ -792,10 +795,21 @@ def _say_what_errors_mean(paths: dict, op, error_schema: dict) -> None:
         )
 
 
+def get_spec() -> dict:
+    """Build and cache the finished OpenAPI 3.0.3 spec lazily on first request."""
+    global _spec_finished
+    if not _spec_finished:
+        with _spec_lock:
+            if not _spec_finished:
+                finish_spec(api.spec)
+                _spec_finished = True
+    return api.spec
+
+
 @docs_bp.route("/api/openapi.json", methods=["GET"])
 def openapi_json():
     """The OpenAPI 3.0.3 document, for code generators and Postman (web/openapi_30.py says why 3.0)."""
-    return jsonify(api.spec)
+    return jsonify(get_spec())
 
 
 REDOC_PAGE = f"""<!DOCTYPE html>

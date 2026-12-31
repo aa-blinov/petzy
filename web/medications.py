@@ -15,11 +15,11 @@ from web.courses import course_covers, course_status
 from web.dose_slots import (
     CARRY_OVER_HOURS,
     DUPLICATE_WINDOW_MINUTES,
-    group_by_day,
     minutes_of_day,
     open_slots,
     slot_closers,
 )
+from web.medication_rules import UPCOMING_LOOKAHEAD_DAYS, is_as_needed, load_day_intakes
 from web.decorators import require_pet_access, require_record_access
 from web.helpers import (
     parse_event_datetime_safe,
@@ -63,13 +63,6 @@ from web.helpers import clock_in_zone, utc_iso, zoned_iso
 
 medications_bp = Blueprint("medications", __name__)
 
-# How far ahead get_upcoming_doses will look for the next scheduled dose
-# once today's are all given (see its own "look ahead" branch below).
-# log_intake's own future-date bound must cover the same span — otherwise
-# the dashboard widget could offer a dose as "pre-loggable" that logging
-# it would then reject.
-UPCOMING_LOOKAHEAD_DAYS = 7
-
 # «Заканчивается» once the stock covers this many days or fewer, unless
 # the course sets its own (inventory_warning_days) or, for courses made
 # before that, an amount (inventory_warning_threshold).
@@ -79,23 +72,6 @@ DEFAULT_WARNING_DAYS = 3
 # (web/dose_slots.py, intakes_today) and the reminder stops; it just
 # isn't a dose given: no stock taken, not «последний приём», not in stats.
 GIVEN_ONLY = {"skipped": {"$ne": True}}
-
-
-def is_as_needed(med: dict) -> bool:
-    """Whether this course is «по необходимости», as it is stored or as it was written before.
-
-    A course made before the flag kept its mode in the schedule: no times meant
-    «по необходимости». Those are read that way still, so an old course keeps
-    the doses it has always had (and keeps not being reminded about); only a
-    course with a real schedule is due at its times.
-
-    A course with the flag may keep a schedule: it is stored and shown in the
-    card, but nothing is reminded about it.
-    """
-    flag = med.get("as_needed")
-    if flag is None:
-        return not ((med.get("schedule") or {}).get("times") or [])
-    return bool(flag)
 
 
 def daily_use(med: dict) -> float:
@@ -127,18 +103,6 @@ def stock_status(med: dict) -> "tuple[float | None, bool]":
 
 def _add_stock_status(doc: dict) -> None:
     doc["inventory_days_left"], doc["inventory_low"] = stock_status(doc)
-
-
-def load_day_intakes(db, med_ids: list, window_start: datetime, window_end: datetime) -> dict:
-    """(medication_id, 'YYYY-MM-DD') -> the intakes that count for that day, with the slot each carries.
-
-    Shared by the dose widget (get_upcoming_doses), the medication list and the reminder sender, so «is this dose
-    already given» cannot drift between them. See web/dose_slots.py for how an intake closes a slot.
-    """
-    found = db.medication_intakes.find(
-        {"medication_id": {"$in": med_ids}, "date_time": {"$gte": window_start, "$lt": window_end}}
-    )
-    return group_by_day(found)
 
 
 # A dose left unmarked this long after its time is overdue enough to be shown on a tab: marked a little late is normal.

@@ -42,9 +42,10 @@ export function BottomTabBar() {
     queryKey: ['medical-card', selectedPetId, 'alerts'],
     queryFn: () => medicalCardService.alerts(selectedPetId!),
     enabled: !!selectedPetId && !hidden,
-    staleTime: 60_000,
+    staleTime: 120_000,
     // A dose becomes overdue with time, not with a change anyone makes.
-    refetchInterval: 120_000,
+    refetchInterval: 300_000,
+    refetchIntervalInBackground: false,
   });
   const overdue = !!alerts.data && (alerts.data.vaccination || alerts.data.parasite);
   // A dose not marked an hour after its time: the dot is on «Лекарства», where it is marked.

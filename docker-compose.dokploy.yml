@@ -3,7 +3,7 @@
 # - No host port bindings on db, web, or nginx (avoids host port collisions; Traefik routes nginx:80 over dokploy-network).
 # - nginx joins external dokploy-network alongside internal app-network.
 # - MongoDB WiredTiger cache and per-service CPU/RAM limits keep resource usage bounded on the shared deploy VPS.
-# - GUNICORN_WORKERS defaults to 3 so gunicorn does not spawn 2*vCPU+1 workers on an 8-core host.
+# - GUNICORN_WORKERS defaults to 2 so gunicorn does not spawn 2*vCPU+1 workers on an 8-core host.
 x-logging: &default-logging
   driver: json-file
   options:
@@ -15,7 +15,18 @@ services:
     logging: *default-logging
     image: mongo:8.2
     restart: unless-stopped
-    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    command:
+      - "mongod"
+      - "--wiredTigerCacheSizeGB"
+      - "0.25"
+      - "--setParameter"
+      - "diagnosticDataCollectionEnabled=false"
+      - "--setParameter"
+      - "ttlMonitorSleepSecs=300"
+      - "--setParameter"
+      - "logicalSessionRefreshMillis=600000"
+      - "--setParameter"
+      - "tcmallocReleaseRate=10"
     volumes:
       - mongodata:/data/db
     env_file:
@@ -26,7 +37,8 @@ services:
       MONGO_INITDB_DATABASE: ${MONGO_DB}
     healthcheck:
       test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/27017"]
-      interval: 10s
+      interval: 30s
+      start_period: 10s
       timeout: 5s
       retries: 5
     deploy:
@@ -45,7 +57,7 @@ services:
     environment:
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - PETZY_BUILD_SHA=${PETZY_BUILD_SHA:-}
-      - GUNICORN_WORKERS=${GUNICORN_WORKERS:-3}
+      - GUNICORN_WORKERS=${GUNICORN_WORKERS:-2}
     command: "gunicorn -c gunicorn.conf.py web.app:app"
     depends_on:
       db:
@@ -106,6 +118,8 @@ services:
       dockerfile: backup/Dockerfile
     env_file:
       - .env
+    environment:
+      - BACKUP_KEEP=${BACKUP_KEEP:-14}
     depends_on:
       db:
         condition: service_healthy

@@ -33,3 +33,21 @@ def test_an_empty_api_address_means_the_default_not_an_error(capsys):
     captured = capsys.readouterr()
     assert "PETZY_API_URL" not in captured.err
     assert "PETZY_TOKEN" in captured.err
+
+
+def test_quiet_server_main_loop_waits_for_exit_signal():
+    import asyncio
+    import signal
+
+    import uvicorn
+    from petzy_mcp.__main__ import _QuietServer
+
+    async def exercise():
+        server = _QuietServer(uvicorn.Config(app=lambda *_: None))
+        task = asyncio.create_task(server.main_loop())
+        await asyncio.sleep(0.02)
+        assert not task.done()
+        server.handle_exit(signal.SIGTERM, None)
+        await asyncio.wait_for(task, timeout=1.0)
+
+    asyncio.run(exercise())

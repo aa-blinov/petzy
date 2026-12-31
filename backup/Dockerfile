@@ -4,6 +4,9 @@
 # The same major.minor as docker-compose's `db`: mongodump and mongorestore
 # must match the server's release.
 FROM mongo:8.2
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    MALLOC_ARENA_MAX=2
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 python3-boto3 python3-pip \
     && pip3 install --no-cache-dir --break-system-packages sentry-sdk==2.70.0 \

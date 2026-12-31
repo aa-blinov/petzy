@@ -15,29 +15,42 @@ from werkzeug.datastructures import FileStorage
 
 import warnings
 
-from PIL import Image, ImageOps
-
-try:
-    # iPhones upload HEIC by default; without this Pillow can't open it, so
-    # optimize_image fell back to storing the raw HEIC (uncompressed, and
-    # undisplayable in Chrome/Firefox) instead of converting it to WebP.
-    from pillow_heif import register_heif_opener
-
-    register_heif_opener()
-except ImportError:  # pragma: no cover - optional dependency
-    pass
-
 from web.ru_text import BIRTH_FUTURE_TEXT, is_strict_date, is_strict_time, too_far_ahead_text, too_far_back_text
 import web.app as app  # use app.db and app.logger so test patches (web.app.db) are visible
 from web import storage
 from web.errors import error_response
 
-# A small file can declare a huge canvas: a 13k x 13k PNG of a few KB
-# decodes to over 500 MB and takes a worker down. Pillow only warns up
-# to twice its default limit; 40 MP covers any phone camera, and past it
-# opening the image fails instead of decoding.
-Image.MAX_IMAGE_PIXELS = 40_000_000
-warnings.simplefilter("error", Image.DecompressionBombWarning)
+_PIL_READY = False
+_PIL_IMAGE = None
+_PIL_IMAGE_OPS = None
+
+
+def _pil():
+    """Import Pillow and register the HEIC opener lazily on first image operation."""
+    global _PIL_READY, _PIL_IMAGE, _PIL_IMAGE_OPS
+    if not _PIL_READY:
+        from PIL import Image, ImageOps
+
+        try:
+            # iPhones upload HEIC by default; without this Pillow can't open it, so
+            # optimize_image fell back to storing the raw HEIC (uncompressed, and
+            # undisplayable in Chrome/Firefox) instead of converting it to WebP.
+            from pillow_heif import register_heif_opener
+
+            register_heif_opener()
+        except ImportError:  # pragma: no cover - optional dependency
+            pass
+
+        # A small file can declare a huge canvas: a 13k x 13k PNG of a few KB
+        # decodes to over 500 MB and takes a worker down. Pillow only warns up
+        # to twice its default limit; 40 MP covers any phone camera, and past it
+        # opening the image fails instead of decoding.
+        Image.MAX_IMAGE_PIXELS = 40_000_000
+        warnings.simplefilter("error", Image.DecompressionBombWarning)
+        _PIL_IMAGE = Image
+        _PIL_IMAGE_OPS = ImageOps
+        _PIL_READY = True
+    return _PIL_IMAGE, _PIL_IMAGE_OPS
 
 
 logger = app.logger
@@ -384,6 +397,7 @@ def optimize_image(
     """
 
     try:
+        Image, ImageOps = _pil()
         # Read the original image
         file_storage.seek(0)
         image = Image.open(file_storage)
@@ -428,7 +442,7 @@ def optimize_image(
         return None
 
 
-def _is_ready_webp(image: Image.Image, max_width: int, max_height: int) -> bool:
+def _is_ready_webp(image, max_width: int, max_height: int) -> bool:
     """True for a WebP that optimize_image would only re-encode, not change."""
     if image.format != "WEBP" or image.width > max_width or image.height > max_height:
         return False
@@ -455,6 +469,7 @@ def resize_image_bytes(data: bytes, width: Optional[int], height: Optional[int])
     """
     if not width and not height:
         return None
+    Image, _ = _pil()
     img = Image.open(BytesIO(data))
     if width and not height:
         height = max(1, int(img.height * (width / img.width)))

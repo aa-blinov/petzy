@@ -11,6 +11,18 @@ services:
     logging: *default-logging
     image: mongo:8.2
     restart: unless-stopped
+    command:
+      - "mongod"
+      - "--wiredTigerCacheSizeGB"
+      - "0.25"
+      - "--setParameter"
+      - "diagnosticDataCollectionEnabled=false"
+      - "--setParameter"
+      - "ttlMonitorSleepSecs=300"
+      - "--setParameter"
+      - "logicalSessionRefreshMillis=600000"
+      - "--setParameter"
+      - "tcmallocReleaseRate=10"
     ports:
       # Loopback only: the app, backups and reminders reach it over
       # app-network, and nothing outside the host should. For a GUI
@@ -26,7 +38,8 @@ services:
       MONGO_INITDB_DATABASE: ${MONGO_DB}
     healthcheck:
       test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/27017"]
-      interval: 10s
+      interval: 30s
+      start_period: 10s
       timeout: 5s
       retries: 5
     networks:

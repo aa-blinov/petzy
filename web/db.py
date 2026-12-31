@@ -8,9 +8,6 @@ from datetime import timezone
 from functools import lru_cache
 from urllib.parse import quote_plus
 
-from cryptography.fernet import Fernet, InvalidToken
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from pymongo import ASCENDING, DESCENDING, MongoClient
 
 from web.configs import JWT_CONFIG
@@ -44,9 +41,11 @@ mongo_uri: str = f"mongodb://{mongo_user}:{mongo_pass}@{MONGO_HOST}:{MONGO_PORT}
 
 # MongoDB connection pool settings
 MONGO_POOL_CONFIG = {
-    "maxPoolSize": 50,  # Maximum number of connections in the pool
-    "minPoolSize": 5,  # Minimum number of connections to maintain
+    "maxPoolSize": int(os.getenv("MONGO_MAX_POOL_SIZE", "10")),
+    "minPoolSize": 0,  # Avoid pinning idle connections/threads on mongod per process
     "maxIdleTimeMS": 30000,  # Close idle connections after 30 seconds
+    "heartbeatFrequencyMS": 60000,  # Fewer idle monitor pings on Python and mongod (default 10s)
+    "connect": False,  # Defer sockets and monitor threads until first DB operation
     "serverSelectionTimeoutMS": 5000,  # Timeout for server selection (5 seconds)
     "connectTimeoutMS": 10000,  # Timeout for initial connection (10 seconds)
     "socketTimeoutMS": 30000,  # Timeout for socket operations (30 seconds)
@@ -124,11 +123,15 @@ PLAIN_JWT_PREFIX = "eyJ"  # every JWT starts with the base64 of its header, whic
 
 
 @lru_cache(maxsize=4)
-def _successor_cipher(secret: str) -> Fernet:
+def _successor_cipher(secret: str):
     """The cipher that seals a spent session's successor, keyed from the JWT secret.
 
     That secret lives in the server's environment, not in the database, so a dump of the collection opens nothing.
     """
+    from cryptography.fernet import Fernet
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
     key = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b"petzy refresh successor").derive(
         secret.encode("utf-8")
     )
@@ -146,6 +149,8 @@ def open_refresh_successor(sealed: object) -> str | None:
     """
     if not isinstance(sealed, str):
         return None
+    from cryptography.fernet import InvalidToken
+
     try:
         return _successor_cipher(JWT_CONFIG["secret_key"]).decrypt(sealed.encode("ascii")).decode("utf-8")
     except (InvalidToken, ValueError):

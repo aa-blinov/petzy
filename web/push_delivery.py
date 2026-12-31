@@ -12,8 +12,11 @@ twice.
 
 import json
 import logging
+import sys
 
-from pywebpush import webpush, WebPushException
+# Kept as a module attribute so tests can patch ``web.push_delivery.webpush``
+# without eagerly importing pywebpush (and its HTTP/crypto stack) at startup.
+webpush = None
 
 logger = logging.getLogger("push_delivery")
 
@@ -30,11 +33,20 @@ def send_push_to_subscriptions(
     """Send one push payload to each subscription; on 404/410 the push
     service is telling us the subscription is gone, so prune it. Returns
     the number of subscriptions actually delivered to."""
+    if not subscriptions:
+        return 0
+    if webpush is None:
+        from pywebpush import WebPushException as webpush_exc
+        from pywebpush import webpush as sender
+    else:
+        sender = webpush
+        pywebpush_mod = sys.modules.get("pywebpush")
+        webpush_exc = getattr(pywebpush_mod, "WebPushException", None) if pywebpush_mod is not None else None
     data = json.dumps(payload)
     sent = 0
     for sub in subscriptions:
         try:
-            webpush(
+            sender(
                 subscription_info={"endpoint": sub["endpoint"], "keys": sub["keys"]},
                 data=data,
                 vapid_private_key=vapid_private_key,
@@ -46,15 +58,16 @@ def send_push_to_subscriptions(
                 timeout=WEBPUSH_TIMEOUT_SECONDS,
             )
             sent += 1
-        except WebPushException as e:
-            status = e.response.status_code if e.response is not None else None
-            if status in (404, 410):
-                db.push_subscriptions.delete_one({"endpoint": sub["endpoint"]})
-                logger.info(f"Removed expired push subscription: id={sub.get('_id')}")
+        except Exception as e:
+            if webpush_exc is not None and isinstance(e, webpush_exc):
+                status = e.response.status_code if e.response is not None else None
+                if status in (404, 410):
+                    db.push_subscriptions.delete_one({"endpoint": sub["endpoint"]})
+                    logger.info(f"Removed expired push subscription: id={sub.get('_id')}")
+                else:
+                    logger.warning(f"webpush failed (status={status}): {e}")
             else:
-                logger.warning(f"webpush failed (status={status}): {e}")
-        except Exception:
-            logger.exception(f"Unexpected error sending push notification: subscription id={sub.get('_id')}")
+                logger.exception(f"Unexpected error sending push notification: subscription id={sub.get('_id')}")
     return sent
 
 
