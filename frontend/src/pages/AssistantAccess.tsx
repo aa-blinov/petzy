@@ -96,7 +96,7 @@ export function AssistantAccess() {
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
         <div className="safe-area-padding assist__head">
           <div className="screen-head">
@@ -114,9 +114,6 @@ export function AssistantAccess() {
               <a className="tap-link assist__address-link" href={MCP_GUIDE} target="_blank" rel="noreferrer">Как подключить</a>
             </div>
           </div>
-          <Button block color="primary" size="large" onClick={() => navigate('/settings/assistants/new')}>
-            Создать доступ
-          </Button>
         </div>
 
         <div className="safe-area-padding assist__body">
@@ -173,6 +170,12 @@ export function AssistantAccess() {
               ))}
             </ul>
           )}
+        </div>
+
+        <div className="safe-area-padding page-bottom-action page-bottom-action--sticky">
+          <Button block color="primary" size="large" onClick={() => navigate('/settings/assistants/new')}>
+            Создать доступ
+          </Button>
         </div>
       </div>
     </div>

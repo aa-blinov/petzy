@@ -84,7 +84,7 @@ export function AssistantAccessForm() {
   );
 
   return (
-    <div className="page-container">
+    <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
         <div className="safe-area-padding assist__head">
           <div className="screen-head">
@@ -156,7 +156,7 @@ export function AssistantAccessForm() {
               />
             </Form>
             <p className="assist__note">Доступ не даёт больше ваших прав: питомцы, которых вы не видите, по нему тоже не открываются</p>
-            <div className="form-actions">
+            <div className="form-actions page-bottom-action">
               <SpinnerButton type="button" loading={create.isPending} onClick={() => void submit()}>
                 Создать доступ
               </SpinnerButton>
@@ -176,7 +176,7 @@ export function AssistantAccessForm() {
               {created.token}
             </p>
             <p className="assist__warning" role="status">Токен показывается один раз, сохраните его сейчас</p>
-            <div className="form-actions">
+            <div className="form-actions page-bottom-action">
               <Button block color="primary" size="large" onClick={() => void copy()}>
                 Скопировать
               </Button>

@@ -93,7 +93,7 @@ export function AccountEmail() {
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
@@ -154,7 +154,7 @@ export function AccountEmail() {
                 <Input type="password" value={password} onChange={setPassword} placeholder="Пароль от Petzy" autoComplete="current-password" />
               </Form.Item>
             </Form>
-            <div className="safe-area-padding form-actions">
+            <div className="safe-area-padding form-actions page-bottom-action">
               <Button block color="primary" size="large" data-enter-submit loading={busy === 'save'} disabled={!!busy || !value.trim()} onClick={() => save(value.trim(), 'save')}>
                 Сохранить и подтвердить
               </Button>

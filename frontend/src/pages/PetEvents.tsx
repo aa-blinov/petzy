@@ -162,7 +162,7 @@ export function PetEvents() {
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
@@ -189,13 +189,13 @@ export function PetEvents() {
         ) : !selectedPetId ? (
           <EmptyState icon={LayoutGrid} title="Сначала выберите питомца" description="Типы записей настраиваются отдельно для каждого питомца" actionLabel="К питомцам" onAction={() => navigate('/pets')} />
         ) : (
-          <div className="safe-area-padding">
+          <div className="safe-area-padding" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             {readOnly && (
               <p role="note" style={{ margin: '0 0 var(--spacing-md)', color: 'var(--app-text-secondary)' }}>
                 Типы записей меняет владелец питомца
               </p>
             )}
-            <div {...(readOnly ? { inert: '' } : {})} style={readOnly ? { opacity: 0.7 } : undefined}>
+            <div {...(readOnly ? { inert: '' } : {})} style={{ flex: 1, display: 'flex', flexDirection: 'column', ...(readOnly ? { opacity: 0.7 } : {}) }}>
               <h2 className="section-header" style={{ marginBottom: 'var(--space-section-title)' }}>
                 В окне «+»: {shown.length}
               </h2>
@@ -215,25 +215,26 @@ export function PetEvents() {
                 )}
               </div>
 
-              <Button
-                block
-                color="primary"
-                size="large"
-                onClick={() => setCatalogOpen(true)}
-                style={{ marginTop: 'var(--spacing-lg)' }}
-              >
-                <Plus size={18} strokeWidth={2.4} style={{ verticalAlign: 'middle', marginRight: 'var(--spacing-sm)' }} aria-hidden />
-                Добавить тип записи
-              </Button>
+              <div className="page-bottom-action page-bottom-action--sticky">
+                <Button
+                  block
+                  color="primary"
+                  size="large"
+                  onClick={() => setCatalogOpen(true)}
+                >
+                  <Plus size={18} strokeWidth={2.4} style={{ verticalAlign: 'middle', marginRight: 'var(--spacing-sm)' }} aria-hidden />
+                  Добавить тип записи
+                </Button>
 
-              <button
-                type="button"
-                className="tap-feedback"
-                onClick={() => void resetToKind()}
-                style={{ width: '100%', minHeight: 'var(--touch-min)', margin: 'var(--spacing-sm) 0 var(--spacing-xl)', background: 'none', border: 'none', font: 'inherit', fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--app-text-secondary)', cursor: 'pointer' }}
-              >
-                Вернуть набор для {species.forWhom}
-              </button>
+                <button
+                  type="button"
+                  className="tap-feedback"
+                  onClick={() => void resetToKind()}
+                  style={{ width: '100%', minHeight: 'var(--touch-min)', margin: 'var(--spacing-sm) 0 0', background: 'none', border: 'none', font: 'inherit', fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--app-text-secondary)', cursor: 'pointer' }}
+                >
+                  Вернуть набор для {species.forWhom}
+                </button>
+              </div>
             </div>
           </div>
         )}

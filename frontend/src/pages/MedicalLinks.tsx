@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
-import { Dialog } from 'antd-mobile';
+import { Button, Dialog } from 'antd-mobile';
 import { Link2 } from 'lucide-react';
 
 import { EmptyState } from '../components/EmptyState';
@@ -69,16 +69,20 @@ export function MedicalLinks() {
   const failed = rows.filter((r) => r.query.isError);
 
   return (
-    <div className="page-container">
+    <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
         <div className="safe-area-padding medlinks__head">
           <div className="screen-head">
             <h1 className="screen-title display-headline" style={{ fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>Ссылки на медкарту</h1>
           </div>
-          <p className="medlinks__lead">Общие ссылки на медкарты: по такой ссылке карту открывает любой, у кого она есть, без входа в приложение. Здесь видно все действующие, и отозвать любую может любой, у кого есть доступ к питомцу</p>
-          <p className="medlinks__note" data-testid="medlinks-count">
-            {loading ? 'Считаем действующие ссылки' : `Действующих ссылок: ${total}`}
+          <p className="medlinks__lead">
+            Общие ссылки открываются без входа в приложение, отозвать любую может любой участник с доступом к питомцу
           </p>
+          {(loading || total > 0) && (
+            <p className="medlinks__note" data-testid="medlinks-count">
+              {loading ? 'Считаем действующие ссылки' : `Действующих ссылок: ${total}`}
+            </p>
+          )}
         </div>
 
         <div className="safe-area-padding medlinks__body">
@@ -98,8 +102,6 @@ export function MedicalLinks() {
               icon={Link2}
               title="Здесь будут ссылки на медкарты"
               description="Ссылку для врача делают в медкарте питомца: сначала добавьте питомца"
-              actionLabel="Добавить питомца"
-              onAction={() => navigate('/pets/new')}
             />
           )}
 
@@ -108,7 +110,6 @@ export function MedicalLinks() {
               icon={Link2}
               title="Здесь будут ссылки на медкарты"
               description="Ссылку для врача делают в правом верхнем углу медкарты: на день, неделю или месяц"
-              {...(selectedPetId ? { actionLabel: 'Открыть медкарту', onAction: () => navigate(`/pets/${selectedPetId}/medical-card`) } : {})}
             />
           )}
 
@@ -141,6 +142,22 @@ export function MedicalLinks() {
               </section>
             ))}
         </div>
+
+        {isFetched && pets.length === 0 && (
+          <div className="safe-area-padding page-bottom-action">
+            <Button block color="primary" size="large" onClick={() => navigate('/pets/new')}>
+              Добавить питомца
+            </Button>
+          </div>
+        )}
+
+        {pets.length > 0 && !loading && total === 0 && failed.length === 0 && selectedPetId && (
+          <div className="safe-area-padding page-bottom-action">
+            <Button block color="primary" size="large" onClick={() => navigate(`/pets/${selectedPetId}/medical-card`)}>
+              Открыть медкарту
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

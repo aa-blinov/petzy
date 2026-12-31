@@ -80,7 +80,7 @@ export function AccountPassword() {
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
           <div className="screen-head">
@@ -111,7 +111,7 @@ export function AccountPassword() {
             </p>
           )}
         </Form>
-        <div className="safe-area-padding form-actions">
+        <div className="safe-area-padding form-actions page-bottom-action">
           <Button block color="primary" size="large" data-enter-submit loading={busy} disabled={busy || locked} onClick={save}>
             {locked ? `Ещё ${retryLeft} с` : 'Сменить пароль'}
           </Button>

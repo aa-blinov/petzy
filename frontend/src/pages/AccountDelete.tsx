@@ -118,7 +118,7 @@ export function AccountDelete() {
   const summary = preview ? deletionSummary(preview) : '';
 
   return (
-    <div className="page-container">
+    <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
         <div className="safe-area-padding">
           <div className="screen-head">
@@ -225,7 +225,7 @@ export function AccountDelete() {
         )}
 
         <div
-          className="safe-area-padding form-actions"
+          className="safe-area-padding form-actions page-bottom-action"
         >
           {preview?.can_delete && (
             <Button block color="danger" size="large" loading={busy} disabled={busy} onClick={ask}>

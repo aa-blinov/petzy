@@ -54,18 +54,18 @@ export function EmptyState({
       <div
         aria-hidden
         style={{
-          width: 72,
-          height: 72,
+          width: 56,
+          height: 56,
           borderRadius: 'var(--md-sys-shape-corner-large)',
           marginBottom: 'var(--spacing-md)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'var(--app-accent-soft)',
-          color: 'var(--app-accent-deep)',
+          background: 'var(--md-sys-color-surface-container)',
+          color: 'var(--md-sys-color-on-surface-variant)',
         }}
       >
-        <Icon size={36} strokeWidth={1.6} style={{ display: 'block' }} />
+        <Icon size={26} strokeWidth={1.6} style={{ display: 'block' }} />
       </div>
 
       <Heading

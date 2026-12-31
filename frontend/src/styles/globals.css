@@ -3149,6 +3149,55 @@ html.keyboard-open .form-sticky-action {
     margin-top: calc(var(--spacing-md) - var(--spacing-sm));
 }
 
+/* Mobile thumb-zone primary action layout: pushes footer CTA to the bottom of the
+   viewport when content is short, and keeps sticky list CTAs anchored above the tab bar. */
+@media (max-width: 1023px) {
+    .page-container--bottom-cta {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .page-container--bottom-cta > .max-width-container {
+        width: 100%;
+        flex: 1 0 auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .page-bottom-action {
+        margin-top: auto;
+        padding-top: var(--spacing-xl);
+        padding-bottom: 0;
+    }
+
+    .page-bottom-action--sticky {
+        position: sticky;
+        bottom: calc(var(--safe-area-bottom) + 80px);
+        z-index: 5;
+        padding-top: var(--spacing-md);
+        padding-bottom: var(--spacing-md);
+        background: var(--pet-scene-bg, var(--app-page-background));
+    }
+
+    html.keyboard-open .page-bottom-action--sticky {
+        position: static;
+        background: none;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+    .page-bottom-action--sticky {
+        bottom: calc(var(--safe-area-bottom) + 40px);
+    }
+}
+
+@media (min-width: 1024px) {
+    .page-bottom-action {
+        margin-top: var(--spacing-xl);
+        padding-bottom: var(--spacing-lg);
+    }
+}
+
 /* A pet's own colour (utils/petLook.ts): re-tints the soft and deep accent inside whatever carries data-pet-accent,
    the pet card and its chip in the switcher. Light and dark are separate sets, each deep tone 5:1 on its soft one. */
 [data-pet-accent='sage'] {

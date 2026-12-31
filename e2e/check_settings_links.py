@@ -105,7 +105,8 @@ async def main():
             await pg.reload()
             await settle(pg)
             body = await pg.inner_text("body")
-            left_total = count_of(await pg.locator('[data-testid="medlinks-count"]').inner_text())
+            cnt = pg.locator('[data-testid="medlinks-count"]')
+            left_total = count_of(await cnt.inner_text()) if await cnt.count() else 0
             if left_total == 0:
                 check(
                     "with none left it says so and points to the card",

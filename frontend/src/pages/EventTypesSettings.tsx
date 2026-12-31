@@ -41,9 +41,8 @@ export function EventTypesSettings() {
   // changes them, so for everyone else a list of thirty rows to look at and not touch is only noise.
   const listed = [...eventTypes.filter((t) => !t.is_builtin), ...(isAdmin ? eventTypes.filter((t) => t.is_builtin) : [])];
 
-  // The empty state carries its own «Добавить тип записи», as every other list in the app does. With the button
-  // under it as well, the screen offered the same action twice, which reads as two different things to do.
-  const empty = !isLoading && !error && listed.length === 0;
+  // The empty state keeps its copy only; the single bottom CTA button serves both empty and populated states.
+  const showAddButton = !isLoading && !error;
 
   const askDelete = async (key: string) => {
     if (askingKey) return;
@@ -74,7 +73,7 @@ export function EventTypesSettings() {
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
@@ -100,8 +99,6 @@ export function EventTypesSettings() {
             icon={Sparkles}
             title="Здесь будут ваши типы записей"
             description="Добавьте тип записи, чтобы записывать что-то своё. Готовые типы добавляются в «Типы записей питомца»"
-            actionLabel="Добавить тип записи"
-            onAction={() => navigate('/event-types/new')}
           />
         ) : (
           <div className="safe-area-padding">
@@ -181,8 +178,8 @@ export function EventTypesSettings() {
           </div>
         )}
 
-        {!empty && (
-          <div className="safe-area-padding" style={{ paddingTop: 'var(--spacing-lg)', paddingBottom: 'var(--spacing-xl)' }}>
+        {showAddButton && (
+          <div className="safe-area-padding page-bottom-action page-bottom-action--sticky">
             <Button
               block
               color="primary"
