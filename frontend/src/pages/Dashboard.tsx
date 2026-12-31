@@ -186,7 +186,7 @@ export function Dashboard() {
           <AppPullToRefresh onRefresh={() => refetch()}>
 
           {/* Timeline Content */}
-          <div className="safe-area-padding" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div className="safe-area-padding" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-section)' }}>
             <PendingInvites />
             {/* Pet at-a-glance summary */}
             {getSelectedPet && (
@@ -220,21 +220,19 @@ export function Dashboard() {
             ) : (
               <>
                 {Object.entries(groupedItems).map(([dateStr, itemsForDate]) => (
-                  <div key={dateStr} style={{ marginBottom: '16px' }}>
+                  <div key={dateStr}>
                     {/* Date separator */}
                     <h2
                       className="section-header"
                       style={{
-                        marginBottom: 'var(--spacing-sm)',
-                        marginTop: '4px',
-                        paddingLeft: '4px',
+                        marginBottom: 'var(--space-section-title)',
                       }}
                     >
                       {formatDateHeader(dateStr)}
                     </h2>
 
-                    {/* Cards for the day */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {/* Flat rows for the day */}
+                    <div className="flat-list">
                       {itemsForDate.map((item: HealthRecord) => {
                         const type = item.record_type;
                         const config = type ? historyConfig[type] : undefined;
@@ -254,8 +252,9 @@ export function Dashboard() {
 
                 {hasNextPage && (
                   <AutoLoadMore onVisible={() => { void fetchNextPage(); }} disabled={isFetchingNextPage}>
-                    <div style={{ display: 'flex', justifyContent: 'center', paddingBottom: 'var(--spacing-xl)' }}>
+                    <div style={{ paddingBottom: 'var(--spacing-xl)' }}>
                       <Button
+                        block
                         fill="outline"
                         color="primary"
                         onClick={() => { fetchNextPage(); }}

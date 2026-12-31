@@ -1,7 +1,7 @@
 import { weightRangeByYear } from '../utils/weightRanges';
 import { useState, type ReactNode } from 'react';
 import { Popup } from 'antd-mobile';
-import { AlertTriangle, Bug, CheckCircle2, Clock, Copy, Download, Loader2, Minus, Plus, Scissors, ShieldAlert, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Bug, CheckCircle2, Clock, Copy, Download, Loader2, Minus, Phone, Plus, Scissors, ShieldAlert, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { DraggableSheetBody } from '../components/DraggableSheetBody';
@@ -260,11 +260,12 @@ function coursePeriod(c: MedicalCardCourse): string | null {
   return null;
 }
 
-/** A clinic: its name, the doctors seen there with what they do, and the phone as a button that calls. */
+/** A clinic: its name, the doctors seen there with what they do, the phone number, and a quiet right-aligned call link. */
 export function ClinicRow({ clinic }: { clinic: MedicalClinic }) {
   const doctors = clinic.doctors.map((d) => (d.specialty ? `${d.name}, ${lowerFirst(d.specialty)}` : d.name));
+  const callable = !!clinic.phone && clinic.phone.replace(/\D/g, '').length >= 5;
   return (
-    <li className="medcard__row medcard__row--stack">
+    <li className="medcard__row medcard__row--clinic">
       <div className="medcard__row-main">
         <div className="medcard__row-title">{clinic.name || 'Клиника'}</div>
         {doctors.map((line) => (
@@ -273,15 +274,23 @@ export function ClinicRow({ clinic }: { clinic: MedicalClinic }) {
             {line}
           </div>
         ))}
+        {clinic.phone && (callable ? (
+          <div className="medcard__row-sub">{clinic.phone}</div>
+        ) : (
+          // Not a number to dial («регистратура», a note): said as it was written, not a button that calls nobody.
+          <div className="medcard__row-sub">Телефон: {clinic.phone}</div>
+        ))}
       </div>
-      {clinic.phone && (clinic.phone.replace(/\D/g, '').length >= 5 ? (
-        <a className="medcard__link medcard__call touch-target" href={`tel:${clinic.phone.replace(/[^\d+]/g, '')}`}>
-          Позвонить {clinic.phone}
+      {callable && (
+        <a
+          className="medcard__link medcard__call touch-target"
+          href={`tel:${clinic.phone!.replace(/[^\d+]/g, '')}`}
+          aria-label={`Позвонить в ${clinic.name || 'клинику'} ${clinic.phone}`}
+        >
+          <Phone size={15} strokeWidth={2} aria-hidden />
+          Позвонить
         </a>
-      ) : (
-        // Not a number to dial («регистратура», a note): said as it was written, not a button that calls nobody.
-        <div className="medcard__row-sub">Телефон: {clinic.phone}</div>
-      ))}
+      )}
     </li>
   );
 }

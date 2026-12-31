@@ -813,11 +813,11 @@ export function MedicationForm() {
                                 </div>
                             ))}
                             <Button
-                                size="mini"
-                                fill="outline"
+                                size="small"
+                                fill="none"
                                 color="primary"
                                 onClick={() => appendTime(nextFreeTime(watchedTimes))}
-                                style={{ marginTop: 'var(--spacing-xs)' }}
+                                style={{ marginTop: 'var(--spacing-xs)', paddingLeft: 0, minHeight: 'var(--touch-min)' }}
                             >
                                 + Время
                             </Button>

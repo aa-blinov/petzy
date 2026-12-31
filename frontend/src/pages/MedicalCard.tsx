@@ -127,7 +127,7 @@ export function MedicalCard() {
   return (
     <div className="page-container">
       <div className="max-width-container safe-area-padding">
-        <div className="screen-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--spacing-md)' }}>
+        <div className="screen-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-screen-head)' }}>
           <h1 className="screen-title display-headline" style={{ fontSize: 'var(--text-display)', fontWeight: 700, margin: 0 }}>Медкарта</h1>
           {isOwner && (
             <button

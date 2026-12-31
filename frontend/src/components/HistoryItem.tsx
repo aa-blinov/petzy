@@ -169,7 +169,7 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
             columnGap: '12px',
             rowGap: '6px',
             alignItems: 'start',
-            padding: '14px var(--spacing-lg)',
+            padding: 'var(--space-row-y) 0',
           }}
         >
           {/* Pill-icon on the left — tinted rounded square with category icon */}

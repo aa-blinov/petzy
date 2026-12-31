@@ -73,7 +73,7 @@ export function Pets() {
     <div className="page-container fab-page">
       <div className="max-width-container">
         <div className="safe-area-padding" style={{
-          marginBottom: 'var(--spacing-lg)',
+          marginBottom: 'var(--space-screen-head)',
         }}>
           <div className="screen-head">
             <h1 className="screen-title display-headline" style={{ fontSize: 'var(--text-display)', margin: 0 }}>
@@ -87,12 +87,7 @@ export function Pets() {
         </div>
 
         {isLoading ? (
-          <div className="safe-area-padding" style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 'var(--spacing-md)',
-            marginTop: 'var(--spacing-sm)',
-          }}>
+          <div className="safe-area-padding flat-list">
             <PetCardSkeleton />
             <PetCardSkeleton />
           </div>
@@ -115,12 +110,7 @@ export function Pets() {
             }}
             headHeight={48}
           >
-            <div className="safe-area-padding" style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 'var(--spacing-md)',
-              marginTop: 'var(--spacing-sm)',
-            }}>
+            <div className="safe-area-padding flat-list">
               {pets.map((pet) => (
                 <PetCard
                   key={pet._id}
@@ -279,7 +269,7 @@ function PetCard({
         className="card-soft card-soft--interactive"
         {...petAccentAttr(look)}
         aria-label={`Изменить питомца ${pet.name}`}
-        style={{ padding: '16px', cursor: 'pointer', width: '100%', font: 'inherit', color: 'inherit', textAlign: 'left' }}
+        style={{ padding: 'var(--spacing-lg) 0', cursor: 'pointer', width: '100%', font: 'inherit', color: 'inherit', textAlign: 'left' }}
         onPointerEnter={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
         onPointerDown={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
         onFocus={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
@@ -353,10 +343,6 @@ function PetCard({
                 fontSize: 'var(--text-card-title)',
                 lineHeight: 1.3,
                 fontWeight: 600,
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
                 overflowWrap: 'anywhere',
               }}
             >
@@ -365,11 +351,8 @@ function PetCard({
             <div
               style={{
                 fontSize: 'var(--text-sm)',
+                lineHeight: 1.4,
                 color: 'var(--md-sys-color-on-surface-variant)',
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
                 overflowWrap: 'anywhere',
               }}
             >

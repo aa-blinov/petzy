@@ -7,11 +7,11 @@ colors:
   copper-ink: "#9C4D28"
   peach-fur: "#E8946A"
   apricot-wash: "rgba(196, 106, 63, 0.12)"
-  cream-paper: "#FFF8F3"
+  cream-paper: "#FFFFFF"
   milk-card: "#FFFBF7"
-  oat-line: "#EFE9DD"
-  oat-divider: "#E5DFD0"
-  espresso-ink: "#1F1B16"
+  oat-line: "#ECE8E3"
+  oat-divider: "#ECE8E3"
+  espresso-ink: "#1A1816"
   driftwood: "#6A6258"
   pebble: "#665E53"
   on-fill: "#FFFFFF"
@@ -19,7 +19,7 @@ colors:
   amber-note: "#9A5800"
   meadow-green: "#1E7A3C"
   sky-note: "#0062C4"
-  night-hearth: "#151210"
+  night-hearth: "#141210"
   night-card: "#221E1B"
   night-ink: "#F5EFE3"
 typography:
@@ -272,8 +272,12 @@ One value per kind of gap, taken from the `--spacing-*` tokens, never a raw pixe
 | Cards, rows or tiles in a list | 12px (`md`) |
 | Chips, tiles or an icon and its label in a row | 8px (`sm`) |
 | A row of choice buttons and the field under it | 8px (`sm`): the chip's own border lands on the row's divider without it |
-| A section header and its content | 8px (`sm`) |
-| One section and the next | 24px (`xl`) |
+| A section header and its content | 8px (`--space-section-title`, `sm`) |
+| Below a top-level screen `<h1>` | 16px (`--space-screen-head`, `lg`) |
+| One section or group and the next | 24px (`--space-section`, `xl`) |
+| Vertical padding inside a flat list row | 14px (`--space-row-y`) |
+| Between flat rows in a list | 1px hairline (`--app-divider-color`), no floating card gap |
+| Between hairline and section in Medical Card | 16px above and 16px below (`.medcard` gap `lg`, `.medcard__section` padding-top `lg`) |
 | A block and the block above it | a hairline (see Dividers), then 12px (`md`) of air under it |
 | The last field and the button that closes the form | 24px (`xl`): `.form-sticky-action`, `.form-actions` |
 | A title and the one-line caption under it | 2px (`2xs`) |
@@ -327,6 +331,17 @@ M3 buttons: one primary per screen.
 - **Text:** a navigation link on the sign-in screens only (plain ginger-deep text). Every action, header or row, is an outlined button (see Outline).
 - **Danger:** a destructive button is red and is never the loudest thing on its screen. At the foot of a form («Удалить питомца», «Удалить лекарство», «Деактивировать») it is an outline button (`FormDangerButton`), set apart from «Сохранить» and «Отмена» by 24px instead of the 12px between buttons. In a row of a list or a sheet («Убрать», «Отозвать») it is a red text button with a 44px target. «Удалить аккаунт» and the confirm button of a dialog stay solid red (dark text on it in the dark theme). Which verb it carries is decided under «Interface wording». Red on a pet's patterned backdrop does not read, so a danger action is never put on one.
 - **Press:** the 12% state layer only; no scale, no dim, no hover lift. A visible focus ring for the keyboard.
+
+### Editorial flat lists
+List screens (Feed, Medications, Documents, Pets, Settings, and Medical Card sections) sit directly on the crisp page surface (`#FFFFFF` light, `#141210` dark) separated by subtle `1px` hairlines (`--app-divider-color`, `#ECE8E3` light / `#2D2824` dark), using `.flat-list` and `.settings-group`. Filled surfaces (`surface-container-low`, `#FFFBF7` light / `#221E1B` dark) are reserved for focal blocks: the hero pet card (`PetSummaryCard`), the red overdue alarm (`.medcard__attention`), search bars, filled form inputs, modals, and sheets. List items keep `.card-soft` classes when needed for interactive and test contracts while visually unboxing inside `.flat-list`.
+
+### Buttons: full-width or borderless
+Action buttons follow one rule: a button is either full-width (`block`) at `--btn-height` (such as «Дали сейчас», «Загрузить ещё», «Скачать PDF», form save buttons) or a clean borderless copper text action (such as «Позвонить» on the right of a clinic row, «Пополнить» on the right of medication stock, «+ Время» in the medication form). Half-width outlined oval pills inside list rows are avoided.
+
+### Two-tier «+» system
+Two forms of «+» cover the whole app:
+- Floating primary action (`.app-fab`, 56×56 rounded square) on list screens (Feed, Medications, Documents, Pets).
+- Clean borderless inline icon button (`.medcard__add`, transparent at rest with a 12% accent state layer on `:active`, 44×44 touch target) in Medical Card section headers, matching the quiet header icons such as `Share2`.
 
 ### The round «+»
 One way to add on the screens that fill a diary: the round copper button bottom right, above the tab bar (`.app-fab`, 56px, in a portal). Its sheet is one component, `AddSheet` (`components/AddSheet.tsx`), titled «Что добавить?» everywhere and drawn the way the feed's was: coloured tiles (`AddTile`, 56px, two columns, one on a narrow phone or for a single long choice), and quiet copper lines under them (`AddLink`: «Прививка, визит или обработка», «Другие записи», «Настроить типы записей»). What it holds depends on the screen: the feed's lists the pet's types of records, the medical card's blocks ask between two kinds (a vaccination or a treatment, a visit or an operation), the Documents' offers the camera and the files. Nobody draws a sheet of their own for the same job. The reading mode of the card has none, because nothing is added there.
@@ -435,7 +450,9 @@ A skeleton stands for the list it replaces: the same rows and the same gaps, and
 
 ### Do:
 - **Do** keep copper as the only accent; use ginger-deep (#AD5830) for copper text and fills under white type.
-- **Do** build screens as one column of flat tonal `surface-container-low` sheets on `surface` with 16px corners and 16px padding.
+- **Do** build list screens with `.flat-list` / `.settings-group` directly on the crisp page surface (`#FFFFFF` light / `#141210` dark) separated by 1px hairlines, reserving filled tonal surfaces for focal hero cards, overdue alarms, search bars, filled inputs, and sheets.
+- **Do** make action buttons either full-width (`block`) or clean borderless text links, never half-width outlined pills inside list rows.
+- **Do** keep text wrapping freely on pet rows and event type rows instead of clipping metadata with ellipses or tight line clamps.
 - **Do** take radii from the M3 shape scale (4/8/12/16/28/full) and spacing from the spacing ladder (2/4/8/12/16/24/32).
 - **Do** give every colour a dark-theme counterpart by role, with dark text on the dark theme's light fills.
 - **Do** write numbers the Russian way with the unit beside them («29,1 кг»).
@@ -449,5 +466,5 @@ A skeleton stands for the list it replaces: the same rows and the same gaps, and
 - **Don't** lift, move or re-shadow a card on press; use the state layer.
 - **Don't** use DynaPuff for anything but the «Petzy» wordmark, or gradient text anywhere else.
 - **Don't** join facts with a middle dot («·»); separate them with layout or a comma.
-- **Don't** use pure grey neutrals, pure black text or a pure white page.
+- **Don't** put boxes around every individual list item or place filled peach circles behind inline `+` section buttons.
 - **Don't** stack a spinner on a skeleton, or show two indicators on one screen.

@@ -155,10 +155,10 @@ export function EventTypesSettings() {
                         <Icon size={18} strokeWidth={2} />
                       </div>
                       <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ fontWeight: 500, fontSize: 'var(--text-md)', color: 'var(--app-text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <div style={{ fontWeight: 500, fontSize: 'var(--text-md)', color: 'var(--app-text-primary)', overflowWrap: 'anywhere' }}>
                           {eventType.label}
                         </div>
-                        <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)', overflowWrap: 'anywhere' }}>
                           {subtitle}
                         </div>
                       </div>

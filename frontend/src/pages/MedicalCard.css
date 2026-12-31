@@ -9,7 +9,7 @@
 .medcard {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xl);
+    gap: var(--spacing-lg);
     /* Dates, weights, days and phones stand in columns of digits of one width. */
     font-variant-numeric: tabular-nums;
     /* A breed, a clinic or a note typed as one long word may break anywhere, or it pushes the card wider
@@ -351,9 +351,9 @@
     text-wrap: balance;
 }
 
-/* Flat open sections separated by clean hairlines and generous vertical air. */
+/* Flat open sections separated by clean hairlines and symmetric vertical air. */
 .medcard__section {
-    padding-top: var(--spacing-xl);
+    padding-top: var(--spacing-lg);
     border-top: 1px solid var(--md-sys-color-outline-variant);
     scroll-margin-top: calc(var(--safe-area-top) + 76px);
 }
@@ -390,11 +390,17 @@
     inset: 4px;
     border-radius: 50%;
     border: none;
-    background: var(--app-accent-soft);
+    background: transparent;
 }
 
 .medcard__add > svg {
     position: relative;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .medcard__add:hover::before {
+        background-color: color-mix(in srgb, var(--app-accent-deep) 8%, transparent);
+    }
 }
 
 .medcard__add:active::before {
@@ -675,7 +681,7 @@ html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
 
 /* The weight: the figure first, the trend under it. */
 .medcard__weight {
-    padding: var(--spacing-md);
+    padding: var(--spacing-xs) 0;
 }
 
 .medcard__weight-now {
@@ -749,17 +755,25 @@ html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
     margin: 0 calc(-1 * var(--spacing-md));
 }
 
-/* The phone of a clinic: an action like any other, so it is an outlined door and not a slab of
-    colour in the middle of a document. */
+.medcard__row--clinic {
+    align-items: center;
+}
+
+/* The phone of a clinic: a quiet borderless copper action aligned on the right edge. */
 .medcard__call {
-    align-self: flex-start;
-    margin-top: var(--spacing-sm);
-    border: 1px solid currentColor;
+    flex-shrink: 0;
+    align-self: center;
+    gap: 6px;
+    margin-top: 0;
+    border: none;
     border-radius: var(--md-sys-shape-corner-full);
     background: transparent;
-    padding: 0 var(--spacing-lg);
+    padding: 0 var(--spacing-xs);
+    margin-right: calc(var(--spacing-xs) * -1);
+    font-size: var(--text-sm);
     font-weight: 500;
     text-decoration: none;
+    white-space: nowrap;
 }
 
 /* The row of a sheet that asks which of two things to write about. */

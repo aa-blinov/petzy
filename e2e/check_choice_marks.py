@@ -13,33 +13,12 @@ Two kinds of rows answer differently, and both answers are right:
   that field. Pressing one adds its words and marks it, and the chips marked before stay marked,
   because their words are still in the field. Only a chip with nothing left to say is unpressed.
 
-Needs the local stack and the demo data. The documents are written to reach the filter row, which is
-drawn from eleven files and up, and every one of them is removed afterwards.
+Needs the local stack and the demo data.
 """
 
 import asyncio
 
-from common import BASE, api, async_playwright, check, login, new_page, summary, wait_until, settle
-
-# A one-pixel PNG, the smallest thing the document check will accept as a file.
-TINY_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
-
-MAKE_DOCS = """async ([id, n]) => {
-  const bin = atob('%s');
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const made = [];
-  for (let i = 0; i < n; i++) {
-    const fd = new FormData();
-    fd.append('pet_id', id);
-    fd.append('category', 'other');
-    fd.append('title', 'Отметка для фильтра ' + i);
-    fd.append('file', new File([bytes], 'mark.png', { type: 'image/png' }));
-    const r = await fetch('/api/documents', { method: 'POST', body: fd, credentials: 'include' });
-    if (r.ok) { const j = await r.json(); made.push(j.id ?? (j.document ?? {})._id); }
-  }
-  return made;
-}"""
+from common import BASE, async_playwright, check, login, new_page, summary, wait_until, settle
 
 
 async def marked(group) -> list[str]:
@@ -91,11 +70,7 @@ async def check_row(pg, group, name: str, exclusive: bool = True) -> None:
 
 
 async def rows_of(pg):
-    """The rows of choice buttons on the screen, once they have arrived.
-
-    The screen title is there before the list is, so reading the rows right after the title appears
-    finds nothing at all: the filter row of the documents arrives with the documents.
-    """
+    """The rows of choice buttons on the screen, once they have arrived."""
     await pg.locator("[role=group]").first.wait_for(state="attached", timeout=10_000)
     await pg.wait_for_timeout(250)
     return await pg.locator("[role=group]").all()
@@ -106,59 +81,34 @@ async def main():
         b = await p.chromium.launch(channel="chrome")
         ctx, pg = await new_page(b, width=390, height=844, sw=False)
         pid = await login(pg, "demo", "Рекс")
-        made_docs: list[str] = []
 
-        try:
-            # Подготовка к визиту: у каждого пункта один ответ из двух.
-            await pg.goto(BASE + f"/pets/{pid}/visit-prep")
-            await wait_until(pg, lambda t: "К чему" in t or "Осмотр" in t)
-            groups = await rows_of(pg)
-            check("на подготовке к визиту есть строки выбора", len(groups) > 0, f"групп {len(groups)}")
-            for g in groups[:2]:
-                await check_row(pg, g, "подготовка к визиту")
+        # Подготовка к визиту: у каждого пункта один ответ из двух.
+        await pg.goto(BASE + f"/pets/{pid}/visit-prep")
+        await wait_until(pg, lambda t: "К чему" in t or "Осмотр" in t)
+        groups = await rows_of(pg)
+        check("на подготовке к визиту есть строки выбора", len(groups) > 0, f"групп {len(groups)}")
+        for g in groups[:2]:
+            await check_row(pg, g, "подготовка к визиту")
 
-            # Медкарта питомца: подсказки еды и условий жизни. Это слова в поле, а не один ответ.
-            await pg.goto(BASE + f"/pets/{pid}/medical-profile")
-            await wait_until(pg, lambda t: "Чем кормят" in t)
-            groups = await rows_of(pg)
-            check("в медкарте питомца есть строки подсказок", len(groups) > 0, f"групп {len(groups)}")
-            for g in groups[:2]:
-                await check_row(pg, g, "медкарта питомца", exclusive=False)
+        # Медкарта питомца: подсказки еды и условий жизни. Это слова в поле, а не один ответ.
+        await pg.goto(BASE + f"/pets/{pid}/medical-profile")
+        await wait_until(pg, lambda t: "Чем кормят" in t)
+        groups = await rows_of(pg)
+        check("в медкарте питомца есть строки подсказок", len(groups) > 0, f"групп {len(groups)}")
+        for g in groups[:2]:
+            await check_row(pg, g, "медкарта питомца", exclusive=False)
 
-            # Запись о медкарте: быстрый выбор даты и повтор.
-            await pg.goto(BASE + f"/pets/{pid}/medical-records/new")
-            await wait_until(pg, lambda t: "Прививка" in t)
-            await pg.get_by_text("Прививка", exact=True).first.click()
-            await wait_until(pg, lambda t: "Сегодня" in t)
-            groups = await rows_of(pg)
-            check("в форме записи о медкарте есть строки выбора", len(groups) >= 2, f"групп {len(groups)}")
-            for g in groups:
-                await check_row(pg, g, (await g.get_attribute("aria-label")) or "строка")
+        # Запись о медкарте: быстрый выбор даты и повтор.
+        await pg.goto(BASE + f"/pets/{pid}/medical-records/new")
+        await wait_until(pg, lambda t: "Прививка" in t)
+        await pg.get_by_text("Прививка", exact=True).first.click()
+        await wait_until(pg, lambda t: "Сегодня" in t)
+        groups = await rows_of(pg)
+        check("в форме записи о медкарте есть строки выбора", len(groups) >= 2, f"групп {len(groups)}")
+        for g in groups:
+            await check_row(pg, g, (await g.get_attribute("aria-label")) or "строка")
 
-            # Документы: фильтр рисуется от одиннадцати файлов и дальше, поэтому файлы добиваются.
-            have = len(((await api(pg, "GET", f"/documents?pet_id={pid}"))["json"] or {}).get("documents") or [])
-            need = max(0, 11 - have)
-            made_docs = await pg.evaluate(MAKE_DOCS % TINY_PNG, [pid, need]) if need else []
-            check(
-                "документов хватает, чтобы появился фильтр",
-                len(made_docs) == need,
-                f"было {have}, добавлено {len(made_docs)} из {need}",
-            )
-            await pg.goto(BASE + "/documents")
-            await wait_until(pg, lambda t: "Документы" in t)
-            groups = await rows_of(pg)
-            check(
-                "в документах есть строка фильтра",
-                len(groups) > 0,
-                f"групп {len(groups)}, документов было {have}, добавлено {need}",
-            )
-            for g in groups:
-                await check_row(pg, g, "фильтр документов")
-
-            check("no horizontal scroll", await pg.evaluate("document.documentElement.scrollWidth - innerWidth") == 0)
-        finally:
-            for doc_id in made_docs:
-                await api(pg, "DELETE", f"/documents/{doc_id}")
+        check("no horizontal scroll", await pg.evaluate("document.documentElement.scrollWidth - innerWidth") == 0)
         await b.close()
     summary("отметки у кнопок выбора")
 

@@ -24,16 +24,16 @@
     --md-sys-color-on-secondary: #FFFFFF;
     --md-sys-color-secondary-container: #F7E5DB;
     --md-sys-color-on-secondary-container: #2B160C;
-    --md-sys-color-surface: #FFF8F3;
+    --md-sys-color-surface: #FFFFFF;
     --md-sys-color-surface-container-lowest: #FFFFFF;
     --md-sys-color-surface-container-low: #FFFBF7;
-    --md-sys-color-surface-container: #F9F0E8;
-    --md-sys-color-surface-container-high: #F8F1EB;
-    --md-sys-color-surface-container-highest: #F5EDE6;
-    --md-sys-color-on-surface: #1F1B16;
+    --md-sys-color-surface-container: #F7F5F2;
+    --md-sys-color-surface-container-high: #F3F0EC;
+    --md-sys-color-surface-container-highest: #F3F0EC;
+    --md-sys-color-on-surface: #1A1816;
     --md-sys-color-on-surface-variant: #6A6258;
     --md-sys-color-outline: #7E756B;
-    --md-sys-color-outline-variant: #E6DDD3;
+    --md-sys-color-outline-variant: #ECE8E3;
     --md-sys-color-error: #B3261E;
     --md-sys-color-on-error: #FFFFFF;
     --md-sys-color-error-container: #FFDAD6;
@@ -225,6 +225,12 @@
     --spacing-xl: 24px;
     --spacing-xxl: 32px;
 
+    /* Unified vertical rhythm tokens */
+    --space-screen-head: var(--spacing-lg);   /* 16px: gap below top-level screen <h1> */
+    --space-section: var(--spacing-xl);       /* 24px: gap between major sections / groups */
+    --space-section-title: var(--spacing-sm); /* 8px: gap between section <h2> and its content */
+    --space-row-y: 14px;                      /* 14px: vertical padding inside flat list rows */
+
     /* Border Radius Scale — concentric by construction: this ladder and
        the Spacing Scale below share the same step values (4/8/12/16/24)
        on purpose. When a rounded element sits inset from a rounded
@@ -354,14 +360,14 @@ main#main-content {
    ======================================== */
 
 /* Section header — used to title grouped regions on a page
-   ("Сегодня", "Недавние", "Вес"). Big and tight. */
+   ("Сегодня", "Недавние", "Вес"). One calm, unified size across screens. */
 .section-header {
     font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 700;
+    font-size: var(--text-card-title);
+    font-weight: 600;
     color: var(--app-text-primary);
     letter-spacing: -0.01em;
-    line-height: var(--line-height-tight);
+    line-height: 1.3;
     margin: 0;
     padding: 0;
 }
@@ -463,6 +469,62 @@ main#main-content {
     transition:
         border-color var(--motion-duration-fast) var(--motion-ease-standard),
         background-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+/* Editorial flat list: items lie directly on the page ground separated by crisp 1px hairlines.
+   Keeps .card-soft class on children for interaction/test contracts while visually unboxing them. */
+.flat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.flat-list > .swipeable-row,
+.flat-list > .swipeable-row .swipeable-row__surface {
+    border-radius: 0;
+}
+
+.flat-list > .swipeable-row + .swipeable-row,
+.flat-list > .flat-list__item + .flat-list__item {
+    border-top: 1px solid var(--app-divider-color);
+}
+
+.flat-list .card-soft {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .flat-list .card-soft--interactive:hover {
+        background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent) !important;
+        border-color: transparent !important;
+    }
+}
+
+/* While swiping an unboxed row, paint the sliding surface opaque so underlying swipe actions never bleed through. */
+.flat-list .swipeable-row--dragging .swipeable-row__surface,
+.flat-list .swipeable-row--revealed .swipeable-row__surface {
+    background: var(--pet-scene-bg, var(--app-page-background));
+}
+
+.flat-list .swipeable-row--menu-visible .swipeable-row__menu {
+    right: -8px;
+}
+
+/* Flat unboxed Settings group */
+.settings-group {
+    border-top: 1px solid var(--app-divider-color);
+}
+
+.settings-group .setting-row {
+    padding: var(--space-row-y) 0;
+}
+
+.settings-group .setting-row + .setting-row::before {
+    left: 36px;
+    right: 0;
 }
 
 /* Tonal notice banner — quiet flat M3 surface-container-high callout for
@@ -904,7 +966,7 @@ html[data-prefers-color-scheme='dark'] {
     --md-sys-color-on-secondary: #3A251B;
     --md-sys-color-secondary-container: #3D2E27;
     --md-sys-color-on-secondary-container: #F5E0D5;
-    --md-sys-color-surface: #151210;
+    --md-sys-color-surface: #141210;
     --md-sys-color-surface-container-lowest: #100D0B;
     --md-sys-color-surface-container-low: #221E1B;
     --md-sys-color-surface-container: #27221E;
@@ -913,7 +975,7 @@ html[data-prefers-color-scheme='dark'] {
     --md-sys-color-on-surface: #F5EFE3;
     --md-sys-color-on-surface-variant: #B5AB99;
     --md-sys-color-outline: #9A9080;
-    --md-sys-color-outline-variant: #3A342E;
+    --md-sys-color-outline-variant: #2D2824;
     --md-sys-color-error: #FF8B82;
     --md-sys-color-on-error: #1F1B16;
     --md-sys-color-error-container: #5C1E1A;
@@ -937,7 +999,7 @@ html[data-prefers-color-scheme='dark'] {
     --app-accent-deep: var(--md-sys-color-on-primary-container);
     /* Darkened for accessibility, same as secondary for now to ensure pass */
     --app-border-color: var(--md-sys-color-outline-variant);
-    --app-divider-color: #2E2925;
+    --app-divider-color: #2D2824;
     --app-field-fill: var(--md-sys-color-surface-container-highest);
     --app-shadow: none;
     --app-shadow-light: none;
@@ -3272,7 +3334,7 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
 
 /* The feed's block of medicine notices: its room comes with it, and goes when it has nothing to say (the page's own gap is enough). */
 .feed-widgets {
-    padding-bottom: var(--spacing-sm);
+    padding-bottom: 0;
 }
 
 .feed-widgets:empty {

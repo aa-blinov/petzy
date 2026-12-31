@@ -94,7 +94,7 @@ export function PetSummaryCard({ pet, look: lookOverride, compact = false, dense
       style={{
         overflow: "hidden",
         position: "relative",
-        marginBottom: compact ? 0 : "var(--spacing-md)",
+        marginBottom: 0,
         padding: dense ? "8px 12px" : compact ? "12px 16px" : "16px",
         // What lies behind the card: the owner's choice, else a tint of the pet's colour, else the plain card.
         ...petBackdropStyle(backdrop, petAccentHex(look)),

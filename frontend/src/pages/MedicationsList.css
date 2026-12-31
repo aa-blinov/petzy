@@ -5,9 +5,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-2xs) var(--spacing-md);
-    margin-top: var(--spacing-sm);
-    padding-top: var(--spacing-xs);
-    border-top: 1px solid var(--app-divider-color);
+    margin-top: var(--spacing-xs);
 }
 
 .med-card__aside {

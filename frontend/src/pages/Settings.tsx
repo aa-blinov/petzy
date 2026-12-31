@@ -30,14 +30,14 @@ import {
 /** A titled card of rows: every group of the settings looks the same and sits the same distance from the one above. */
 function Group({ title, badge, first = false, children }: { title: string; badge?: string | null; first?: boolean; children: ReactNode }) {
   return (
-    <section style={{ marginTop: first ? 0 : 'var(--spacing-xl)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--spacing-sm)', marginBottom: 'var(--spacing-sm)' }}>
+    <section style={{ marginTop: first ? 0 : 'var(--space-section)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--spacing-sm)', marginBottom: 'var(--space-section-title)' }}>
         <h2 className="section-header" style={{ margin: 0 }}>
           {title}
         </h2>
         {badge && <span style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', fontWeight: 500 }}>{badge}</span>}
       </div>
-      <div className="card-soft" style={{ overflow: 'hidden' }}>
+      <div className="settings-group">
         {children}
       </div>
     </section>
@@ -137,7 +137,7 @@ export function Settings() {
     <div className="page-container">
       <div className="max-width-container">
         <AppPullToRefresh onRefresh={() => refetchAccount()}>
-        <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
+        <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
             <h1
               className="screen-title display-headline"
@@ -229,7 +229,7 @@ export function Settings() {
           </Group>
 
           <Group title="Внешний вид">
-            <div style={{ padding: 'var(--spacing-md)', display: 'grid', gap: 'var(--spacing-sm)' }}>
+            <div style={{ padding: 'var(--space-row-y) 0', display: 'grid', gap: 'var(--spacing-sm)' }}>
               {/* One choice of three, where there were two switches that had to be read together: «Тёмная тема» off and
                   «Следовать за системой» on said nothing about which theme was showing. */}
               <div className="setting-row__label" id="theme-label">Тема оформления</div>

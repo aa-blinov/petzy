@@ -450,7 +450,7 @@ export function MedicationsList() {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    marginBottom: 'var(--spacing-lg)',
+                    marginBottom: 'var(--space-screen-head)',
                 }}>
                     <div className="screen-head">
                       <h1 className="screen-title display-headline" style={{ fontSize: 'var(--text-display)', margin: 0 }}>
@@ -482,7 +482,6 @@ export function MedicationsList() {
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 'var(--spacing-md)',
-                        marginTop: 'var(--spacing-sm)',
                     }}>
                         <PendingIntakesNotice />
                         {orderedMedications.some((m) => (m.course_status ? m.course_status === 'active' : m.is_active) && m.schedule.times.length > 0) && <PushOffNotice />}
@@ -494,6 +493,7 @@ export function MedicationsList() {
                                 Ничего не нашлось по «{search.trim()}»
                             </div>
                         )}
+                        <div className="flat-list">
                         {shownMedications.map((med) => (
                             <SwipeableRow
                                 key={med._id}
@@ -529,7 +529,7 @@ export function MedicationsList() {
                                 }}
                             >
                                 <div
-                                    style={{ padding: 'var(--spacing-lg)' }}
+                                    style={{ padding: 'var(--spacing-lg) 0' }}
                                     onPointerEnter={() => void loadMedicationForm().catch(() => undefined)}
                                     onPointerDown={() => void loadMedicationForm().catch(() => undefined)}
                                 >
@@ -543,8 +543,8 @@ export function MedicationsList() {
                                                         width: 36,
                                                         height: 36,
                                                         borderRadius: 'var(--md-sys-shape-corner-medium)',
-                                                        background: 'var(--app-accent-soft)',
-                                                        color: 'var(--app-accent-deep)',
+                                                        background: 'var(--md-sys-color-surface-container-high)',
+                                                        color: 'var(--app-text-secondary)',
                                                         display: 'flex',
                                                         alignItems: 'center',
                                                         justifyContent: 'center',
@@ -695,10 +695,10 @@ export function MedicationsList() {
                                                     </div>
                                                     <Button
                                                         size="small"
-                                                        fill="outline"
+                                                        fill="none"
                                                         color="primary"
                                                         onClick={() => openRestock(med)}
-                                                        style={{ flexShrink: 0 }}
+                                                        style={{ flexShrink: 0, paddingInline: 'var(--spacing-xs)', marginRight: 'calc(var(--spacing-xs) * -1)', minHeight: 'var(--touch-min)' }}
                                                     >
                                                         Пополнить
                                                     </Button>
@@ -762,6 +762,7 @@ export function MedicationsList() {
                             </Card>
                             </SwipeableRow>
                         ))}
+                        </div>
                         {!needle && endedCount > 0 && endedCount < orderedMedications.length && (
                             <Button block fill="none" onClick={() => setShowEnded((v) => !v)} aria-expanded={showEnded} style={{ color: 'var(--app-text-secondary)' }}>
                                 {showEnded ? 'Скрыть завершённые' : `Завершённые: ${endedCount}`}

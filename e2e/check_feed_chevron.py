@@ -40,7 +40,7 @@ async def main():
         )
         check(
             "each feed card's date sits at its top right, in line with the chevron",
-            bool(date_gaps) and all(12 <= g <= 22 for g in date_gaps) and all(t <= 30 for t in date_tops),
+            bool(date_gaps) and all(0 <= g <= 22 for g in date_gaps) and all(t <= 30 for t in date_tops),
             f"right gaps {date_gaps}, tops {date_tops}",
         )
         check("the date never runs into the chevron", bool(overlaps) and not any(overlaps), f"overlaps {overlaps}")

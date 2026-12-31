@@ -333,7 +333,7 @@ export function DocumentsList() {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'flex-start',
-            marginBottom: 'var(--spacing-lg)',
+            marginBottom: 'var(--space-screen-head)',
           }}
         >
           <div className="screen-head">
@@ -343,7 +343,7 @@ export function DocumentsList() {
           </div>
         </div>
 
-        <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-md)' }}>
+        <div className="safe-area-padding" style={{ marginBottom: 'var(--space-section)' }}>
           <SearchBar
             placeholder="Название, запись, диагноз, клиника"
             value={searchQuery}
@@ -374,14 +374,14 @@ export function DocumentsList() {
           <AppPullToRefresh onRefresh={() => refetch()}>
             <div
               className="safe-area-padding"
-              style={{ marginTop: 'var(--spacing-sm)' }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-section)' }}
             >
               {groupedDocuments.map(([category, docs]) => (
-                <div key={category} style={{ marginBottom: 'var(--spacing-lg)' }}>
-                  <h2 className="section-header pattern-plate" style={{ marginBottom: 'var(--spacing-sm)' }}>
+                <div key={category}>
+                  <h2 className="section-header pattern-plate" style={{ marginBottom: 'var(--space-section-title)' }}>
                     {DOCUMENT_CATEGORY_LABELS[category]}
                   </h2>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
+                  <div className="flat-list">
                     {docs.map((doc) => {
                       // Preview reflects the file's actual format — the
                       // category already reads from the section header above.
@@ -422,7 +422,7 @@ export function DocumentsList() {
                             onClick={() => handleOpen(doc)}
                           >
                             <div
-                              style={{ padding: 'var(--spacing-lg)', paddingRight: 48, display: 'flex', gap: 'var(--spacing-md)' }}
+                              style={{ padding: 'var(--space-row-y) 40px var(--space-row-y) 0', display: 'flex', gap: 'var(--spacing-md)' }}
                               onPointerEnter={() => void loadDocumentForm().catch(() => undefined)}
                               onPointerDown={() => void loadDocumentForm().catch(() => undefined)}
                             >
