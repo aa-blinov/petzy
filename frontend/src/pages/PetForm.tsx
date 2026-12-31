@@ -619,11 +619,11 @@ export function PetForm() {
               The same piece as the «Поделиться» sheet of the feed and of the list of pets: its own «Пригласить» sends the
               invitation at once, «Сохранить» below is for the card. */}
           {isEditing && pet?.current_user_is_owner && (
-            <section aria-label="Поделиться доступом" style={{ marginTop: 'var(--spacing-lg)' }}>
-              <h2 className="section-header" style={{ marginBottom: 'var(--spacing-sm)' }}>Поделиться доступом</h2>
-              <div className="card-soft" style={{ padding: 'var(--spacing-md)' }}>
+            <section aria-label="Поделиться доступом" style={{ marginTop: 'var(--space-section)' }}>
+              <h2 className="section-header" style={{ marginBottom: 'var(--space-section-title)' }}>Поделиться доступом</h2>
+              <div style={{ padding: 'var(--spacing-xs) 0' }}>
                 <PetSharePanel pet={pet} />
-                <p style={{ margin: 'var(--spacing-md) 4px 0', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
+                <p style={{ margin: 'var(--spacing-md) 0 0', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
                   Приглашение уходит сразу, по кнопке «Пригласить»: «Сохранить» для него не нужно
                 </p>
               </div>

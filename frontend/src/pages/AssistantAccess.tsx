@@ -106,11 +106,11 @@ export function AssistantAccess() {
             Личный доступ нужен скрипту или ассистенту, который читает дневник или пишет в него от вашего имени. Он открывает только отмеченные области и истекает через срок
           </p>
           {/* The address of the MCP server: what an assistant is pointed at, next to the token it is given. */}
-          <div className="card-soft assist__address">
+          <div className="tonal-notice assist__address">
             <p className="assist__address-title">Адрес сервера для ассистента</p>
             <code className="assist__address-url">{mcpAddress}</code>
             <div className="assist__address-actions">
-              <Button size="small" fill="outline" color="primary" onClick={copyAddress}>Скопировать адрес</Button>
+              <Button size="small" fill="none" color="primary" onClick={copyAddress} style={{ paddingLeft: 0, minHeight: 'var(--touch-min)' }}>Скопировать адрес</Button>
               <a className="tap-link assist__address-link" href={MCP_GUIDE} target="_blank" rel="noreferrer">Как подключить</a>
             </div>
           </div>
@@ -133,7 +133,7 @@ export function AssistantAccess() {
           )}
 
           {list.length > 0 && (
-            <ul className="card-soft assist__list" aria-label="Личные доступы">
+            <ul className="assist__list" aria-label="Личные доступы">
               {list.map((token) => (
                 <li key={token.id} className="assist__item">
                   <div className="assist__text">
@@ -149,18 +149,22 @@ export function AssistantAccess() {
                   {isWorking(token) ? (
                     <Button
                       size="small"
+                      fill="none"
                       color="danger"
                       loading={revoke.isPending && revoke.variables === token.id}
                       onClick={() => void ask(token)}
+                      style={{ flexShrink: 0, paddingRight: 0, minHeight: 'var(--touch-min)' }}
                     >
                       Отозвать
                     </Button>
                   ) : (
                     <Button
                       size="small"
+                      fill="none"
                       color="danger"
                       loading={remove.isPending && remove.variables?.id === token.id}
                       onClick={() => void askRemove(token)}
+                      style={{ flexShrink: 0, paddingRight: 0, minHeight: 'var(--touch-min)' }}
                     >
                       Убрать
                     </Button>

@@ -402,7 +402,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
   return (
     <div className="page-container">
       <div className="max-width-container">
-        <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-md)' }}>
+        <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
             <h1 className="screen-title" style={{ color: 'var(--app-text-color)', fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>Оформление питомца</h1>
           </div>
@@ -414,14 +414,14 @@ function PetLookFor({ pet }: { pet: Pet }) {
           </p>
         </div>
 
-        <div style={{ padding: '0 var(--spacing-md)' }}>
+        <div className="safe-area-padding">
           {/* The card and the switch of what to change stay in view while the options scroll beneath them. */}
           <div className="look-sticky" ref={pinRef}>
             <PetSummaryCard pet={pet} look={draft} compact />
             <TabStrip value={tab} onChange={setTab} />
           </div>
 
-          <section id="look-panel" role="tabpanel" aria-labelledby={`look-tab-${tab}`} className="card-soft" style={{ padding: '16px', marginTop: 'var(--spacing-sm)', marginBottom: 'var(--spacing-md)' }}>
+          <section id="look-panel" role="tabpanel" aria-labelledby={`look-tab-${tab}`} style={{ padding: 'var(--spacing-md) 0', marginTop: 'var(--spacing-sm)', marginBottom: 'var(--spacing-md)' }}>
             {tab === 'vibes' && (
               <>
                 <p style={{ ...hint, margin: 0 }}>Цвет, шрифт, рамка и фон одним нажатием</p>

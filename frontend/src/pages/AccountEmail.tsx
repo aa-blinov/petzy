@@ -12,7 +12,7 @@ import { goBack } from '../utils/navigation';
 import { onInvalidSubmit } from '../utils/formErrors';
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
 
-const noteStyle = { margin: '0 var(--spacing-md) var(--spacing-md)', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' } as const;
+const noteStyle = { margin: '0 var(--layout-padding-right) var(--spacing-md) var(--layout-padding-left)', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' } as const;
 
 /** Настройки → «Почта»: the address password reset links go to. */
 export function AccountEmail() {
@@ -95,7 +95,7 @@ export function AccountEmail() {
   return (
     <div className="page-container">
       <div className="max-width-container">
-        <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
+        <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
             <h1 className="screen-title" style={{ color: 'var(--app-text-color)', fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>Почта</h1>
           </div>

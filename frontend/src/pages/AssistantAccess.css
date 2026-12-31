@@ -1,7 +1,7 @@
 /* Настройки → «Доступ для ассистентов» and its form: the list of tokens and the form that makes one. */
 
 .assist__head {
-    margin-bottom: var(--spacing-lg);
+    margin-bottom: var(--space-screen-head);
 }
 
 .assist__lead {
@@ -40,12 +40,12 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-md);
-    padding: var(--spacing-md);
+    padding: var(--space-row-y) 0;
     font-size: var(--text-sm);
 }
 
 .assist__item + .assist__item {
-    border-top: 1px solid var(--app-border-color);
+    border-top: 1px solid var(--app-divider-color);
 }
 
 .assist__text {
@@ -102,7 +102,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
-    padding: var(--spacing-lg);
     margin-bottom: var(--spacing-lg);
 }
 

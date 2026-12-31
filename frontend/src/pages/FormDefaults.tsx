@@ -164,7 +164,7 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
   return (
     <div className="page-container">
       <div className="max-width-container">
-        <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
+        <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
             <h1 className="screen-title display-headline" style={{ fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>Значения по умолчанию</h1>
           </div>
@@ -176,26 +176,26 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
           </p>
         </div>
 
-        <div style={{ padding: '0 var(--spacing-md)' }}>
+        <div className="safe-area-padding">
           {groups.length === 0 ? (
-            <div className="card-soft" style={{ padding: '16px', color: 'var(--app-text-secondary)', fontSize: 'var(--text-md)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, color: 'var(--app-text-secondary)', fontSize: 'var(--text-sm)', lineHeight: 1.5 }}>
               Запомненных полей пока нет. У обязательных полей с вариантами выбран первый вариант
-            </div>
+            </p>
           ) : (
             groups.map((g) => (
-              <section key={g.typeKey} style={{ marginBottom: 'var(--spacing-md)' }}>
-                <h2 className="section-header" style={{ marginBottom: 'var(--spacing-sm)' }}>
+              <section key={g.typeKey} style={{ marginBottom: 'var(--space-section)' }}>
+                <h2 className="section-header" style={{ marginBottom: 'var(--space-section-title)' }}>
                   {g.label}
                 </h2>
-                <div className="card-soft" style={{ overflow: 'hidden' }}>
+                <div>
                   {g.rows.map((row, i) => (
-                    <div key={row.field} style={{ display: 'flex', alignItems: 'center', borderTop: i ? '1px solid var(--app-border-color)' : 'none' }}>
+                    <div key={row.field} style={{ display: 'flex', alignItems: 'center', borderTop: i ? '1px solid var(--app-divider-color)' : 'none' }}>
                       <button
                         type="button"
                         className="tap-feedback"
                         onClick={() => open(row)}
                         disabled={!row.def || saving}
-                        style={{ flex: 1, minWidth: 0, minHeight: 'var(--touch-min)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--spacing-2xs)', padding: '12px 16px', background: 'none', border: 'none', textAlign: 'left', font: 'inherit', cursor: row.def ? 'pointer' : 'default', color: 'var(--app-text-primary)' }}
+                        style={{ flex: 1, minWidth: 0, minHeight: 'var(--touch-min)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--spacing-2xs)', padding: 'var(--space-row-y) 0', background: 'none', border: 'none', textAlign: 'left', font: 'inherit', cursor: row.def ? 'pointer' : 'default', color: 'var(--app-text-primary)' }}
                       >
                         <span style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)' }}>{row.label}</span>
                         <span style={{ fontSize: 'var(--text-md)', fontWeight: 500, overflowWrap: 'anywhere' }}>{shown(row)}</span>
@@ -214,7 +214,7 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
                         aria-label={`Забыть: ${g.label}, ${row.label}`}
                         disabled={saving}
                         onClick={() => void change(row, null)}
-                        style={{ width: 'var(--touch-min)', height: 'var(--touch-min)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--app-text-secondary)', cursor: 'pointer' }}
+                        style={{ width: 'var(--touch-min)', height: 'var(--touch-min)', marginRight: -10, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--app-text-secondary)', cursor: 'pointer' }}
                       >
                         <X size={18} strokeWidth={2.2} aria-hidden />
                       </button>

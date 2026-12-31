@@ -6,6 +6,7 @@ import { usersService, type UserPublicProfile } from '../services/users.service'
 import { UserAvatar } from '../components/UserAvatar';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { EmptyState } from '../components/EmptyState';
+import { CardChevron } from '../components/CardChevron';
 
 /** A pet both people can see, as the profile gives it: the id opens its medical card. */
 type SharedPet = { id: string; name: string };
@@ -111,19 +112,19 @@ export function UserProfile() {
         </div>
 
         <div className="safe-area-padding" style={{ marginTop: 'var(--spacing-xl)' }}>
-          <h2 className="section-header" style={{ marginBottom: 'var(--spacing-sm)', paddingLeft: 4 }}>
+          <h2 className="section-header" style={{ marginBottom: 'var(--space-section-title)' }}>
             Общие питомцы
           </h2>
           {sharedPets.length > 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
+            <div className="flat-list">
               {sharedPets.map((pet) => (
                 <button
                   key={pet.id}
                   type="button"
-                  className="card-soft card-soft--interactive"
+                  className="card-soft card-soft--interactive flat-list__item"
                   onClick={() => navigate(`/pets/${pet.id}/medical-card`)}
                   style={{
-                    padding: 'var(--spacing-lg)',
+                    padding: 'var(--space-row-y) 0',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 'var(--spacing-md)',
@@ -135,11 +136,11 @@ export function UserProfile() {
                     minHeight: 'var(--touch-min)',
                   }}
                 >
-                  <PawPrint size={18} strokeWidth={2} style={{ color: 'var(--app-accent-deep)' }} />
+                  <PawPrint size={18} strokeWidth={2} style={{ color: 'var(--md-sys-color-on-surface-variant)' }} />
                   <span style={{ fontWeight: 500, flex: 1 }}>{pet.name}</span>
                   {/* The medical card checks access on the server (require_pet_access),
                       so opening it here grants nothing a shared user did not already have. */}
-                  <span aria-hidden style={{ color: 'var(--app-text-tertiary)' }}>›</span>
+                  <span style={{ opacity: 0.45, display: 'inline-flex' }}><CardChevron /></span>
                 </button>
               ))}
             </div>

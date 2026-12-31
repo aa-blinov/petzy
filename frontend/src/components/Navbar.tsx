@@ -244,7 +244,8 @@ export function Navbar() {
                 >
                   <Button
                     block
-                    className="btn-tonal"
+                    fill="outline"
+                    color="primary"
                     onClick={() => {
                       hapticFeedback('light');
                       setPickerVisible(false);

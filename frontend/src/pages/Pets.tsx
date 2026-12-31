@@ -403,7 +403,7 @@ function PetCard({
               <Share2 size={18} strokeWidth={2} style={{ display: 'block' }} aria-hidden />
             </button>
           )}
-          <span style={{ alignSelf: 'center' }}><CardChevron /></span>
+          <span style={{ alignSelf: 'center', opacity: 0.45 }}><CardChevron /></span>
         </div>
       </button>
     </SwipeableRow>

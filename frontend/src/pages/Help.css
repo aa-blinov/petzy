@@ -1,15 +1,17 @@
 /* Справка: two cards of disclosure rows, in Settings' rhythm. */
 
 .help-section + .help-section {
-    margin-top: var(--spacing-xl);
+    margin-top: var(--space-section);
 }
 
 .help-section .section-header {
-    margin-bottom: var(--spacing-sm);
+    margin-bottom: var(--space-section-title);
 }
 
 .help-card {
-    overflow: hidden;
+    background: transparent;
+    border: none;
+    border-radius: 0;
     padding: 0;
 }
 
@@ -29,7 +31,7 @@
     justify-content: space-between;
     gap: var(--spacing-md);
     min-height: 48px;
-    padding: 12px var(--spacing-lg);
+    padding: var(--space-row-y) 0;
     font-size: var(--text-md);
     font-weight: 500;
     color: var(--app-text-color);
@@ -58,7 +60,7 @@
 }
 
 .help-item__body {
-    padding: 0 var(--spacing-lg) var(--spacing-lg);
+    padding: 0 0 var(--spacing-lg);
     font-size: 0.9375rem;
     line-height: 1.55;
     /* Read as running text, so full contrast, not the secondary grey. */
@@ -92,9 +94,9 @@
 .help-search {
     width: 100%;
     min-height: 48px;
-    margin-bottom: var(--spacing-md);
+    margin-bottom: var(--space-section);
     padding: 0 var(--spacing-lg);
-    border: 1px solid var(--md-sys-color-outline-variant);
+    border: 1px solid transparent;
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface);
@@ -122,9 +124,10 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7l10 10M17 7L7 17' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
 }
 
+.help-search:focus,
 .help-search:focus-visible {
-    outline: 2px solid var(--app-accent);
-    outline-offset: 2px;
+    border-color: var(--app-primary-fill);
+    outline: none;
 }
 
 .help-empty {

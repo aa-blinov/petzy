@@ -7,7 +7,7 @@
  * events, so history never loses a type's field labels out from under it.
  */
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Dialog } from 'antd-mobile';
 import { Plus, Trash2, Sparkles } from 'lucide-react';
@@ -76,7 +76,7 @@ export function EventTypesSettings() {
   return (
     <div className="page-container">
       <div className="max-width-container">
-        <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
+        <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
             <h1 className="screen-title" style={{ color: 'var(--app-text-color)', fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>
               Типы записей
@@ -105,10 +105,8 @@ export function EventTypesSettings() {
           />
         ) : (
           <div className="safe-area-padding">
-            {/* One continuous list with row dividers — matches Settings'
-                and TilesEditor's rhythm, rather than a stack of floating
-                cards with gaps between them. */}
-            <div className="card-soft" style={{ overflow: 'hidden' }}>
+            {/* One continuous flat list with row dividers, aligned with the rest of the app. */}
+            <div>
               {listed.map((eventType, index) => {
                 const Icon = getEventIcon(eventType.icon);
                 const bg = pastelColorMap[eventType.color] ?? 'var(--tile-blue)';
@@ -126,7 +124,7 @@ export function EventTypesSettings() {
                     key={eventType.key}
                     style={{
                       display: 'flex', alignItems: 'center', gap: '12px',
-                      borderTop: index > 0 ? '1px solid var(--app-border-color)' : 'none',
+                      borderTop: index > 0 ? '1px solid var(--app-divider-color)' : 'none',
                     }}
                   >
                     <button
@@ -141,18 +139,15 @@ export function EventTypesSettings() {
                         display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0,
                         background: 'transparent', border: 'none', textAlign: 'left',
                         cursor: editable ? 'pointer' : 'default', color: 'inherit', opacity: 1,
-                        padding: 'var(--spacing-lg)',
+                        padding: 'var(--space-row-y) 0',
                       }}
                     >
                       <div
                         aria-hidden
-                        style={{
-                          width: 32, height: 32, borderRadius: 'var(--radius-md)', flexShrink: 0,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          background: bg, color: 'var(--app-text-on-tile)',
-                        }}
+                        className="pill-icon pill-icon--feed"
+                        style={{ '--pill-bg': bg } as CSSProperties}
                       >
-                        <Icon size={18} strokeWidth={2} />
+                        <Icon size={18} strokeWidth={1.75} />
                       </div>
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ fontWeight: 500, fontSize: 'var(--text-md)', color: 'var(--app-text-primary)', overflowWrap: 'anywhere' }}>
@@ -164,7 +159,7 @@ export function EventTypesSettings() {
                       </div>
                     </button>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingRight: '16px', flexShrink: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingRight: 0, flexShrink: 0 }}>
                       {mine && (
                         <button
                           type="button"
@@ -177,7 +172,7 @@ export function EventTypesSettings() {
                           <Trash2 size={17} strokeWidth={2} />
                         </button>
                       )}
-                      {editable && <CardChevron />}
+                      {editable && <span style={{ opacity: 0.45, display: 'inline-flex' }}><CardChevron /></span>}
                     </div>
                   </div>
                 );
@@ -187,7 +182,7 @@ export function EventTypesSettings() {
         )}
 
         {!empty && (
-          <div className="safe-area-padding" style={{ paddingTop: 'var(--spacing-md)', paddingBottom: 'var(--spacing-lg)' }}>
+          <div className="safe-area-padding" style={{ paddingTop: 'var(--spacing-lg)', paddingBottom: 'var(--spacing-xl)' }}>
             <Button
               block
               color="primary"

@@ -146,7 +146,7 @@ export function MedicalCard() {
                 border: 'none',
                 borderRadius: '50%',
                 background: 'transparent',
-                color: 'var(--app-accent-deep)',
+                color: 'var(--md-sys-color-on-surface-variant)',
                 opacity: canHandOver ? 1 : 0.38,
                 cursor: canHandOver ? 'pointer' : 'not-allowed',
               }}

@@ -150,7 +150,7 @@ export function AdminPanel() {
     <div className="page-container fab-page">
       <div className="max-width-container">
         <div className="safe-area-padding" style={{
-          marginBottom: 'var(--spacing-lg)',
+          marginBottom: 'var(--space-screen-head)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -171,15 +171,15 @@ export function AdminPanel() {
           </div>
         )}
 
-        <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
+        <div className="safe-area-padding" style={{ marginBottom: 'var(--space-section-title)' }}>
           {/* Same .section-header as Settings, so the admin screen reads
               as part of the app rather than a bare CRUD table. */}
-          <h2 className="section-header" style={{ fontSize: 'var(--text-lg)' }}>Пользователи</h2>
+          <h2 className="section-header">Пользователи</h2>
         </div>
 
         {/* The search is admin-only by nature: it runs over every account in the app,
             by whatever is typed into it. Hence it is here and nowhere else. */}
-        <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-sm)' }}>
+        <div className="safe-area-padding" style={{ marginBottom: 'var(--space-section)' }}>
           <SearchBar
             placeholder="Логин или имя"
             value={search}
@@ -224,12 +224,8 @@ export function AdminPanel() {
             }}
             headHeight={48}
           >
-            <div className="safe-area-padding" style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 'var(--spacing-md)',
-              marginTop: 'var(--spacing-sm)',
-            }}>
+            <div className="safe-area-padding">
+              <div className="flat-list">
               {(users as AdminUser[]).map((user) => {
                 const isInactive = user.is_active === false;
                 return (
@@ -263,7 +259,7 @@ export function AdminPanel() {
                   className="card-soft card-soft--interactive"
                   aria-label={`Изменить пользователя ${user.full_name || user.username}`}
                   onClick={() => handleEdit(user)}
-                  style={{ padding: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', font: 'inherit', color: 'inherit' }}
+                  style={{ padding: 'var(--spacing-lg) 0', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', font: 'inherit', color: 'inherit' }}
                 >
                   <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{
@@ -283,8 +279,7 @@ export function AdminPanel() {
                     </span>
                     {isInactive && (
                       <span
-                        className="chip"
-                        style={{ background: 'var(--app-danger-soft)', color: 'var(--app-danger-text)' }}
+                        style={{ fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--app-danger-text)' }}
                       >
                         Деактивирован
                       </span>
@@ -301,8 +296,7 @@ export function AdminPanel() {
                         own screen. Said here, because otherwise the admin sees a mail and assumes it works. */}
                     {user.email && user.email_verified !== true && (
                       <span
-                        className="chip"
-                        style={{ background: 'var(--app-accent-soft)', color: 'var(--app-accent-deep)', alignSelf: 'flex-start' }}
+                        style={{ fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--app-accent-deep)', alignSelf: 'flex-start' }}
                       >
                         Не подтверждена
                       </span>
@@ -319,11 +313,12 @@ export function AdminPanel() {
                     </div>
                   </div>
                   </div>
-                  <CardChevron />
+                  <span style={{ opacity: 0.45, display: 'inline-flex' }}><CardChevron /></span>
                 </button>
                 </SwipeableRow>
                 );
               })}
+              </div>
 
               {/* Pages, only when there is more than one to be on. The count is of the search when one is typed,
                   so «найдено 3» is not read as the size of the whole list. */}
@@ -333,11 +328,11 @@ export function AdminPanel() {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 'var(--spacing-sm)',
-                  marginTop: 'var(--spacing-sm)',
+                  marginTop: 'var(--spacing-md)',
                 }}>
                   <Button
                     size="small"
-                    fill="outline"
+                    fill="none"
                     color="primary"
                     disabled={page <= 1 || isFetching}
                     onClick={() => { hapticFeedback('light'); setPage((p) => Math.max(1, p - 1)); }}
@@ -349,7 +344,7 @@ export function AdminPanel() {
                   </span>
                   <Button
                     size="small"
-                    fill="outline"
+                    fill="none"
                     color="primary"
                     disabled={page >= lastPage || isFetching}
                     onClick={() => { hapticFeedback('light'); setPage((p) => p + 1); }}

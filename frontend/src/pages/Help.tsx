@@ -18,7 +18,7 @@ function Section({ title, entries, searching, words, opened, onToggle, wanted }:
   return (
     <section className="help-section">
       <h2 className="section-header">{title}</h2>
-      <div className="card-soft help-card">
+      <div className="help-card">
         {entries.map((entry) => (
           // <details>: a native disclosure, keyboard and screen reader
           // ready, and openable from the URL hash (below).
@@ -125,7 +125,7 @@ export function Help() {
   return (
     <div className="page-container">
       <div className="max-width-container">
-        <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
+        <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
             <h1 className="screen-title display-headline" style={{ color: 'var(--app-text-color)', fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>
               Справка

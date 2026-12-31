@@ -107,7 +107,7 @@ export function MedicalLinks() {
             <EmptyState
               icon={Link2}
               title="Здесь будут ссылки на медкарты"
-              description="Ссылку для врача делают в медкарте, в самом низу: на день, неделю или месяц"
+              description="Ссылку для врача делают в правом верхнем углу медкарты: на день, неделю или месяц"
               {...(selectedPetId ? { actionLabel: 'Открыть медкарту', onAction: () => navigate(`/pets/${selectedPetId}/medical-card`) } : {})}
             />
           )}
@@ -120,7 +120,7 @@ export function MedicalLinks() {
                 <p className="medlinks__note" style={{ marginBottom: 'var(--spacing-sm)' }}>
                   Занято {query.data!.length} из {MAX_ACTIVE_SHARES} ссылок
                 </p>
-                <ul className="card-soft medlinks__list">
+                <ul className="medlinks__list">
                   {query.data!.map((share) => (
                     <li key={share.id} className="medlinks__item">
                       <span>

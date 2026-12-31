@@ -34,16 +34,16 @@ function PetGroup({ title, note, pets, detail }: {
 }) {
   if (pets.length === 0) return null;
   return (
-    <section style={{ marginTop: 'var(--spacing-lg)' }}>
+    <section style={{ marginTop: 'var(--space-section)' }}>
       <h2 className="section-header" style={{ marginBottom: 'var(--spacing-xs)' }}>{title}</h2>
       <p style={{ margin: '0 0 var(--spacing-sm)', color: 'var(--app-text-secondary)', fontSize: 'var(--text-sm)' }}>{note}</p>
-      <div className="card-soft" style={{ overflow: 'hidden' }}>
+      <div>
         {pets.map((pet, i) => (
           <div
             key={pet.id}
             style={{
-              padding: 'var(--spacing-sm) var(--spacing-md)',
-              borderTop: i === 0 ? 'none' : '1px solid var(--app-border-color)',
+              padding: 'var(--space-row-y) 0',
+              borderTop: i === 0 ? 'none' : '1px solid var(--app-divider-color)',
             }}
           >
             <div style={{ color: 'var(--app-text-color)', fontWeight: 500 }}>{pet.name}</div>

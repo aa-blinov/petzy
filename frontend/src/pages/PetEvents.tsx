@@ -6,9 +6,9 @@
  * is not a wall of switches but a sheet to pick from («Добавить тип записи»), searched and grouped, with what suits this kind of
  * animal first. Every change is saved at once, as it is made.
  */
-import { createElement, useMemo, useState } from 'react';
+import { createElement, useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Dialog } from 'antd-mobile';
+import { Button, Dialog } from 'antd-mobile';
 import { GripVertical, LayoutGrid, Plus, X } from 'lucide-react';
 import {
   DndContext,
@@ -37,7 +37,7 @@ import { pastelColorMap } from '../utils/constants';
 import { showToast } from '../utils/toast';
 import { showSnackbar } from '../utils/snackbar';
 
-function Row({ type, onRemove }: { type: EventType; onRemove: () => void }) {
+function Row({ type, index, onRemove }: { type: EventType; index: number; onRemove: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: type.key });
   return (
     <div
@@ -51,8 +51,8 @@ function Row({ type, onRemove }: { type: EventType; onRemove: () => void }) {
         display: 'flex',
         alignItems: 'center',
         minHeight: 56,
-        background: 'var(--app-card-background)',
-        borderTop: '1px solid var(--app-border-color)',
+        background: isDragging ? 'var(--pet-scene-bg, var(--app-page-background))' : 'transparent',
+        borderTop: index > 0 ? '1px solid var(--app-divider-color)' : 'none',
       }}
     >
       <button
@@ -60,13 +60,13 @@ function Row({ type, onRemove }: { type: EventType; onRemove: () => void }) {
         {...attributes}
         {...listeners}
         aria-label={`Переместить: ${type.label}`}
-        style={{ width: 44, height: 56, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--app-text-tertiary)', cursor: 'grab', touchAction: 'none' }}
+        style={{ width: 44, height: 56, marginLeft: -12, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--app-text-tertiary)', cursor: 'grab', touchAction: 'none' }}
       >
         <GripVertical size={20} strokeWidth={2} aria-hidden />
       </button>
-      <span aria-hidden style={{ width: 36, height: 36, flexShrink: 0, borderRadius: 'var(--radius-md)', background: pastelColorMap[type.color] ?? 'var(--tile-blue)', color: 'var(--app-text-on-tile)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <span aria-hidden className="pill-icon pill-icon--feed" style={{ '--pill-bg': pastelColorMap[type.color] ?? 'var(--tile-blue)' } as CSSProperties}>
         {/* A fixed set of module-level icons: createElement, not a component made during render (see PetImage). */}
-        {createElement(getEventIcon(type.icon), { size: 18, strokeWidth: 2 })}
+        {createElement(getEventIcon(type.icon), { size: 18, strokeWidth: 1.75 })}
       </span>
       <span style={{ flex: 1, minWidth: 0, padding: '0 12px', fontWeight: 500, overflowWrap: 'anywhere' }}>{type.label}</span>
       <button
@@ -74,7 +74,7 @@ function Row({ type, onRemove }: { type: EventType; onRemove: () => void }) {
         className="tap-feedback"
         aria-label={`Убрать из окна «+»: ${type.label}`}
         onClick={onRemove}
-        style={{ width: 'var(--touch-min)', height: 'var(--touch-min)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--app-text-secondary)', cursor: 'pointer' }}
+        style={{ width: 'var(--touch-min)', height: 'var(--touch-min)', marginRight: -10, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--app-text-secondary)', cursor: 'pointer' }}
       >
         <X size={18} strokeWidth={2.2} aria-hidden />
       </button>
@@ -164,7 +164,7 @@ export function PetEvents() {
   return (
     <div className="page-container">
       <div className="max-width-container">
-        <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
+        <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
             <h1 className="screen-title" style={{ color: 'var(--app-text-color)', fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>Типы записей питомца</h1>
           </div>
@@ -189,25 +189,25 @@ export function PetEvents() {
         ) : !selectedPetId ? (
           <EmptyState icon={LayoutGrid} title="Сначала выберите питомца" description="Типы записей настраиваются отдельно для каждого питомца" actionLabel="К питомцам" onAction={() => navigate('/pets')} />
         ) : (
-          <div style={{ padding: '0 var(--spacing-md)' }}>
+          <div className="safe-area-padding">
             {readOnly && (
               <p role="note" style={{ margin: '0 0 var(--spacing-md)', color: 'var(--app-text-secondary)' }}>
                 Типы записей меняет владелец питомца
               </p>
             )}
             <div {...(readOnly ? { inert: '' } : {})} style={readOnly ? { opacity: 0.7 } : undefined}>
-              <h2 className="section-header" style={{ marginBottom: 'var(--spacing-sm)' }}>
+              <h2 className="section-header" style={{ marginBottom: 'var(--space-section-title)' }}>
                 В окне «+»: {shown.length}
               </h2>
-              <div className="card-soft" style={{ overflow: 'hidden' }}>
+              <div>
                 {shown.length === 0 ? (
-                  <p style={{ margin: 0, padding: 16, color: 'var(--app-text-secondary)' }}>Пока ничего. Добавьте типы записей, которые вы добавляете чаще всего</p>
+                  <p style={{ margin: 0, padding: 'var(--spacing-sm) 0', color: 'var(--app-text-secondary)' }}>Пока ничего. Добавьте типы записей, которые вы добавляете чаще всего</p>
                 ) : (
                   <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                     <SortableContext items={shownKeys} strategy={verticalListSortingStrategy}>
-                      <div style={{ marginTop: -1 }}>
-                        {shown.map((type) => (
-                          <Row key={type.key} type={type} onRemove={() => remove(type.key)} />
+                      <div>
+                        {shown.map((type, index) => (
+                          <Row key={type.key} type={type} index={index} onRemove={() => remove(type.key)} />
                         ))}
                       </div>
                     </SortableContext>
@@ -215,15 +215,16 @@ export function PetEvents() {
                 )}
               </div>
 
-              <button
-                type="button"
-                className="tap-feedback"
+              <Button
+                block
+                color="primary"
+                size="large"
                 onClick={() => setCatalogOpen(true)}
-                style={{ width: '100%', minHeight: 'var(--btn-height)', marginTop: 'var(--spacing-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 'var(--radius-md)', border: '1px solid var(--app-primary-fill)', background: 'var(--app-primary-fill, var(--app-accent))', color: 'var(--app-text-on-dark)', fontFamily: 'inherit', fontSize: 'var(--text-md)', fontWeight: 500, cursor: 'pointer' }}
+                style={{ marginTop: 'var(--spacing-lg)' }}
               >
-                <Plus size={18} strokeWidth={2.4} aria-hidden />
+                <Plus size={18} strokeWidth={2.4} style={{ verticalAlign: 'middle', marginRight: 'var(--spacing-sm)' }} aria-hidden />
                 Добавить тип записи
-              </button>
+              </Button>
 
               <button
                 type="button"
