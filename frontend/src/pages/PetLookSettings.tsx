@@ -425,7 +425,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
             {tab === 'vibes' && (
               <>
                 <p style={{ ...hint, margin: 0 }}>Цвет, шрифт, рамка и фон одним нажатием</p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', padding: '12px 0 0' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(max(6.5rem, 30%), 1fr))', gap: '8px', padding: '12px 0 0' }}>
                   {PET_VIBES.map((v) => {
                     // The set that the look matches exactly is the one marked as chosen; a single change after it un-marks it.
                     const on =
@@ -444,9 +444,11 @@ function PetLookFor({ pet }: { pet: Pet }) {
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '8px',
+                        justifyContent: 'flex-start',
+                        gap: '6px',
                         minHeight: 'var(--touch-min)',
-                        padding: '0 14px',
+                        minWidth: 0,
+                        padding: '0 8px',
                         borderRadius: 'var(--radius-md)',
                         ...optionState(on),
                         color: 'var(--app-text-primary)',
@@ -456,8 +458,8 @@ function PetLookFor({ pet }: { pet: Pet }) {
                         cursor: 'pointer',
                       }}
                     >
-                      <span aria-hidden style={{ width: '14px', height: '14px', borderRadius: '50%', background: PET_ACCENTS.find((a) => a.key === v.look.accent)?.swatch }} />
-                      {v.label}
+                      <span aria-hidden style={{ width: '12px', height: '12px', borderRadius: '50%', flexShrink: 0, background: PET_ACCENTS.find((a) => a.key === v.look.accent)?.swatch }} />
+                      <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.label}</span>
                     </button>
                     );
                   })}
