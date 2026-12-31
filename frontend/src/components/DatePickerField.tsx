@@ -180,8 +180,8 @@ export function DatePickerField({
     </Form.Item>
     </div>
     {chipRow && (
-      <Form.Item>
-        <ChoiceChips label={`${label}: быстрый выбор`}>
+      <div className="datefield__chips">
+        <ChoiceChips label={`${label}: быстрый выбор`} flush>
           {quick && (
             <>
               <ChoiceChip pressed={value === todayIso} onClick={() => { onChange(todayIso); onBlur?.(); stopTyping(); }}>Сегодня</ChoiceChip>
@@ -206,7 +206,7 @@ export function DatePickerField({
             <ChoiceChip pressed={typing} onClick={() => { setTyping((on) => !on); setTyped(''); setTypedError(''); report('', false); }}>Ввести цифрами</ChoiceChip>
           )}
         </ChoiceChips>
-      </Form.Item>
+      </div>
     )}
     {typeable && typing && (
       <Form.Item label="Дата цифрами" description={shownProblem ? <FieldError message={shownProblem} /> : 'День, месяц и год подряд, точки поставятся сами'}>

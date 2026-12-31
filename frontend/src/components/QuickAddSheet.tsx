@@ -5,6 +5,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ChevronDown, SlidersHorizontal, Stethoscope } from 'lucide-react';
 
 import { buildTiles, byTileOrder, isTileShown } from '../utils/tilesConfig';
 import { buildEventDisplayConfigs } from '../utils/eventDisplay';
@@ -89,41 +90,48 @@ export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
 
       {renderTiles(tiles)}
 
-      {/* The clinical records (a vaccination, a treatment, a visit) are part of the pet's life too, and the diary's window is where a
-          person looks first: one door to their own chooser, the medical card's records, not another tile among the diary's. */}
-      {selectedPetId && (
-        <AddLink
-          onClick={() => {
-            close();
-            navigate(`/pets/${selectedPetId}/medical-records/new`);
-          }}
-        >
-          Прививка, визит или обработка
-        </AddLink>
+      {/* Secondary actions grouped cleanly beneath a hairline divider with directional cues. */}
+      {(selectedPetId || (tiles.length > 0 && (others.length > 0 || isOwner))) && (
+        <div className="addsheet__links">
+          {selectedPetId && (
+            <AddLink
+              icon={Stethoscope}
+              trailing="chevron"
+              onClick={() => {
+                close();
+                navigate(`/pets/${selectedPetId}/medical-records/new`);
+              }}
+            >
+              Прививка, визит или обработка
+            </AddLink>
+          )}
+
+          {tiles.length > 0 && others.length > 0 && !othersOpen && (
+            <AddLink icon={ChevronDown} expanded={false} onClick={() => setOthersOpen(true)}>
+              Другие записи
+            </AddLink>
+          )}
+
+          {tiles.length > 0 && isOwner && (
+            <AddLink
+              icon={SlidersHorizontal}
+              trailing="chevron"
+              onClick={() => {
+                close();
+                navigate('/pet-events');
+              }}
+            >
+              Настроить типы записей
+            </AddLink>
+          )}
+        </div>
       )}
 
-      {/* A new pet starts with a few events; the rest of the catalogue is here, one tap from a record, for whoever may log. */}
-      {tiles.length > 0 && others.length > 0 && !othersOpen && (
-        <AddLink expanded={false} onClick={() => setOthersOpen(true)}>
-          Другие записи
-        </AddLink>
-      )}
       {(othersOpen || (tiles.length === 0 && others.length > 0)) && (
         <>
           <h3 className="addsheet__subtitle">Другие записи</h3>
           {renderTiles(others)}
         </>
-      )}
-      {/* Which events stay in this window is the owner's to change. */}
-      {tiles.length > 0 && isOwner && (
-        <AddLink
-          onClick={() => {
-            close();
-            navigate('/pet-events');
-          }}
-        >
-          Настроить типы записей
-        </AddLink>
       )}
     </AddSheet>
   );

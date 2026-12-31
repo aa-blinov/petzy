@@ -3,21 +3,12 @@ import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, FileHeart, FileText, Pill, SlidersHorizontal } from 'lucide-react';
 import { usePet } from '../hooks/usePet';
 import { medicalCardService } from '../services/medicalCard.service';
+import { activeTabForPath, type TabKey } from '../utils/navigation';
 import { isPublicPage } from '../utils/publicPages';
 import { prefetchRoute } from '../utils/routePrefetch';
 import { scrollToTop } from '../utils/scroll';
 
-/** The medical card is a page of one pet: its tab leads to the card of the pet chosen in the top bar, and stays
-    the current tab on the card's own screens (the profile, a record, «К приёму»). */
-const MEDICAL_PATH = /^\/pets\/[^/]+\/(medical-|visit-prep)/;
-
-/** The screens that open from Settings and are part of it: the Settings tab stays lit on them, so the person knows where
-    they are. That includes the History screen (a Settings row is the way in, and the feed links to it) and the admin
-    panel (a Settings row of its own). The medical card's own screens (/pets/<id>/medical-...) are the other tab's and are
-    not in this list. */
-const SETTINGS_PATH = /^\/(settings(\/|$)|form-defaults|tiles-settings|pet-events|pet-look|event-types|help|history|admin(\/|$)|pets(\/new|\/[^/]+\/edit)?$|users\/)/;
-
-const tabs = [
+const tabs: { key: TabKey; to: string; title: string; Icon: typeof BookOpen }[] = [
   { key: 'feed', to: '/', title: 'Лента', Icon: BookOpen },
   { key: 'medications', to: '/medications', title: 'Лекарства', Icon: Pill },
   { key: 'medical', to: '', title: 'Медкарта', Icon: FileHeart },
@@ -56,15 +47,15 @@ export function BottomTabBar() {
     return null;
   }
 
+  const activeTab = activeTabForPath(pathname);
+
   return (
     <nav className="bottom-tab-bar-container" aria-label="Разделы">
       <ul className="app-tab-bar">
         {tabs.map(({ key, to: fixed, title, Icon }) => {
           // No pet chosen yet: the card has nobody to open, the list of pets is where one is added.
           const to = key === 'medical' ? (selectedPetId ? `/pets/${selectedPetId}/medical-card` : '/medical-card') : fixed;
-          // The current tab: the exact page for the first ones; Settings stays lit on the screens it opens; the
-          // medical card is the tab for all of its own screens.
-          const current = key === 'medical' ? MEDICAL_PATH.test(pathname) || pathname === '/medical-card' : key === 'settings' ? SETTINGS_PATH.test(pathname) : pathname === fixed;
+          const current = activeTab === key;
           return (
             <li key={key}>
               <Link
@@ -84,7 +75,7 @@ export function BottomTabBar() {
                 className={`app-tab-bar__item${current ? ' app-tab-bar__item--active' : ''}`}
               >
                 <span className="app-tab-bar__icon" aria-hidden>
-                  <Icon size={22} strokeWidth={1.8} />
+                  <Icon size={22} strokeWidth={current ? 2.3 : 1.8} />
                   {((key === 'medical' && overdue) || (key === 'medications' && doseLate)) && <span className="app-tab-bar__dot" />}
                 </span>
                 <span className="app-tab-bar__title">{title}</span>

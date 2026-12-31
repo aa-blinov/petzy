@@ -150,12 +150,11 @@ export function DraggableSheetBody({
         display: 'flex',
         flexDirection: 'column',
         maxHeight,
-        // The card itself — background and rounded top corners live
-        // here so they travel with the drag instead of staying behind
-        // as a static frame around moving content.
-        backgroundColor: 'var(--app-card-background)',
-        borderTopLeftRadius: 'var(--radius-xl)',
-        borderTopRightRadius: 'var(--radius-xl)',
+        // The card itself — M3 modal bottom sheet (28px top corners, tonal surface-container-low).
+        backgroundColor: 'var(--md-sys-color-surface-container-low)',
+        borderTopLeftRadius: 'var(--md-sys-shape-corner-extra-large)',
+        borderTopRightRadius: 'var(--md-sys-shape-corner-extra-large)',
+        boxShadow: 'var(--md-sys-elevation-2)',
         // Clips scrolled content to the rounded corners instead of it
         // showing square behind them.
         overflow: 'hidden',
@@ -196,7 +195,7 @@ export function DraggableSheetBody({
         }}
       >
         <div
-          style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--app-border-color)' }}
+          style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: 'var(--md-sys-color-on-surface-variant)', opacity: 0.4 }}
           aria-hidden
         />
       </div>

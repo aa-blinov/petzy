@@ -79,8 +79,9 @@
 
 .prodpick__row--own {
     margin-top: var(--spacing-lg);
-    border: 1px dashed var(--app-border-color);
-    border-radius: var(--radius-md);
+    border: 1px dashed var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-full);
     color: var(--app-accent-deep);
     font-weight: 500;
+    text-align: center;
 }

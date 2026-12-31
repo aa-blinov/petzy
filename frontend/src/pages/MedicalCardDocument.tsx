@@ -815,6 +815,25 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, onSh
       {/* How far the owner is from a complete card is the owner's business: the doctor opens a copy, not a task list. */}
       {!shared && <ReadinessBlock card={card} petId={petId} canAct={canAct} navigate={navigate} />}
 
+      {/* M3 scrollable section jump bar: jump to any section of the medical card in one tap. */}
+      <nav className="medcard__toc" aria-label="Разделы медкарты">
+        {[
+          { id: 'medcard-risks', label: 'Аллергии' },
+          { id: 'medcard-prep', label: 'К приёму' },
+          { id: 'medcard-meds', label: 'Лекарства' },
+          { id: 'medcard-weight', label: 'Вес' },
+          { id: 'medcard-prevention', label: 'Прививки' },
+          { id: 'medcard-visits', label: 'Визиты' },
+          { id: 'medcard-documents', label: 'Анализы' },
+          { id: 'medcard-clinic', label: 'Клиника' },
+          { id: 'medcard-life', label: 'Питание' },
+        ].map((item) => (
+          <a key={item.id} className="medcard__toc-chip touch-target" href={`#${item.id}`}>
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
       {/* What could harm comes first: allergies and conditions are read before anything else on the card. */}
       <DocSection
         id="medcard-risks"

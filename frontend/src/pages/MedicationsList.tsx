@@ -524,8 +524,6 @@ export function MedicationsList() {
                                 className="card-soft card-soft--interactive"
                                 onClick={() => navigate(`/medications/${med._id}/edit`)}
                                 style={{
-                                    borderRadius: 'var(--radius-md)',
-                                    border: 'none',
                                     padding: 0,
                                     cursor: 'pointer',
                                 }}
@@ -544,7 +542,7 @@ export function MedicationsList() {
                                                     style={{
                                                         width: 36,
                                                         height: 36,
-                                                        borderRadius: 12,
+                                                        borderRadius: 'var(--md-sys-shape-corner-medium)',
                                                         background: 'var(--app-accent-soft)',
                                                         color: 'var(--app-accent-deep)',
                                                         display: 'flex',
@@ -710,11 +708,12 @@ export function MedicationsList() {
                                     {(med.course_status ? med.course_status === 'active' : med.is_active) && (
                                         // Logging a dose is its own action, not a tap on the card
                                         // (a disabled button's click must not open the form either).
-                                        <div style={{ marginTop: 'var(--spacing-xl)' }} onClick={(e) => e.stopPropagation()}>
+                                        <div style={{ marginTop: 'var(--spacing-lg)' }} onClick={(e) => e.stopPropagation()}>
                                             <Button
                                                 block
-                                                color="primary"
-                                                fill="outline"
+                                                className={doneToday(med) || awaitingSend(med) ? undefined : 'btn-tonal'}
+                                                color={doneToday(med) || awaitingSend(med) ? undefined : 'primary'}
+                                                fill={doneToday(med) || awaitingSend(med) ? 'outline' : undefined}
                                                 onClick={() => logNow(med)}
                                                 loading={intakeMutation.isPending && intakeMutation.variables?.id === med._id}
                                                 disabled={doneToday(med) || justGiven.includes(med._id) || awaitingSend(med)}

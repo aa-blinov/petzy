@@ -105,9 +105,8 @@ FORMS = [
 ]
 
 
-# Поле — заполненное поле спецификации M3 (md.comp.filled-text-field): верхние углы дома (12px),
+# Поле — заполненное поле спецификации M3 (md.comp.filled-text-field): верхние углы extra-small (4px),
 # квадратный низ и линия-индикатор по нижнему краю (тень inset -1px, в фокусе -2px первичная).
-# Раньше дом держал поле коробкой со всех углов и без линии; решение изменено вместе с DESIGN.md.
 FIELDS = """() => {
   // A field lives in a form row, or stands on its own (`input-row`, the event type's name): both are
   // the same filled field now, and both are measured the same way.
@@ -117,7 +116,7 @@ FIELDS = """() => {
     const cs = getComputedStyle(el);
     const corners = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius]
       .map((v) => parseFloat(v) || 0);
-    const topOk = corners[0] >= 11.5 && corners[1] >= 11.5;
+    const topOk = corners[0] >= 3.5 && corners[1] >= 3.5;
     const bottomOk = corners[2] <= 0.5 && corners[3] <= 0.5;
     const indicator = cs.boxShadow.includes('-1px') || cs.boxShadow.includes('-2px')
       || (cs.borderBottomWidth !== '0px' && cs.borderBottomColor !== 'rgba(0, 0, 0, 0)');

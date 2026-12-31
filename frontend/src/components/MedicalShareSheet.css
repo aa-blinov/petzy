@@ -30,10 +30,10 @@
 .shsheet__url {
     margin: 0;
     padding: var(--spacing-md);
-    border: 1px solid var(--app-border-color);
-    border-radius: var(--radius-md);
-    background: var(--app-page-background);
-    color: var(--app-text-primary);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
     font-size: var(--text-sm);
     overflow-wrap: anywhere;
     user-select: all;

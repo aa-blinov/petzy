@@ -1,5 +1,5 @@
 import type { NavigationType } from 'react-router-dom';
-import { isMainTabPath } from './navigation';
+import { activeTabForPath, isMainTabPath } from './navigation';
 
 export type TransitionKind = 'none' | 'tab' | 'push' | 'pop';
 
@@ -19,5 +19,8 @@ export function classifyTransition(
   if (prevPath === null) return 'none';
   if (routeTransitionKey(prevPath) === routeTransitionKey(nextPath)) return 'none';
   if (isMainTabPath(prevPath) && isMainTabPath(nextPath)) return 'tab';
+  if (isMainTabPath(nextPath) && navType === 'PUSH' && activeTabForPath(prevPath) !== activeTabForPath(nextPath)) {
+    return 'tab';
+  }
   return navType === 'PUSH' ? 'push' : 'pop';
 }

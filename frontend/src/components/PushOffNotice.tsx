@@ -41,7 +41,7 @@ export function PushOffNotice() {
   };
 
   return (
-    <div className="card-soft" role="note" style={{ padding: 'var(--spacing-md)', display: 'grid', gap: 'var(--spacing-sm)' }}>
+    <div className="tonal-notice" role="note" style={{ display: 'grid', gap: 'var(--spacing-sm)' }}>
       <div style={{ display: 'flex', gap: 'var(--spacing-sm)', alignItems: 'flex-start', color: 'var(--app-text-primary)' }}>
         <BellOff size={18} strokeWidth={2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
         <span>

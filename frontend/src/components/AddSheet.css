@@ -23,7 +23,7 @@
     grid-template-columns: minmax(0, 1fr);
 }
 
-/* The feed's tile is the house style: a pastel fill, dark text, a light shadow. */
+/* Flat tonal M3 tile: pastel fill, dark text, zero drop shadow. */
 .addsheet__tile {
     display: flex;
     align-items: center;
@@ -32,8 +32,8 @@
     min-height: 56px;
     padding: var(--spacing-md);
     border: none;
-    border-radius: var(--radius-md);
-    box-shadow: var(--app-shadow-light);
+    border-radius: var(--md-sys-shape-corner-large);
+    box-shadow: none;
     color: var(--app-text-on-tile);
     font-family: inherit;
     font-size: var(--text-sm);
@@ -74,19 +74,55 @@
     opacity: 0.75;
 }
 
-/* A quiet copper line under the tiles: «Другие записи», «Настроить типы записей». */
+/* Divider separating the quick tiles from secondary navigation links inside the sheet. */
+.addsheet__links {
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-xs);
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    display: flex;
+    flex-direction: column;
+}
+
+/* M3 list-action row inside the sheet. */
 .addsheet__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-md);
     width: 100%;
-    min-height: var(--touch-min);
-    margin-top: var(--spacing-md);
-    padding: 0;
+    min-height: 48px;
+    margin-top: 0;
+    padding: 0 var(--spacing-sm);
     border: none;
+    border-radius: var(--md-sys-shape-corner-medium);
     background: none;
     color: var(--app-accent-deep);
     font: inherit;
     font-size: var(--text-sm);
     font-weight: 500;
+    text-align: left;
     cursor: pointer;
+}
+
+.addsheet__link:has(.addsheet__link-icon),
+.addsheet__link:has(.addsheet__link-end) {
+    justify-content: flex-start;
+}
+
+.addsheet__link-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--app-accent-deep);
+}
+
+.addsheet__link-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.addsheet__link-end {
+    flex-shrink: 0;
+    color: var(--md-sys-color-on-surface-variant);
 }
 
 .addsheet__note {

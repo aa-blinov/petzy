@@ -13,6 +13,49 @@
        the bar. (Browsers without dvh keep 100vh.) */
     --app-vh: 100vh;
 
+    /* ── Material Design 3 system tokens (warm ginger-copper seed) ─────
+       Light scheme. Existing --app-* and --adm-* tokens bridge onto these
+       so every component in the app shares one cohesive M3 palette. */
+    --md-sys-color-primary: #AD5830;
+    --md-sys-color-on-primary: #FFFFFF;
+    --md-sys-color-primary-container: #FFDBCB;
+    --md-sys-color-on-primary-container: #9C4D28;
+    --md-sys-color-secondary: #765748;
+    --md-sys-color-on-secondary: #FFFFFF;
+    --md-sys-color-secondary-container: #F7E5DB;
+    --md-sys-color-on-secondary-container: #2B160C;
+    --md-sys-color-surface: #FFF8F3;
+    --md-sys-color-surface-container-lowest: #FFFFFF;
+    --md-sys-color-surface-container-low: #FFFBF7;
+    --md-sys-color-surface-container: #F9F0E8;
+    --md-sys-color-surface-container-high: #F3EAE2;
+    --md-sys-color-surface-container-highest: #EDE3DA;
+    --md-sys-color-on-surface: #1F1B16;
+    --md-sys-color-on-surface-variant: #6A6258;
+    --md-sys-color-outline: #7E756B;
+    --md-sys-color-outline-variant: #E6DDD3;
+    --md-sys-color-error: #B3261E;
+    --md-sys-color-on-error: #FFFFFF;
+    --md-sys-color-error-container: #FFDAD6;
+    --md-sys-color-on-error-container: #410002;
+    --md-sys-color-inverse-surface: #352F2B;
+    --md-sys-color-inverse-on-surface: #FBF0E9;
+    --md-sys-color-inverse-primary: #FFB596;
+
+    /* M3 shape scale */
+    --md-sys-shape-corner-extra-small: 4px;
+    --md-sys-shape-corner-small: 8px;
+    --md-sys-shape-corner-medium: 12px;
+    --md-sys-shape-corner-large: 16px;
+    --md-sys-shape-corner-extra-large: 28px;
+    --md-sys-shape-corner-full: 9999px;
+
+    /* M3 tonal & soft elevation levels */
+    --md-sys-elevation-0: none;
+    --md-sys-elevation-1: 0 1px 2px rgba(60, 40, 20, 0.08), 0 1px 3px 1px rgba(60, 40, 20, 0.05);
+    --md-sys-elevation-2: 0 2px 6px 2px rgba(60, 40, 20, 0.08), 0 1px 2px rgba(60, 40, 20, 0.12);
+    --md-sys-elevation-3: 0 4px 12px 3px rgba(60, 40, 20, 0.12), 0 1px 3px rgba(60, 40, 20, 0.18);
+
     /* Brand & Primary Colors (warm copper, Pawza-inspired)
        Override antd-mobile's internal --adm-color-primary too, so its
        components (FAB, SpinLoading, etc.) pick up the warm accent. */
@@ -25,7 +68,7 @@
     /* Single accent (warm copper) + soft tint for backgrounds */
     --app-accent: #C46A3F;
     /* Material 3 primary-container (tone 90 of the copper seed): the tinted fill behind selected and active things. */
-    --app-accent-soft: #FFDBCB;
+    --app-accent-soft: var(--md-sys-color-primary-container);
 
     /* Motion design tokens — single source of truth for durations,
        easings, and stagger so the whole UI feels uniform.
@@ -61,15 +104,15 @@
     /* 4.5:1 on the soft accent, and not only on its default: the pet's colour may be any of
        the seven, and the selected mode chip sits on all of them. #9F4F2A was 4.481 against
        #FFDBCB, a twentieth short. */
-    --app-accent-deep: #9C4D28;
+    --app-accent-deep: var(--md-sys-color-on-primary-container);
 
     /* Neutral / Text Colors (warm). Secondary and tertiary were 4.4:1
        and 2.6:1 on the cream page, below WCAG AA for their text sizes;
        now 5.2:1 and 4.6:1 on both page and card. Tertiary doubles as
        the placeholder colour, which was a near-invisible 1.2:1. */
-    --app-text-primary: #1F1B16;
+    --app-text-primary: var(--md-sys-color-on-surface);
     /* On the important block's tint the old value was 4.305:1. */
-    --app-text-secondary: #6A6258;
+    --app-text-secondary: var(--md-sys-color-on-surface-variant);
     /* Passes 4.5:1 on the form field fill too (it was 4.2). */
     --app-text-tertiary: #665E53;
     --app-text-placeholder: var(--app-text-tertiary);
@@ -80,8 +123,8 @@
        a fill under white text (only 3.8:1) and copper text on cream
        (3.7:1). Accent stays --app-primary-color; fills and text get
        their own deeper values so white on copper reads at 5:1. */
-    --app-primary-fill: #AD5830;
-    --app-on-primary-fill: #FFFFFF;
+    --app-primary-fill: var(--md-sys-color-primary);
+    --app-on-primary-fill: var(--md-sys-color-on-primary);
     /* Text and outlines in copper: the deeper tone reads 4.5:1+ on the field fill (the fill tone, #AD5830, is 4.2). */
     --app-primary-text: #964A27;
     /* Icon colour on the accent / status pills behind swipe rows. */
@@ -92,7 +135,7 @@
     /* Status colours as text and as soft tints. The bright iOS values
        above are for fills and icons: as small text on cream they read
        at 1.8-3.3:1. */
-    --app-danger-text: #B3261E;
+    --app-danger-text: var(--md-sys-color-error);
     --app-warning-text: #9A5800;
     /* Red on the inverted bar (the snackbar): that bar is dark in the light theme, so the light red. */
     --app-danger-on-inverse: #FF8A80;
@@ -107,18 +150,18 @@
 
     /* Layout Colors (warm cream background, warm off-white cards) */
     /* Material 3 surface and surface-container-low, warm-tinted from the copper seed. */
-    --app-page-background: #FFF8F3;
-    --app-card-background: #FFFBF7;
-    --app-border-color: #EFE9DD;
-    --app-divider-color: #E5DFD0;
+    --app-page-background: var(--md-sys-color-surface);
+    --app-card-background: var(--md-sys-color-surface-container-low);
+    --app-border-color: var(--md-sys-color-outline-variant);
+    --app-divider-color: var(--md-sys-color-outline-variant);
     /* Material 3 surface-container-highest: the fill of a text field. */
-    --app-field-fill: #F3EAE2;
+    --app-field-fill: var(--md-sys-color-surface-container-highest);
 
     /* Specific UI Elements */
     /* Material 3 elevation levels 1, 1 and 3, in the warm shadow colour. */
-    --app-shadow: 0 1px 2px rgba(60, 40, 20, 0.30), 0 1px 3px 1px rgba(60, 40, 20, 0.15);
-    --app-shadow-light: 0 1px 2px rgba(60, 40, 20, 0.30);
-    --app-shadow-strong: 0 4px 8px 3px rgba(60, 40, 20, 0.15), 0 1px 3px rgba(60, 40, 20, 0.30);
+    --app-shadow: var(--md-sys-elevation-1);
+    --app-shadow-light: 0 1px 2px rgba(60, 40, 20, 0.12);
+    --app-shadow-strong: var(--md-sys-elevation-3);
 
     /* Fixed Colors (won't change in dark mode) */
     --color-white: #FFFFFF;
@@ -201,17 +244,14 @@
        This only applies to nested panels/tiles/cards — small badges,
        icons and circular avatars are their own shape and don't need to
        trace the parent's curve. */
-    /* One rectangle for everything: every control, card, tile, chip, field and sheet shares one corner. Circles
-       (avatars, colour swatches, the round add button) are the only shape that is not a rectangle, and they keep
-       --radius-round. The names stay: a token is the one place the corner is set. */
-    --radius-xs: 12px;
-    --radius-sm: 12px;
-    --radius-md: 12px;
-    --radius-lg: 12px;
-    --radius-xl: 12px;
+    /* Material Design 3 shape scale */
+    --radius-xs: var(--md-sys-shape-corner-extra-small);
+    --radius-sm: var(--md-sys-shape-corner-small);
+    --radius-md: var(--md-sys-shape-corner-medium);
+    --radius-lg: var(--md-sys-shape-corner-large);
+    --radius-xl: var(--md-sys-shape-corner-extra-large);
     --radius-round: 50%;
-    /* The pill is the same rectangle now: a chip or a segment has the corner of a button. */
-    --radius-pill: 12px;
+    --radius-pill: var(--md-sys-shape-corner-full);
 
     /* Typography Scale (rem for accessibility) */
     --text-xs: 0.75rem;
@@ -417,37 +457,89 @@ main#main-content {
     padding-inline: var(--spacing-md);
 }
 
-/* Soft card — warm off-white card with subtle warm shadow on cream.
-   Hover and active states add a 1-px lift + tighter shadow so the
-   card feels tactile on desktop / iPad / pointer-equipped devices
-   without affecting touch UX. Reduced-motion drops the transform. */
+/* Soft card — M3 tonal surface-container-low card with subtle outline,
+   zero heavy drop shadow so lists and forms feel airy and calm. */
 .card-soft {
-    background: var(--app-card-background);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--app-shadow);
-    border: 1px solid var(--app-border-color);
-    /* Colour only. The card deliberately never moves or changes
-       elevation, so transform and box-shadow are not transitioned. */
+    background: var(--md-sys-color-surface-container-low);
+    border-radius: var(--md-sys-shape-corner-large);
+    box-shadow: none;
+    border: 1px solid var(--md-sys-color-outline-variant);
     transition:
         border-color var(--motion-duration-fast) var(--motion-ease-standard),
         background-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
-/* Hover highlight — colour only, opt-in via .card-soft--interactive so
-   static cards (EmptyState wrappers, dashboard skeleton) stay inert.
+/* Tonal notice banner — quiet flat M3 surface-container-high callout for
+   informational notes so they don't compete with primary cards. */
+.tonal-notice {
+    background: var(--md-sys-color-surface-container-high);
+    border-radius: var(--md-sys-shape-corner-large);
+    padding: var(--spacing-md) var(--spacing-lg);
+    border: none;
+    box-shadow: none;
+}
 
-   This used to lift the card 2 px with translateY and swap in a taller
-   shadow, which read as the row jumping out from under the cursor —
-   especially in a list, where passing over several rows made the whole
-   column twitch. A warm tint and an accent border mark the row without
-   moving anything.
+/* M3 Filled Tonal pill button utility. */
+.btn-tonal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--touch-min);
+    padding: 0 var(--spacing-lg);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-primary-container);
+    color: var(--app-accent-deep);
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-image var(--motion-duration-instant) var(--motion-ease-standard),
+        background-color var(--motion-duration-instant) var(--motion-ease-standard);
+}
 
-   Still gated on a real pointer: on a touch screen `:hover` latches
-   after a tap, so the highlight would stay on the last row touched. */
+.btn-tonal:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .btn-tonal:not(:disabled):hover {
+        background-image: linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08));
+    }
+    html[data-prefers-color-scheme='dark'] .btn-tonal:not(:disabled):hover {
+        background-image: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08));
+    }
+}
+
+.btn-tonal:not(:disabled):active {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
+}
+
+html[data-prefers-color-scheme='dark'] .btn-tonal:not(:disabled):active {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
+}
+
+/* M3 interactive button styling when adm-button adopts tonal look. */
+.adm-button.btn-tonal {
+    --background-color: var(--md-sys-color-primary-container);
+    --border-color: transparent;
+    --border-width: 0px;
+    --text-color: var(--app-accent-deep);
+    --border-radius: var(--md-sys-shape-corner-full);
+    padding: 0 var(--spacing-lg);
+}
+
+.adm-button.btn-tonal.adm-button-block {
+    width: 100%;
+    display: flex;
+}
+
 @media (hover: hover) and (pointer: fine) {
     .card-soft--interactive:hover {
-        border-color: var(--app-accent);
-        background-color: var(--app-accent-soft);
+        border-color: var(--md-sys-color-outline);
+        background-color: var(--md-sys-color-surface-container);
     }
 }
 
@@ -652,11 +744,12 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
 /* Settings row — icon left, label/description center, control right.
    Used by Settings page and any future list-of-options screens. */
 .setting-row {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--spacing-md);
     width: 100%;
-    padding: var(--spacing-lg);
+    padding: 14px var(--spacing-lg);
     background: transparent;
     border: none;
     text-align: left;
@@ -667,8 +760,13 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
     transition: background-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
-.setting-row + .setting-row {
-    border-top: 1px solid var(--app-border-color);
+.setting-row + .setting-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 64px;
+    right: var(--spacing-lg);
+    border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 button.setting-row {
@@ -676,20 +774,30 @@ button.setting-row {
     -webkit-tap-highlight-color: transparent;
 }
 
+@media (hover: hover) and (pointer: fine) {
+    button.setting-row:hover {
+        background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent);
+    }
+}
+
 button.setting-row:active {
-    background-color: var(--app-black-05);
+    background-image: linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08));
+}
+
+html[data-prefers-color-scheme='dark'] button.setting-row:active {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08));
 }
 
 .setting-row__icon {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--app-accent-deep);
-    border-radius: var(--radius-md);
-    background: var(--app-accent-soft);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-primary-container);
 }
 
 .setting-row__body {
@@ -784,20 +892,51 @@ html[data-prefers-color-scheme='dark'] [role="button"]:active {
 }
 
 html[data-prefers-color-scheme='dark'] {
+    /* Material Design 3 dark scheme (warm ginger-copper seed) */
+    --md-sys-color-primary: #E8946A;
+    --md-sys-color-on-primary: #1F1B16;
+    --md-sys-color-primary-container: #5A3420;
+    --md-sys-color-on-primary-container: #F5C9A8;
+    --md-sys-color-secondary: #E6BEAC;
+    --md-sys-color-on-secondary: #3A251B;
+    --md-sys-color-secondary-container: #3D2E27;
+    --md-sys-color-on-secondary-container: #F5E0D5;
+    --md-sys-color-surface: #151210;
+    --md-sys-color-surface-container-lowest: #100D0B;
+    --md-sys-color-surface-container-low: #221E1B;
+    --md-sys-color-surface-container: #27221E;
+    --md-sys-color-surface-container-high: #302A25;
+    --md-sys-color-surface-container-highest: #38322C;
+    --md-sys-color-on-surface: #F5EFE3;
+    --md-sys-color-on-surface-variant: #B5AB99;
+    --md-sys-color-outline: #9A9080;
+    --md-sys-color-outline-variant: #3A342E;
+    --md-sys-color-error: #FF8B82;
+    --md-sys-color-on-error: #1F1B16;
+    --md-sys-color-error-container: #5C1E1A;
+    --md-sys-color-on-error-container: #FFDAD6;
+    --md-sys-color-inverse-surface: #ECE1D8;
+    --md-sys-color-inverse-on-surface: #25201C;
+    --md-sys-color-inverse-primary: #AD5830;
+
+    --md-sys-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.32);
+    --md-sys-elevation-2: 0 3px 8px rgba(0, 0, 0, 0.40);
+    --md-sys-elevation-3: 0 6px 18px rgba(0, 0, 0, 0.48);
+
     /* Material 3 dark surface and surface-container, warm-tinted. */
-    --app-page-background: #151210;
-    --app-card-background: #221E1B;
-    --app-text-primary: #F5EFE3;
-    --app-text-secondary: #B5AB99;
+    --app-page-background: var(--md-sys-color-surface);
+    --app-card-background: var(--md-sys-color-surface-container-low);
+    --app-text-primary: var(--md-sys-color-on-surface);
+    --app-text-secondary: var(--md-sys-color-on-surface-variant);
     --app-text-tertiary: #8E8472;
     --app-accent: #E8946A;
-    --app-accent-soft: #5A3420;
-    --app-accent-deep: #F5C9A8;
+    --app-accent-soft: var(--md-sys-color-primary-container);
+    --app-accent-deep: var(--md-sys-color-on-primary-container);
     /* Darkened for accessibility, same as secondary for now to ensure pass */
-    --app-border-color: #3A342E;
+    --app-border-color: var(--md-sys-color-outline-variant);
     --app-divider-color: #2E2925;
-    --app-field-fill: #302A26;
-    --app-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --app-field-fill: var(--md-sys-color-surface-container-highest);
+    --app-shadow: var(--md-sys-elevation-1);
     /* The brown light-theme shadows vanish on charcoal. */
     --app-shadow-light: 0 1px 3px rgba(0, 0, 0, 0.35);
     --app-shadow-strong: 0 8px 28px rgba(0, 0, 0, 0.5);
@@ -888,16 +1027,25 @@ html[data-prefers-color-scheme='dark'] .adm-button-danger:not(.adm-button-fill-o
 }
 
 /* Placeholders used antd's --adm-color-light, which is mapped to the
-   border colour (1.2:1). */
+   outline-variant colour (~1.1:1 on the field fill). Force readable tertiary ink
+   with higher specificity so late-loaded antd split chunks cannot override it. */
 .adm-input,
 .adm-text-area,
 .adm-search-bar {
-    --placeholder-color: var(--app-text-placeholder);
+    --placeholder-color: var(--app-text-placeholder) !important;
 }
 
+.adm-input .adm-input-element::placeholder,
+.adm-text-area .adm-text-area-element::placeholder,
+.adm-search-bar .adm-input-element::placeholder,
 input::placeholder,
 textarea::placeholder {
-    color: var(--app-text-placeholder);
+    color: var(--app-text-placeholder) !important;
+    opacity: 1 !important;
+}
+
+.adm-list-item-content-arrow {
+    color: var(--md-sys-color-on-surface-variant) !important;
 }
 
 /* iOS Safe Area Overrides for antd-mobile components */
@@ -1006,11 +1154,31 @@ select {
     background-color: transparent !important;
 }
 
-/* Top bar (Navbar.tsx): logo or back button on the left, pet
-   switcher on the right. */
+/* M3 Top App Bar (Navbar.tsx): flat tonal surface at rest, gently
+   elevated to surface-container with hairline on scroll. */
+.app-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background-color: var(--md-sys-color-surface);
+    border-bottom: 1px solid transparent;
+    padding-top: var(--safe-area-top);
+    box-shadow: none;
+    transition: background-color 180ms var(--motion-ease-standard),
+        border-color 180ms var(--motion-ease-standard);
+}
+
+.app-header--scrolled {
+    background-color: var(--md-sys-color-surface-container);
+    border-bottom-color: var(--md-sys-color-outline-variant);
+}
+
 .app-navbar {
     display: flex;
     align-items: center;
+    gap: var(--spacing-sm);
     max-width: var(--content-max-width);
     margin: 0 auto;
     height: 64px;
@@ -1020,7 +1188,7 @@ select {
 }
 
 .app-navbar__left {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     height: 100%;
     display: flex;
@@ -1028,7 +1196,8 @@ select {
 }
 
 .app-navbar__right {
-    flex: 2;
+    flex: 0 1 auto;
+    max-width: 58%;
     min-width: 0;
     height: 100%;
     display: flex;
@@ -1036,22 +1205,127 @@ select {
     justify-content: flex-end;
 }
 
-/* 44px target; the negative margin keeps the arrow itself on the
-   page's left gutter, where the old antd arrow sat. */
+.app-navbar__right:empty {
+    display: none;
+}
+
+/* M3 back button with parent destination label or collapsed page title. */
 .app-navbar__back {
-    width: 44px;
+    min-width: 44px;
+    max-width: 100%;
     height: 44px;
     margin-left: -10px;
+    padding: 0 14px 0 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: none;
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: 500;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .app-navbar__back:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+}
+
+.app-navbar__back-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* M3 tonal pill pet switcher in the Top App Bar. */
+.app-navbar__pet {
+    position: relative;
+    height: 36px;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0 12px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-high);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    box-shadow: none;
+    color: var(--md-sys-color-on-surface);
+    font: inherit;
+    transition: border-color var(--motion-duration-fast) var(--motion-ease-standard),
+        background-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.app-navbar__pet--static {
+    padding-left: 12px;
+    cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .app-navbar__pet:not(.app-navbar__pet--static):hover {
+        border-color: var(--md-sys-color-outline);
+    }
+}
+
+.app-navbar__pet-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--md-sys-shape-corner-full);
+    overflow: hidden;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
-    border: none;
-    border-radius: var(--radius-md);
-    background: none;
-    color: var(--app-text-color);
-    font-size: 24px;
+    background: var(--app-accent-soft);
+    color: var(--app-accent-deep);
+}
+
+.app-navbar__pet-name {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-navbar__pet-sheet-title {
+    margin: var(--spacing-xs) var(--spacing-xs) var(--spacing-lg);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--md-sys-color-on-surface);
+}
+
+.app-navbar__pet-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background-color: var(--md-sys-color-surface-container);
+    border-radius: var(--md-sys-shape-corner-large);
     cursor: pointer;
+    border: 1px solid transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    width: 100%;
+    transition: border-color var(--motion-duration-fast) var(--motion-ease-standard),
+        background-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.app-navbar__pet-row--selected {
+    background-color: var(--md-sys-color-primary-container);
+    border-color: var(--app-primary-fill);
 }
 
 /* Bottom tab bar: five NavLinks in a <nav> (BottomTabBar.tsx). */
@@ -1116,7 +1390,7 @@ select {
     height: 10px;
     border-radius: 50%;
     background: var(--app-danger-color);
-    box-shadow: 0 0 0 2px var(--app-card-background);
+    box-shadow: 0 0 0 2px var(--md-sys-color-surface);
 }
 
 /* Something overdue on this tab: a dot on the icon, ringed in the bar's own ground so it reads on the icon. */
@@ -1132,7 +1406,7 @@ select {
     height: 10px;
     border-radius: 50%;
     background: var(--app-danger-color);
-    box-shadow: 0 0 0 2px var(--app-card-background);
+    box-shadow: 0 0 0 2px var(--md-sys-color-surface-container);
 }
 
 /* Material 3 navigation bar: the current item sits on an active indicator, a pill of primary-container behind its icon.
@@ -1150,14 +1424,19 @@ select {
     left: 50%;
     width: 64px;
     height: 32px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--md-sys-shape-corner-full);
     background: transparent;
-    transform: translateX(-50%);
-    transition: background-color var(--motion-duration-fast) var(--motion-ease-standard);
+    transform: translateX(-50%) scaleX(0.65);
+    opacity: 0;
+    transition: transform var(--motion-duration-fast) var(--motion-ease-emphasized),
+        opacity var(--motion-duration-fast) var(--motion-ease-standard),
+        background-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .app-tab-bar__item--active .app-tab-bar__icon::before {
-    background: var(--app-accent-soft);
+    background: var(--md-sys-color-primary-container);
+    transform: translateX(-50%) scaleX(1);
+    opacity: 1;
 }
 
 .app-tab-bar__title {
@@ -1218,9 +1497,9 @@ select {
     left: 0 !important;
     right: 0 !important;
     z-index: 100 !important;
-    /* Lower z-index to not block page animations */
-    background-color: var(--app-card-background) !important;
-    border-top: 1px solid var(--app-border-color);
+    /* M3 navigation bar surface-container ground */
+    background-color: var(--md-sys-color-surface-container) !important;
+    border-top: 1px solid var(--md-sys-color-outline-variant);
 
     /* Fixed height to prevent jumps during navigation */
     height: 114px;
@@ -1410,29 +1689,37 @@ html[data-prefers-color-scheme='dark'] .adm-button:active {
     background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
 }
 
-/* One outline for every button: each one has a 1px border, the filled ones in their own fill, the outlined ones in their
-   colour, and the text-only ones (fill none) in the oat hairline (copper for the primary, red for the danger). antd-mobile
-   takes the border off its text buttons; this brings it back, so a button reads as a button in every screen. */
+/* M3 button hierarchy: stadium pill (full radius). Filled buttons have no
+   border, outlined buttons use outline/primary/error stroke, and text buttons
+   (fill none) stay borderless without boxy clutter. */
 .adm-button {
+    --border-radius: var(--md-sys-shape-corner-full) !important;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+.adm-button:not(.adm-button-fill-outline):not(.adm-button-fill-none) {
+    --border-width: 0px !important;
+}
+
+.adm-button.adm-button-fill-outline {
     --border-width: 1px !important;
     --border-style: solid !important;
 }
 
 .adm-button.adm-button-fill-none {
-    --border-color: var(--app-text-secondary) !important;
+    --border-width: 0px !important;
+    --border-color: transparent !important;
+    --background-color: transparent !important;
 }
 
-/* The neutral outline («Отмена», «Назад»): its line is the secondary ink too, so it is seen as a button (3:1 against the field). */
-.adm-button-default {
-    --border-color: var(--app-text-secondary) !important;
+.adm-button-default.adm-button-fill-outline {
+    --background-color: transparent !important;
+    --border-color: var(--md-sys-color-outline) !important;
 }
 
-.adm-button-primary.adm-button-fill-none {
+.adm-button-primary.adm-button-fill-outline {
     --border-color: var(--app-primary-text) !important;
-}
-
-.adm-button-danger.adm-button-fill-none {
-    --border-color: var(--app-danger-text) !important;
 }
 
 .adm-button-danger.adm-button-fill-outline {
@@ -1440,19 +1727,17 @@ html[data-prefers-color-scheme='dark'] .adm-button:active {
     --text-color: var(--app-danger-text) !important;
 }
 
-/* One button shape everywhere: the 12px corner (--radius-md) of the button ladder, not a capsule. Chips and the round add
-   button keep their own shape. */
-.adm-button {
-    --border-radius: var(--radius-md) !important;
+.adm-button-primary.adm-button-fill-none {
+    --text-color: var(--app-primary-text) !important;
+}
+
+.adm-button-danger.adm-button-fill-none {
+    --text-color: var(--app-danger-text) !important;
 }
 
 /* One button system. The usual size is a thumb tall (44px, inside a card or a row), the large one is the screen's main
-   action (48px, --btn-height); both set the label in the body size at weight 600. The mini and small ones keep their look
+   action (48px, --btn-height); both set the label in the body size at weight 500. The mini and small ones keep their look
    and get an invisible 44px area to touch (see .touch-target below). */
-.adm-button {
-    font-weight: 500;
-    letter-spacing: 0.01em;
-}
 
 .adm-button:not(.adm-button-mini):not(.adm-button-small) {
     min-height: var(--touch-min);
@@ -1561,9 +1846,15 @@ input.adm-input-element[type="date"]::-webkit-calendar-picker-indicator {
     align-items: center !important;
 }
 
-/* Material 3 dialogs: the extra-large corner (--radius-xl, 28px) on the floating layer. */
+/* M3 Dialogs: 28px extra-large corners, tonal surface-container-high, level 3 elevation. */
 .adm-dialog {
-    --border-radius: var(--radius-xl) !important;
+    --border-radius: var(--md-sys-shape-corner-extra-large) !important;
+    --background-color: var(--md-sys-color-surface-container-high);
+}
+
+.adm-dialog-body {
+    background: var(--md-sys-color-surface-container-high);
+    box-shadow: var(--md-sys-elevation-3);
 }
 
 /* Dialog content text size */
@@ -1668,7 +1959,7 @@ input.adm-input-element[type="date"]::-webkit-calendar-picker-indicator {
 
 @keyframes motion-tab-in {
     from {
-        opacity: 0.92;
+        opacity: 0.85;
     }
 
     to {
@@ -1678,8 +1969,8 @@ input.adm-input-element[type="date"]::-webkit-calendar-picker-indicator {
 
 @keyframes motion-push-in {
     from {
-        opacity: 0.55;
-        transform: translate3d(0, 6px, 0);
+        opacity: 0.4;
+        transform: translate3d(20px, 0, 0);
     }
 
     to {
@@ -1690,11 +1981,13 @@ input.adm-input-element[type="date"]::-webkit-calendar-picker-indicator {
 
 @keyframes motion-pop-in {
     from {
-        opacity: 0.8;
+        opacity: 0.5;
+        transform: translate3d(-16px, 0, 0);
     }
 
     to {
         opacity: 1;
+        transform: translate3d(0, 0, 0);
     }
 }
 
@@ -1778,15 +2071,15 @@ input.adm-input-element[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .route-transition--tab {
-    animation: motion-tab-in 100ms var(--motion-ease-standard) backwards;
+    animation: motion-tab-in 160ms var(--motion-ease-decelerate) backwards;
 }
 
 .route-transition--push {
-    animation: motion-push-in var(--motion-duration-fast) var(--motion-ease-decelerate) backwards;
+    animation: motion-push-in 220ms var(--motion-ease-emphasized) backwards;
 }
 
 .route-transition--pop {
-    animation: motion-pop-in 120ms var(--motion-ease-standard) backwards;
+    animation: motion-pop-in 180ms var(--motion-ease-standard) backwards;
 }
 
 .route-progress {
@@ -1878,25 +2171,25 @@ textarea:focus-visible,
 
 /* A bare Input outside a Form.Item (the event type form): a row of the same height and hairline as the rows of every other form,
    so that it reads as a field and not as a grey line of text; the accent line under it takes the focus. */
-/* A field that stands outside a form row is the same filled field as one inside it (Material 3): the fill, the
-   rounded top corners with a square bottom, and the indicator line along the bottom edge. */
+/* M3 filled text field outside a Form.Item: 4px top corners, square bottom,
+   surface-container-highest fill and 1px outline indicator line (2px primary on focus). */
 .adm-input.input-row {
     min-height: var(--touch-min);
     padding: 0 var(--spacing-md);
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
-    background: var(--app-field-fill);
-    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--app-text-tertiary) 55%, transparent);
+    border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
+    background: var(--md-sys-color-surface-container-highest);
+    box-shadow: inset 0 -1px 0 var(--md-sys-color-outline);
     transition: box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .adm-input.input-row:focus-within {
-    box-shadow: inset 0 -2px 0 var(--app-accent);
+    box-shadow: inset 0 -2px 0 var(--app-primary-fill);
 }
 
 /* A form row says it has the cursor: the label turns accent (above) and the field's indicator line takes the
    primary colour and double weight, so keyboard focus is seen without boxing the field on every tap. */
 .adm-form-item:focus-within {
-    box-shadow: inset 0 -2px 0 var(--app-accent);
+    box-shadow: inset 0 -2px 0 var(--app-primary-fill);
 }
 
 /* SearchBar keeps its own focus indicator: library CSS turns
@@ -2082,12 +2375,9 @@ html[data-prefers-color-scheme='dark'] .history-filter-trigger:active {
     background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
 }
 
-/* Dashboard "add record" button (Dashboard.tsx), pinned above the tab bar. */
+/* M3 Floating Action Button (56x56, 16px rounded square, level 3 elevation). */
 .app-fab {
     position: fixed;
-    /* 24px from the edge on a phone; on a wide window, at the right
-       edge of the content column rather than of the screen. */
-    /* Material 3: 16dp from the edge of the screen. */
     right: max(16px, calc((100vw - var(--content-max-width)) / 2 + var(--spacing-lg)));
     /* 16px above the 80px navigation bar. */
     bottom: calc(96px + env(safe-area-inset-bottom, 0px));
@@ -2100,12 +2390,13 @@ html[data-prefers-color-scheme='dark'] .history-filter-trigger:active {
     justify-content: center;
     padding: 0;
     border: none;
-    border-radius: 50%;
+    border-radius: var(--md-sys-shape-corner-large);
     background: var(--app-primary-fill);
     color: var(--app-on-primary-fill);
-    box-shadow: 0 4px 16px rgba(173, 88, 48, 0.45);
+    box-shadow: var(--md-sys-elevation-3);
     cursor: pointer;
-    transition: transform var(--motion-duration-instant) var(--motion-ease-standard);
+    transition: transform var(--motion-duration-instant) var(--motion-ease-standard),
+        box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .app-fab:active {
@@ -2196,22 +2487,77 @@ button.chip::after {
     transform: translate(-50%, -50%);
 }
 
-/* SearchBar: 44px tall, and 16px text so iOS doesn't zoom the page in
-   when the field is focused (it does for anything under 16px). */
+/* M3 Search Bar: full pill surface-container-high, 48px tall, 16px text. */
 .adm-search-bar {
-    --height: 44px;
-    /* The field fill and the 12px corner of every field (DESIGN, Fields): without a fill the bar
-       was the colour of the page, and in the dark theme it did not read as a field at all. */
-    --background: var(--app-field-fill);
-    --border-radius: var(--radius-md);
+    --height: 48px;
+    --background: var(--md-sys-color-surface-container-high);
+    --border-radius: var(--md-sys-shape-corner-full);
+    --padding-left: 16px;
+}
+
+.adm-search-bar .adm-search-bar-input-box {
+    border: 1px solid transparent;
+    transition: border-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.adm-search-bar.adm-search-bar-active .adm-search-bar-input-box {
+    border-color: var(--app-primary-fill);
 }
 
 .adm-search-bar .adm-search-bar-input-box .adm-search-bar-input-box-icon {
-    color: var(--app-text-secondary);
+    color: var(--md-sys-color-on-surface-variant);
 }
 
 .adm-search-bar .adm-input-element {
     font-size: 16px !important;
+}
+
+/* M3 Switch: 52x32 track, 16px outlined thumb when off, 24px solid thumb when on. */
+.adm-switch {
+    --width: 52px !important;
+    --height: 32px !important;
+    --border-width: 2px !important;
+    --checked-color: var(--app-primary-fill) !important;
+}
+
+.adm-switch .adm-switch-checkbox {
+    box-sizing: border-box !important;
+    width: 52px !important;
+    height: 32px !important;
+    background: var(--md-sys-color-surface-container-highest) !important;
+    border: 2px solid var(--md-sys-color-outline) !important;
+    border-radius: var(--md-sys-shape-corner-full) !important;
+}
+
+.adm-switch .adm-switch-checkbox::before {
+    display: none !important;
+}
+
+.adm-switch.adm-switch-checked .adm-switch-checkbox {
+    background: var(--app-primary-fill) !important;
+    border-color: var(--app-primary-fill) !important;
+}
+
+.adm-switch .adm-switch-handle {
+    width: 16px !important;
+    height: 16px !important;
+    top: 50% !important;
+    left: 6px !important;
+    transform: translateY(-50%) !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+    background: var(--md-sys-color-outline) !important;
+    transition: left var(--motion-duration-fast) var(--motion-ease-emphasized),
+        width var(--motion-duration-fast) var(--motion-ease-emphasized),
+        height var(--motion-duration-fast) var(--motion-ease-emphasized),
+        background-color var(--motion-duration-fast) var(--motion-ease-standard) !important;
+}
+
+.adm-switch.adm-switch-checked .adm-switch-handle {
+    width: 24px !important;
+    height: 24px !important;
+    left: 22px !important;
+    background: var(--md-sys-color-on-primary) !important;
 }
 
 /* Validation message under a form field (FieldError.tsx). */
@@ -2459,7 +2805,7 @@ button.chip::after {
    the 96px rail. */
 @media (min-width: 1024px) {
     :root {
-        --rail-width: 96px;
+        --rail-width: 88px;
         --page-padding-bottom: calc(var(--safe-area-bottom) + var(--spacing-xl));
     }
 
@@ -2469,8 +2815,9 @@ button.chip::after {
         width: var(--rail-width);
         height: auto;
         padding-left: var(--safe-area-left);
+        background-color: var(--md-sys-color-surface) !important;
         border-top: none;
-        border-right: 1px solid var(--app-border-color);
+        border-right: 1px solid var(--md-sys-color-outline-variant);
         /* The iOS scroll fix below the fold is for a bar at the bottom. */
         transform: none;
         will-change: auto;
@@ -2482,7 +2829,7 @@ button.chip::after {
         gap: var(--spacing-xs);
         height: auto;
         max-width: none;
-        padding: var(--spacing-md) var(--spacing-sm);
+        padding: var(--spacing-md) var(--spacing-xs);
     }
 
     .app-tab-bar > li {
@@ -2490,14 +2837,20 @@ button.chip::after {
     }
 
     .app-tab-bar__item {
-        min-height: 64px;
-        padding: var(--spacing-sm) 4px;
+        min-height: 60px;
+        padding: var(--spacing-xs) 2px;
         white-space: normal;
         text-align: center;
+        border-radius: var(--md-sys-shape-corner-large);
     }
 
     .app-tab-bar__item--active {
-        background: var(--app-accent-soft);
+        background: transparent;
+    }
+
+    .app-tab-bar__icon::before {
+        width: 56px;
+        height: 32px;
     }
 
     .app-tab-bar__title {
@@ -2519,8 +2872,13 @@ button.chip::after {
 /* A pointer that hovers: the rail and bar answer before the click. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
     .app-tab-bar__item:not(.app-tab-bar__item--active):hover {
-        background: var(--app-divider-color);
-        color: var(--app-text-primary);
+        background: transparent;
+        color: var(--md-sys-color-on-surface);
+    }
+    .app-tab-bar__item:not(.app-tab-bar__item--active):hover .app-tab-bar__icon::before {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+        opacity: 1;
+        transform: translateX(-50%) scaleX(1);
     }
 }
 
@@ -2927,23 +3285,20 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
     white-space: nowrap;
 }
 
-/* Material 3 filled text fields: every form row (the element antd-mobile gives .adm-form-item, which is a list item itself)
-   holds a fill with the specification's shape (md.comp.filled-text-field): rounded top corners, a square bottom
-   edge, and a 1px indicator line along that edge, 2px in the primary colour while focused
-   (see .adm-form-item:focus-within above). Rows are told apart by the gap of their fills. */
+/* Material 3 filled text fields (md.comp.filled-text-field): 4px top corners,
+   square bottom edge, surface-container-highest fill and 1px outline indicator
+   line (2px primary on focus). */
 .adm-form-item.adm-list-item {
     --border-inner: none !important;
     --border-top: none !important;
     --border-bottom: none !important;
-    background: var(--app-field-fill) !important;
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
-    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--app-text-tertiary) 55%, transparent);
+    background: var(--md-sys-color-surface-container-highest) !important;
+    border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
+    box-shadow: inset 0 -1px 0 var(--md-sys-color-outline);
     margin-bottom: var(--spacing-xs);
 }
 
-/* Every action of the app is an outlined button, not a bare text link: the header actions of a section, the actions of a row,
-   the quick door of a tile, the link under a sheet. The copper outline is the primary, the oat outline the quiet one (the
-   «Больше не делаем» and the other secondary actions). Navigation links on the sign-in screens stay plain text. */
+/* M3 Text / Pill actions (replacing boxy bordered text links). */
 .medcard__link,
 .medcard__row-action,
 .medsum__quick,
@@ -2952,22 +3307,34 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
 .onb__text-btn,
 .record-push-note__button,
 .medlinks__retry {
-    /* The outline is the colour of the text: the pet's own accent where it has one, the copper otherwise. */
-    border: 1px solid currentColor !important;
-    border-radius: var(--radius-md) !important;
-    background: transparent !important;
-    padding: 0 var(--spacing-md) !important;
-    margin: 0 !important;
+    border: none;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: transparent;
+    padding: 0 var(--spacing-md);
+    margin: 0;
     min-height: var(--touch-min);
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    transition: background-image var(--motion-duration-instant) var(--motion-ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .medcard__link:hover,
+    .medcard__row-action:hover,
+    .medsum__quick:hover,
+    .medrec__link:hover,
+    .prodpick__link:hover,
+    .onb__text-btn:hover,
+    .record-push-note__button:hover,
+    .medlinks__retry:hover {
+        background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 8%, transparent));
+    }
 }
 
 .medcard__link--quiet,
 .medcard__row-action--quiet {
-    border-color: var(--app-border-color) !important;
-    color: var(--app-text-secondary) !important;
+    color: var(--app-text-secondary);
 }
 
 /* The buttons of a dialog («Выйти», «Остаться»): hairlines of the oat divider between them, no square accent frame. Keyboard focus
@@ -2984,13 +3351,6 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
 
 .adm-dialog-button:focus-visible {
     background: var(--app-black-05) !important;
-}
-
-/* The quiet actions of a card row («Больше не делаем», «История») keep the quieter text, but their outline is the secondary ink, so
-   they are still seen as buttons. */
-.medcard__link--quiet,
-.medcard__row-action--quiet {
-    border-color: var(--app-text-secondary) !important;
 }
 
 /* The numbers behind the bars, for a phone that shows the fault: `?diag=1`. A narrow strip at the

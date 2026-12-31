@@ -29,11 +29,16 @@
 .pshare__input {
     min-height: var(--touch-min);
     padding: 0 var(--spacing-md);
-    border: 1px solid var(--app-border-color);
-    border-radius: var(--radius-md);
-    background: var(--app-page-background);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
+    background: var(--md-sys-color-surface-container-highest);
+    box-shadow: inset 0 -1px 0 var(--md-sys-color-outline);
     display: flex;
     align-items: center;
+}
+
+.pshare__input:focus-within {
+    box-shadow: inset 0 -2px 0 var(--app-primary-fill);
 }
 
 .pshare__error {

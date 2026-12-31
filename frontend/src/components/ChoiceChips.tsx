@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Check } from 'lucide-react';
 import './ChoiceChips.css';
 
 /** A row of choices to tap instead of type: the suggestions under a field, a «как обычно / изменилось» answer, the
@@ -12,7 +13,7 @@ export function ChoiceChips({ label, flush = false, children }: { label: string;
 }
 
 /** One choice. `pressed` is the state, said to a screen reader as well as drawn; the target is the touch minimum even
-    though the chip is drawn small. */
+    though the chip is drawn compactly. */
 export function ChoiceChip({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
@@ -24,6 +25,7 @@ export function ChoiceChip({ pressed, onClick, children }: { pressed: boolean; o
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
     >
+      {pressed && <Check size={15} strokeWidth={2.5} aria-hidden className="choice-chip__check" />}
       {children}
     </button>
   );

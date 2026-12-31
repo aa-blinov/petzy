@@ -7,6 +7,7 @@
  */
 
 import type { ReactNode } from 'react';
+import { ChevronRight } from 'lucide-react';
 
 interface SettingsRowProps {
   icon: ReactNode;
@@ -46,7 +47,7 @@ export function SettingsRow({
         <div className="setting-row__trailing">
           {control}
           {chevron && !control && (
-            <span aria-hidden style={{ color: 'var(--app-text-tertiary)', fontSize: 20 }}>›</span>
+            <ChevronRight size={18} strokeWidth={2} aria-hidden style={{ color: 'var(--md-sys-color-on-surface-variant)' }} />
           )}
         </div>
       )}

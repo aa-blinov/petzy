@@ -10,20 +10,24 @@
     align-items: center;
     gap: var(--spacing-sm);
     min-height: var(--touch-min);
-    padding: 10px 4px 8px;
-    border: 2px solid var(--app-border-color);
-    border-radius: var(--radius-md);
-    background: var(--app-card-background);
-    color: var(--app-text-primary);
+    padding: 12px 6px 10px;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface);
     font-family: inherit;
     font-size: var(--text-xs);
     font-weight: 500;
     cursor: pointer;
+    transition: border-color var(--motion-duration-fast) var(--motion-ease-standard),
+        background-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .species-tile[aria-pressed='true'] {
-    border-color: var(--app-accent);
-    box-shadow: 0 0 0 3px var(--app-accent-soft);
+    border: 2px solid var(--app-primary-fill);
+    padding: 11px 5px 9px;
+    background: var(--md-sys-color-primary-container);
+    color: var(--app-accent-deep);
 }
 
 .species-tile:focus-visible {

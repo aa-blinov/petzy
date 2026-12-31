@@ -28,12 +28,15 @@ import {
 } from '../utils/pushNotifications';
 
 /** A titled card of rows: every group of the settings looks the same and sits the same distance from the one above. */
-function Group({ title, first = false, children }: { title: string; first?: boolean; children: ReactNode }) {
+function Group({ title, badge, first = false, children }: { title: string; badge?: string | null; first?: boolean; children: ReactNode }) {
   return (
     <section style={{ marginTop: first ? 0 : 'var(--spacing-xl)' }}>
-      <h2 className="section-header" style={{ marginBottom: 'var(--spacing-sm)' }}>
-        {title}
-      </h2>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--spacing-sm)', marginBottom: 'var(--spacing-sm)' }}>
+        <h2 className="section-header" style={{ margin: 0 }}>
+          {title}
+        </h2>
+        {badge && <span className="chip">{badge}</span>}
+      </div>
       <div className="card-soft" style={{ overflow: 'hidden' }}>
         {children}
       </div>
@@ -44,7 +47,7 @@ function Group({ title, first = false, children }: { title: string; first?: bool
 export function Settings() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { selectedPetId, getSelectedPet, isLoading: petsLoading } = usePet();
+  const { selectedPetId, selectedPetName, getSelectedPet, isLoading: petsLoading } = usePet();
   const [exportVisible, setExportVisible] = useState(false);
   const { theme, setTheme } = useTheme();
   const { logout, username } = useAuth();
@@ -151,7 +154,7 @@ export function Settings() {
               person's account (reminders and signing out of this phone included), help and the version, and the leaving
               and deleting at the very bottom. A pet's own settings act on the pet that is selected in the switcher. */}
 
-          <Group title="Питомец" first>
+          <Group title="Питомец" badge={selectedPetName} first>
             <SettingsRow
               icon={<PawPrint size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Мои питомцы"

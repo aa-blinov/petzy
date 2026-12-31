@@ -453,7 +453,7 @@ export function DocumentsList() {
                         >
                           <Card
                             className="card-soft card-soft--interactive"
-                            style={{ borderRadius: 'var(--radius-md)', border: 'none', padding: 0, cursor: 'pointer' }}
+                            style={{ padding: 0, cursor: 'pointer' }}
                             onClick={() => handleOpen(doc)}
                           >
                             <div
@@ -505,9 +505,9 @@ export function DocumentsList() {
                                         fontSize: 'var(--text-xs)',
                                         fontWeight: 500,
                                         color: 'var(--app-accent-deep)',
-                                        background: 'var(--app-accent-soft)',
-                                        padding: '2px 8px',
-                                        borderRadius: 'var(--radius-sm)',
+                                        background: 'var(--md-sys-color-primary-container)',
+                                        padding: '3px 10px',
+                                        borderRadius: 'var(--md-sys-shape-corner-small)',
                                         border: 'none',
                                         cursor: 'pointer',
                                         whiteSpace: 'nowrap',

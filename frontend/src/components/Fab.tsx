@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { AddOutline } from 'antd-mobile-icons';
+import { Plus } from 'lucide-react';
 
 import { useFabAway } from '../hooks/useFabAway';
 
@@ -19,7 +19,7 @@ export function Fab({ label, onClick, onIntent, popup = false }: { label: string
       onPointerDown={onIntent}
       onFocus={onIntent}
     >
-      <AddOutline fontSize={24} aria-hidden />
+      <Plus size={24} strokeWidth={2.2} aria-hidden />
     </button>,
     document.body,
   );

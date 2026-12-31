@@ -167,18 +167,26 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
             gridTemplateColumns: 'auto minmax(0, 1fr) 18px',
             gridTemplateRows: 'auto auto',
             columnGap: '12px',
-            rowGap: '8px',
+            rowGap: '6px',
             alignItems: 'start',
-            padding: 'var(--spacing-lg)',
+            padding: '14px var(--spacing-lg)',
           }}
         >
           {/* Pill-icon on the left — tinted rounded square with category icon */}
           <div
             className="pill-icon"
-            style={{ gridColumn: 1, gridRow: '1 / span 2', backgroundColor: pillBg, color: 'var(--app-text-on-tile)' }}
+            style={{
+              gridColumn: 1,
+              gridRow: '1 / span 2',
+              width: 40,
+              height: 40,
+              borderRadius: 'var(--md-sys-shape-corner-medium)',
+              backgroundColor: pillBg,
+              color: 'var(--app-text-on-tile)',
+            }}
             aria-hidden
           >
-            {PillIcon ? <PillIcon size={22} strokeWidth={2} style={{ display: 'block' }} /> : null}
+            {PillIcon ? <PillIcon size={20} strokeWidth={2} style={{ display: 'block' }} /> : null}
           </div>
 
           {/* What it is (the title) and when (the date, at the top right, where the chevron's edge is); an icon alone does not
@@ -187,7 +195,7 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
             <span className="display-headline" style={{ minWidth: 0, fontSize: 'var(--text-md)', fontWeight: 500 }}>
               {config.displayName}
             </span>
-            <span className="feed-date" style={{ flexShrink: 0, fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
+            <span className="feed-date" style={{ flexShrink: 0, fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>
               {formatRelativeDateTime(item.date_time)}
             </span>
           </div>
@@ -319,10 +327,10 @@ export function SwipeHint() {
             role="note"
             style={{
                 margin: '0 0 var(--spacing-md)',
-                padding: 'var(--spacing-md)',
-                borderRadius: 'var(--radius-md)',
-                background: 'var(--app-accent-soft)',
-                color: 'var(--app-accent-deep)',
+                padding: 'var(--spacing-md) var(--spacing-lg)',
+                borderRadius: 'var(--md-sys-shape-corner-large)',
+                background: 'var(--md-sys-color-surface-container-high)',
+                color: 'var(--md-sys-color-on-surface)',
                 fontSize: 'var(--text-sm)',
                 display: 'flex',
                 flexWrap: 'wrap',
@@ -332,21 +340,13 @@ export function SwipeHint() {
             }}
         >
             <span style={{ flex: '1 1 14em' }}>Смахните запись влево, чтобы удалить, вправо, чтобы изменить</span>
-            {/* A button that looks like one: a bare bold word at the end of a sentence read as part of the sentence. */}
             <button
                 type="button"
-                className="touch-target"
+                className="btn-tonal touch-target"
                 style={{
                     flexShrink: 0,
-                    minHeight: 'var(--touch-min)',
+                    minHeight: 36,
                     padding: '0 18px',
-                    border: '1.5px solid currentColor',
-                    borderRadius: 'var(--radius-md)',
-                    background: 'transparent',
-                    font: 'inherit',
-                    fontWeight: 500,
-                    color: 'inherit',
-                    cursor: 'pointer',
                 }}
                 onClick={dismiss}
             >

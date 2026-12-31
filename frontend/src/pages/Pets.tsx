@@ -272,14 +272,11 @@ function PetCard({
   const Avatar = pet.photo_url ? 'button' : 'div';
   // The pet's look shows in its row too: the frame round the photo and the colour of the row, as on its card.
   const look = petLookOf(pet);
-  const frame = petFrameStyle(look.frame, 96 / 112);
+  const frame = petFrameStyle(look.frame, 72 / 112);
 
   return (
     <SwipeableRow leftAction={leftAction} rightAction={rightAction} itemLabel={pet.name}>
-      {/* Tap opens the edit form; swiping is the shortcut to edit or
-          delete. The photo opens on its own tap. A button, not a div with
-          a click: the card was unreachable with a keyboard and read as
-          plain text by a screen reader. */}
+      {/* Clean two-zone M3 card: top zone opens edit, bottom tonal pill bar gives direct access to Medical Card / Look / Share. */}
       <button
         type="button"
         className="card-soft card-soft--interactive"
@@ -291,14 +288,8 @@ function PetCard({
         onFocus={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
         onClick={onEdit}
       >
-        <div style={{ display: 'flex', gap: 'var(--spacing-md)' }}>
-          {/* Square avatar — image if available, else species icon on
-              its gradient tile. Same treatment as PetSummaryCard on the
-              dashboard, just without the кормление/вес row below — this
-              list is for managing pets, not logging events. */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)' }}>
           <Avatar
-            // With a photo the avatar is a button of its own that opens the photo, not the edit form. Without one it is
-            // only a picture: a button that does nothing and has no name is what a screen reader read as «кнопка».
             {...(pet.photo_url
               ? {
                   type: 'button' as const,
@@ -312,9 +303,9 @@ function PetCard({
             style={{
               position: 'relative',
               flexShrink: 0,
-              width: '96px',
-              height: '96px',
-              borderRadius: 'var(--radius-md)',
+              width: '72px',
+              height: '72px',
+              borderRadius: 'var(--md-sys-shape-corner-large)',
               overflow: 'hidden',
               padding: 0,
               border: 'none',
@@ -335,7 +326,7 @@ function PetCard({
               <PetPhotoFill
                 src={pet.photo_url}
                 alt={pet.name}
-                size={96}
+                size={72}
                 species={pet.species}
                 crop={petCropOf(look)}
                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 0, cursor: 'pointer', ...frame.image }}
@@ -353,23 +344,17 @@ function PetCard({
                   opacity: 0.9,
                 }}
               >
-                <SpeciesIcon size={40} strokeWidth={1.5} style={{ display: 'block' }} />
+                <SpeciesIcon size={34} strokeWidth={1.5} style={{ display: 'block' }} />
               </div>
             )}
           </Avatar>
 
-          {/* Right column — name, age/breed/gender summary, weight chip.
-              Stretched to the avatar's full height and spread with
-              space-between instead of a tight centered cluster, so the
-              card doesn't read as a compact block floating in a much
-              taller photo frame. */}
-          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <div
               className="display-headline"
               style={{
-                fontSize: 'var(--text-xl)',
-                fontWeight: 700,
-                // Two lines before a cut: «Александр Македонский…» is still a name.
+                fontSize: 'var(--text-lg)',
+                fontWeight: 600,
                 display: '-webkit-box',
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: 'vertical',
@@ -382,8 +367,7 @@ function PetCard({
             <div
               style={{
                 fontSize: 'var(--text-sm)',
-                color: 'var(--app-text-secondary)',
-                // Two lines before a cut: at 320px «5 лет, Лабрадор-ретривер, самец» lost the sex at the end of one.
+                color: 'var(--md-sys-color-on-surface-variant)',
                 display: '-webkit-box',
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: 'vertical',
@@ -391,160 +375,146 @@ function PetCard({
                 overflowWrap: 'anywhere',
               }}
             >
-              {/* Nothing known yet: at least what animal it is, not a lone dash. */}
               {[age, pet.breed?.toLowerCase(), genderLabel(pet.gender).toLowerCase()].filter(Boolean).join(', ') || speciesLabel(pet.species) || 'Возраст и порода не указаны'}
             </div>
-            {/* Every chip of the pet on a line that wraps: two to a row where they fit, not one under another. */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-sm)', alignItems: 'flex-start' }}>
-            {lastWeight && (
-              <span
-                className="chip"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  fontSize: 'var(--text-xs)',
-                  // A full pill next to the avatar's soft rounded-square
-                  // photo read as two different shape languages in the
-                  // same small card — this matches the avatar's corner
-                  // instead.
-                  borderRadius: 'var(--radius-sm)',
-                }}
-              >
-                <Scale size={13} strokeWidth={2.2} style={{ display: 'block' }} aria-hidden />
-                {formatAmount(Number(lastWeight.fields?.weight))} кг
-              </span>
-            )}
-              <button
-                type="button"
-                className="chip chip--action"
-                onPointerEnter={() => prefetchRoute(`/pets/${pet._id}/medical-card`, queryClient, pet._id)}
-                onPointerDown={() => prefetchRoute(`/pets/${pet._id}/medical-card`, queryClient, pet._id)}
-                onClick={(e) => {
-                  e.stopPropagation(); // the card itself opens the edit form
-                  navigate(`/pets/${pet._id}/medical-card`);
-                }}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  fontSize: 'var(--text-xs)',
-                  fontWeight: 500,
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontFamily: 'inherit',
-                  borderRadius: 'var(--radius-sm)',
-                }}
-              >
-                <FileHeart size={13} strokeWidth={2.2} style={{ display: 'block' }} aria-hidden />
-                Медкарта
-              </button>
-              {/* The look is the owner's to set, and it is set for the pet that is selected: choose it, then open the settings. */}
-              {pet.current_user_is_owner && (
-                <button
-                  type="button"
-                  className="chip chip--action"
-                  aria-label={`Оформление: ${pet.name}`}
-                  onPointerEnter={() => prefetchRoute('/pet-look', queryClient, pet._id)}
-                  onPointerDown={() => prefetchRoute('/pet-look', queryClient, pet._id)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    selectPet(pet);
-                    navigate('/pet-look');
-                  }}
-                  style={{
+            {(lastWeight || (pet.current_user_is_owner === false && pet.owner) || (pet.current_user_is_owner && pet.shared_with && pet.shared_with.length > 0)) && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '4px', alignItems: 'center' }}>
+                {lastWeight && (
+                  <span
+                    className="chip"
+                    style={{
                       display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    fontSize: 'var(--text-xs)',
-                    fontWeight: 500,
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
-                    borderRadius: 'var(--radius-sm)',
-                  }}
-                >
-                  <Palette size={13} strokeWidth={2.2} style={{ display: 'block' }} aria-hidden />
-                  Оформление
-                </button>
-              )}
-              {/* Sharing is the owner's: the door is on the row, the invitation is not hunted for in the edit form. */}
-              {pet.current_user_is_owner && (
-                <button
-                  type="button"
-                  className="chip chip--action"
-                  aria-label={`Поделиться: ${pet.name}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onShare();
-                  }}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    fontSize: 'var(--text-xs)',
-                    fontWeight: 500,
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
-                    borderRadius: 'var(--radius-sm)',
-                  }}
-                >
-                  <Share2 size={13} strokeWidth={2.2} style={{ display: 'block' }} aria-hidden />
-                  Поделиться
-                </button>
-              )}
-            {/* Nothing indicated a pet was shared anywhere outside its own
-                edit form — an owner had no quick way to see at a glance
-                which of their pets someone else already has access to.
-                Owner-only, like the sharing form itself (PetForm.tsx) —
-                a shared (non-owner) user isn't shown who else has access. */}
-            {/* A pet someone shared with me: whose it is, since only its owner can change it or delete it. */}
-            {pet.current_user_is_owner === false && pet.owner && (
-              <span
-                className="chip"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  fontSize: 'var(--text-xs)',
-                  borderRadius: 'var(--radius-sm)',
-                }}
-              >
-                <UserAvatar username={pet.owner} size={16} />
-                {`Владелец: ${pet.owner}`}
-              </span>
+                      alignItems: 'center',
+                      gap: '4px',
+                      fontSize: 'var(--text-xs)',
+                      borderRadius: 'var(--md-sys-shape-corner-small)',
+                    }}
+                  >
+                    <Scale size={13} strokeWidth={2.2} style={{ display: 'block' }} aria-hidden />
+                    {formatAmount(Number(lastWeight.fields?.weight))} кг
+                  </span>
+                )}
+                {pet.current_user_is_owner === false && pet.owner && (
+                  <span
+                    className="chip"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      fontSize: 'var(--text-xs)',
+                      borderRadius: 'var(--md-sys-shape-corner-small)',
+                    }}
+                  >
+                    <UserAvatar username={pet.owner} size={16} />
+                    {`Владелец: ${pet.owner}`}
+                  </span>
+                )}
+                {pet.current_user_is_owner && pet.shared_with && pet.shared_with.length > 0 && (
+                  <span
+                    className="chip"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      fontSize: 'var(--text-xs)',
+                      borderRadius: 'var(--md-sys-shape-corner-small)',
+                    }}
+                  >
+                    <div style={{ display: 'flex' }}>
+                      {pet.shared_with.slice(0, 3).map((username, i) => (
+                        <UserAvatar
+                          key={username}
+                          username={username}
+                          size={16}
+                          style={i > 0 ? { marginLeft: -4, border: '1.5px solid var(--app-card-background)' } : undefined}
+                        />
+                      ))}
+                      {pet.shared_with.length > 3 && (
+                        <span style={{ marginLeft: 'var(--spacing-xs)' }}>+{pet.shared_with.length - 3}</span>
+                      )}
+                    </div>
+                    {`Общий доступ${pet.shared_with.length > 1 ? ` (${pet.shared_with.length})` : ''}`}
+                  </span>
+                )}
+              </div>
             )}
-            {pet.current_user_is_owner && pet.shared_with && pet.shared_with.length > 0 && (
-              <span
-                className="chip"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  fontSize: 'var(--text-xs)',
-                  borderRadius: 'var(--radius-sm)',
-                }}
-              >
-                <div style={{ display: 'flex' }}>
-                  {pet.shared_with.slice(0, 3).map((username, i) => (
-                    <UserAvatar
-                      key={username}
-                      username={username}
-                      size={16}
-                      style={i > 0 ? { marginLeft: -4, border: '1.5px solid var(--app-card-background)' } : undefined}
-                    />
-                  ))}
-                  {pet.shared_with.length > 3 && (
-                    <span style={{ marginLeft: 'var(--spacing-xs)' }}>+{pet.shared_with.length - 3}</span>
-                  )}
-                </div>
-                {`Общий доступ${pet.shared_with.length > 1 ? ` (${pet.shared_with.length})` : ''}`}
-              </span>
-            )}
-            </div>
           </div>
           <span style={{ alignSelf: 'center' }}><CardChevron /></span>
+        </div>
+
+        {/* Horizontal M3 tonal pill action row beneath a subtle divider */}
+        <div
+          style={{
+            marginTop: 'var(--spacing-md)',
+            paddingTop: 'var(--spacing-sm)',
+            borderTop: '1px solid var(--md-sys-color-outline-variant)',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '6px',
+          }}
+        >
+          <button
+            type="button"
+            className="btn-tonal touch-target"
+            onPointerEnter={() => prefetchRoute(`/pets/${pet._id}/medical-card`, queryClient, pet._id)}
+            onPointerDown={() => prefetchRoute(`/pets/${pet._id}/medical-card`, queryClient, pet._id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/pets/${pet._id}/medical-card`);
+            }}
+            style={{
+              minHeight: 36,
+              padding: '0 10px',
+              gap: '5px',
+              fontSize: 'var(--text-xs)',
+            }}
+          >
+            <FileHeart size={13} strokeWidth={2.1} style={{ display: 'block' }} aria-hidden />
+            Медкарта
+          </button>
+          {pet.current_user_is_owner && (
+            <button
+              type="button"
+              className="btn-tonal touch-target"
+              aria-label={`Оформление: ${pet.name}`}
+              onPointerEnter={() => prefetchRoute('/pet-look', queryClient, pet._id)}
+              onPointerDown={() => prefetchRoute('/pet-look', queryClient, pet._id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectPet(pet);
+                navigate('/pet-look');
+              }}
+              style={{
+                minHeight: 36,
+                padding: '0 10px',
+                gap: '5px',
+                fontSize: 'var(--text-xs)',
+              }}
+            >
+              <Palette size={13} strokeWidth={2.1} style={{ display: 'block' }} aria-hidden />
+              Оформление
+            </button>
+          )}
+          {pet.current_user_is_owner && (
+            <button
+              type="button"
+              className="btn-tonal touch-target"
+              aria-label={`Поделиться: ${pet.name}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onShare();
+              }}
+              style={{
+                minHeight: 36,
+                padding: '0 10px',
+                gap: '5px',
+                fontSize: 'var(--text-xs)',
+              }}
+            >
+              <Share2 size={13} strokeWidth={2.1} style={{ display: 'block' }} aria-hidden />
+              Поделиться
+            </button>
+          )}
         </div>
       </button>
     </SwipeableRow>

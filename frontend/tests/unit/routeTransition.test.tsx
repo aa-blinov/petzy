@@ -32,4 +32,10 @@ describe('classifyTransition', () => {
     expect(classifyTransition('/form/weight', '/', 'POP')).toBe('pop');
     expect(classifyTransition('/medications/new', '/medications', 'REPLACE')).toBe('pop');
   });
+
+  it('classifies cross-section jumps from a sub-screen to another main tab as tab', () => {
+    expect(classifyTransition('/form/weight', '/medications', 'PUSH')).toBe('tab');
+    expect(classifyTransition('/pets/p1/edit', '/documents', 'PUSH')).toBe('tab');
+    expect(classifyTransition('/medications/new', '/medications', 'PUSH')).toBe('push');
+  });
 });

@@ -25,3 +25,12 @@
     grid-column: 1 / -1;
     grid-row: 2;
 }
+
+/* Quick date chips sit outside Form.Item so they do not inherit the filled text-field box or underline. */
+.datefield__chips {
+    padding: var(--spacing-xs) 0 var(--spacing-sm);
+}
+
+.datepair .datefield__chips {
+    padding: var(--spacing-xs) var(--spacing-md) var(--spacing-sm);
+}

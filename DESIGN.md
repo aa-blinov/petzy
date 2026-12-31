@@ -67,7 +67,8 @@ rounded:
   sm: "8px"
   md: "12px"
   lg: "16px"
-  xl: "24px"
+  xl: "28px"
+  full: "9999px"
   round: "50%"
 spacing:
   2xs: "2px"
@@ -82,49 +83,54 @@ components:
     backgroundColor: "{colors.ginger-deep}"
     textColor: "{colors.on-fill}"
     typography: "{typography.title}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.full}"
     height: "48px"
+  button-tonal:
+    backgroundColor: "#FFDBCB"
+    textColor: "{colors.copper-ink}"
+    rounded: "{rounded.full}"
+    height: "44px"
   button-outline:
     backgroundColor: "transparent"
     textColor: "{colors.ginger-deep}"
-    rounded: "{rounded.md}"
-    padding: "3px 12px"
+    rounded: "{rounded.full}"
+    padding: "0 16px"
   button-danger-dark:
     backgroundColor: "#FF8B82"
     textColor: "{colors.espresso-ink}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.full}"
     height: "48px"
   card:
     backgroundColor: "{colors.milk-card}"
     rounded: "{rounded.lg}"
     padding: "16px"
   chip-selected:
-    backgroundColor: "{colors.ginger-deep}"
-    textColor: "{colors.on-fill}"
+    backgroundColor: "#FFDBCB"
+    textColor: "{colors.copper-ink}"
     typography: "{typography.secondary}"
     rounded: "{rounded.sm}"
-    padding: "8px 4px"
+    padding: "6px 12px"
   chip-idle:
     backgroundColor: "transparent"
-    textColor: "{colors.driftwood}"
+    textColor: "{colors.espresso-ink}"
     rounded: "{rounded.sm}"
-    padding: "8px 4px"
+    padding: "6px 12px"
   settings-row-icon:
-    backgroundColor: "{colors.apricot-wash}"
+    backgroundColor: "#FFDBCB"
     textColor: "{colors.copper-ink}"
-    rounded: "{rounded.sm}"
-    size: "32px"
+    rounded: "{rounded.full}"
+    size: "36px"
   record-pill:
     textColor: "{colors.espresso-ink}"
-    rounded: "14px"
-    size: "44px"
+    rounded: "{rounded.md}"
+    size: "40px"
   tab-active:
     textColor: "{colors.ginger-deep}"
     typography: "{typography.label}"
   add-button:
     backgroundColor: "{colors.ginger-deep}"
     textColor: "{colors.on-fill}"
-    rounded: "{rounded.round}"
+    rounded: "{rounded.lg}"
     size: "56px"
 ---
 
@@ -145,26 +151,30 @@ Checked against the specification's own files, and every value below is taken fr
 
 | What | The specification | The app |
 |---|---|---|
+| Color system | `--md-sys-color-*` tonal palette (primary, secondary, surface + 5 containers, outline/outline-variant, error, inverse) | Full `--md-sys-color-*` light & dark schemes in `globals.css`, seeded from warm ginger copper |
 | The three easings | `md.sys.motion.easing.standard` (0.2, 0, 0, 1), `…standard-decelerate` (0, 0, 0, 1), `…emphasized-decelerate` (0.05, 0.7, 0.1, 1) | the same three, to the digit (`--motion-ease-standard`, `--motion-ease-decelerate`, `--motion-ease-emphasized`) |
-| The state layer of a control | `md.sys.state.pressed-state-layer-opacity` = 12% over the surface | the same 12%: antd's buttons (the `.adm-button:active` rule) and the app's own controls (`--app-accent-wash`: the card's doors, its «+», its chip, its bottom bar) |
-| The FAB | `md.comp.fab.primary.container.height` and `.width` = 56px, `icon-size` 24px | 56×56, icon 24px (`components/Fab.tsx`) |
-| The navigation bar | `md.comp.navigation-bar.container.height` = 80px, the active indicator 64×32 of primary-container | 80px, the indicator 64×32 of `--app-accent-soft` (primary-container) behind the icon |
-| The elevation | six levels, `md.sys.elevation.level0…level5` = 0, 1, 3, 6, 8, 12; cards at 1, floating layers at 3 | cards at 1 (`--app-shadow`), floating at 3 (`--app-shadow-strong`) |
-| The filled text field | the highest surface container as its fill, `md.sys.shape.corner.medium` (12px) top corners, square bottom corners, a 1px indicator line | `--app-field-fill` with the same shape: 12px top corners, square bottom, the indicator in the outline colour and 2px primary while focused |
-| The type sizes that are left | `md.sys.typescale.body-small.size` 12, `title-small.size` 14, `body-large.size` 16, `title-large.size` 22, `headline-small.size` 24, `headline-medium.size` 28 | `--text-xs` 12, `--text-sm` 14, `--text-md` 16, `--text-lg` 22, `--text-xl` 24, `--text-display` 28 |
+| Route transitions | Fade Through for lateral tabs, Shared Axis X for hierarchical push/pop | `.route-transition--tab` (Fade Through), `--push` (slide + fade from right), `--pop` (slide + fade from left) |
+| The state layer of a control | `md.sys.state.pressed-state-layer-opacity` = 12% over the surface | the same 12% on buttons, cards, chips and controls (`--app-accent-wash` / active wash) |
+| The FAB | `md.comp.fab.primary.container.height` and `.width` = 56px, `16px` corners, `icon-size` 24px | 56×56, `border-radius: 16px`, elevation 3, icon 24px (`components/Fab.tsx`) |
+| The navigation bar & rail | 80px bar, 64×32 stadium active indicator; 80–88px desktop rail | 80px bar on `surface-container`, 64×32 pill indicator; 88px rail on desktop with 56×32 pill indicator |
+| The top app bar | Flat tonal `surface` elevating to `surface-container` on scroll | `.app-header` shifts to `surface-container` + hairline on scroll; sub-screens show labeled back button (`← Родитель`) and collapsed page title when scrolled |
+| The shape scale | `extra-small` 4, `small` 8, `medium` 12, `large` 16, `extra-large` 28, `full` 9999px | Exact `--md-sys-shape-corner-*` tokens bridged to `--radius-xs` … `--radius-pill` |
+| The elevation | Tonal surface hierarchy + soft elevation 0–3 | Flat tonal cards (`surface-container-low` + `outline-variant`, no heavy shadow); sheets/dialogs/FAB use levels 2–3 |
+| The filled text field | `surface-container-highest` fill, 4px top corners, square bottom, 1px outline indicator (2px primary on focus) | Exact M3 shape on `.adm-form-item.adm-list-item` and `.adm-input.input-row` |
+| Buttons & Search | Stadium pill (`full`) Filled, Filled Tonal (`.btn-tonal`), Outlined, and borderless Text buttons; 48px pill SearchBar | Exact M3 hierarchy across all shared components and screens |
+| Chips & Segmented Buttons | 8px filter/suggestion chips with check icon; connected pill segmented button with check icon | `ChoiceChip` and `Segmented` both show leading check icons and M3 states |
+| Sheets & Dialogs | `28px` corners, `32×4px` drag handle, `surface-container-low/high` | `DraggableSheetBody` and `.adm-dialog` |
+| The type sizes | `body-small` 12, `title-small` 14, `body-large` 16, `title-large` 22, `headline-small` 24, `headline-medium` 28 | `--text-xs` 12, `--text-sm` 14, `--text-md` 16, `--text-lg` 22, `--text-xl` 24, `--text-display` 28 |
 
 **Deviates, and why**
 
 | What | The specification | The app | Why |
 |---|---|---|---|
-| The type scale | 15 roles, `md.sys.typescale.display-large.size` 57 down to `label-small.size` 11 | seven sizes | A phone of records wants fewer sizes than a spec that also describes a TV; every size that is left is one of the spec's own |
-| The corner radii | `md.sys.shape.corner.extra-small` 4, `small` 8, `medium` 12, `large` 16, `extra-large` 28 | one curve, 12px, everywhere | The house is a notebook: one curve, and the children nest inside it. The spec's scale is for a system with many component families; the app has one family of surfaces |
-| The button's height | `md.comp.filled-button.container.height` = 40px | 48px (`--btn-height`), and the smallest target is 44px | The app's targets are bigger than the spec's: a finger on a phone is wider than a spec written for a stylus |
-| The navigation bar in landscape | `md.comp.navigation-bar.container.height` = 80px | 40px plus the safe area, icon beside the label | A phone on its side is at most 500px tall: the full bar would take a fifth of the screen. The portrait bar follows the specification (see above) |
-| The hover | `md.sys.state.hover-state-layer-opacity` = 8% | a border and a fill change | The same answer, one step louder: the thing the finger is over says so by its edge |
-| The motion durations | 50–600 in steps of 50 | 80 / 160 / 240 / 320 | The app's ladder is one line of its own; the spec's has twelve steps, of which the app would use three |
-| The colour roles | `md.sys.color.primary`, `secondary`, `tertiary` and their containers, `surface` and its five containers, `inverse-surface`, `outline-variant` | one accent (copper) and its soft and deep, the page, the card, the field, the lines, three steps of text, the danger, the success, the info, the violet | The app has no second and no third accent: the secondary and tertiary roles would have nothing to say. The pet's colour is the one thing that may tint a surface, and it does so on the pet's own card, never on the app's buttons |
-| The components | M3's buttons, cards, chips, lists | antd-mobile's parts, restyled | The look follows M3; the parts are Ant's. Every token they read is overwritten with the app's own |
+| The type scale | 15 roles | seven sizes | A phone diary needs fewer sizes; every size kept is one of M3's own |
+| The button's height | 40px | 48px (`--btn-height`), smallest touch target 44px | Better one-handed thumb ergonomics on a phone |
+| The navigation bar in landscape | 80px | 40px plus safe area, icon beside label | Keeps content visible on short landscape screens |
+| The motion durations | 50–600ms | 80 / 160 / 240 / 320ms | Crisp, fast transitions tailored to daily logging |
+| Component primitives | native Material Web | antd-mobile + shared Petzy M3 components | Preserves form/accessibility/test contracts while presenting authentic M3 |
 
 Two of the easings used to be Material 2's and are now the specification's own. The rest of the table is a decision, not an oversight.
 
@@ -278,30 +288,28 @@ Allowed to stay off the ladder, because the label or a fixed neighbour sets them
 ### Named rules
 **The Concentric Rule.** A rounded element inset in a rounded parent takes the radius one rung down the ladder for the spacing between them (a 24px card padded 12px holds 12px children).
 
+## Shapes
+
+Material Design 3 functional shape scale (`--md-sys-shape-corner-*`):
+- `extra-small` (4px): filled text fields (top corners only), snackbars.
+- `small` (8px): filter/suggestion chips, badges, inline metadata tags.
+- `medium` (12px): record type icon tiles, avatar thumbnails inside sheets, action links.
+- `large` (16px): cards (`.card-soft`), floating action button (`.app-fab`), tonal notices, add-sheet tiles, species tiles.
+- `extra-large` (28px): modal bottom sheets (top corners) and dialogs.
+- `full` (9999px): buttons (Filled, Filled Tonal, Outlined, Text), segmented buttons, search bars, switches, nav indicator pills, top bar back pill and pet switcher pill.
+- `round` (50%): circular avatars, settings icons, block `+` buttons.
+
 ## Elevation & Depth
 
-Material 3 levels, in the warm shadow colour. Cards sit at level 1 (a hairline oat border and `--app-shadow`); they do not lift
-on press. Floating layers take level 3 (`--app-shadow-strong`): pickers, dialogs and sheets. The round add button keeps its
-copper glow. In the dark theme the shadows become black at higher opacity, as before.
-
-### Shadow vocabulary
-- **Sheet** (`box-shadow: 0 2px 8px rgba(60, 40, 20, 0.06)`): cards and the top bar.
-- **Hairline** (`box-shadow: 0 1px 3px rgba(60, 40, 20, 0.04)`): small raised pieces inside a sheet.
-- **Float** (`box-shadow: 0 6px 24px rgba(60, 40, 20, 0.10)`): popups, sheets, dialogs.
-- **Copper glow** (`box-shadow: 0 4px 16px rgba(173, 88, 48, 0.45)`): the add button only.
+Material Design 3 tonal surface hierarchy replaces heavy shadows on cards:
+- Cards sit flat on `surface-container-low` with a subtle `outline-variant` border and no drop shadow (`--md-sys-elevation-0`).
+- Top App Bar sits flat on `surface` and elevates tonally to `surface-container` with a hairline on scroll.
+- Bottom Navigation Bar sits on `surface-container` (88px desktop rail on `surface`).
+- Floating layers use soft M3 shadows: modal bottom sheets (`--md-sys-elevation-2`), dialogs, snackbars and FAB (`--md-sys-elevation-3`).
 
 ### Named rules
 **The State Layer Rule (M3).** A pressed control takes a 12% wash of its content colour and nothing else: no scale,
 no dim, no lift. A tappable row or card takes the same layer, so every touch is answered before the screen changes.
-
-## Shapes
-
-One rectangle for the whole app: every control, card, tile, chip, segment, dialog and sheet has the same 12px corner
-(`--radius-md`; the tokens `--radius-xs` … `--radius-xl` and `--radius-pill` all hold it, so one value sets the app). A
-filled field keeps the specification's shape instead: 12px on top, square at the bottom, with its indicator line.
-The only round
-shapes are the ones that are circles by nature: the round add button, avatars, colour swatches and the swipe row's menu
-(`--radius-round`). Nothing is a capsule. Borders are 1px oat hairlines; there are no coloured side borders. Photos are cropped to their frame with the face kept high (object position centre 20%).
 
 ## Components
 
@@ -422,8 +430,8 @@ A skeleton stands for the list it replaces: the same rows and the same gaps, and
 
 ### Do:
 - **Do** keep copper as the only accent; use ginger-deep (#AD5830) for copper text and fills under white type.
-- **Do** build screens as one column of milk-card sheets on cream-paper, 12px corners, 16px padding.
-- **Do** take radii and spacing from the one ladder (radii 4/8/12/16/24, spacing 2/4/8/12/16/24/32), give each kind of gap its one value from Spacing rules, and nest radii concentrically.
+- **Do** build screens as one column of flat tonal `surface-container-low` sheets on `surface` with 16px corners and 16px padding.
+- **Do** take radii from the M3 shape scale (4/8/12/16/28/full) and spacing from the spacing ladder (2/4/8/12/16/24/32).
 - **Do** give every colour a dark-theme counterpart by role, with dark text on the dark theme's light fills.
 - **Do** write numbers the Russian way with the unit beside them («29,1 кг»).
 - **Do** keep touch targets at 44px, even for small chips, grips and links.

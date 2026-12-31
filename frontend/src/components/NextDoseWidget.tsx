@@ -250,10 +250,10 @@ export function NextDoseWidget() {
             <div style={{ marginTop: 'var(--spacing-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
                 <Button
                     block
+                    className={due ? undefined : 'btn-tonal'}
                     color="primary"
-                    // Due: the main action. Later today: possible, but not
-                    // what the card is asking for, so it doesn't shout.
-                    fill={due ? 'solid' : 'outline'}
+                    // Due: M3 Filled primary pill. Later today: M3 Filled Tonal pill.
+                    fill={due ? 'solid' : undefined}
                     onClick={() => intakeMutation.mutate({ dose: nextDose, kind: 'now' })}
                     loading={pendingKind === 'now'}
                     // Once the log request succeeds, the invalidated query

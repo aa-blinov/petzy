@@ -261,12 +261,55 @@
 .medcard__ready-dot {
     flex: 1;
     height: 6px;
-    border-radius: 3px;
-    background: var(--app-divider-color);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container-highest);
 }
 
 .medcard__ready-dot--on {
-    background: var(--app-text-primary);
+    background: var(--app-primary-fill);
+}
+
+.medcard__ready--done .medcard__ready-dot--on {
+    background: var(--app-success-text);
+}
+
+/* M3 scrollable section jump bar for one-tap navigation through the medical card. */
+.medcard__toc {
+    display: flex;
+    gap: var(--spacing-sm);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.medcard__toc::-webkit-scrollbar {
+    display: none;
+}
+
+.medcard__toc-chip {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container-high);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-on-surface);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-standard),
+        border-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .medcard__toc-chip:hover {
+        border-color: var(--md-sys-color-outline);
+        background: var(--md-sys-color-surface-container-highest);
+    }
 }
 
 .medcard__ready-hint {
@@ -364,8 +407,8 @@
     position: absolute;
     inset: 4px;
     border-radius: 50%;
-    border: 1px solid var(--app-border-color);
-    background: var(--app-card-background);
+    border: none;
+    background: var(--app-accent-soft);
 }
 
 .medcard__add > svg {
@@ -724,6 +767,10 @@ html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
 .medcard__call {
     align-self: flex-start;
     margin-top: var(--spacing-sm);
+    border: 1px solid currentColor;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: transparent;
+    padding: 0 var(--spacing-lg);
     font-weight: 500;
     text-decoration: none;
 }
@@ -764,14 +811,16 @@ html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
     align-items: center;
     justify-content: center;
     gap: var(--spacing-sm);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--app-accent-deep);
-    background: var(--app-card-background);
+    border-radius: var(--md-sys-shape-corner-full);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    background: var(--md-sys-color-surface-container-high);
     color: var(--app-accent-deep);
     font: inherit;
     font-size: var(--text-md);
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-standard),
+        border-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .medcard__pdf-button:disabled {

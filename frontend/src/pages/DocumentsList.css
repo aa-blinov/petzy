@@ -1,19 +1,28 @@
-/* The line under a document's title that says which record holds the file: the way back to where it was taken. */
+/* M3 tonal assist chip showing which medical record holds the file. */
 .docs__source {
-    display: block;
+    display: inline-block;
     max-width: 100%;
     margin: var(--spacing-xs) 0 0;
-    padding: var(--spacing-xs) var(--spacing-md);
-    border: 1px solid var(--app-primary-text);
-    border-radius: var(--radius-md);
-    background: none;
+    padding: 6px 10px;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-small);
+    background: var(--md-sys-color-surface-container-high);
     color: var(--app-accent-deep);
     font: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
     font-weight: 500;
+    line-height: 1.35;
     text-align: left;
     overflow-wrap: anywhere;
     cursor: pointer;
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-standard),
+        border-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .docs__source:hover {
+        border-color: var(--md-sys-color-outline);
+    }
 }
 
 /* A photo's own picture in place of the format label: square, cropped from the top, where a sheet of paper has its heading. */

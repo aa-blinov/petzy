@@ -1,33 +1,69 @@
-/* Same look as the medical card's mode switch: the chosen segment is the lit one, the rest sit on a plain track. */
+/* M3 Connected Segmented Button: pill outline track, inner vertical hairlines, primary-container selected segment with check. */
 .segmented {
     display: flex;
-    /* Large text: the segments stack instead of pushing the page sideways. */
-    flex-wrap: wrap;
-    gap: 2px;
-    padding: 3px;
-    border-radius: var(--radius-md);
-    background: var(--app-card-background);
-    box-shadow: 0 0 0 1px var(--app-border-color);
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container-lowest);
+    border: 1px solid var(--md-sys-color-outline);
+    overflow: hidden;
 }
 
 .segmented__item {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     padding: var(--spacing-xs) var(--spacing-sm);
     min-height: var(--touch-min);
     border: none;
-    border-radius: calc(var(--radius-md) - 3px);
+    border-radius: 0;
     background: transparent;
     font: inherit;
-    font-size: var(--text-md);
+    font-size: var(--text-sm);
     font-weight: 500;
-    color: var(--app-text-secondary);
+    color: var(--md-sys-color-on-surface);
     cursor: pointer;
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-standard),
+        color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.segmented__item + .segmented__item {
+    border-left: 1px solid var(--md-sys-color-outline);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .segmented__item:not([aria-pressed="true"]):hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+}
+
+.segmented__check {
+    flex-shrink: 0;
 }
 
 .segmented__item[aria-pressed="true"] {
-    background: var(--app-accent-soft);
-    box-shadow: 0 0 0 1px var(--app-accent-deep);
+    background: var(--md-sys-color-primary-container);
     color: var(--app-accent-deep);
-    font-weight: 700;
+    font-weight: 600;
+}
+
+@media (max-width: 359px) {
+    .segmented {
+        flex-wrap: wrap;
+        border-radius: var(--md-sys-shape-corner-large);
+    }
+
+    .segmented__item {
+        flex: 1 1 auto;
+        border-left: none;
+    }
+
+    .segmented__item + .segmented__item {
+        border-left: none;
+        border-top: 1px solid var(--md-sys-color-outline);
+    }
 }

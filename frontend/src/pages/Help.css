@@ -91,13 +91,13 @@
 
 .help-search {
     width: 100%;
-    min-height: var(--touch-min);
+    min-height: 48px;
     margin-bottom: var(--spacing-md);
-    padding: 0 var(--spacing-md);
-    border: 1px solid var(--app-border-color);
-    border-radius: var(--radius-md);
-    background: var(--app-card-background);
-    color: var(--app-text-primary);
+    padding: 0 var(--spacing-lg);
+    border: 1px solid transparent;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
     font: inherit;
     font-size: var(--text-md);
 }

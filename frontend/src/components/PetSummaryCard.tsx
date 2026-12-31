@@ -129,7 +129,6 @@ export function PetSummaryCard({ pet, look: lookOverride, compact = false, dense
           display: "flex",
           alignItems: "center",
           gap: dense ? "var(--spacing-sm)" : "var(--spacing-md)",
-          marginBottom: compact ? 0 : "var(--spacing-md)",
         }}
       >
         {/* A shape frame is a mask, and a mask cuts away any shadow on the element it is on: the outline is drawn by a
@@ -329,23 +328,17 @@ export function PetSummaryCard({ pet, look: lookOverride, compact = false, dense
           {canShare && (
             <button
               type="button"
-              className="chip chip--action"
+              className="btn-tonal touch-target"
               aria-label={`Поделиться: ${pet.name}`}
               onClick={() => setShareOpen(true)}
               style={{
                 alignSelf: "flex-start",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "4px",
+                minHeight: 36,
+                padding: "0 14px",
                 fontSize: "var(--text-xs)",
-                fontWeight: 500,
-                border: "none",
-                cursor: "pointer",
-                fontFamily: "inherit",
-                borderRadius: "var(--radius-sm)",
               }}
             >
-              <Share2 size={13} strokeWidth={2.2} style={{ display: "block" }} aria-hidden />
+              <Share2 size={14} strokeWidth={2.1} style={{ display: "block" }} aria-hidden />
               Поделиться
             </button>
           )}

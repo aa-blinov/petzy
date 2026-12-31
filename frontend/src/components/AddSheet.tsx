@@ -1,6 +1,6 @@
 import { createElement, type ReactNode } from 'react';
 import { Popup } from 'antd-mobile';
-import type { LucideIcon } from 'lucide-react';
+import { ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react';
 
 import { pastelColorMap } from '../utils/constants';
 import { hapticFeedback } from '../utils/haptic';
@@ -80,11 +80,30 @@ export function AddTile({
   );
 }
 
-/** A quiet copper line under the tiles: another way on, not another choice of the same kind. */
-export function AddLink({ onClick, expanded, children }: { onClick: () => void; expanded?: boolean; children: ReactNode }) {
+/** A clean M3 list-action row under the tiles: another way on, not another choice of the same kind. */
+export function AddLink({
+  onClick,
+  expanded,
+  icon,
+  trailing,
+  children,
+}: {
+  onClick: () => void;
+  expanded?: boolean;
+  icon?: LucideIcon;
+  trailing?: 'chevron' | 'expand';
+  children: ReactNode;
+}) {
   return (
     <button type="button" className="addsheet__link tap-feedback" aria-expanded={expanded} onClick={onClick}>
-      {children}
+      {icon && (
+        <span className="addsheet__link-icon" aria-hidden>
+          {createElement(icon, { size: 18, strokeWidth: 2 })}
+        </span>
+      )}
+      <span className="addsheet__link-text">{children}</span>
+      {trailing === 'chevron' && <ChevronRight size={18} strokeWidth={2} aria-hidden className="addsheet__link-end" />}
+      {trailing === 'expand' && <ChevronDown size={18} strokeWidth={2} aria-hidden className="addsheet__link-end" />}
     </button>
   );
 }

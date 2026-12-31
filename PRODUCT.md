@@ -66,7 +66,7 @@ Deliberately not true, and worth knowing before a change:
 
 The rules for the interface text, confirmed by the owner: no "·" separator, no long dash (a comma, a full stop, a colon instead), and the notes and the captions follow the humanizer-ru rules.
 
-The visual identity lives in `DESIGN.md`: Material 3 with a copper seed, one accent (ginger copper) on cream paper, a single 12px corner for every rectangle in the app, a warm night theme with a counterpart for every colour, and DynaPuff for the wordmark alone. The screen is a column of sheets on cream paper, and copper is reserved for what means something.
+The visual identity lives in `DESIGN.md`: Material Design 3 seeded from ginger copper on cream paper, the full M3 tonal surface scale and shape ladder (4/8/12/16/28/full), flat tonal cards without heavy shadows, stadium pill buttons and a 16px rounded-square FAB, a tonal top app bar with labeled back navigation and scroll elevation, a 80px navigation bar (88px rail on desktop) with stadium active indicators, M3 Shared Axis X and Fade Through route transitions, a warm night theme with a counterpart for every colour, and DynaPuff for the wordmark alone.
 
 ## Evidence on Hand
 

@@ -1,11 +1,19 @@
 import type { NavigateFunction } from 'react-router-dom';
 
+export type TabKey = 'feed' | 'medications' | 'medical' | 'documents' | 'settings';
+
 /** The bottom tab bar's sections: peers, not steps in a hierarchy. */
 export const MAIN_TAB_PATHS = ['/', '/medications', '/documents', '/settings'];
 
 /** The medical card is a tab of one pet: its own page is a tab, the screens it opens (the profile, a record) are not.
     An address of a part of the card is the same tab, scrolled to that part. */
 const MEDICAL_CARD_PATH = /^\/pets\/([^/]+)\/medical-card(\/[^/]+)?\/?$/;
+
+const MEDICAL_TAB_PATH = /^\/pets\/[^/]+\/(medical-|visit-prep)/;
+const MEDICATIONS_TAB_PATH = /^\/medications(\/|$)/;
+const DOCUMENTS_TAB_PATH = /^\/documents(\/|$)/;
+const SETTINGS_TAB_PATH =
+  /^\/(settings(\/|$)|form-defaults|tiles-settings|pet-events|pet-look|event-types|help|history|admin(\/|$)|pets(\/new|\/[^/]+\/edit)?$|users\/)/;
 
 /** The id of the pet whose medical card this path is, or null. */
 export function medicalCardPetId(pathname: string): string | null {
@@ -15,6 +23,39 @@ export function medicalCardPetId(pathname: string): string | null {
 /** Is this page one of the bottom bar's tabs (as opposed to a screen pushed onto one)? */
 export function isMainTabPath(pathname: string): boolean {
   return MAIN_TAB_PATHS.includes(pathname) || medicalCardPetId(pathname) !== null;
+}
+
+/** Which bottom navigation tab owns this route, so sub-screens never leave the bar unselected. */
+export function activeTabForPath(pathname: string): TabKey {
+  if (MEDICAL_TAB_PATH.test(pathname) || pathname === '/medical-card') return 'medical';
+  if (MEDICATIONS_TAB_PATH.test(pathname)) return 'medications';
+  if (DOCUMENTS_TAB_PATH.test(pathname)) return 'documents';
+  if (SETTINGS_TAB_PATH.test(pathname)) return 'settings';
+  return 'feed';
+}
+
+/** Logical parent destination and label for a sub-screen's Top App Bar back button. */
+export function parentOfRoute(pathname: string, selectedPetId: string | null): { path: string; label: string } | null {
+  if (isMainTabPath(pathname) || pathname === '') return null;
+  if (/^\/form(\/|$)/.test(pathname)) return { path: '/', label: 'Лента' };
+  if (/^\/medications\/(new|[^/]+\/edit)\/?$/.test(pathname)) return { path: '/medications', label: 'Лекарства' };
+  if (/^\/documents\/(new|[^/]+\/edit)\/?$/.test(pathname)) return { path: '/documents', label: 'Документы' };
+  const medPet = /^\/pets\/([^/]+)\/(medical-records|medical-profile|visit-prep)(\/|$)/.exec(pathname)?.[1];
+  if (medPet) return { path: `/pets/${medPet}/medical-card`, label: 'Медкарта' };
+  if (/^\/pets\/(new|[^/]+\/edit)\/?$/.test(pathname)) return { path: '/pets', label: 'Мои питомцы' };
+  if (/^\/event-types\/(new|[^/]+\/edit)\/?$/.test(pathname)) return { path: '/event-types', label: 'Типы записей' };
+  if (/^\/settings\/assistants\/new\/?$/.test(pathname)) {
+    return { path: '/settings/assistants', label: 'Доступ для ассистентов' };
+  }
+  if (/^\/admin\/users\//.test(pathname)) return { path: '/admin', label: 'Пользователи' };
+  if (
+    /^\/(pets|settings\/.+|pet-look|pet-events|tiles-settings|form-defaults|event-types|help|history|users\/.+|admin)\/?$/.test(
+      pathname,
+    )
+  ) {
+    return { path: '/settings', label: 'Настройки' };
+  }
+  return { path: selectedPetId ? '/' : '/', label: 'Назад' };
 }
 
 /**
