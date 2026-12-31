@@ -92,13 +92,13 @@ export function AccountPassword() {
         </div>
         <Form layout="vertical" mode="card">
           <Form.Item label="Текущий пароль" description={shows('current') && !current ? <FieldError message="Введите текущий пароль" /> : undefined}>
-            <Input type="password" value={current} onChange={setCurrent} onBlur={touch('current')} autoComplete="current-password" placeholder="Текущий пароль" />
+            <Input type="password" value={current} onChange={setCurrent} onBlur={touch('current')} autoComplete="current-password" />
           </Form.Item>
           <Form.Item label="Новый пароль" description={shows('next') && nextError ? <FieldError message={nextError} /> : 'Не короче 8 символов, хотя бы три разных и не логин'}>
-            <Input type="password" value={next} onChange={setNext} onBlur={touch('next')} autoComplete="new-password" placeholder="Новый пароль" />
+            <Input type="password" value={next} onChange={setNext} onBlur={touch('next')} autoComplete="new-password" />
           </Form.Item>
           <Form.Item label="Новый пароль ещё раз" description={shows('repeat') && repeatError ? <FieldError message={repeatError} /> : undefined}>
-            <Input type="password" value={repeat} onChange={setRepeat} onBlur={touch('repeat')} autoComplete="new-password" placeholder="Повторите новый пароль" />
+            <Input type="password" value={repeat} onChange={setRepeat} onBlur={touch('repeat')} autoComplete="new-password" />
           </Form.Item>
           {/* The way out, but only once the save has refused: a question
               about the current password under an empty form is one nobody

@@ -167,7 +167,7 @@ export function AccountDelete() {
 
           {preview?.can_delete && (
             <>
-              <p style={{ color: 'var(--app-text-secondary)', fontSize: 'var(--text-sm)', lineHeight: 1.5, marginTop: 'var(--spacing-md)', marginBottom: 0 }}>
+              <p style={{ color: 'var(--app-text-secondary)', fontSize: 'var(--text-sm)', lineHeight: 1.5, marginTop: 'var(--spacing-xs)', marginBottom: 0 }}>
                 Аккаунт {username} удалится насовсем, восстановить его не получится
               </p>
 
@@ -218,7 +218,6 @@ export function AccountDelete() {
                 value={password}
                 onChange={setPassword}
                 autoComplete="current-password"
-                placeholder="Текущий пароль"
               />
             </Form.Item>
           </Form>

@@ -147,14 +147,14 @@ async def main():
             "байт" not in rules and "Не короче 8 символов" in rules,
             [line for line in rules.split(chr(10)) if "символ" in line][:2],
         )
-        await pg.get_by_placeholder("Новый пароль", exact=True).fill("коротк")
+        await pg.get_by_label("Новый пароль", exact=True).fill("коротк")
         await pg.wait_for_timeout(400)
         check(
             "a short password is said under the field",
             "Не короче 8 символов" in await pg.inner_text("body"),
         )
-        await pg.get_by_placeholder("Новый пароль", exact=True).fill("")
-        await pg.get_by_placeholder("Новый пароль", exact=True).fill("")
+        await pg.get_by_label("Новый пароль", exact=True).fill("")
+        await pg.get_by_label("Новый пароль", exact=True).fill("")
 
         # The privacy policy: the sections are listed, and the edition number
         # of the same day is not lost.

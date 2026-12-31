@@ -58,8 +58,8 @@ const optionBase: CSSProperties = {
   cursor: 'pointer',
 };
 const optionState = (on: boolean): CSSProperties => ({
-  border: on ? '2px solid var(--app-accent-deep)' : '1px solid var(--app-border-color)',
-  background: on ? 'var(--app-accent-soft)' : 'var(--app-page-background)',
+  border: on ? '2px solid var(--app-accent-deep)' : '2px solid transparent',
+  background: on ? 'var(--app-accent-soft)' : 'var(--md-sys-color-surface-container)',
 });
 
 /** «Оформление питомца»: how the pet shows in the feed, for the selected pet. It is how the family sees the pet, so everyone
@@ -425,7 +425,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
             {tab === 'vibes' && (
               <>
                 <p style={{ ...hint, margin: 0 }}>Цвет, шрифт, рамка и фон одним нажатием</p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', padding: '12px 0 4px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', padding: '12px 0 0' }}>
                   {PET_VIBES.map((v) => {
                     // The set that the look matches exactly is the one marked as chosen; a single change after it un-marks it.
                     const on =
@@ -466,11 +466,24 @@ function PetLookFor({ pet }: { pet: Pet }) {
                   type="button"
                   className="tap-feedback"
                   onClick={() => setAskReset(true)}
-                  style={{ marginTop: '4px', minHeight: 'var(--touch-min)', padding: 0, border: 'none', background: 'none', font: 'inherit', fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--app-accent-deep)', cursor: 'pointer' }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'flex-end',
+                    marginTop: '4px',
+                    minHeight: 'var(--touch-min)',
+                    padding: '0 0 6px',
+                    border: 'none',
+                    background: 'none',
+                    font: 'inherit',
+                    fontSize: 'var(--text-sm)',
+                    fontWeight: 500,
+                    color: 'var(--app-accent-deep)',
+                    cursor: 'pointer',
+                  }}
                 >
                   Сбросить оформление
                 </button>
-                <p style={{ ...hint, margin: '4px 0 0' }}>Уберёт также подпись и кадрирование фото</p>
+                <p style={{ ...hint, margin: 0 }}>Уберёт также подпись и кадрирование фото</p>
               </>
             )}
 
