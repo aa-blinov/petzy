@@ -292,17 +292,6 @@ Allowed to stay off the ladder, because the label or a fixed neighbour sets them
 ### Named rules
 **The Concentric Rule.** A rounded element inset in a rounded parent takes the radius one rung down the ladder for the spacing between them (a 24px card padded 12px holds 12px children).
 
-## Shapes
-
-Material Design 3 functional shape scale (`--md-sys-shape-corner-*`):
-- `extra-small` (4px): filled text fields (top corners only), snackbars.
-- `small` (8px): filter/suggestion chips, badges, inline metadata tags.
-- `medium` (12px): record type icon tiles, avatar thumbnails inside sheets, action links.
-- `large` (16px): cards (`.card-soft`), floating action button (`.app-fab`), tonal notices, add-sheet tiles, species tiles.
-- `extra-large` (28px): modal bottom sheets (top corners) and dialogs.
-- `full` (9999px): buttons (Filled, Filled Tonal, Outlined, Text), segmented buttons, search bars, switches, nav indicator pills, top bar back pill and pet switcher pill.
-- `round` (50%): circular avatars, settings icons, block `+` buttons.
-
 ## Elevation & Depth
 
 Material Design 3 flat tonal surface hierarchy replaces shadows on grounded UI:
@@ -314,6 +303,17 @@ Material Design 3 flat tonal surface hierarchy replaces shadows on grounded UI:
 ### Named rules
 **The State Layer Rule (M3).** A pressed control takes a 12% wash of its content colour and nothing else: no scale,
 no dim, no lift. A tappable row or card takes the same layer, so every touch is answered before the screen changes.
+
+## Shapes
+
+Material Design 3 functional shape scale (`--md-sys-shape-corner-*`):
+- `extra-small` (4px): filled text fields (top corners only), snackbars.
+- `small` (8px): filter/suggestion chips, badges, inline metadata tags.
+- `medium` (12px): record type icon tiles, avatar thumbnails inside sheets, action links.
+- `large` (16px): cards (`.card-soft`), floating action button (`.app-fab`), tonal notices, add-sheet tiles, species tiles.
+- `extra-large` (28px): modal bottom sheets (top corners) and dialogs.
+- `full` (9999px): buttons (Filled, Filled Tonal, Outlined, Text), segmented buttons, search bars, switches, nav indicator pills, top bar back pill and pet switcher pill.
+- `round` (50%): circular avatars, settings icons, block `+` buttons.
 
 ## Components
 
