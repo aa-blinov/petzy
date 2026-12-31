@@ -360,13 +360,13 @@ main#main-content {
    ======================================== */
 
 /* Section header — used to title grouped regions on a page
-   ("Сегодня", "Недавние", "Вес"). One calm, unified size across screens. */
+   ("Сегодня", "Вчера", "Документы"). Quiet eyebrow above the rows. */
 .section-header {
     font-family: var(--font-display);
-    font-size: var(--text-card-title);
-    font-weight: 600;
-    color: var(--app-text-primary);
-    letter-spacing: -0.01em;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--app-text-secondary);
+    letter-spacing: 0;
     line-height: 1.3;
     margin: 0;
     padding: 0;
@@ -397,6 +397,19 @@ main#main-content {
        A small downward shift balances the optical centre with the
        geometric centre of the pill. */
     margin-top: 1px;
+}
+
+.pill-icon--feed {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background-color: color-mix(in srgb, var(--pill-bg) 42%, #FFFFFF);
+    color: var(--app-text-primary);
+}
+
+html[data-prefers-color-scheme='dark'] .pill-icon--feed {
+    background-color: color-mix(in srgb, var(--pill-bg) 18%, var(--md-sys-color-surface-container-low));
+    color: var(--pill-bg);
 }
 
 /* Chip — small pill used for meta tags (breed, age, "5 кг"). */
@@ -514,10 +527,6 @@ main#main-content {
 }
 
 /* Flat unboxed Settings group */
-.settings-group {
-    border-top: 1px solid var(--app-divider-color);
-}
-
 .settings-group .setting-row {
     padding: var(--space-row-y) 0;
 }
@@ -1319,8 +1328,8 @@ select {
     gap: 6px;
     cursor: pointer;
     border-radius: var(--md-sys-shape-corner-full);
-    background-color: var(--md-sys-color-surface-container-high);
-    border: 1px solid var(--md-sys-color-outline-variant);
+    background-color: var(--md-sys-color-surface-container);
+    border: 1px solid transparent;
     box-shadow: none;
     color: var(--md-sys-color-on-surface);
     font: inherit;
@@ -1470,7 +1479,7 @@ select {
     height: 10px;
     border-radius: 50%;
     background: var(--app-danger-color);
-    box-shadow: 0 0 0 2px var(--md-sys-color-surface-container);
+    box-shadow: 0 0 0 2px var(--md-sys-color-surface);
 }
 
 /* Material 3 navigation bar: the current item sits on an active indicator, a pill of primary-container behind its icon.
@@ -1498,9 +1507,13 @@ select {
 }
 
 .app-tab-bar__item--active .app-tab-bar__icon::before {
-    background: var(--md-sys-color-primary-container);
+    background: color-mix(in srgb, var(--app-primary-fill) 18%, var(--md-sys-color-surface));
     transform: translateX(-50%) scaleX(1);
     opacity: 1;
+}
+
+html[data-prefers-color-scheme='dark'] .app-tab-bar__item--active .app-tab-bar__icon::before {
+    background: color-mix(in srgb, var(--app-primary-fill) 22%, var(--md-sys-color-surface));
 }
 
 .app-tab-bar__title {
@@ -1561,8 +1574,8 @@ select {
     left: 0 !important;
     right: 0 !important;
     z-index: 100 !important;
-    /* M3 navigation bar surface-container ground */
-    background-color: var(--md-sys-color-surface-container) !important;
+    /* Clean surface-matched bottom bar */
+    background-color: var(--md-sys-color-surface) !important;
     border-top: 1px solid var(--md-sys-color-outline-variant);
 
     /* Fixed height to prevent jumps during navigation */
@@ -2562,7 +2575,7 @@ button.chip::after {
 
 .adm-search-bar .adm-search-bar-input-box {
     background: var(--md-sys-color-surface-container-high) !important;
-    border: 1px solid var(--md-sys-color-outline-variant) !important;
+    border: 1px solid transparent !important;
     border-radius: var(--md-sys-shape-corner-full) !important;
     transition: border-color var(--motion-duration-fast) var(--motion-ease-standard);
 }

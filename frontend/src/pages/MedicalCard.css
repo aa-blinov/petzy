@@ -155,7 +155,11 @@
     padding: var(--spacing-lg);
     border-radius: var(--radius-lg);
     background-color: var(--app-card-background);
-    background-image: linear-gradient(var(--app-danger-soft), var(--app-danger-soft));
+    background-image: linear-gradient(rgba(179, 38, 30, 0.06), rgba(179, 38, 30, 0.06));
+}
+
+html[data-prefers-color-scheme='dark'] .medcard__attention {
+    background-image: linear-gradient(rgba(255, 139, 130, 0.10), rgba(255, 139, 130, 0.10));
 }
 
 /* The one alarm of the card: its heading carries the alarm's colour, so the block reads as one
@@ -207,9 +211,10 @@
     display: inline-flex;
     align-items: center;
     min-height: var(--touch-min);
-    font-size: var(--text-md);
-    font-weight: 600;
+    font-size: var(--text-sm);
+    font-weight: 500;
     color: var(--app-accent-deep);
+    text-decoration: none;
 }
 
 .medcard__attention-note {
@@ -426,6 +431,7 @@
 
 .medcard__link--quiet {
     color: var(--app-text-secondary);
+    font-size: var(--text-sm);
 }
 
 /* The name of a sheet over the card, in the size the house gives a sheet title. */
@@ -559,6 +565,7 @@
 
 .medcard__row-sub--meta {
     color: var(--app-text-tertiary);
+    font-size: var(--text-xs);
 }
 
 /* What changed since the last time: the one line of the card that is red, and it is red because the person said so. */
@@ -814,7 +821,7 @@ html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
     gap: var(--spacing-sm);
     border-radius: var(--md-sys-shape-corner-full);
     border: 1px solid var(--md-sys-color-outline-variant);
-    background: var(--md-sys-color-surface-container-high);
+    background: transparent;
     color: var(--app-accent-deep);
     font: inherit;
     font-size: var(--text-md);

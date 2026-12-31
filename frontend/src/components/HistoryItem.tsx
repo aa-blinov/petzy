@@ -1,4 +1,4 @@
-import { useState, memo } from 'react';
+import { useState, memo, type CSSProperties } from 'react';
 import { deleteWithUndo } from '../utils/deferredDelete';
 import { showToast } from '../utils/toast';
 import { useNavigate } from 'react-router-dom';
@@ -26,6 +26,8 @@ interface HistoryItemProps {
   type: string;
   }
 
+const SELF_EVIDENT_LABELS = new Set(['вес', 'вес корма', 'длительность', 'объём', 'температура']);
+
 export const HistoryItem = memo(function HistoryItem({ item, config, type }: HistoryItemProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -47,6 +49,26 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
   const intakeDate = wallDate(item.date_time);
   const intakeTime = wallTime(item.date_time) || '00:00';
   const intakeWhen: IntakeWhen = { date: intakeDate, time: intakeTime.slice(0, 5) };
+  const shortTime = wallTime(item.date_time).slice(0, 5) || formatRelativeDateTime(item.date_time);
+  const detailLines = config.details(item);
+  const displayDetails: string[] = (() => {
+    if (type === 'medications') {
+      const name = String(item.medication_name || 'Неизвестно');
+      const primary = item.skipped
+        ? `${name}, пропущен`
+        : [name, detailLines[1]?.value].filter(Boolean).join(', ');
+      const rest = detailLines.slice(2).map((line) => line.value);
+      return [primary, ...rest];
+    }
+    if (
+      detailLines.length === 1 &&
+      (detailLines[0].label.toLowerCase() === config.displayName.toLowerCase() ||
+        SELF_EVIDENT_LABELS.has(detailLines[0].label.toLowerCase()))
+    ) {
+      return [detailLines[0].value];
+    }
+    return detailLines.map((line) => `${line.label}: ${line.value}`);
+  })();
 
   const moveIntake = async (when: IntakeWhen) => {
     try {
@@ -167,36 +189,32 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
             gridTemplateColumns: 'auto minmax(0, 1fr) 18px',
             gridTemplateRows: 'auto auto',
             columnGap: '12px',
-            rowGap: '6px',
+            rowGap: '3px',
             alignItems: 'start',
             padding: 'var(--space-row-y) 0',
           }}
         >
-          {/* Pill-icon on the left — tinted rounded square with category icon */}
+          {/* Pill-icon on the left — soft rounded square with category icon */}
           <div
-            className="pill-icon"
+            className="pill-icon pill-icon--feed"
             style={{
               gridColumn: 1,
               gridRow: '1 / span 2',
-              width: 40,
-              height: 40,
-              borderRadius: 'var(--md-sys-shape-corner-medium)',
-              backgroundColor: pillBg,
-              color: 'var(--app-text-on-tile)',
-            }}
+              '--pill-bg': pillBg,
+            } as CSSProperties}
             aria-hidden
           >
-            {PillIcon ? <PillIcon size={20} strokeWidth={2} style={{ display: 'block' }} /> : null}
+            {PillIcon ? <PillIcon size={18} strokeWidth={1.75} style={{ display: 'block' }} /> : null}
           </div>
 
-          {/* What it is (the title) and when (the date, at the top right, where the chevron's edge is); an icon alone does not
+          {/* What it is (the title) and when (the time, at the top right, where the chevron's edge is); an icon alone does not
               say «Смена лотка». */}
           <div style={{ gridColumn: '2 / span 2', gridRow: 1, minWidth: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 'var(--spacing-md)' }}>
             <span className="display-headline" style={{ minWidth: 0, fontSize: 'var(--text-md)', fontWeight: 500 }}>
               {config.displayName}
             </span>
-            <span className="feed-date" style={{ flexShrink: 0, fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>
-              {formatRelativeDateTime(item.date_time)}
+            <span className="feed-date" style={{ flexShrink: 0, fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)', fontVariantNumeric: 'tabular-nums' }}>
+              {shortTime}
             </span>
           </div>
 
@@ -229,29 +247,29 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
               </button>
             )}
 
-            {/* Details — rendered as plain text blocks */}
+            {/* Details — concise secondary text blocks */}
             <div
               style={{
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 'var(--spacing-2xs)',
-                color: 'var(--app-text-primary)',
+                color: 'var(--app-text-secondary)',
                 fontSize: 'var(--text-sm)',
-                lineHeight: 1.45,
+                lineHeight: 1.4,
                 overflowWrap: 'anywhere',
               }}
             >
               {/* Three lines at most: a 500-character comment filled the
                   screen; the whole of it is in the record itself. */}
-              {config.details(item).map((line, i) => (
+              {displayDetails.map((text, i) => (
                 <span key={i} className="clamp-3">
-                  <strong>{line.label}:</strong> {line.value}
+                  {text}
                 </span>
               ))}
             </div>
           </div>
           {/* The chevron: at the card's right edge, under the date, centred on the lines beside it. */}
-          <span style={{ gridColumn: 3, gridRow: 2, alignSelf: 'center', justifySelf: 'end' }}><CardChevron /></span>
+          <span style={{ gridColumn: 3, gridRow: 2, alignSelf: 'center', justifySelf: 'end', opacity: 0.45 }}><CardChevron /></span>
         </div>
       </SwipeableRow>
 

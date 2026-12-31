@@ -100,14 +100,14 @@ function shownDocumentsNote(shown: number, total: number): string | null {
  * one" while the rest get text.
  */
 const FORMAT_BADGES: Record<string, { label: string; bg: string; fg: string }> = {
-  jpeg: { label: 'JPG', bg: 'var(--app-info-soft)', fg: 'var(--app-info-text)' },
-  png: { label: 'PNG', bg: 'var(--app-violet-soft)', fg: 'var(--app-violet-text)' },
-  webp: { label: 'WEBP', bg: 'var(--app-success-soft)', fg: 'var(--app-success-text)' },
-  heic: { label: 'HEIC', bg: 'var(--app-warning-soft)', fg: 'var(--app-warning-text)' },
-  heif: { label: 'HEIF', bg: 'var(--app-warning-soft)', fg: 'var(--app-warning-text)' },
-  pdf: { label: 'PDF', bg: 'var(--app-danger-soft)', fg: 'var(--app-danger-text)' },
+  jpeg: { label: 'JPG', bg: 'var(--md-sys-color-surface-container)', fg: 'var(--app-text-secondary)' },
+  png: { label: 'PNG', bg: 'var(--md-sys-color-surface-container)', fg: 'var(--app-text-secondary)' },
+  webp: { label: 'WEBP', bg: 'var(--md-sys-color-surface-container)', fg: 'var(--app-text-secondary)' },
+  heic: { label: 'HEIC', bg: 'var(--md-sys-color-surface-container)', fg: 'var(--app-text-secondary)' },
+  heif: { label: 'HEIF', bg: 'var(--md-sys-color-surface-container)', fg: 'var(--app-text-secondary)' },
+  pdf: { label: 'PDF', bg: 'var(--md-sys-color-surface-container)', fg: 'var(--app-text-secondary)' },
 };
-const DEFAULT_FORMAT_BADGE = { label: 'FILE', bg: 'var(--app-accent-soft)', fg: 'var(--app-accent-deep)' };
+const DEFAULT_FORMAT_BADGE = { label: 'FILE', bg: 'var(--md-sys-color-surface-container)', fg: 'var(--app-text-secondary)' };
 
 /** Scans read as film: the page's own text and ground swapped, so the
  *  chip is dark on a light theme and light on a dark one. The label is
@@ -438,9 +438,9 @@ export function DocumentsList() {
                                 <div
                                   aria-hidden
                                   style={{
-                                    width: 40,
-                                    height: 40,
-                                    borderRadius: 12,
+                                    width: 36,
+                                    height: 36,
+                                    borderRadius: 10,
                                     background: badge.bg,
                                     color: badge.fg,
                                     display: 'flex',
@@ -448,7 +448,7 @@ export function DocumentsList() {
                                     justifyContent: 'center',
                                     flexShrink: 0,
                                     fontSize: 'var(--text-xs)',
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     letterSpacing: '0.02em',
                                   }}
                                 >
@@ -457,7 +457,7 @@ export function DocumentsList() {
                               )}
                               <div style={{ minWidth: 0, flex: 1 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', flexWrap: 'wrap' }}>
-                                  <h3 style={{ margin: 0, fontSize: 'var(--text-card-title)', lineHeight: 1.3, fontWeight: 500 }}>{doc.title}</h3>
+                                  <h3 style={{ margin: 0, fontSize: 'var(--text-md)', lineHeight: 1.3, fontWeight: 500 }}>{doc.title}</h3>
                                   {doc.category === 'vaccination' && !inCard && selectedPetId && (
                                     <button
                                       type="button"

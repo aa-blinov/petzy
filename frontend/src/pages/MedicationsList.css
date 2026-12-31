@@ -15,10 +15,10 @@
     padding: 0;
     border: none;
     background: none;
-    color: var(--app-accent-deep);
+    color: var(--app-text-secondary);
     font: inherit;
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
 }
 

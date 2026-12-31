@@ -538,21 +538,17 @@ export function MedicationsList() {
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                                         <div>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', marginBottom: 'var(--spacing-xs)', flexWrap: 'wrap' }}>
-                                                <div
+                                                <span
+                                                    aria-hidden
                                                     style={{
-                                                        width: 36,
-                                                        height: 36,
-                                                        borderRadius: 'var(--md-sys-shape-corner-medium)',
-                                                        background: 'var(--md-sys-color-surface-container-high)',
                                                         color: 'var(--app-text-secondary)',
-                                                        display: 'flex',
+                                                        display: 'inline-flex',
                                                         alignItems: 'center',
-                                                        justifyContent: 'center',
                                                         flexShrink: 0,
                                                     }}
                                                 >
                                                     <FormFactorIcon factor={med.form_factor} />
-                                                </div>
+                                                </span>
                                                 <h2 style={{ margin: 0, fontSize: 'var(--text-card-title)', lineHeight: 1.3, fontWeight: 500 }}>{med.name}</h2>
                                                 {courseTag(med) && <span className="course-tag">{courseTag(med)}</span>}
                                             </div>
@@ -572,8 +568,8 @@ export function MedicationsList() {
                                         </div>
                                     </div>
 
-                                    <div style={{ marginTop: 'var(--spacing-md)', fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', lineHeight: 'var(--line-height-normal)' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: 'var(--spacing-sm)' }}>
+                                    <div style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', lineHeight: 'var(--line-height-normal)' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: 'var(--spacing-xs)' }}>
                                             <ClockCircleOutline />
                                             <span>
                                                 {isAsNeeded(med)
@@ -583,18 +579,18 @@ export function MedicationsList() {
                                         </div>
 
                                         {coursePeriod(med) && (
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: 'var(--spacing-sm)' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: 'var(--spacing-xs)' }}>
                                                 <span>{coursePeriod(med)}</span>
                                             </div>
                                         )}
                                         {med.purpose && (
-                                            <div style={{ marginBottom: 'var(--spacing-sm)' }}>
+                                            <div style={{ marginBottom: 'var(--spacing-xs)' }}>
                                                 <span>От чего: {med.purpose}</span>
                                             </div>
                                         )}
 
                                         {med.scheduled_today && med.open_slots_today && (
-                                            <div style={{ marginBottom: 'var(--spacing-sm)' }}>
+                                            <div style={{ marginBottom: 'var(--spacing-xs)' }}>
                                                 <span>
                                                     {todayProgress(med)}
                                                 </span>
@@ -602,7 +598,7 @@ export function MedicationsList() {
                                         )}
 
                                         {isAsNeeded(med) && (med.intakes_today ?? 0) > 0 && (
-                                            <div style={{ marginBottom: 'var(--spacing-sm)' }}>
+                                            <div style={{ marginBottom: 'var(--spacing-xs)' }}>
                                                 <span>
                                                     Сегодня давали: {med.intakes_today} {pluralRu(med.intakes_today ?? 0, 'раз', 'раза', 'раз')}
                                                     {markedTodayByOther(med, currentUsername) && `, отметил: ${med.last_taken_by}`}
@@ -611,13 +607,13 @@ export function MedicationsList() {
                                         )}
 
                                         {awaitingSend(med) && (
-                                            <div style={{ marginBottom: 'var(--spacing-sm)' }}>
+                                            <div style={{ marginBottom: 'var(--spacing-xs)' }}>
                                                 <span>Приём отмечен, но не отправлен. Отправим, когда появится связь</span>
                                             </div>
                                         )}
 
                                         {med.last_taken_at && (
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: 'var(--spacing-sm)', color: 'var(--app-primary-text)' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: 'var(--spacing-xs)', color: 'var(--app-text-secondary)' }}>
                                                 <span>
                                                     Последний приём: {formatRelativeTime(toDeviceClock(med.last_taken_at, med.last_taken_tz).replace(' ', 'T'))}
                                                     {markedTodayByOther(med, currentUsername) && `, отметил: ${med.last_taken_by}`}
@@ -708,12 +704,11 @@ export function MedicationsList() {
                                     {(med.course_status ? med.course_status === 'active' : med.is_active) && (
                                         // Logging a dose is its own action, not a tap on the card
                                         // (a disabled button's click must not open the form either).
-                                        <div style={{ marginTop: 'var(--spacing-lg)' }} onClick={(e) => e.stopPropagation()}>
+                                        <div style={{ marginTop: 'var(--spacing-md)' }} onClick={(e) => e.stopPropagation()}>
                                             <Button
                                                 block
-                                                className={doneToday(med) || awaitingSend(med) ? undefined : 'btn-tonal'}
                                                 color={doneToday(med) || awaitingSend(med) ? undefined : 'primary'}
-                                                fill={doneToday(med) || awaitingSend(med) ? 'outline' : undefined}
+                                                fill="outline"
                                                 onClick={() => logNow(med)}
                                                 loading={intakeMutation.isPending && intakeMutation.variables?.id === med._id}
                                                 disabled={doneToday(med) || justGiven.includes(med._id) || awaitingSend(med)}
