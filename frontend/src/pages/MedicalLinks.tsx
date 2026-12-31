@@ -76,7 +76,7 @@ export function MedicalLinks() {
             <h1 className="screen-title display-headline" style={{ fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>Ссылки на медкарту</h1>
           </div>
           <p className="medlinks__lead">
-            Общие ссылки открываются без входа в приложение, отозвать любую может любой участник с доступом к питомцу
+            Общие ссылки на медкарты открываются без входа в приложение, отозвать любую может любой, у кого есть доступ к питомцу
           </p>
           {(loading || total > 0) && (
             <p className="medlinks__note" data-testid="medlinks-count">

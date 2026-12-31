@@ -11,6 +11,7 @@ removes it afterwards.
 """
 
 import asyncio
+from datetime import date
 
 from common import BASE, api, async_playwright, check, login, new_page, summary, settle
 
@@ -22,6 +23,7 @@ async def main():
         b = await p.chromium.launch(channel="chrome")
         ctx, pg = await new_page(b, width=390, height=844, sw=False)
         rex = await login(pg, "demo", "Рекс")
+        today = date.today().isoformat()
         medication_id = None
         try:
             created = await api(
@@ -42,7 +44,7 @@ async def main():
                 pg,
                 "POST",
                 f"/medications/{medication_id}/log",
-                {"date": "2026-10-01", "time": "09:00", "dose_taken": 1, "tz": "Asia/Almaty"},
+                {"date": today, "time": "09:00", "dose_taken": 1, "tz": "Asia/Almaty"},
             )
             check("the dose is on the server to begin with", taken["status"] in (200, 201), str(taken["status"]))
 
@@ -60,7 +62,7 @@ async def main():
                     {
                         "id": medication_id,
                         "name": "Т-проверка 409",
-                        "date": "2026-10-01",
+                        "date": today,
                         "time": "09:00",
                         "tz": "Asia/Almaty",
                     },
