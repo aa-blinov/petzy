@@ -9,6 +9,8 @@ import {
   PET_VIBES,
   ROUND_FRAMES,
   frameWindowShape,
+  ensurePetFontLoaded,
+  isPetFontLoaded,
   loadPetFont,
   petAccentAttr,
   petAccentHex,
@@ -89,6 +91,17 @@ describe('рукописный шрифт имени', () => {
     await loadPetFont(font)
     await loadPetFont(font)
     expect(load).toHaveBeenCalledTimes(2)
+  })
+
+  it('ensurePetFontLoaded отмечает шрифт загруженным только после успеха', async () => {
+    const okFont = fakeFont('test-ready-ok', vi.fn(() => Promise.resolve()))
+    expect(isPetFontLoaded(okFont)).toBe(false)
+    await ensurePetFontLoaded(okFont)
+    expect(isPetFontLoaded(okFont)).toBe(true)
+
+    const failFont = fakeFont('test-ready-fail', vi.fn(() => Promise.reject(new Error('offline'))))
+    await ensurePetFontLoaded(failFont)
+    expect(isPetFontLoaded(failFont)).toBe(false)
   })
 
   it('без шрифта имя остаётся обычным', () => {

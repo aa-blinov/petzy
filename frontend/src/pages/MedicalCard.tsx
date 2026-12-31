@@ -16,6 +16,7 @@ import { getApiErrorMessage } from '../utils/apiError';
 import { showToast } from '../utils/toast';
 import { isPetGone } from '../utils/notFound';
 import { MedicalCardSkeleton } from '../components/Skeletons';
+import { loadMedicalProfileForm, loadMedicalRecordForm, loadVisitPrepForm } from '../utils/routePrefetch';
 import './MedicalCard.css';
 
 /** The two ways to hand the card over are on the card from the start; on an empty one they are disabled, and the line
@@ -49,9 +50,24 @@ export function MedicalCard() {
   const query = useQuery({
     ...medicalCardQuery(id!),
     enabled: !!id,
-    refetchOnMount: 'always',
   });
   const card = query.data;
+
+  // Warm the medical card's edit forms once the card is on screen so opening them avoids a chunk wait.
+  useEffect(() => {
+    if (!card) return;
+    const warm = () => {
+      void loadMedicalRecordForm().catch(() => undefined);
+      void loadMedicalProfileForm().catch(() => undefined);
+      void loadVisitPrepForm().catch(() => undefined);
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const handle = window.requestIdleCallback(warm, { timeout: 2000 });
+      return () => window.cancelIdleCallback(handle);
+    }
+    const timer = window.setTimeout(warm, 400);
+    return () => window.clearTimeout(timer);
+  }, [card]);
 
   // The address of a part of the card (a link from a notification, the old
   // address of a section) opens the card itself and scrolls to that part.

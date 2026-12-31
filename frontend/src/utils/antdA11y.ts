@@ -81,15 +81,21 @@ function patchActionSheet(sheet: Element) {
   }
 }
 
+const PATCH_TARGET_SELECTOR = `${'.adm-action-sheet-popup'}, ${CLEAR_SELECTOR}, a.adm-list-item:not([href]):not([${PATCHED}]), a.adm-action-sheet-button-item:not([href]):not([${PATCHED}]), .adm-form-item:not([data-a11y-label])`;
+
+function patchElement(el: Element) {
+  if (el.matches('.adm-action-sheet-popup')) patchActionSheet(el);
+  if (el.matches(CLEAR_SELECTOR)) patchClear(el);
+  if (el.matches(ROW_SELECTOR)) patch(el);
+  if (el.matches('.adm-form-item')) linkLabel(el);
+}
+
 function patchWithin(root: ParentNode) {
-  if (root instanceof Element && root.matches('.adm-action-sheet-popup')) patchActionSheet(root);
-  root.querySelectorAll('.adm-action-sheet-popup').forEach(patchActionSheet);
-  if (root instanceof Element && root.matches(CLEAR_SELECTOR)) patchClear(root);
-  root.querySelectorAll(CLEAR_SELECTOR).forEach(patchClear);
-  if (root instanceof Element && root.matches(ROW_SELECTOR)) patch(root);
-  root.querySelectorAll(ROW_SELECTOR).forEach(patch);
-  if (root instanceof Element && root.matches('.adm-form-item')) linkLabel(root);
-  root.querySelectorAll('.adm-form-item').forEach(linkLabel);
+  if (root instanceof Element) {
+    patchElement(root);
+    if (root.childElementCount === 0) return;
+  }
+  root.querySelectorAll(PATCH_TARGET_SELECTOR).forEach(patchElement);
 }
 
 // `.app-modal`: a full-screen layer of the app's own (the PDF viewer of the Documents), a dialog like a sheet is.
@@ -135,8 +141,29 @@ export function installAntdA11y() {
       syncModal();
     });
   };
+  const nodeTouchesModal = (node: Node): boolean => {
+    if (!(node instanceof Element)) return false;
+    return node.matches(MODAL) || node.closest(MODAL) !== null || (node.childElementCount > 0 && node.querySelector(MODAL) !== null);
+  };
   // A sheet is shown and hidden by its class and style, and added to and taken from the body.
-  new MutationObserver(queueModalSync).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+  // Skip unrelated churn (scroll, FAB, tab bar, typing) to avoid forced reflows from getClientRects().
+  new MutationObserver((mutations) => {
+    const root = document.getElementById('root');
+    const modalOpen = root?.getAttribute('aria-hidden') === 'true';
+    const relevant =
+      modalOpen ||
+      mutations.some((m) => {
+        if (m.type === 'attributes') return nodeTouchesModal(m.target);
+        for (const node of m.addedNodes) {
+          if (nodeTouchesModal(node)) return true;
+        }
+        for (const node of m.removedNodes) {
+          if (nodeTouchesModal(node)) return true;
+        }
+        return false;
+      });
+    if (relevant) queueModalSync();
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   document.addEventListener('pointerdown', () => { usingKeyboard = false; }, true);
   document.addEventListener('keydown', (e) => {
     usingKeyboard = true;

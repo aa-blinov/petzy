@@ -11,7 +11,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { usersService, type UserCreate, type UserUpdate } from '../services/users.service';
+import { usersService, type User, type UserCreate, type UserUpdate } from '../services/users.service';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { SpinnerButton } from '../components/SpinnerButton';
 import { FieldError } from '../components/FieldError';
@@ -93,6 +93,25 @@ export function UserForm() {
     queryFn: () => usersService.getUser(username!),
     enabled: isEditing && !!username,
     retry: false,
+    initialData: (): User | undefined => {
+      if (!isEditing || !username) return undefined;
+      const pages = queryClient.getQueriesData<{ users?: User[] }>({ queryKey: ['users'] });
+      for (const [, data] of pages) {
+        const hit = data?.users?.find((u) => u.username === username);
+        if (hit) return hit;
+      }
+      return undefined;
+    },
+    initialDataUpdatedAt: () => {
+      if (!username) return undefined;
+      const pages = queryClient.getQueriesData<{ users?: User[] }>({ queryKey: ['users'] });
+      for (const [key, data] of pages) {
+        if (data?.users?.some((u) => u.username === username)) {
+          return queryClient.getQueryState(key)?.dataUpdatedAt;
+        }
+      }
+      return undefined;
+    },
   });
 
   const { dialog: leaveDialog, release } = useUnsavedChangesGuard(isDirty);

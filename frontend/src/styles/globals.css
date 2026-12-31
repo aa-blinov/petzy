@@ -1666,6 +1666,50 @@ input.adm-input-element[type="date"]::-webkit-calendar-picker-indicator {
     }
 }
 
+@keyframes motion-tab-in {
+    from {
+        opacity: 0.92;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes motion-push-in {
+    from {
+        opacity: 0.55;
+        transform: translate3d(0, 6px, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes motion-pop-in {
+    from {
+        opacity: 0.8;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes route-progress-slide {
+    0% {
+        transform: translateX(-100%) scaleX(0.35);
+    }
+    50% {
+        transform: translateX(0%) scaleX(0.6);
+    }
+    100% {
+        transform: translateX(100%) scaleX(0.35);
+    }
+}
+
 /* Loading spinners (SpinnerButton) — a loop, not an entrance. */
 @keyframes spin {
     from { transform: rotate(0deg); }
@@ -1724,14 +1768,46 @@ input.adm-input-element[type="date"]::-webkit-calendar-picker-indicator {
    page, which makes it the containing block and stacking context for
    every position:fixed element inside the route — the photo crop
    overlay then sat under the navbar and tab bar. */
+/* No will-change here, and fill-mode `backwards` rather than `both`:
+   either one leaves a transform on this wrapper for the life of the
+   page, which makes it the containing block and stacking context for
+   every position:fixed element inside the route — the photo crop
+   overlay then sat under the navbar and tab bar. */
 .route-transition {
     width: 100%;
-    /* Every screen change is the same short fade in place: tabs, forms,
-       nested screens, going back, redirects, onboarding steps. It used to
-       be four variants (slide in from the right going forward, from the
-       left going back, a fade for tabs and redirects), so opening a form
-       and switching a tab felt like two different apps. */
-    animation: motion-fade var(--motion-duration-fast) var(--motion-ease-standard) backwards;
+}
+
+.route-transition--tab {
+    animation: motion-tab-in 100ms var(--motion-ease-standard) backwards;
+}
+
+.route-transition--push {
+    animation: motion-push-in var(--motion-duration-fast) var(--motion-ease-decelerate) backwards;
+}
+
+.route-transition--pop {
+    animation: motion-pop-in 120ms var(--motion-ease-standard) backwards;
+}
+
+.route-progress {
+    position: fixed;
+    top: calc(var(--safe-area-top) + 64px);
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    z-index: 999;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    animation: skeleton-list-in var(--motion-duration-fast) var(--motion-ease-standard) 200ms forwards;
+}
+
+.route-progress__bar {
+    height: 100%;
+    width: 100%;
+    background: var(--app-primary-fill);
+    transform-origin: left center;
+    animation: route-progress-slide 1100ms var(--motion-ease-standard) infinite;
 }
 
 /* ============================================================
@@ -1885,6 +1961,11 @@ button:focus-visible,
 .skeleton-list {
     opacity: 0;
     animation: skeleton-list-in var(--motion-duration-fast) var(--motion-ease-standard) 300ms forwards;
+}
+
+.loading-spinner--delayed {
+    opacity: 0;
+    animation: skeleton-list-in var(--motion-duration-fast) var(--motion-ease-standard) 250ms forwards;
 }
 
 @keyframes skeleton-list-in {
@@ -2456,6 +2537,10 @@ button.chip::after {
 
     .app-navbar {
         height: 48px;
+    }
+
+    .route-progress {
+        top: calc(var(--safe-area-top) + 48px);
     }
 
     .page-container {

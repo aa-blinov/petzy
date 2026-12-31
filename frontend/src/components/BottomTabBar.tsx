@@ -1,9 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, FileHeart, FileText, Pill, SlidersHorizontal } from 'lucide-react';
 import { usePet } from '../hooks/usePet';
 import { medicalCardService } from '../services/medicalCard.service';
 import { isPublicPage } from '../utils/publicPages';
+import { prefetchRoute } from '../utils/routePrefetch';
 import { scrollToTop } from '../utils/scroll';
 
 /** The medical card is a page of one pet: its tab leads to the card of the pet chosen in the top bar, and stays
@@ -33,6 +34,7 @@ const tabs = [
 export function BottomTabBar() {
   const { pathname } = useLocation();
   const { selectedPetId } = usePet();
+  const queryClient = useQueryClient();
   const hidden = isPublicPage(pathname) || pathname === '/welcome';
   // Something overdue on the chosen pet's card: a dot on the tab, so that it is seen without opening the card. Under the
   // card's key, so that everything that changes the card (a record, the profile, a document) refreshes it too.
@@ -67,6 +69,9 @@ export function BottomTabBar() {
               <Link
                 to={to}
                 aria-current={current ? 'page' : undefined}
+                onPointerEnter={() => prefetchRoute(to, queryClient, selectedPetId)}
+                onPointerDown={() => prefetchRoute(to, queryClient, selectedPetId)}
+                onFocus={() => prefetchRoute(to, queryClient, selectedPetId)}
                 // The tab you are on: nothing to open, so scroll it to the top (as a native tab bar does) instead of
                 // pushing the same page.
                 onClick={(event) => {

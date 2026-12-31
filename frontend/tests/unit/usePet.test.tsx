@@ -134,4 +134,36 @@ describe('usePet', () => {
     await waitFor(() => expect(result.current.selectedPetId).toBe('p2'))
     expect(getPets.mock.calls.length).toBe(callsBefore)
   })
+
+  it('смена питомца сохраняет свежие предзагруженные данные нового питомца', async () => {
+    getPets.mockResolvedValue([pet('p1', 'Рекс'), pet('p2', 'Бар')])
+    const medsP1 = vi.fn(() => Promise.resolve([]))
+    const medsP2 = vi.fn(() => Promise.resolve([]))
+    const c = client()
+    function Probe() {
+      useQuery({ queryKey: ['medications', 'p1'], queryFn: medsP1 })
+      useQuery({ queryKey: ['medications', 'p2'], queryFn: medsP2 })
+      return null
+    }
+    const { result } = renderHook(() => usePet(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <MemoryRouter initialEntries={['/']}>
+          <QueryClientProvider client={c}>
+            <Probe />
+            {children}
+          </QueryClientProvider>
+        </MemoryRouter>
+      ),
+    })
+    await waitFor(() => {
+      expect(medsP1).toHaveBeenCalledTimes(1)
+      expect(medsP2).toHaveBeenCalledTimes(1)
+    })
+    await waitFor(() => expect(result.current.pets.length).toBe(2))
+    act(() => {
+      result.current.selectPet(pet('p2', 'Бар'))
+    })
+    await waitFor(() => expect(medsP1).toHaveBeenCalledTimes(2))
+    expect(medsP2).toHaveBeenCalledTimes(1)
+  })
 })

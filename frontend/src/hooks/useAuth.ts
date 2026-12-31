@@ -1,8 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { authService } from '../services/auth.service';
+import { eventTypesService } from '../services/eventTypes.service';
+import { petsService } from '../services/pets.service';
 import { beginSignOut, clearApiCaches, clearLocalAuthState, resetSessionExpired } from '../services/api';
 import { currentPushEndpoint, unsubscribeBeforeSignOut } from '../utils/pushNotifications';
+import { loadDashboard } from '../utils/routePrefetch';
 import { SESSION_QUERY_KEY, useSession } from './useSession';
 import type { LoginRequest, RegisterRequest } from '../services/auth.service';
 
@@ -83,6 +86,10 @@ export function useAuth() {
     // A failure here is deliberately swallowed: the credentials were
     // accepted, so the user should land on the app and let it report
     // any connectivity problem, not be told their login failed.
+    // Warm the feed bundle and initial roster/types in parallel with the session probe to avoid a login waterfall.
+    void loadDashboard().catch(() => undefined);
+    void queryClient.prefetchQuery({ queryKey: ['pets'], queryFn: () => petsService.getPets() });
+    void queryClient.prefetchQuery({ queryKey: ['event-types'], queryFn: () => eventTypesService.list() });
     try {
       await queryClient.fetchQuery({
         queryKey: SESSION_QUERY_KEY,

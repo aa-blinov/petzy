@@ -36,6 +36,7 @@ import { DraggableSheetBody } from '../components/DraggableSheetBody';
 import { Fab } from '../components/Fab';
 import { minutesAgo, nowWhen, whenLabel, whenPhrase, yesterdayEvening, type IntakeWhen } from '../utils/intakeWhen';
 import { ChoiceChip, ChoiceChips } from '../components/ChoiceChips';
+import { loadMedicationForm } from '../utils/routePrefetch';
 import { getCurrentDate } from '../utils/dateUtils';
 
 /** Today's next unhandled slot of a course, once its time has come: a
@@ -106,6 +107,12 @@ function markedTodayByOther(med: Medication, currentUsername?: string | null): b
   return toDeviceClock(med.last_taken_at, med.last_taken_tz).slice(0, 10) === getCurrentDate();
 }
 
+function FormFactorIcon({ factor }: { factor?: string }) {
+    if (factor === 'liquid') return <Droplets size={20} strokeWidth={2} style={{ display: 'block' }} />;
+    if (factor === 'injection') return <Syringe size={20} strokeWidth={2} style={{ display: 'block' }} />;
+    return <Pill size={20} strokeWidth={2} style={{ display: 'block' }} />;
+}
+
 export function MedicationsList() {
     const { selectedPetId, selectedPetName, selectPet, pets } = usePet();
     const { username: currentUsername } = useAuth();
@@ -118,6 +125,16 @@ export function MedicationsList() {
         ...medicationsListQuery(selectedPetId ?? ''),
         enabled: !!selectedPetId,
     });
+
+    useEffect(() => {
+        const warm = () => void loadMedicationForm().catch(() => undefined);
+        if (typeof window.requestIdleCallback === 'function') {
+            const id = window.requestIdleCallback(warm, { timeout: 2000 });
+            return () => window.cancelIdleCallback(id);
+        }
+        const timer = window.setTimeout(warm, 400);
+        return () => window.clearTimeout(timer);
+    }, []);
 
     // What is to be given first comes first: the course whose next unmarked dose is the earliest, then the ones done for
     // today, then those still to begin, and the finished ones last (the order of creation put the oldest, often the most
@@ -145,10 +162,14 @@ export function MedicationsList() {
     const [showEnded, setShowEnded] = useState(false);
     const [search, setSearch] = useState('');
     const needle = search.trim().toLowerCase();
-    const shownMedications = orderedMedications.filter((m) => {
-        if (needle) return m.name.toLowerCase().includes(needle);
-        return showEnded || endedCount === orderedMedications.length || !isEnded(m);
-    });
+    const shownMedications = useMemo(
+        () =>
+            orderedMedications.filter((m) => {
+                if (needle) return m.name.toLowerCase().includes(needle);
+                return showEnded || endedCount === orderedMedications.length || !isEnded(m);
+            }),
+        [orderedMedications, needle, showEnded, endedCount],
+    );
 
     const [logIntakeDialog, setLogIntakeDialog] = useState<{
         visible: boolean;
@@ -422,12 +443,6 @@ export function MedicationsList() {
         }
     };
 
-    const FormFactorIcon = ({ factor }: { factor?: string }) => {
-        if (factor === 'liquid') return <Droplets size={20} strokeWidth={2} style={{ display: 'block' }} />;
-        if (factor === 'injection') return <Syringe size={20} strokeWidth={2} style={{ display: 'block' }} />;
-        return <Pill size={20} strokeWidth={2} style={{ display: 'block' }} />;
-    };
-
     return (
         <div className="page-container fab-page">
             <div className="max-width-container">
@@ -515,7 +530,11 @@ export function MedicationsList() {
                                     cursor: 'pointer',
                                 }}
                             >
-                                <div style={{ padding: 'var(--spacing-lg)' }}>
+                                <div
+                                    style={{ padding: 'var(--spacing-lg)' }}
+                                    onPointerEnter={() => void loadMedicationForm().catch(() => undefined)}
+                                    onPointerDown={() => void loadMedicationForm().catch(() => undefined)}
+                                >
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)' }}>
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -756,7 +775,13 @@ export function MedicationsList() {
             </div>
 
             {/* The same round «+» as the feed's, the card's and the documents': a medicine is added from the bottom right. */}
-            {medications.length > 0 && <Fab label="Добавить лекарство" onClick={() => navigate('/medications/new')} />}
+            {medications.length > 0 && (
+                <Fab
+                    label="Добавить лекарство"
+                    onIntent={() => void loadMedicationForm().catch(() => undefined)}
+                    onClick={() => navigate('/medications/new')}
+                />
+            )}
 
             {/* A sheet from the bottom, as every other form of the app: the thumb reaches the one button that writes. */}
             <Popup

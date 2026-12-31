@@ -155,8 +155,8 @@ export function medicalCardQuery(petId: string) {
   return {
     queryKey: ['medical-card', petId] as const,
     queryFn: () => medicalCardService.get(petId),
-    // Built from records that change elsewhere: always asked again on opening.
-    staleTime: 0,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
   };
 }
 

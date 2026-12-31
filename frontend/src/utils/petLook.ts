@@ -85,6 +85,7 @@ export function petFontOf(look?: PetLook | null): PetFont | undefined {
 }
 
 const loading = new Map<string, Promise<unknown>>();
+const loadedFonts = new Set<string>();
 
 /** Fetches a face once; the name shows in the fallback face until it lands (font-display: swap). */
 export function loadPetFont(font: PetFont): Promise<unknown> {
@@ -97,6 +98,23 @@ export function loadPetFont(font: PetFont): Promise<unknown> {
     loading.set(font.key, pending);
   }
   return pending;
+}
+
+export function isPetFontLoaded(font: PetFont): boolean {
+  return loadedFonts.has(font.key);
+}
+
+/** Loads a handwritten pet font and verifies its face is ready so PetSummaryCard can skip hiding the name. */
+export async function ensurePetFontLoaded(font: PetFont): Promise<void> {
+  if (loadedFonts.has(font.key)) return;
+  try {
+    await loadPetFont(font);
+    if (!loading.has(font.key)) return;
+    await document.fonts?.load(`${font.weight} 1em '${font.family}'`);
+    loadedFonts.add(font.key);
+  } catch {
+    loadedFonts.delete(font.key);
+  }
 }
 
 /** The inline style that sets a name in the face, or none for the ordinary one. */

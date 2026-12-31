@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { Dialog, ImageViewer, PullToRefresh } from 'antd-mobile';
 import { Pencil, Scale, Trash2, Cat, LogOut, FileHeart, Palette, Share2 } from 'lucide-react';
 import { type Pet } from '../services/pets.service';
-import { healthRecordsService } from '../services/healthRecords.service';
+import { petWeightSummaryQuery, type EventListResponse, type TimelinePage } from '../services/healthRecords.service';
+import type { MedicalCard } from '../services/medicalCard.service';
 import { usePet } from '../hooks/usePet';
 import { useDeletePet, useLeavePet } from '../hooks/useDeletePet';
 import { PendingInvites } from '../components/PendingInvites';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { computePetAge } from '../utils/relativeTime';
 import { genderLabel } from '../utils/constants';
 import { getSpecies, speciesLabel } from '../utils/species';
@@ -25,6 +26,7 @@ import { formatAmount } from '../utils/stock';
 import { PetShareSheet } from '../components/PetShareSheet';
 import { PetDeleteSummary } from '../components/PetDeleteSummary';
 import { useHiddenRecords } from '../utils/deferredDelete';
+import { prefetchRoute } from '../utils/routePrefetch';
 
 export function Pets() {
   const navigate = useNavigate();
@@ -136,7 +138,11 @@ export function Pets() {
       </div>
 
       {/* A pet is added from the bottom right, as everything else in the app. */}
-      <Fab label="Добавить питомца" onClick={handleAddPet} />
+      <Fab
+        label="Добавить питомца"
+        onIntent={() => prefetchRoute('/pets/new', queryClient, null)}
+        onClick={handleAddPet}
+      />
 
       <Dialog
         visible={deleteDialog.visible}
@@ -197,16 +203,46 @@ function PetCard({
   onImageTap: (url: string) => void;
 }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { selectPet } = usePet();
   const age = computePetAge(pet.birth_date ?? '');
   const { icon: SpeciesIcon, gradient: speciesGradient } = getSpecies(pet.species);
 
-  // Most recent weight for the chip — uses the same endpoint as the dashboard.
+  // Most recent weight for the chip — uses the same endpoint as the dashboard, seeded from cached card or feed.
   const weights = useQuery({
-    queryKey: ['pet-summary', 'weight', pet._id],
-    queryFn: () => healthRecordsService.getList('weight', pet._id, 1, 1),
+    ...petWeightSummaryQuery(pet._id),
     enabled: !!pet._id,
-    staleTime: 30_000,
+    initialData: (): EventListResponse | undefined => {
+      const card = queryClient.getQueryData<MedicalCard>(['medical-card', pet._id]);
+      if (card?.weight?.latest) {
+        return {
+          items: [
+            {
+              _id: `card-weight-${pet._id}`,
+              pet_id: pet._id,
+              type: 'weight',
+              date_time: card.weight.latest.date,
+              fields: { weight: card.weight.latest.value },
+            },
+          ],
+          page: 1,
+          page_size: 1,
+          total: 1,
+        };
+      }
+      const timeline = queryClient.getQueryData<InfiniteData<TimelinePage>>(['timeline', pet._id]);
+      for (const page of timeline?.pages ?? []) {
+        const hit = page.items.find((item) => item.record_type === 'weight' || item.type === 'weight');
+        if (hit) return { items: [hit], page: 1, page_size: 1, total: 1 };
+      }
+      return undefined;
+    },
+    initialDataUpdatedAt: () => {
+      const cardState = queryClient.getQueryState(['medical-card', pet._id]);
+      if (cardState?.data) return cardState.dataUpdatedAt;
+      const timelineState = queryClient.getQueryState(['timeline', pet._id]);
+      return timelineState?.dataUpdatedAt;
+    },
   });
   const lastWeight = weights.data?.items?.[0];
 
@@ -250,6 +286,9 @@ function PetCard({
         {...petAccentAttr(look)}
         aria-label={`Изменить питомца ${pet.name}`}
         style={{ padding: '16px', cursor: 'pointer', width: '100%', font: 'inherit', color: 'inherit', textAlign: 'left' }}
+        onPointerEnter={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
+        onPointerDown={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
+        onFocus={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
         onClick={onEdit}
       >
         <div style={{ display: 'flex', gap: 'var(--spacing-md)' }}>
@@ -379,6 +418,8 @@ function PetCard({
               <button
                 type="button"
                 className="chip chip--action"
+                onPointerEnter={() => prefetchRoute(`/pets/${pet._id}/medical-card`, queryClient, pet._id)}
+                onPointerDown={() => prefetchRoute(`/pets/${pet._id}/medical-card`, queryClient, pet._id)}
                 onClick={(e) => {
                   e.stopPropagation(); // the card itself opens the edit form
                   navigate(`/pets/${pet._id}/medical-card`);
@@ -404,6 +445,8 @@ function PetCard({
                   type="button"
                   className="chip chip--action"
                   aria-label={`Оформление: ${pet.name}`}
+                  onPointerEnter={() => prefetchRoute('/pet-look', queryClient, pet._id)}
+                  onPointerDown={() => prefetchRoute('/pet-look', queryClient, pet._id)}
                   onClick={(e) => {
                     e.stopPropagation();
                     selectPet(pet);

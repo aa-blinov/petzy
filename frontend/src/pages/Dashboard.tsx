@@ -9,13 +9,13 @@ import { useEventTypes } from '../hooks/useEventTypes';
 import { usePet } from '../hooks/usePet';
 import { useSession } from '../hooks/useSession';
 import { hadPets, isOnboardingDismissed, onboardingDismissReason, rememberHavingPets } from '../utils/onboarding';
-import { healthRecordsService, type HealthRecord } from '../services/healthRecords.service';
+import { timelineInfiniteQuery, type HealthRecord } from '../services/healthRecords.service';
 import { AppPullToRefresh } from '../components/AppPullToRefresh';
 import { HistoryItem, SwipeHint } from '../components/HistoryItem';
 import { useHiddenRecords } from '../utils/deferredDelete';
 import { uniqueById } from '../utils/uniqueById';
 import { Fab } from '../components/Fab';
-import { DashboardSkeleton } from '../components/Skeletons';
+import { DashboardSkeleton, FeedListSkeleton } from '../components/Skeletons';
 import { NextDoseWidget } from '../components/NextDoseWidget';
 import { PendingIntakesNotice } from '../components/PendingIntakesNotice';
 import { PetSummaryCard } from '../components/PetSummaryCard';
@@ -62,8 +62,6 @@ export function Dashboard() {
   }, [pets.length, username]);
 
 
-  const pageSize = 20;
-
   const {
     data,
     fetchNextPage,
@@ -73,28 +71,8 @@ export function Dashboard() {
     error,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ['timeline', selectedPetId],
-    queryFn: async ({ pageParam = 1 }) => {
-      if (!selectedPetId) return { items: [], page: 1, total: 0, hasMore: false };
-      const response = await healthRecordsService.getTimeline(
-        selectedPetId,
-        pageParam as number,
-        pageSize,
-        // No filtering — the timeline shows every event in chronological order.
-        'all'
-      );
-      return {
-        items: response.items || [],
-        page: response.page,
-        total: response.total,
-        hasMore: response.page * pageSize < response.total
-      };
-    },
-    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
-    initialPageParam: 1,
+    ...timelineInfiniteQuery(selectedPetId ?? ''),
     enabled: !!selectedPetId,
-    // What another person wrote while the app was in the background is there when it comes back to the front.
-    refetchOnWindowFocus: true,
   });
 
   // Records deleted a moment ago, «Отменить» still on offer, are left out.
@@ -225,7 +203,7 @@ export function Dashboard() {
                 arriving and there is nothing chosen yet. That is not an empty feed, and «лента пока пуста»
                 said so to people whose pet was a second away. */}
             {isLoading || !petsFetched ? (
-              <DashboardSkeleton />
+              getSelectedPet ? <FeedListSkeleton /> : <DashboardSkeleton />
             ) : error ? (
               <LoadError what="ленту" onRetry={refetch} />
             ) : allItems.length === 0 ? (

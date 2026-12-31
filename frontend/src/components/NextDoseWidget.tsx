@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatDate, formatTime } from '../utils/dateUtils';
 import { refreshAfterIntake } from '../utils/intakeViews';
@@ -10,14 +10,13 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from 'antd-mobile';
 import './NextDoseWidget.css';
 import { Check, Pill, TriangleAlert } from 'lucide-react';
-import { medicationsListQuery, medicationsService, type UpcomingDose } from '../services/medications.service';
+import { medicationsListQuery, medicationsService, upcomingDosesQuery, type UpcomingDose } from '../services/medications.service';
 import { useAuth } from '../hooks/useAuth';
 import { useSession } from '../hooks/useSession';
 import { IntakeDeclined, logIntakeAsking } from '../utils/duplicateIntake';
 import { usePet } from '../hooks/usePet';
 import { toDeviceClock } from '../utils/timezone';
 import { useHiddenRecords } from '../utils/deferredDelete';
-import { zonedNowStamp } from '../utils/timezone';
 
 /**
  * Today's next dose, on the feed. Only today's: marking a dose for a day
@@ -49,25 +48,10 @@ export function NextDoseWidget() {
     const navigate = useNavigate();
 
     const hiddenMedications = useHiddenRecords();
-    const { data: allUpcoming = [], isLoading, isFetching } = useQuery({
-        queryKey: ['medications', 'upcoming', selectedPetId],
-        queryFn: () => {
-            // The client's own wall clock, not toISOString(): that emits
-            // UTC, and the backend treats this value as local — it takes
-            // the weekday from it, bounds "today's intakes" by it, and
-            // compares it against schedule times like "08:00" that are
-            // local. Sending UTC shifted every judgement by the viewer's
-            // offset, so a dose an hour overdue still read as upcoming
-            // (at UTC+5, a five-hour blind window).
-            return medicationsService.getUpcoming(selectedPetId!, zonedNowStamp(new Date()));
-        },
+    const [syncingAfterMark, setSyncingAfterMark] = useState(false);
+    const { data: allUpcoming = [], isLoading } = useQuery({
+        ...upcomingDosesQuery(selectedPetId ?? ''),
         enabled: !!selectedPetId,
-        // Another person may have marked this dose: looked at again every half minute and whenever the app comes back to
-        // the front, not left to show a dose that is already given.
-        refetchInterval: 30000,
-        refetchOnWindowFocus: true,
-        // Always looked at again on return: the app-wide thirty seconds of «fresh» would let a given dose stay on the card.
-        staleTime: 0,
     });
     // A course deleted a moment ago, «Отменить» still on offer, has no dose on the card.
     const upcoming = useMemo(() => allUpcoming.filter((d) => !hiddenMedications.has(d.medication_id)), [allUpcoming, hiddenMedications]);
@@ -98,7 +82,8 @@ export function NextDoseWidget() {
                 showToast.info('Нет связи. Отметка сохранена на телефоне и отправится сама');
                 return;
             }
-            refreshAfterIntake(queryClient);
+            setSyncingAfterMark(true);
+            void refreshAfterIntake(queryClient).finally(() => setSyncingAfterMark(false));
             const message =
                 kind === 'skip'
                     ? `${dose.name}: приём пропущен`
@@ -171,7 +156,7 @@ export function NextDoseWidget() {
     // «Пора дать лекарство», not «Дать раньше».
     const minutesUntil = minutesUntilDose(nextDose);
     const due = nextDose.is_overdue || minutesUntil <= DUE_WINDOW_MINUTES;
-    const busy = intakeMutation.isPending || isFetching;
+    const busy = intakeMutation.isPending || syncingAfterMark;
     const pendingKind = intakeMutation.isPending ? intakeMutation.variables?.kind : undefined;
 
     return (

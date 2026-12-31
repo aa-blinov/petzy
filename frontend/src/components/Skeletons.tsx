@@ -77,6 +77,19 @@ export function DashboardSkeleton() {
   );
 }
 
+/** Placeholder for feed entries when the PetSummaryCard above is already mounted. */
+export function FeedListSkeleton() {
+  return (
+    <div role="status" className="skeleton-list" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <span className="sr-only">Загрузка</span>
+      <div className="skeleton" style={{ height: 24, width: 80, marginTop: 4 }} />
+      <HistoryItemSkeleton />
+      <HistoryItemSkeleton />
+      <HistoryItemSkeleton />
+    </div>
+  );
+}
+
 /**
  * Stack of N skeletons with the same spacing the real list will use,
  * so the swap from skeleton → real items is visually seamless.
@@ -137,14 +150,11 @@ export function MedicalCardSkeleton({ lines = 5 }: { lines?: number }) {
       <div className="screen-head" aria-hidden>
         <div className="skeleton" style={{ height: 24, width: '55%' }} />
       </div>
-      {/* The passport: the round photo of the pet and the lines beside it. */}
-      <div className="card-soft" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 'var(--spacing-md)' }} aria-hidden>
-        <div className="skeleton" style={{ width: 56, height: 56, borderRadius: '50%', flexShrink: 0 }} />
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div className="skeleton" style={{ height: 16, width: '50%' }} />
-          <div className="skeleton" style={{ height: 12, width: '80%' }} />
-          <div className="skeleton" style={{ height: 12, width: '35%' }} />
-        </div>
+      {/* The passport: facts only, no portrait (the photo belongs to the feed). */}
+      <div className="card-soft" style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 'var(--spacing-md)' }} aria-hidden>
+        <div className="skeleton" style={{ height: 16, width: '50%' }} />
+        <div className="skeleton" style={{ height: 12, width: '80%' }} />
+        <div className="skeleton" style={{ height: 12, width: '35%' }} />
       </div>
       {/* The blocks: a heading and the sheet under it, as in the document itself. */}
       {Array.from({ length: lines }).map((_, i) => (

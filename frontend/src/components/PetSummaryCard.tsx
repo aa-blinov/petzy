@@ -20,7 +20,8 @@ import { getSpecies, speciesLabel } from '../utils/species';
 import { useAuth } from '../hooks/useAuth';
 import { PetPhotoFill } from './PetPhotoFill';
 import { PetShareSheet } from './PetShareSheet';
-import { loadPetFont, petAccentAttr, petFontOf, petFontStyle, petBackdropKey, petBackdropStyle, petCropOf, petFrameStyle, petLookOf, petAccentHex, type PetLook } from '../utils/petLook';
+import { ensurePetFontLoaded, isPetFontLoaded, petAccentAttr, petFontOf, petFontStyle, petBackdropKey, petBackdropStyle, petCropOf, petFrameStyle, petLookOf, petAccentHex, type PetLook } from '../utils/petLook';
+import { markSeen, wasSeen } from '../utils/seenImages';
 
 
 
@@ -42,30 +43,30 @@ export function PetSummaryCard({ pet, look: lookOverride, compact = false, dense
   // The photo backdrop is blurred over the card, so when it arrived late it switched the whole card's tone at once.
   // The picture is loaded first and the backdrop only fades in once it is there, so it never jumps.
   const photoUrl = backdrop === "photo" ? pet.photo_url : undefined;
-  const [photoLoaded, setPhotoLoaded] = useState<string | null>(null);
+  const [photoLoaded, setPhotoLoaded] = useState<string | null>(() => (photoUrl && wasSeen(photoUrl) ? photoUrl : null));
   useEffect(() => {
-    if (!photoUrl) return;
+    if (!photoUrl || wasSeen(photoUrl)) return;
     let live = true;
     const img = new Image();
-    img.onload = () => { if (live) setPhotoLoaded(photoUrl); };
+    img.onload = () => {
+      markSeen(photoUrl);
+      if (live) setPhotoLoaded(photoUrl);
+    };
     img.src = photoUrl;
     return () => { live = false; };
   }, [photoUrl]);
-  const photoReady = Boolean(photoUrl) && photoLoaded === photoUrl;
+  const photoReady = Boolean(photoUrl && (photoLoaded === photoUrl || wasSeen(photoUrl)));
   // The name is hidden until its face has landed: a fallback face at the same size is a different width, and the name
   // jumps when the face comes in. Hidden keeps its place, so nothing moves when it shows.
   // Which face has landed: the key, so a face that is still loading is never taken for a ready one.
-  const [landedFont, setLandedFont] = useState<string | null>(null);
-  const fontReady = !font || landedFont === font.key;
+  const [landedFont, setLandedFont] = useState<string | null>(() => (font && isPetFontLoaded(font) ? font.key : null));
+  const fontReady = !font || landedFont === font.key || isPetFontLoaded(font);
   useEffect(() => {
-    if (!font) return;
+    if (!font || isPetFontLoaded(font)) return;
     let live = true;
-    void loadPetFont(font)
-      .then(() => document.fonts?.load(`${font.weight} 1em '${font.family}'`))
-      .catch(() => undefined)
-      .finally(() => {
-        if (live) setLandedFont(font.key);
-      });
+    void ensurePetFontLoaded(font).finally(() => {
+      if (live) setLandedFont(font.key);
+    });
     return () => {
       live = false;
     };

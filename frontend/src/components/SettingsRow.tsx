@@ -15,6 +15,7 @@ interface SettingsRowProps {
   control?: ReactNode;   // right-aligned control (Switch, badge, ...)
   chevron?: boolean;     // show right-pointing chevron
   onClick?: () => void;
+  onIntent?: () => void;
   danger?: boolean;
 }
 
@@ -25,6 +26,7 @@ export function SettingsRow({
   control,
   chevron,
   onClick,
+  onIntent,
   danger,
 }: SettingsRowProps) {
   const interactive = !!onClick;
@@ -55,7 +57,14 @@ export function SettingsRow({
 
   if (interactive) {
     return (
-      <button type="button" className={className} onClick={onClick}>
+      <button
+        type="button"
+        className={className}
+        onClick={onClick}
+        onPointerEnter={onIntent}
+        onPointerDown={onIntent}
+        onFocus={onIntent}
+      >
         {content}
       </button>
     );

@@ -7,7 +7,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button, CheckList, Form, Input, Popup, TextArea } from 'antd-mobile';
-import { medicalCardService } from '../services/medicalCard.service';
+import { medicalCardService, type MedicalCard } from '../services/medicalCard.service';
 import {
   MEDICAL_KIND_LABELS,
   PARASITE_TARGET_LABELS,
@@ -236,7 +236,40 @@ export function MedicalRecordForm() {
   const card = useQuery({ queryKey: ['medical-card', petId], queryFn: () => medicalCardService.get(petId!), enabled: !!petId });
   // The medicines the pet is taking now: a parasite treatment is often one of them, so they are offered in its list.
   const courses = useQuery({ ...medicationsListQuery(petId ?? ''), enabled: !!petId });
-  const record = useQuery({ queryKey: ['medical-record', recordId], queryFn: () => medicalRecordsService.get(recordId!), enabled: isEditing, staleTime: 0, refetchOnMount: 'always' });
+  const record = useQuery({
+    queryKey: ['medical-record', recordId],
+    queryFn: () => medicalRecordsService.get(recordId!),
+    enabled: isEditing,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    initialData: (): MedicalRecord | undefined => {
+      if (!isEditing || !recordId || !petId) return undefined;
+      const cachedCard = queryClient.getQueryData<MedicalCard>(['medical-card', petId]);
+      if (cachedCard) {
+        const fromCard = [
+          ...Object.values(cachedCard.records ?? {}).flat(),
+          ...(cachedCard.overdue_records ?? []),
+        ].find((r) => r._id === recordId);
+        if (fromCard) return fromCard;
+      }
+      const lists = queryClient.getQueriesData<MedicalRecord[]>({ queryKey: ['medical-records', petId] });
+      for (const [, list] of lists) {
+        const hit = list?.find((r) => r._id === recordId);
+        if (hit) return hit;
+      }
+      return undefined;
+    },
+    initialDataUpdatedAt: () => {
+      if (!petId) return undefined;
+      const cardState = queryClient.getQueryState(['medical-card', petId]);
+      if (cardState?.data) return cardState.dataUpdatedAt;
+      const lists = queryClient.getQueriesData<MedicalRecord[]>({ queryKey: ['medical-records', petId] });
+      for (const [key, list] of lists) {
+        if (list?.some((r) => r._id === recordId)) return queryClient.getQueryState(key)?.dataUpdatedAt;
+      }
+      return undefined;
+    },
+  });
   const documents = useQuery({ ...documentsListQuery(petId ?? ''), select: listedDocuments, enabled: !!petId });
 
   // The record names its own pet: an address built for another pet (a copied link with the wrong

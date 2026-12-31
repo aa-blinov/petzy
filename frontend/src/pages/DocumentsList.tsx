@@ -74,6 +74,7 @@ import { DocumentFab, DocumentSheet } from '../components/DocumentSheet';
 import { AttachToRecordSheet } from '../components/AttachToRecordSheet';
 import { UserAvatar } from '../components/UserAvatar';
 import { SkeletonList, MedicationCardSkeleton } from '../components/Skeletons';
+import { loadDocumentForm } from '../utils/routePrefetch';
 
 /**
  * Category display order — the insertion order of DOCUMENT_CATEGORY_LABELS,
@@ -455,7 +456,11 @@ export function DocumentsList() {
                             style={{ borderRadius: 'var(--radius-md)', border: 'none', padding: 0, cursor: 'pointer' }}
                             onClick={() => handleOpen(doc)}
                           >
-                            <div style={{ padding: 'var(--spacing-lg)', paddingRight: 48, display: 'flex', gap: 'var(--spacing-md)' }}>
+                            <div
+                              style={{ padding: 'var(--spacing-lg)', paddingRight: 48, display: 'flex', gap: 'var(--spacing-md)' }}
+                              onPointerEnter={() => void loadDocumentForm().catch(() => undefined)}
+                              onPointerDown={() => void loadDocumentForm().catch(() => undefined)}
+                            >
                               {doc.content_type.startsWith('image/') && !doc.scan ? (
                                 // A photo is known by its picture: the server's own small version (cached, WebP), not the 10 MB original.
                                 <DocThumb

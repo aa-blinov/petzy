@@ -11,7 +11,7 @@ import { getApiErrorMessage } from '../utils/apiError';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
 import { useForm, FormProvider, useWatch } from 'react-hook-form';
-import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button, Form, Switch } from 'antd-mobile';
@@ -26,7 +26,7 @@ import { showUndo } from '../utils/undo';
 import { formatDate, formatTime } from '../utils/dateUtils';
 import type { FormField as FormFieldType } from '../utils/formsConfig';
 import { getCurrentDate, getCurrentTime } from '../utils/dateUtils';
-import { healthRecordsService, type HealthRecord } from '../services/healthRecords.service';
+import { healthRecordsService, type HealthRecord, type TimelinePage } from '../services/healthRecords.service';
 import { FormField } from '../components/FormField';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { EmptyState } from '../components/EmptyState';
@@ -35,6 +35,37 @@ import { PawPrint } from 'lucide-react';
 import { onInvalidSubmit } from '../utils/formErrors';
 import { wallDate, wallTime } from '../utils/timezone';
 import './HealthRecordForm.css';
+
+function normalizeRecordData(data: HealthRecord, fields: FormFieldType[]) {
+  const formData: Record<string, unknown> = {
+    pet_id: data.pet_id || '',
+    comment: data.comment ?? '',
+  };
+
+  if (data.date_time) {
+    formData.date = wallDate(String(data.date_time));
+    formData.time = wallTime(String(data.date_time));
+  } else {
+    formData.date = data.date ? String(data.date) : '';
+    formData.time = data.time ? String(data.time) : '';
+  }
+
+  const rawFields = data.fields ?? {};
+  for (const field of fields) {
+    const raw = rawFields[field.name];
+    if (field.type === 'select' && field.options) {
+      const norm = raw !== undefined && raw !== null ? String(raw).trim() : '';
+      const match = field.options.find((opt) => String(opt.value) === norm);
+      formData[field.name] = match ? String(match.value) : norm;
+    } else if (field.type === 'number') {
+      formData[field.name] = raw !== undefined && raw !== null && raw !== '' ? raw : '';
+    } else {
+      formData[field.name] = raw !== undefined && raw !== null ? String(raw) : '';
+    }
+  }
+
+  return formData;
+}
 
 /** Builds the field list + title for a registered event type. Date, time
  *  and comment aren't part of `eventType.fields` — every type gets them
@@ -163,7 +194,21 @@ export function HealthRecordForm() {
   }, [fields, type]);
 
   const isEditing = !!id;
-  const [isLoading, setIsLoading] = useState(isEditing);
+  const initialRecord = useMemo((): HealthRecord | undefined => {
+    if (!isEditing || !id) return undefined;
+    const fromState = (location.state as { recordData?: HealthRecord } | null)?.recordData;
+    if (fromState && fromState._id === id) return fromState;
+    const timelines = queryClient.getQueriesData<InfiniteData<TimelinePage>>({ queryKey: ['timeline'] });
+    for (const [, timeline] of timelines) {
+      for (const page of timeline?.pages ?? []) {
+        const hit = page.items.find((item) => item._id === id);
+        if (hit) return hit;
+      }
+    }
+    return undefined;
+  }, [isEditing, id, location.state, queryClient]);
+  const [isLoading, setIsLoading] = useState(isEditing && !initialRecord);
+  const initializedRecordId = useRef<string | null>(null);
   // The record did not load: the form says so on itself and offers to try again, instead of
   // throwing the person out to the feed.
   const [loadError, setLoadError] = useState(false);
@@ -179,11 +224,13 @@ export function HealthRecordForm() {
   // save, and must not become a second record.
   const savingRef = useRef(false);
   // Who wrote the record down: a household of several people looks at this line to know whom to ask.
-  const [recordedBy, setRecordedBy] = useState<string | null>(null);
+  const [recordedBy, setRecordedBy] = useState<string | null>(initialRecord?.username ?? null);
   // When the record was written, in the viewer's own clock: «кто и когда записал».
-  const [recordedAt, setRecordedAt] = useState<string | null>(null);
+  const [recordedAt, setRecordedAt] = useState<string | null>(
+    typeof initialRecord?.created_at === 'string' ? stampToRu(initialRecord.created_at) : null,
+  );
   // The pet the record belongs to, as the record itself says: the form names it, and an edit is saved to it.
-  const [recordPetId, setRecordPetId] = useState<string | null>(null);
+  const [recordPetId, setRecordPetId] = useState<string | null>(initialRecord?.pet_id || null);
 
   // The fields of a new record that can hold a default, and which of them came filled from the person's own defaults.
   // The weight itself is what changes each time; everything else about a record can be remembered.
@@ -194,7 +241,10 @@ export function HealthRecordForm() {
   // Which fields are remembered for this pet: what the person has switched, else whatever is remembered already.
   const [pinChanged, setPinChanged] = useState<Record<string, boolean>>({});
 
-  const defaultValues = useMemo(() => {
+  const defaultValues = useMemo((): Record<string, unknown> => {
+    if (isEditing && initialRecord && fields.length > 0) {
+      return normalizeRecordData(initialRecord, fields);
+    }
     // The pet's own: its food or drops are about it, and everyone who can add its records starts from the same.
     const settings: FormSettings = getSelectedPet?.form_defaults ?? {};
     const values: Record<string, string | undefined> = {
@@ -234,7 +284,7 @@ export function HealthRecordForm() {
       }
     }
     return values;
-  }, [isEditing, type, selectedPetId, fields, getSelectedPet]);
+  }, [isEditing, initialRecord, type, selectedPetId, fields, getSelectedPet]);
   const filledFromDefaults = defaultableFields.filter((f) => !!defaultValues[f.name]);
   const defaultableNames = useMemo(() => new Set(defaultableFields.map((f) => f.name)), [defaultableFields]);
   const isPinned = (name: string) => pinChanged[name] ?? !!defaultValues[name];
@@ -292,36 +342,7 @@ export function HealthRecordForm() {
 
   // Maps an API record (date_time + nested fields) onto the form's flat
   // field names — the mirror image of onSubmit's payload building below.
-  const normalizeData = useCallback((data: HealthRecord) => {
-    const formData: Record<string, unknown> = {
-      pet_id: data.pet_id || '',
-      comment: data.comment ?? '',
-    };
-
-    if (data.date_time) {
-      formData.date = wallDate(String(data.date_time));
-      formData.time = wallTime(String(data.date_time));
-    } else {
-      formData.date = data.date ? String(data.date) : '';
-      formData.time = data.time ? String(data.time) : '';
-    }
-
-    const rawFields = data.fields ?? {};
-    for (const field of fields) {
-      const raw = rawFields[field.name];
-      if (field.type === 'select' && field.options) {
-        const norm = raw !== undefined && raw !== null ? String(raw).trim() : '';
-        const match = field.options.find((opt) => String(opt.value) === norm);
-        formData[field.name] = match ? String(match.value) : norm;
-      } else if (field.type === 'number') {
-        formData[field.name] = raw !== undefined && raw !== null && raw !== '' ? raw : '';
-      } else {
-        formData[field.name] = raw !== undefined && raw !== null ? String(raw) : '';
-      }
-    }
-
-    return formData;
-  }, [fields]);
+  const normalizeData = useCallback((data: HealthRecord) => normalizeRecordData(data, fields), [fields]);
 
   // A new record needs the selected pet (the create route also guards this
   // with RequirePet). An edit is saved to the record's own pet (recordPetId
@@ -338,13 +359,23 @@ export function HealthRecordForm() {
 
     if (isEditing) {
       if (!type) return;
+      if (initialRecord) {
+        if (initializedRecordId.current === initialRecord._id) return;
+        initializedRecordId.current = initialRecord._id;
+        reset(normalizeData(initialRecord));
+        setRecordPetId(initialRecord.pet_id || null);
+        setRecordedBy(initialRecord.username ?? null);
+        setRecordedAt(typeof initialRecord.created_at === 'string' ? stampToRu(initialRecord.created_at) : null);
+        setLoadError(false);
+        setNotFound(false);
+        setIsLoading(false);
+        return;
+      }
       const loadData = async () => {
         try {
-          let data = location.state?.recordData as HealthRecord | undefined;
-          if (!data) {
-            setIsLoading(true);
-            data = await healthRecordsService.get(id!);
-          }
+          setIsLoading(true);
+          const data = await healthRecordsService.get(id!);
+          initializedRecordId.current = data._id;
           reset(normalizeData(data));
           setRecordPetId(data.pet_id || null);
           setRecordedBy(data.username ?? null);
@@ -394,7 +425,7 @@ export function HealthRecordForm() {
    *  nothing and every view kept showing pre-submit data until its own staleTime lapsed. */
   const refreshLists = (client: QueryClient) =>
     client.invalidateQueries({
-      predicate: (query) => ['timeline', 'history-timeline', 'stats', 'pet-summary'].includes(query.queryKey[0] as string),
+      predicate: (query) => ['timeline', 'history-timeline', 'stats', 'pet-summary', 'medical-card'].includes(query.queryKey[0] as string),
     });
 
   /** The rest of a successful save, once the person has already left the form. */
@@ -574,6 +605,9 @@ export function HealthRecordForm() {
   // comes after the pair, so when the line is there the margin sits on the line instead.
   const hasByline = Boolean(petName || (isEditing && recordedBy));
 
+  const textDefault = (value: unknown): string | undefined =>
+    value === undefined || value === null ? undefined : String(value);
+
   return (
     <div className="page-container">
       <div className="max-width-container">
@@ -643,8 +677,8 @@ export function HealthRecordForm() {
                   </ChoiceChips>
                 </div>
               )}
-              <FormField field={{ name: 'date', type: 'date', label: 'Дата', required: true, id: 'event-date' }} defaultValue={defaultValues.date} onTypedProblem={typedDates.report('date')} refusals={typedDates.refusals} />
-              <FormField field={{ name: 'time', type: 'time', label: 'Время', required: true, id: 'event-time' }} defaultValue={defaultValues.time} />
+              <FormField field={{ name: 'date', type: 'date', label: 'Дата', required: true, id: 'event-date' }} defaultValue={textDefault(defaultValues.date)} onTypedProblem={typedDates.report('date')} refusals={typedDates.refusals} />
+              <FormField field={{ name: 'time', type: 'time', label: 'Время', required: true, id: 'event-time' }} defaultValue={textDefault(defaultValues.time)} />
               {fields.map((field) => (
                 <Fragment key={field.id}>
                   {/* No field opens the keyboard by itself. On a phone the form then arrives with the
@@ -653,7 +687,7 @@ export function HealthRecordForm() {
                       the tab bar off its edge. The person taps the field they want to fill. */}
                   <FormField
                     field={field}
-                    defaultValue={defaultValues[field.name]}
+                    defaultValue={textDefault(defaultValues[field.name])}
                   />
                   {field.name === filledFromDefaults[filledFromDefaults.length - 1]?.name && (
                     // Under the last field that came filled, so that a value already there is not a surprise: where it came from and where to change it.
@@ -702,7 +736,7 @@ export function HealthRecordForm() {
               ))}
               <FormField
                 field={{ name: 'comment', type: 'textarea', label: 'Заметка', placeholder: 'Необязательно', rows: 2, id: 'event-comment' }}
-                defaultValue={defaultValues.comment}
+                defaultValue={textDefault(defaultValues.comment)}
               />
             </Form>
           </FormProvider>
@@ -747,7 +781,7 @@ export function HealthRecordForm() {
                     onDeleted: () =>
                       queryClient.invalidateQueries({
                         predicate: (query) =>
-                          ['timeline', 'history-timeline', 'stats', 'pet-summary'].includes(query.queryKey[0] as string),
+                          ['timeline', 'history-timeline', 'stats', 'pet-summary', 'medical-card'].includes(query.queryKey[0] as string),
                       }),
                   });
                   // In the app, not back in history: a form opened by its address has a previous page of another

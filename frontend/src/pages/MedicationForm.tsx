@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { showToast } from '../utils/toast';
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
 import { useSessionDraft } from '../hooks/useSessionDraft';
@@ -12,7 +12,7 @@ import { useForm, Controller, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { DeleteOutline } from 'antd-mobile-icons';
-import { medicationsService, type MedicationCreate, COMMON_MEDICATIONS } from '../services/medications.service';
+import { medicationsService, type Medication, type MedicationCreate, COMMON_MEDICATIONS } from '../services/medications.service';
 import { usePet } from '../hooks/usePet';
 import { Segmented } from '../components/Segmented';
 import { LoadingSpinner } from '../components/LoadingSpinner';
@@ -173,6 +173,17 @@ export function MedicationForm() {
 
     // A new course is daily and begins today; narrowing the week or moving the start is the optional part.
     const course = newCourseDefaults(getCurrentDate());
+    const cachedMedEntry = useMemo(() => {
+        if (!isEditing || !id) return undefined;
+        const lists = queryClient.getQueriesData<Medication[]>({ queryKey: ['medications'] });
+        for (const [key, list] of lists) {
+            if (!Array.isArray(key) || key.length !== 2 || key[1] === 'upcoming' || !Array.isArray(list)) continue;
+            const hit = list.find((m) => m._id === id);
+            if (hit) return { data: hit, updatedAt: queryClient.getQueryState(key)?.dataUpdatedAt ?? 0 };
+        }
+        return undefined;
+    }, [isEditing, id, queryClient]);
+    const initializedMedId = useRef<string | null>(null);
     const { control, handleSubmit, reset, setValue, getValues, formState: { errors, isSubmitting, isDirty, dirtyFields } } = useForm<MedicationFormInput, unknown, MedicationFormData>({
         // onInvalidSubmit scrolls to and focuses the first error in page order;
         // RHF's own focus picked the first registered ref instead.
@@ -181,27 +192,51 @@ export function MedicationForm() {
         mode: 'onTouched',
         shouldFocusError: false,
         resolver: zodResolver(medicationSchema),
-        defaultValues: {
-            name: '',
-            type: '',
-            form_factor: 'other',
-            as_needed: false,
-            strength: '',
-            dose_unit: '',
-            default_dose: 1,
-            schedule: {
-                days: course.days,
-                times: ['08:00'],
-            },
-            inventory_enabled: false,
-            inventory_warning_days: 3,
-            is_active: true,
-            comment: '',
-            started_on: course.started_on,
-            ended_on: '',
-            purpose: '',
-            prescribed_by: '',
-        }
+        defaultValues: cachedMedEntry
+            ? {
+                name: cachedMedEntry.data.name,
+                type: cachedMedEntry.data.type,
+                form_factor: cachedMedEntry.data.form_factor || 'other',
+                as_needed: cachedMedEntry.data.as_needed ?? cachedMedEntry.data.schedule.times.length === 0,
+                strength: cachedMedEntry.data.strength || '',
+                dose_unit: cachedMedEntry.data.dose_unit || cachedMedEntry.data.unit || '',
+                default_dose: formatAmount(cachedMedEntry.data.default_dose || 1),
+                schedule: {
+                    days: cachedMedEntry.data.schedule.days,
+                    times: cachedMedEntry.data.schedule.times,
+                },
+                inventory_enabled: cachedMedEntry.data.inventory_enabled,
+                inventory_total: cachedMedEntry.data.inventory_total != null ? formatAmount(cachedMedEntry.data.inventory_total) : null,
+                inventory_current: cachedMedEntry.data.inventory_current != null ? formatAmount(cachedMedEntry.data.inventory_current) : null,
+                inventory_warning_days: cachedMedEntry.data.inventory_warning_days ?? 3,
+                is_active: cachedMedEntry.data.is_active,
+                comment: cachedMedEntry.data.comment || '',
+                started_on: cachedMedEntry.data.started_on || '',
+                ended_on: cachedMedEntry.data.ended_on || '',
+                purpose: cachedMedEntry.data.purpose || '',
+                prescribed_by: cachedMedEntry.data.prescribed_by || '',
+            }
+            : {
+                name: '',
+                type: '',
+                form_factor: 'other',
+                as_needed: false,
+                strength: '',
+                dose_unit: '',
+                default_dose: 1,
+                schedule: {
+                    days: course.days,
+                    times: ['08:00'],
+                },
+                inventory_enabled: false,
+                inventory_warning_days: 3,
+                is_active: true,
+                comment: '',
+                started_on: course.started_on,
+                ended_on: '',
+                purpose: '',
+                prescribed_by: '',
+            }
     });
 
     const { fields: timeFields, append: appendTime, remove: removeTime } = useFieldArray({
@@ -246,6 +281,8 @@ export function MedicationForm() {
         queryFn: () => medicationsService.getById(id!),
         enabled: isEditing && !!id,
         retry: false,
+        initialData: cachedMedEntry?.data,
+        initialDataUpdatedAt: cachedMedEntry?.updatedAt,
     });
 
     // The course belongs to a pet, and the address names that pet: it becomes the chosen one, as
@@ -258,7 +295,8 @@ export function MedicationForm() {
     }, [coursePet, selectedPetId, selectPet]);
 
     useEffect(() => {
-        if (med) {
+        if (med && initializedMedId.current !== med._id) {
+            initializedMedId.current = med._id;
             reset({
                 name: med.name,
                 type: med.type,

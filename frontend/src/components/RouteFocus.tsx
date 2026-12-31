@@ -12,8 +12,9 @@ import { useLocation } from 'react-router-dom';
  * names the document after it and moves focus there. The first render
  * only sets the title: on a fresh load focus belongs at the top.
  */
-export function RouteFocus() {
-  const { pathname } = useLocation();
+export function RouteFocus({ pathname: pathnameOverride }: { pathname?: string }) {
+  const location = useLocation();
+  const pathname = pathnameOverride ?? location.pathname;
   const isFirstRender = useRef(true);
 
   useEffect(() => {

@@ -219,6 +219,7 @@ export function PetForm() {
       await queryClient.invalidateQueries({ queryKey: ['pets'] });
       if (petId) {
         await queryClient.invalidateQueries({ queryKey: ['pet', petId] });
+        await queryClient.invalidateQueries({ queryKey: ['medical-card', petId] });
       }
 
       // The pet just added is the one the person is about to write about: it is the selected one from here on, as it is after onboarding.

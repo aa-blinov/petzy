@@ -114,15 +114,15 @@ export function EventTypeForm() {
   const canEdit = !isEditing
     || (existing ? (existing.is_builtin ? isAdmin : existing.created_by === currentUsername) : false);
 
-  const [label, setLabel] = useState('');
-  const [icon, setIcon] = useState('paw');
-  const [color, setColor] = useState<TileColor>('blue');
-  const [fields, setFields] = useState<FieldDraft[]>([]);
-  const [chartKind, setChartKind] = useState<'count' | 'value'>('count');
-  const [chartValueName, setChartValueName] = useState('');
-  const [chartValueLabel, setChartValueLabel] = useState('');
+  const [label, setLabel] = useState(() => (isEditing && existing ? existing.label : ''));
+  const [icon, setIcon] = useState(() => (isEditing && existing ? existing.icon : 'paw'));
+  const [color, setColor] = useState<TileColor>(() => (isEditing && existing ? existing.color : 'blue'));
+  const [fields, setFields] = useState<FieldDraft[]>(() => (isEditing && existing ? fieldsToDrafts(existing.fields) : []));
+  const [chartKind, setChartKind] = useState<'count' | 'value'>(() => (isEditing && existing ? existing.chart.kind : 'count'));
+  const [chartValueName, setChartValueName] = useState(() => (isEditing && existing ? (existing.chart.value_field ?? '') : ''));
+  const [chartValueLabel, setChartValueLabel] = useState(() => (isEditing && existing ? (existing.chart.value_label ?? '') : ''));
   const [isSaving, setIsSaving] = useState(false);
-  const [loadedExisting, setLoadedExisting] = useState(!isEditing);
+  const [loadedExisting, setLoadedExisting] = useState(!isEditing || !!existing);
   // What is wrong with the form, by the thing it is wrong about: a message under its own field, not a toast that
   // names no field and is gone by the time it has been looked for.
   const [labelError, setLabelError] = useState<string | null>(null);

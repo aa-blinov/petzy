@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { Dialog, Switch } from 'antd-mobile';
 import { Bell, Bot, CircleHelp, HeartPulse, Link2, Compass, Download, History as KeyRound, Mail, SlidersHorizontal, LayoutGrid, Palette, LogOut, PawPrint, ShieldCheck, Sparkles, Tag, Trash2, UserRound, Users } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import api from '../services/api';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { serverVersionQuery } from '../services/api';
 import { accountService, ACCOUNT_QUERY_KEY, type Account } from '../services/account.service';
+import { prefetchRoute } from '../utils/routePrefetch';
 
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../hooks/useAuth';
@@ -20,6 +21,7 @@ import { getApiErrorMessage } from '../utils/apiError';
 import {
   getPushSubscriptionState,
   needsHomeScreenForPush,
+  rememberedPushState,
   subscribeToPush,
   unsubscribeFromPush,
   type PushSupportState,
@@ -41,6 +43,7 @@ function Group({ title, first = false, children }: { title: string; first?: bool
 
 export function Settings() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { selectedPetId, getSelectedPet, isLoading: petsLoading } = usePet();
   const [exportVisible, setExportVisible] = useState(false);
   const { theme, setTheme } = useTheme();
@@ -64,17 +67,16 @@ export function Settings() {
   // the pet list instead of a toast: a toast «сначала выберите питомца» was read by people who had pets
   // but whose roster had not arrived yet, and it said nothing about where to go.
   const petRowText = (text: string) => (selectedPetId ? text : petsLoading ? ' ' : 'Сначала добавьте питомца');
-  const petRow = (ready: () => void) =>
+  const intent = (path: string) => () => prefetchRoute(path, queryClient, selectedPetId);
+  const petRow = (path: string) =>
     selectedPetId
-      ? { chevron: true, onClick: ready }
+      ? { chevron: true, onClick: () => navigate(path), onIntent: intent(path) }
       : petsLoading
         ? {}
-        : { chevron: true, onClick: () => navigate('/pets') };
+        : { chevron: true, onClick: () => navigate('/pets'), onIntent: intent('/pets') };
 
-  // null while the initial serviceWorker.ready + getSubscription() check
-  // is in flight — the row renders once that resolves, since flashing
-  // "off" then immediately "on" reads as a bug rather than a toggle.
-  const [pushState, setPushState] = useState<PushSupportState | null>(null);
+  // Start from the browser's remembered state so the switch and description don't jump after mount.
+  const [pushState, setPushState] = useState<PushSupportState | null>(rememberedPushState);
   const [pushBusy, setPushBusy] = useState(false);
 
   useEffect(() => {
@@ -155,6 +157,7 @@ export function Settings() {
               label="Мои питомцы"
               description="Добавить, изменить или удалить питомца"
               chevron
+              onIntent={intent('/pets')}
               onClick={() => navigate('/pets')}
             />
             <SettingsRow
@@ -162,6 +165,7 @@ export function Settings() {
               label="Оформление питомца"
               description="Образ, цвет, подпись, рамка фото и фоны: карточки и экранов"
               chevron
+              onIntent={intent('/pet-look')}
               onClick={() => navigate('/pet-look')}
             />
             <SettingsRow
@@ -172,7 +176,7 @@ export function Settings() {
                   ? 'Меняет только владелец питомца'
                   : 'Какие записи предлагает «+» и в каком порядке'
               }
-              {...(getSelectedPet && getSelectedPet.current_user_is_owner === false ? {} : { chevron: true, onClick: () => navigate('/pet-events') })}
+              {...(getSelectedPet && getSelectedPet.current_user_is_owner === false ? {} : { chevron: true, onIntent: intent('/pet-events'), onClick: () => navigate('/pet-events') })}
             />
             {/* What a new form of this pet starts with: of everything on this screen, the only thing that is
                 not the pet itself, but the pet's own values, so it sits with the pet. */}
@@ -181,6 +185,7 @@ export function Settings() {
               label="Значения по умолчанию"
               description="Что запомнено для выбранного питомца: поправить или забыть"
               chevron
+              onIntent={intent('/form-defaults')}
               onClick={() => navigate('/form-defaults')}
             />
             {/* The medical card's own settings: what a vet asks (the profile of the selected pet) and the links given to a vet. */}
@@ -188,13 +193,14 @@ export function Settings() {
               icon={<HeartPulse size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Данные для врача"
               description={petRowText('Всё, что врач спросит о выбранном питомце')}
-              {...petRow(() => navigate(`/pets/${selectedPetId}/medical-profile`))}
+              {...petRow(`/pets/${selectedPetId}/medical-profile`)}
             />
             <SettingsRow
               icon={<Link2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Ссылки на медкарту"
               description="Общие ссылки на медкарты: открыть и отозвать может любой, у кого есть доступ к питомцу"
               chevron
+              onIntent={intent('/settings/medical-links')}
               onClick={() => navigate('/settings/medical-links')}
             />
           </Group>
@@ -208,13 +214,18 @@ export function Settings() {
               label="Типы записей"
               description="Свои типы записей со своими полями"
               chevron
+              onIntent={intent('/event-types')}
               onClick={() => navigate('/event-types')}
             />
             <SettingsRow
               icon={<Download size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Экспорт записей"
               description={petRowText('Скачать записи питомца таблицей')}
-              {...petRow(() => setExportVisible(true))}
+              {...(selectedPetId
+                ? { chevron: true, onClick: () => setExportVisible(true) }
+                : petsLoading
+                  ? {}
+                  : { chevron: true, onIntent: intent('/pets'), onClick: () => navigate('/pets') })}
             />
           </Group>
 
@@ -249,6 +260,7 @@ export function Settings() {
               label="Мой профиль"
               description="Как вас видят те, с кем вы делитесь питомцем"
               chevron
+              onIntent={intent(`/users/${username}`)}
               onClick={() => navigate(`/users/${username}`)}
             />
             <SettingsRow
@@ -262,6 +274,7 @@ export function Settings() {
                     : 'Не указана. Нужна, чтобы восстановить пароль'
               )}
               chevron
+              onIntent={intent('/settings/email')}
               onClick={() => navigate('/settings/email')}
             />
             <SettingsRow
@@ -269,6 +282,7 @@ export function Settings() {
               label="Пароль"
               description={accountText((a) => `Логин: ${a.username}`)}
               chevron
+              onIntent={intent('/settings/password')}
               onClick={() => navigate('/settings/password')}
             />
             {/* The row itself only ever shows a switch: the states where it cannot be turned on disable it and
@@ -303,6 +317,7 @@ export function Settings() {
               label="Доступ для ассистентов"
               description="Личные доступы для скриптов и ассистентов: что они читают и пишут, и отзыв"
               chevron
+              onIntent={intent('/settings/assistants')}
               onClick={() => navigate('/settings/assistants')}
             />
             <SettingsRow
@@ -319,6 +334,7 @@ export function Settings() {
               label="Справка"
               description="Частые вопросы и как устроен каждый экран"
               chevron
+              onIntent={intent('/help')}
               onClick={() => navigate('/help')}
             />
             <SettingsRow
@@ -326,6 +342,7 @@ export function Settings() {
               label="Знакомство с Petzy"
               description="Показать вводные экраны ещё раз"
               chevron
+              onIntent={intent('/welcome?replay=1')}
               onClick={() => navigate('/welcome?replay=1')}
             />
             <SettingsRow
@@ -333,6 +350,7 @@ export function Settings() {
               label="Политика конфиденциальности"
               description="Какие данные хранятся и где"
               chevron
+              onIntent={intent('/privacy')}
               onClick={() => navigate('/privacy')}
             />
             <VersionRow />
@@ -347,6 +365,7 @@ export function Settings() {
                 label="Пользователи"
                 description="Создание и отключение аккаунтов"
                 chevron
+                onIntent={intent('/admin')}
                 onClick={() => navigate('/admin')}
               />
             </Group>
@@ -367,6 +386,7 @@ export function Settings() {
                 description="Насовсем, вместе с данными"
                 danger
                 chevron
+                onIntent={intent('/settings/delete-account')}
                 onClick={() => navigate('/settings/delete-account')}
               />
             ) : (
@@ -428,11 +448,7 @@ export function Settings() {
 function VersionRow() {
   const app = (import.meta.env.VITE_SENTRY_RELEASE as string | undefined) || '';
   const built = import.meta.env.VITE_BUILD_TIME as string | undefined;
-  const { data: server } = useQuery({
-    queryKey: ['server-version'],
-    queryFn: async () => (await api.get<{ short: string; known: boolean }>('/version')).data,
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data: server } = useQuery(serverVersionQuery());
   const date = built ? new Date(built).toLocaleDateString('ru-RU') : '';
   const parts = [app ? `Приложение ${app}${date ? ` от ${date}` : ''}` : 'Приложение: локальная сборка'];
   if (server) parts.push(server.known ? `сервер ${server.short}` : 'сервер: локальный');

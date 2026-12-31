@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dialog, PullToRefresh, SearchBar, Button } from 'antd-mobile';
 import { Pencil, ShieldAlert, UserX, UserCheck, Users } from 'lucide-react';
 import { useAdmin } from '../hooks/useAdmin';
@@ -58,6 +58,7 @@ export function AdminPanel() {
     queryKey: ['users', appliedSearch, page],
     queryFn: () => adminService.getUsers({ page, query: appliedSearch }),
     enabled: isAdmin,
+    placeholderData: keepPreviousData,
   });
 
   const users = usersPage?.users ?? [];

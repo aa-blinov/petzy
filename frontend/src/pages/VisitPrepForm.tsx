@@ -71,10 +71,17 @@ export function VisitPrepForm() {
   const baseVersion = useRef<string | null>(null);
   const loaded = useRef(false);
   useEffect(() => {
-    if (!query.data || loaded.current) return;
-    loaded.current = true;
-    baseVersion.current = saved?.version ?? null;
-  }, [query.data, saved]);
+    if (!query.data) return;
+    const nextVersion = saved?.version ?? null;
+    if (!loaded.current) {
+      loaded.current = true;
+      baseVersion.current = nextVersion;
+      return;
+    }
+    if (!dirty && nextVersion !== baseVersion.current) {
+      baseVersion.current = nextVersion;
+    }
+  }, [query.data, saved, dirty]);
 
   const setComplaint = (value: string) => setTyped({ complaint: value, checks });
   const setCheck = (key: VisitCheck, value: 'normal' | 'changed') => {

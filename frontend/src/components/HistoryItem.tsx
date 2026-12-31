@@ -115,7 +115,7 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
         // with 'history', so that form never actually matched anything.
         queryClient.invalidateQueries({
           predicate: (query) =>
-            ['timeline', 'history-timeline', 'stats', 'pet-summary'].includes(query.queryKey[0] as string),
+            ['timeline', 'history-timeline', 'stats', 'pet-summary', 'medical-card'].includes(query.queryKey[0] as string),
         }),
     });
   };

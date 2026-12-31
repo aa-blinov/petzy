@@ -1,29 +1,39 @@
 /**
- * Wraps the route outlet so each page fades in on navigation.
+ * Wraps the route outlet so each page transitions cleanly on navigation.
  *
- * One transition for every screen change: tabs, forms, nested screens,
- * back, redirects. The fade itself lives on `.route-transition` in
- * globals.css (the same short fade the onboarding steps use).
- *
- * - Same-route re-renders don't trigger the animation.
- * - Swiping right from the left edge triggers a back navigation
- *   (basic iOS-style edge gesture).
- *
- * The key on the inner div forces a remount on pathname change, which
- * restarts the CSS animation each time.
+ * - Tab switches use a crisp, minimal fade without dimming.
+ * - Forward pushes settle gently upward.
+ * - Back/replace fades without vertical shift so scroll restoration stays steady.
+ * - Switching sections inside the same medical card keeps the page mounted.
+ * - Swiping right from the left edge triggers a back navigation.
  */
 
-import { type ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useState, type ReactNode } from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import { useSwipeBack } from '../hooks/useSwipeBack';
+import { classifyTransition, routeTransitionKey, type TransitionKind } from '../utils/routeTransition';
 
-export function RouteTransition({ children }: { children: ReactNode }) {
+export function RouteTransition({ children, pathname: pathnameOverride }: { children: ReactNode; pathname?: string }) {
   const location = useLocation();
+  const navigationType = useNavigationType();
+  const pathname = pathnameOverride ?? location.pathname;
+  const [nav, setNav] = useState<{ curr: string; kind: TransitionKind }>({
+    curr: pathname,
+    kind: 'none',
+  });
+
+  if (nav.curr !== pathname) {
+    setNav({
+      curr: pathname,
+      kind: classifyTransition(nav.curr, pathname, navigationType),
+    });
+  }
 
   useSwipeBack();
 
+  const modifier = nav.kind === 'none' ? '' : ` route-transition--${nav.kind}`;
   return (
-    <div key={location.pathname} className="route-transition">
+    <div key={routeTransitionKey(pathname)} className={`route-transition${modifier}`}>
       {children}
     </div>
   );

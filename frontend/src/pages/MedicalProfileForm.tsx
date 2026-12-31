@@ -249,29 +249,37 @@ export function MedicalProfileForm() {
 
   // The version the form was made from: the server refuses a save from an older one (someone else saved since).
   const baseVersion = useRef<string | null>(null);
-  // The saved profile goes into the form once, when it arrives.
+  // The saved profile goes into the form once, when it arrives, and updates if a fresher copy arrives while nothing is edited.
   const loaded = useRef(false);
   const section = useSearchParams()[0].get('section');
   useEffect(() => {
     const profile = query.data?.profile;
-    if (!profile || loaded.current) return;
-    loaded.current = true;
-    // Opened from a link that names a part of the form («Указать клинику», «Аллергия» in «Записать»): the form starts there,
-    // with the cursor in the first field, and with an empty row ready where the part is a list that has none yet.
-    const target = section ? PROFILE_SECTIONS[section] : undefined;
-    if (target) {
-      window.setTimeout(() => {
-        if (section === 'allergies' && !profile.allergies_none_known && profile.allergies.length === 0) allergies.append({ substance: '', reaction: '' });
-        if (section === 'conditions' && profile.conditions.length === 0) conditions.append({ name: '', since_year: '', note: '' });
+    if (!profile) return;
+    if (!loaded.current) {
+      loaded.current = true;
+      // Opened from a link that names a part of the form («Указать клинику», «Аллергия» in «Записать»): the form starts there,
+      // with the cursor in the first field, and with an empty row ready where the part is a list that has none yet.
+      const target = section ? PROFILE_SECTIONS[section] : undefined;
+      if (target) {
         window.setTimeout(() => {
-          document.getElementById(target.anchor)?.scrollIntoView({ block: 'start' });
-          if (target.focus) document.querySelector<HTMLInputElement>(target.focus)?.focus({ preventScroll: true });
-        }, 60);
-      }, 80);
+          if (section === 'allergies' && !profile.allergies_none_known && profile.allergies.length === 0) allergies.append({ substance: '', reaction: '' });
+          if (section === 'conditions' && profile.conditions.length === 0) conditions.append({ name: '', since_year: '', note: '' });
+          window.setTimeout(() => {
+            document.getElementById(target.anchor)?.scrollIntoView({ block: 'start' });
+            if (target.focus) document.querySelector<HTMLInputElement>(target.focus)?.focus({ preventScroll: true });
+          }, 60);
+        }, 80);
+      }
+      baseVersion.current = profile.version ?? null;
+      reset(profileToForm(profile));
+      return;
     }
-    baseVersion.current = profile.version ?? null;
-    reset(profileToForm(profile));
-  }, [query.data, reset, section, allergies, conditions]);
+    const nextVersion = profile.version ?? null;
+    if (!isDirty && nextVersion !== baseVersion.current) {
+      baseVersion.current = nextVersion;
+      reset(profileToForm(profile));
+    }
+  }, [query.data, isDirty, reset, section, allergies, conditions]);
   useSessionDraft({ dirty: isDirty, petId: id ?? null, getValues, reset, ready: !!query.data?.profile, release });
 
   const save = useMutation({

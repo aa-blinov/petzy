@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { createBrowserRouter, RouterProvider, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { lazy, Suspense, useDeferredValue, useEffect } from 'react';
+import { createBrowserRouter, RouterProvider, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { NotFound } from './components/NotFound';
 import { setSentryUser } from './utils/observability';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
@@ -17,76 +17,99 @@ import { LoadingSpinner } from './components/LoadingSpinner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { HapticListener } from './components/HapticListener';
 import { RouteTransition } from './components/RouteTransition';
+import { RouteProgressBar } from './components/RouteProgressBar';
 import { RouteFocus } from './components/RouteFocus';
 import { Snackbar } from './components/Snackbar';
 import { UpdateBanner } from './components/UpdateBanner';
 import { usePet } from './hooks/usePet';
 import { useSession } from './hooks/useSession';
 import { flushPendingIntakes, usePendingIntakes } from './utils/offlineIntakes';
-import { documentsListQuery } from './services/documents.service';
-import { medicationsListQuery } from './services/medications.service';
-import { medicalCardQuery } from './services/medicalCard.service';
+import { isPublicPage } from './utils/publicPages';
 import { returnState } from './utils/returnTo';
 import { MedicalCardEntry, RequirePet } from './components/RequirePet';
+import {
+  loadAccountDelete,
+  loadAccountEmail,
+  loadAccountPassword,
+  loadAdminPanel,
+  loadAssistantAccess,
+  loadAssistantAccessForm,
+  loadDashboard,
+  loadDocumentForm,
+  loadDocumentsList,
+  loadEventTypeForm,
+  loadEventTypesSettings,
+  loadForgotPassword,
+  loadFormDefaults,
+  loadHealthRecordForm,
+  loadHelp,
+  loadLogin,
+  loadMedicalCard,
+  loadMedicalLinks,
+  loadMedicalProfileForm,
+  loadMedicalRecordForm,
+  loadMedicationForm,
+  loadMedicationsList,
+  loadOnboarding,
+  loadPetEvents,
+  loadPetForm,
+  loadPetLookSettings,
+  loadPets,
+  loadPrivacy,
+  loadRegister,
+  loadResetPassword,
+  loadSettings,
+  loadSharedMedicalCard,
+  loadUserForm,
+  loadUserProfile,
+  loadVerifyEmail,
+  loadVisitPrepForm,
+  prefetchTabBundle,
+  shouldPrefetchTabs,
+} from './utils/routePrefetch';
 
-// Lazy load pages for code splitting. Every route is split, Dashboard
-// included: these five used to be eager imports, which meant every
-// route — even /login — paid for downloading and parsing History (and
-// the recharts it pulls in), AdminPanel, Settings and MedicationsList
-// before the app could render anything.
-const Login = lazy(() => import('./pages/Login').then(m => ({ default: m.Login })));
-const Register = lazy(() => import('./pages/Register').then(m => ({ default: m.Register })));
-const ForgotPassword = lazy(() => import('./pages/ForgotPassword').then(m => ({ default: m.ForgotPassword })));
-const ResetPassword = lazy(() => import('./pages/ResetPassword').then(m => ({ default: m.ResetPassword })));
-const VerifyEmail = lazy(() => import('./pages/VerifyEmail').then(m => ({ default: m.VerifyEmail })));
-const AccountEmail = lazy(() => import('./pages/AccountEmail').then(m => ({ default: m.AccountEmail })));
-const AccountPassword = lazy(() => import('./pages/AccountPassword').then(m => ({ default: m.AccountPassword })));
-const PrivacyPolicy = lazy(() => import('./pages/Privacy').then(m => ({ default: m.PrivacyPolicy })));
-const PrivacyConsent = lazy(() => import('./pages/Privacy').then(m => ({ default: m.PrivacyConsent })));
-const AccountDelete = lazy(() => import('./pages/AccountDelete').then(m => ({ default: m.AccountDelete })));
-const loadDashboard = () => import('./pages/Dashboard');
+// Lazy load pages for code splitting. Loaders live in utils/routePrefetch.ts so
+// links, pickers and sheets share the same memoized dynamic import promises.
+const Login = lazy(() => loadLogin().then(m => ({ default: m.Login })));
+const Register = lazy(() => loadRegister().then(m => ({ default: m.Register })));
+const ForgotPassword = lazy(() => loadForgotPassword().then(m => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => loadResetPassword().then(m => ({ default: m.ResetPassword })));
+const VerifyEmail = lazy(() => loadVerifyEmail().then(m => ({ default: m.VerifyEmail })));
+const AccountEmail = lazy(() => loadAccountEmail().then(m => ({ default: m.AccountEmail })));
+const AccountPassword = lazy(() => loadAccountPassword().then(m => ({ default: m.AccountPassword })));
+const PrivacyPolicy = lazy(() => loadPrivacy().then(m => ({ default: m.PrivacyPolicy })));
+const PrivacyConsent = lazy(() => loadPrivacy().then(m => ({ default: m.PrivacyConsent })));
+const AccountDelete = lazy(() => loadAccountDelete().then(m => ({ default: m.AccountDelete })));
 // The feed is where nearly every visit lands: its code is asked for while this file is evaluated, in step with the app's
-// own startup, and not only once the router has rendered the route (about 0.6 s later on a slow line, then its small
-// dependencies one after another).
-if (typeof window !== 'undefined' && window.location.pathname === '/') void loadDashboard();
+// own startup, and not only once the router has rendered the route.
+if (typeof window !== 'undefined' && window.location.pathname === '/') void loadDashboard().catch(() => undefined);
 const Dashboard = lazy(() => loadDashboard().then(m => ({ default: m.Dashboard })));
-const Onboarding = lazy(() => import('./pages/Onboarding').then(m => ({ default: m.Onboarding })));
-const loadHealthRecordForm = () => import('./pages/HealthRecordForm');
+const Onboarding = lazy(() => loadOnboarding().then(m => ({ default: m.Onboarding })));
 const HealthRecordForm = lazy(() => loadHealthRecordForm().then(m => ({ default: m.HealthRecordForm })));
-const AdminPanel = lazy(() => import('./pages/AdminPanel').then(m => ({ default: m.AdminPanel })));
-const UserForm = lazy(() => import('./pages/UserForm').then(m => ({ default: m.UserForm })));
-const loadSettings = () => import('./pages/Settings');
+const AdminPanel = lazy(() => loadAdminPanel().then(m => ({ default: m.AdminPanel })));
+const UserForm = lazy(() => loadUserForm().then(m => ({ default: m.UserForm })));
 const Settings = lazy(() => loadSettings().then(m => ({ default: m.Settings })));
-const Pets = lazy(() => import('./pages/Pets').then(m => ({ default: m.Pets })));
-const UserProfile = lazy(() => import('./pages/UserProfile').then(m => ({ default: m.UserProfile })));
-const PetForm = lazy(() => import('./pages/PetForm').then(m => ({ default: m.PetForm })));
-const PetLookSettings = lazy(() => import('./pages/PetLookSettings').then(m => ({ default: m.PetLookSettings })));
-const FormDefaults = lazy(() => import('./pages/FormDefaults').then(m => ({ default: m.FormDefaults })));
-const PetEvents = lazy(() => import('./pages/PetEvents').then(m => ({ default: m.PetEvents })));
-const EventTypesSettings = lazy(() => import('./pages/EventTypesSettings').then(m => ({ default: m.EventTypesSettings })));
-const loadMedicalCard = () => import('./pages/MedicalCard');
+const Pets = lazy(() => loadPets().then(m => ({ default: m.Pets })));
+const UserProfile = lazy(() => loadUserProfile().then(m => ({ default: m.UserProfile })));
+const PetForm = lazy(() => loadPetForm().then(m => ({ default: m.PetForm })));
+const PetLookSettings = lazy(() => loadPetLookSettings().then(m => ({ default: m.PetLookSettings })));
+const FormDefaults = lazy(() => loadFormDefaults().then(m => ({ default: m.FormDefaults })));
+const PetEvents = lazy(() => loadPetEvents().then(m => ({ default: m.PetEvents })));
+const EventTypesSettings = lazy(() => loadEventTypesSettings().then(m => ({ default: m.EventTypesSettings })));
 const MedicalCard = lazy(() => loadMedicalCard().then(m => ({ default: m.MedicalCard })));
-const MedicalLinks = lazy(() => import('./pages/MedicalLinks').then(m => ({ default: m.MedicalLinks })));
-const AssistantAccess = lazy(() => import('./pages/AssistantAccess').then(m => ({ default: m.AssistantAccess })));
-const AssistantAccessForm = lazy(() => import('./pages/AssistantAccessForm').then(m => ({ default: m.AssistantAccessForm })));
-const SharedMedicalCard = lazy(() => import('./pages/SharedMedicalCard').then(m => ({ default: m.SharedMedicalCard })));
-const MedicalProfileForm = lazy(() => import('./pages/MedicalProfileForm').then(m => ({ default: m.MedicalProfileForm })));
-const VisitPrepForm = lazy(() => import('./pages/VisitPrepForm').then(m => ({ default: m.VisitPrepForm })));
-const MedicalRecordForm = lazy(() => import('./pages/MedicalRecordForm').then(m => ({ default: m.MedicalRecordForm })));
-const EventTypeForm = lazy(() => import('./pages/EventTypeForm').then(m => ({ default: m.EventTypeForm })));
-const loadMedicationsList = () => import('./pages/MedicationsList');
+const MedicalLinks = lazy(() => loadMedicalLinks().then(m => ({ default: m.MedicalLinks })));
+const AssistantAccess = lazy(() => loadAssistantAccess().then(m => ({ default: m.AssistantAccess })));
+const AssistantAccessForm = lazy(() => loadAssistantAccessForm().then(m => ({ default: m.AssistantAccessForm })));
+const SharedMedicalCard = lazy(() => loadSharedMedicalCard().then(m => ({ default: m.SharedMedicalCard })));
+const MedicalProfileForm = lazy(() => loadMedicalProfileForm().then(m => ({ default: m.MedicalProfileForm })));
+const VisitPrepForm = lazy(() => loadVisitPrepForm().then(m => ({ default: m.VisitPrepForm })));
+const MedicalRecordForm = lazy(() => loadMedicalRecordForm().then(m => ({ default: m.MedicalRecordForm })));
+const EventTypeForm = lazy(() => loadEventTypeForm().then(m => ({ default: m.EventTypeForm })));
 const MedicationsList = lazy(() => loadMedicationsList().then(m => ({ default: m.MedicationsList })));
-const MedicationForm = lazy(() => import('./pages/MedicationForm').then(m => ({ default: m.MedicationForm })));
-const loadDocumentsList = () => import('./pages/DocumentsList');
+const MedicationForm = lazy(() => loadMedicationForm().then(m => ({ default: m.MedicationForm })));
 const DocumentsList = lazy(() => loadDocumentsList().then(m => ({ default: m.DocumentsList })));
-const DocumentForm = lazy(() => import('./pages/DocumentForm').then(m => ({ default: m.DocumentForm })));
-const Help = lazy(() => import('./pages/Help').then(m => ({ default: m.Help })));
-
-/** The bottom tabs' pages and the record form (opened from the feed and
- *  history), fetched ahead of the first tap (see PrefetchTabs). */
-const TAB_PAGE_LOADERS = [
-  loadDashboard, loadMedicationsList, loadDocumentsList, loadSettings, loadHealthRecordForm, loadMedicalCard,
-];
+const DocumentForm = lazy(() => loadDocumentForm().then(m => ({ default: m.DocumentForm })));
+const Help = lazy(() => loadHelp().then(m => ({ default: m.Help })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -183,41 +206,47 @@ function SendPendingIntakes() {
 
 function PrefetchTabs() {
   const { selectedPetId } = usePet();
+  const { isAuthenticated, isLoginPage } = useSession();
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (!selectedPetId) return;
-    const run = () => {
-      TAB_PAGE_LOADERS.forEach((load) => load().catch(() => undefined));
-      queryClient.prefetchQuery(documentsListQuery(selectedPetId));
-      queryClient.prefetchQuery(medicationsListQuery(selectedPetId));
-      queryClient.prefetchQuery(medicalCardQuery(selectedPetId));
-    };
-    // After the current screen has settled, not competing with it: on a slow connection the tabs' code and lists
-    // were fetched in the same seconds as the screen's own, and held its photo and records back by about two seconds.
-    // So it waits until the page has loaded and nothing is being fetched, and then for an idle moment.
+    if (!shouldPrefetchTabs(selectedPetId, isAuthenticated, isLoginPage) || !selectedPetId) return;
     let stopped = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let fired = false;
     let idle: number | undefined;
-    const startedAt = Date.now();
-    const settled = () => {
-      if (stopped) return;
-      const quiet = document.readyState === 'complete' && queryClient.isFetching() === 0;
-      // Never held back for good: after twelve seconds it goes anyway.
-      if (!quiet && Date.now() - startedAt < 12_000) {
-        timer = setTimeout(settled, 400);
-        return;
-      }
-      if ('requestIdleCallback' in window) idle = window.requestIdleCallback(run, { timeout: 3000 });
-      else timer = setTimeout(run, 500);
+    let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+    let unsubscribe = () => {};
+
+    const trigger = () => {
+      if (stopped || fired) return;
+      fired = true;
+      unsubscribe();
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      const run = () => {
+        if (!stopped) prefetchTabBundle(queryClient, selectedPetId);
+      };
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(run, { timeout: 800 });
+      else fallbackTimer = setTimeout(run, 120);
     };
-    timer = setTimeout(settled, 400);
+
+    const checkQuiet = () => {
+      if (document.readyState === 'complete' && queryClient.isFetching() === 0) trigger();
+    };
+
+    // React to initial queries finishing instead of polling every 400 ms; still cap at 4 s.
+    unsubscribe = queryClient.getQueryCache().subscribe(checkQuiet);
+    window.addEventListener('load', checkQuiet, { once: true });
+    fallbackTimer = setTimeout(trigger, 4_000);
+    checkQuiet();
+
     return () => {
       stopped = true;
-      if (timer) clearTimeout(timer);
+      unsubscribe();
+      window.removeEventListener('load', checkQuiet);
+      if (fallbackTimer) clearTimeout(fallbackTimer);
       if (idle !== undefined) window.cancelIdleCallback(idle);
     };
-  }, [selectedPetId, queryClient]);
+  }, [selectedPetId, isAuthenticated, isLoginPage, queryClient]);
 
   return null;
 }
@@ -233,6 +262,12 @@ function SentryUser() {
 
 
 function AppRoutes() {
+  const location = useLocation();
+  const deferredLocation = useDeferredValue(location);
+  const bypassDefer = isPublicPage(location.pathname) || isPublicPage(deferredLocation.pathname);
+  const displayLocation = bypassDefer ? location : deferredLocation;
+  const isTransitioning = displayLocation.key !== location.key;
+
   return (
     <>
       <SessionExpiryBridge />
@@ -244,13 +279,14 @@ function AppRoutes() {
       <UpdateBanner />
       <PetLookTheme />
       <Navbar />
-      <RouteFocus />
+      <RouteProgressBar active={isTransitioning} />
+      <RouteFocus pathname={displayLocation.pathname} />
       <DiagOverlay />
-      <ScrollManager />
+      <ScrollManager location={displayLocation} />
       <main id="main-content">
         <Suspense fallback={<LoadingSpinner />}>
-          <RouteTransition>
-            <Routes>
+          <RouteTransition pathname={displayLocation.pathname}>
+            <Routes location={displayLocation}>
               <Route path="/login" element={<Login />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/share/medical/:token" element={<SharedMedicalCard />} />

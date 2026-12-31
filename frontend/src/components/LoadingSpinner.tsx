@@ -2,9 +2,11 @@ import { SpinLoading } from 'antd-mobile';
 
 interface LoadingSpinnerProps {
   fullscreen?: boolean;
+  /** Skip the 250 ms anti-flash delay when the wait is known to be blocking. */
+  immediate?: boolean;
 }
 
-export function LoadingSpinner({ fullscreen = true }: LoadingSpinnerProps) {
+export function LoadingSpinner({ fullscreen = true, immediate = false }: LoadingSpinnerProps) {
   const containerStyle: React.CSSProperties = fullscreen ? {
     display: 'flex',
     flexDirection: 'column',
@@ -13,13 +15,13 @@ export function LoadingSpinner({ fullscreen = true }: LoadingSpinnerProps) {
     minHeight: '100dvh',
     width: '100%',
     gap: '16px',
-    // The same background the screen behind it has, so waiting for a screen that is
-    // still being fetched does not replace the pet's colour with the plain one.
-    backgroundColor: 'var(--pet-scene-bg, var(--app-page-background))',
+    // `background` (not backgroundColor) preserves multi-layer pet scene gradients and patterns.
+    background: 'var(--pet-scene-bg, var(--app-page-background))',
     position: 'fixed',
     top: 0,
     left: 0,
-    zIndex: 1000
+    // Below BottomTabBar (100), Fab (200), and Navbar (1000) so navigation stays visible while loading.
+    zIndex: 50
   } : {
     display: 'flex',
     flexDirection: 'column',
@@ -30,8 +32,10 @@ export function LoadingSpinner({ fullscreen = true }: LoadingSpinnerProps) {
     gap: '12px',
   };
 
+  const delayed = fullscreen && !immediate;
+
   return (
-    <div style={containerStyle} role="status">
+    <div className={delayed ? 'loading-spinner--delayed' : undefined} style={containerStyle} role="status">
       <SpinLoading aria-hidden style={{ '--size': '40px', '--color': 'var(--adm-color-primary)' }} />
       <p style={{ fontSize: 'var(--text-md)', color: 'var(--app-text-secondary)' }}>Загружаем…</p>
     </div>

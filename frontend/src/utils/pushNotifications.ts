@@ -129,6 +129,7 @@ export async function subscribeToPush(): Promise<void> {
     keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   });
+  rememberPushState('on');
 }
 
 /** Unsubscribes this browser and removes the subscription from the

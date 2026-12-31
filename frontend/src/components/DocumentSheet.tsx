@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Camera, FileUp } from 'lucide-react';
@@ -6,6 +6,7 @@ import { Camera, FileUp } from 'lucide-react';
 import { Fab } from './Fab';
 import { setPendingDocumentFile } from '../utils/pendingDocumentFile';
 import { documentsService, SCAN_EXTENSIONS } from '../services/documents.service';
+import { loadDocumentForm } from '../utils/routePrefetch';
 import { AddSheet, AddTile, AddTiles } from './AddSheet';
 
 /** The round «+» of the Documents list. */
@@ -22,6 +23,9 @@ export function DocumentSheet({ visible, onClose }: { visible: boolean; onClose:
   const navigate = useNavigate();
   const cameraInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (visible) void loadDocumentForm().catch(() => undefined);
+  }, [visible]);
   // The same answer the form reads (one cache entry): the picker offers archives only where the server takes them.
   const { data: storageStatus } = useQuery({
     queryKey: ['documents-storage'],

@@ -222,4 +222,12 @@ api.interceptors.response.use(
   },
 );
 
+export function serverVersionQuery() {
+  return {
+    queryKey: ['server-version'] as const,
+    queryFn: async () => (await api.get<{ short: string; known: boolean }>('/version')).data,
+    staleTime: Infinity,
+  };
+}
+
 export default api;

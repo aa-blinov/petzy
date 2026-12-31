@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { useLocation, useNavigationType } from 'react-router-dom';
+import { useLocation, useNavigationType, type Location } from 'react-router-dom';
 import { jumpToTop, restorePosition, savedPosition, savePosition } from '../utils/scroll';
 
 /**
@@ -10,8 +10,9 @@ import { jumpToTop, restorePosition, savedPosition, savePosition } from '../util
  * browser's own restoration is switched off: it runs before a lazy page
  * has any height and lands nowhere.
  */
-export function ScrollManager() {
-  const location = useLocation();
+export function ScrollManager({ location: locationOverride }: { location?: Location }) {
+  const routerLocation = useLocation();
+  const location = locationOverride ?? routerLocation;
   const navigationType = useNavigationType();
   // The history entry on screen, and the newest scroll position it had.
   const entryKey = useRef(location.key);
@@ -65,8 +66,15 @@ export function ScrollManager() {
 
     if (navigationType === 'POP') {
       const y = savedPosition(location.key, location.pathname);
-      if (y !== null) cancelRestore.current = restorePosition(y);
-      else if (!first) jumpToTop();
+      if (y !== null) {
+        // Jump synchronously before paint when the cached page is already tall enough, avoiding a 1-frame flash at y = 0.
+        const reachable = document.documentElement.scrollHeight - window.innerHeight;
+        if (reachable >= y - 1) {
+          window.scrollTo({ top: y, left: 0, behavior: 'instant' as ScrollBehavior });
+        } else {
+          cancelRestore.current = restorePosition(y);
+        }
+      } else if (!first) jumpToTop();
     } else if (!samePage) {
       jumpToTop();
     }

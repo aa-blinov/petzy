@@ -49,6 +49,42 @@ export interface EventUpdate {
 /** CRUD against the generic /api/events endpoint. `type` is an event-type
  *  registry key (a builtin one or a custom one) — the API doesn't special-
  *  case it. Medications go through their own service instead. */
+export interface TimelinePage {
+  items: HealthRecord[];
+  page: number;
+  total: number;
+  hasMore: boolean;
+}
+
+export const TIMELINE_PAGE_SIZE = 20;
+
+export function timelineInfiniteQuery(petId: string) {
+  return {
+    queryKey: ['timeline', petId] as const,
+    queryFn: async ({ pageParam = 1 }): Promise<TimelinePage> => {
+      if (!petId) return { items: [], page: 1, total: 0, hasMore: false };
+      const response = await healthRecordsService.getTimeline(petId, pageParam as number, TIMELINE_PAGE_SIZE, 'all');
+      return {
+        items: response.items || [],
+        page: response.page,
+        total: response.total,
+        hasMore: response.page * TIMELINE_PAGE_SIZE < response.total,
+      };
+    },
+    getNextPageParam: (lastPage: TimelinePage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
+    initialPageParam: 1,
+    refetchOnWindowFocus: true,
+  };
+}
+
+export function petWeightSummaryQuery(petId: string) {
+  return {
+    queryKey: ['pet-summary', 'weight', petId] as const,
+    queryFn: () => healthRecordsService.getList('weight', petId, 1, 1),
+    staleTime: 30_000,
+  };
+}
+
 export const healthRecordsService = {
   async create(type: string, data: EventCreate): Promise<{ message: string; id?: string }> {
     const response = await api.post<{ message: string; id?: string }>('/events', { ...data, type, tz: requiredZone() });

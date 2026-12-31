@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { showToast } from '../utils/toast';
 import { showSnackbar } from '../utils/snackbar';
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
@@ -23,6 +23,7 @@ import {
   isScanFilename,
   isUploadCancelled,
   type DocumentCategory,
+  type DocumentListResponse,
 } from '../services/documents.service';
 import { isMissing } from '../utils/notFound';
 import { deviceTimeZone } from '../utils/timezone';
@@ -126,6 +127,17 @@ export function DocumentForm() {
     [],
   );
 
+  const cachedDocEntry = useMemo(() => {
+    if (!isEditing || !id) return undefined;
+    const lists = queryClient.getQueriesData<DocumentListResponse>({ queryKey: ['documents'] });
+    for (const [key, list] of lists) {
+      const hit = list?.documents?.find((d) => d._id === id);
+      if (hit) return { data: hit, updatedAt: queryClient.getQueryState(key)?.dataUpdatedAt ?? 0 };
+    }
+    return undefined;
+  }, [isEditing, id, queryClient]);
+  const initializedDocId = useRef<string | null>(null);
+
   const { control, handleSubmit, reset, setValue, getValues, formState: { errors, isSubmitting, isDirty } } = useForm<DocumentFormData>({
     // onInvalidSubmit scrolls to and focuses the first error in page order;
     // RHF's own focus picked the first registered ref instead.
@@ -134,7 +146,14 @@ export function DocumentForm() {
     mode: 'onTouched',
     shouldFocusError: false,
     resolver: zodResolver(documentSchema),
-    defaultValues: { category: presetCategory, title: '', note: '', expires_at: '' },
+    defaultValues: cachedDocEntry
+      ? {
+          category: cachedDocEntry.data.category,
+          title: cachedDocEntry.data.title,
+          note: cachedDocEntry.data.note || '',
+          expires_at: cachedDocEntry.data.expires_at || '',
+        }
+      : { category: presetCategory, title: '', note: '', expires_at: '' },
   });
   // Typed text or a chosen file is unsaved until «Добавить» / «Сохранить».
   const { dialog: leaveDialog, release } = useUnsavedChangesGuard(isDirty || file !== null);
@@ -159,6 +178,8 @@ export function DocumentForm() {
     queryKey: ['document', id],
     queryFn: () => documentsService.getById(id!),
     enabled: isEditing && !!id,
+    initialData: cachedDocEntry?.data,
+    initialDataUpdatedAt: cachedDocEntry?.updatedAt,
   });
 
   const { data: storageStatus } = useQuery({
@@ -240,14 +261,16 @@ export function DocumentForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The form is filled from the fields of the document, not from the document itself: attaching it to a record reloads it, and
-  // that must not wipe what was typed meanwhile.
+  // The form is filled once per document so attaching it or a background refresh cannot wipe edits.
   const savedFields = document
     ? JSON.stringify({ category: document.category, title: document.title, note: document.note || '', expires_at: document.expires_at || '' })
     : '';
   useEffect(() => {
-    if (savedFields) reset(JSON.parse(savedFields));
-  }, [savedFields, reset]);
+    if (document && savedFields && initializedDocId.current !== document._id) {
+      initializedDocId.current = document._id;
+      reset(JSON.parse(savedFields));
+    }
+  }, [document, savedFields, reset]);
   // The typed fields come back after a session that ran out; the chosen file has to be chosen again.
   useSessionDraft({ dirty: isDirty, petId: selectedPetId, getValues, reset, ready: !isEditing || !!document, release });
 
@@ -272,6 +295,7 @@ export function DocumentForm() {
     },
     onSuccess: (newId, data) => {
       queryClient.invalidateQueries({ queryKey: ['documents', selectedPetId] });
+      queryClient.invalidateQueries({ queryKey: ['medical-card'] });
       release();
       goBack(navigate, '/documents');
       if (data.category === 'vaccination' && selectedPetId) {
@@ -323,6 +347,7 @@ export function DocumentForm() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['documents', selectedPetId] });
+      queryClient.invalidateQueries({ queryKey: ['medical-card'] });
       showToast.success('Снимки загружены');
       release();
       goBack(navigate, '/documents');
@@ -368,6 +393,8 @@ export function DocumentForm() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['documents', selectedPetId] });
+      queryClient.invalidateQueries({ queryKey: ['document', id] });
+      queryClient.invalidateQueries({ queryKey: ['medical-card'] });
       showToast.success('Документ сохранён');
       release();
       goBack(navigate, '/documents');
@@ -826,7 +853,11 @@ export function DocumentForm() {
                     showToast.failure(getApiErrorMessage(error, 'Не удалось удалить документ'));
                     throw error;
                   }
-                  await queryClient.invalidateQueries({ queryKey: ['documents', selectedPetId] });
+                  await Promise.all([
+                    queryClient.invalidateQueries({ queryKey: ['documents', selectedPetId] }),
+                    queryClient.invalidateQueries({ queryKey: ['document', id] }),
+                    queryClient.invalidateQueries({ queryKey: ['medical-card'] }),
+                  ]);
                   showToast.success('Документ удалён');
                   release();
                   goBack(navigate, '/documents');

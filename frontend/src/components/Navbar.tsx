@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button, Popup } from 'antd-mobile';
 import { usePet } from '../hooks/usePet';
 import { alertText, usePetAlerts } from '../hooks/usePetAlerts';
@@ -11,10 +12,12 @@ import type { Pet } from '../services/pets.service';
 import { goBack, isMainTabPath, medicalCardPetId } from '../utils/navigation';
 import { isPublicPage } from '../utils/publicPages';
 import { petAccentAttr, petLookOf } from '../utils/petLook';
+import { prefetchPetData, prefetchRoute, prefetchRouteCode } from '../utils/routePrefetch';
 
 export function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { selectedPetName, selectPet, pets, selectedPetId, isFetched } = usePet();
   const [searchParams, setSearchParams] = useSearchParams();
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -42,6 +45,15 @@ export function Navbar() {
     // On a pet's medical card the switcher changes the card to the other pet's, not only the pet chosen.
     if (medicalCardPetId(location.pathname)) navigate(`/pets/${pet._id}/medical-card`, { replace: true });
   };
+
+  useEffect(() => {
+    if (!pickerVisible) return;
+    prefetchRouteCode('/pets');
+    pets
+      .filter((p) => p._id !== selectedPetId)
+      .slice(0, 3)
+      .forEach((p) => prefetchPetData(queryClient, p, location.pathname));
+  }, [pickerVisible, pets, selectedPetId, queryClient, location.pathname]);
 
   // Back to the earlier page of the app, or the feed when this screen was opened straight from a link.
   const handleBack = () => goBack(navigate, '/');
@@ -188,6 +200,8 @@ export function Navbar() {
                     key={pet._id}
                     className="tap-feedback"
                     onClick={() => handlePetSelect(pet)}
+                    onPointerEnter={() => prefetchPetData(queryClient, pet, location.pathname)}
+                    onPointerDown={() => prefetchPetData(queryClient, pet, location.pathname)}
                     aria-label={`Выбрать питомца ${pet.name}`}
                     aria-pressed={pet._id === selectedPetId}
                     style={{
@@ -248,19 +262,25 @@ export function Navbar() {
                     )}
                   </button>
                 ))}
-                <Button
-                  block
-                  fill="none"
-                  color="primary"
-                  onClick={() => {
-                    hapticFeedback('light');
-                    setPickerVisible(false);
-                    setPendingNavigate('/pets');
-                  }}
-                  style={{ marginTop: '8px', fontSize: 'var(--text-md)' }}
+                <div
+                  onPointerEnter={() => prefetchRoute('/pets', queryClient, selectedPetId)}
+                  onPointerDown={() => prefetchRoute('/pets', queryClient, selectedPetId)}
+                  onFocus={() => prefetchRoute('/pets', queryClient, selectedPetId)}
                 >
-                  Управление питомцами
-                </Button>
+                  <Button
+                    block
+                    fill="none"
+                    color="primary"
+                    onClick={() => {
+                      hapticFeedback('light');
+                      setPickerVisible(false);
+                      setPendingNavigate('/pets');
+                    }}
+                    style={{ marginTop: '8px', fontSize: 'var(--text-md)' }}
+                  >
+                    Управление питомцами
+                  </Button>
+                </div>
               </div>
             </div>
           </Popup>

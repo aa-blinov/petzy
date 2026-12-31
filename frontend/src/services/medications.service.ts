@@ -1,7 +1,7 @@
 import api from './api';
 import { idempotencyHeaders } from '../utils/idempotency';
 import { formatDate } from '../utils/dateUtils';
-import { deviceTimeZone, requiredZone } from '../utils/timezone';
+import { deviceTimeZone, requiredZone, zonedNowStamp } from '../utils/timezone';
 
 export interface MedicationSchedule {
     days: number[]; // 0-6
@@ -215,6 +215,16 @@ export function medicationsListQuery(petId: string) {
         // Another person may mark a dose: the list is looked at again when the app comes back to the front and every half minute.
         refetchOnWindowFocus: true,
         refetchInterval: 30000,
-        staleTime: 5000,
+        staleTime: 15_000,
+    };
+}
+
+export function upcomingDosesQuery(petId: string) {
+    return {
+        queryKey: ['medications', 'upcoming', petId] as const,
+        queryFn: () => medicationsService.getUpcoming(petId, zonedNowStamp(new Date())),
+        refetchInterval: 30_000,
+        refetchOnWindowFocus: true,
+        staleTime: 15_000,
     };
 }

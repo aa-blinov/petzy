@@ -103,9 +103,9 @@ export function usePet() {
     setSelectedPet(pet);
     if (!pet) return;
     queryClient.invalidateQueries({
-      predicate: (q) =>
-        Array.isArray(q.queryKey) &&
-        q.queryKey.some(
+      predicate: (q) => {
+        if (!Array.isArray(q.queryKey)) return false;
+        const matches = q.queryKey.some(
           (segment) =>
             typeof segment === 'string' &&
             (
@@ -116,8 +116,15 @@ export function usePet() {
               segment === 'dashboard' ||
               segment === 'timeline' ||
               segment.startsWith('pet-summary')
-            )
-        ),
+            ),
+        );
+        if (!matches) return false;
+        // Preserve freshly prefetched data for the newly selected pet so switching is instant.
+        if (q.queryKey.includes(pet._id) && q.state.dataUpdatedAt > 0 && Date.now() - q.state.dataUpdatedAt < 10_000) {
+          return false;
+        }
+        return true;
+      },
     });
   }, [queryClient, setSelectedPet]);
 

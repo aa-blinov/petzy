@@ -1,6 +1,6 @@
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { usePet } from '../hooks/usePet';
-import { petAccentAttr, petLookOf, petSceneStyle } from '../utils/petLook';
+import { ensurePetFontLoaded, petAccentAttr, petFontOf, petLookOf, petSceneStyle } from '../utils/petLook';
 import { usePetLookPreview } from '../utils/petLookPreview';
 
 /**
@@ -37,6 +37,12 @@ export function PetLookTheme() {
       body.removeAttribute('data-pet-scene-accent');
     };
   }, [accent]);
+
+  // Preload the selected pet's handwritten font globally so the name is ready even when opening on another tab.
+  const font = petFontOf(look);
+  useEffect(() => {
+    if (font) void ensurePetFontLoaded(font);
+  }, [font]);
 
   return null;
 }
