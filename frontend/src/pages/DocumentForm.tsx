@@ -510,6 +510,7 @@ export function DocumentForm() {
         <div>
           <Form layout="horizontal" mode="card" style={{ '--prefix-width': '7em' } as React.CSSProperties}>
             <Form.Item
+              className="form-item--plain"
               label="Файл"
               required={!isEditing}
               description={
@@ -782,12 +783,12 @@ export function DocumentForm() {
               <>
                 <Form.Header>Записи медкарты</Form.Header>
                 {(document.medical_records ?? []).length === 0 ? (
-                  <Form.Item description="Файл можно прикрепить к визиту, прививке или обработке: он будет виден и в записи">
+                  <Form.Item className="form-item--plain" description="Файл можно прикрепить к визиту, прививке или обработке: он будет виден и в записи">
                     <span className="picker-value picker-value--empty">Не прикреплён ни к одной записи</span>
                   </Form.Item>
                 ) : (
                   (document.medical_records ?? []).map((record) => (
-                    <Form.Item key={record.id}>
+                    <Form.Item key={record.id} className="form-item--plain">
                       <div className="doc-links__row">
                         <button
                           type="button"
@@ -808,7 +809,7 @@ export function DocumentForm() {
                     </Form.Item>
                   ))
                 )}
-                <Form.Item>
+                <Form.Item className="form-item--plain">
                   <button type="button" className="doc-links__attach touch-target" onClick={() => setAttachOpen(true)}>
                     Прикрепить к записи
                   </button>

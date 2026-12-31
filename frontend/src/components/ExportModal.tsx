@@ -99,7 +99,7 @@ export function ExportModal({ visible, onClose, petId, defaultType = 'feeding' }
         </div>
 
         <Form layout="vertical">
-          <Form.Item label="Тип данных">
+          <Form.Item className="form-item--plain" label="Тип данных">
             <Selector
               className="selector-chips export-chips"
               options={typeOptions}
@@ -108,7 +108,7 @@ export function ExportModal({ visible, onClose, petId, defaultType = 'feeding' }
             />
           </Form.Item>
 
-          <Form.Item label="Формат файла">
+          <Form.Item className="form-item--plain" label="Формат файла">
             <Selector
               className="selector-chips export-chips"
               options={formatOptions}

@@ -28,8 +28,8 @@
     --md-sys-color-surface-container-lowest: #FFFFFF;
     --md-sys-color-surface-container-low: #FFFBF7;
     --md-sys-color-surface-container: #F9F0E8;
-    --md-sys-color-surface-container-high: #F3EAE2;
-    --md-sys-color-surface-container-highest: #EDE3DA;
+    --md-sys-color-surface-container-high: #F8F1EB;
+    --md-sys-color-surface-container-highest: #F5EDE6;
     --md-sys-color-on-surface: #1F1B16;
     --md-sys-color-on-surface-variant: #6A6258;
     --md-sys-color-outline: #7E756B;
@@ -50,11 +50,11 @@
     --md-sys-shape-corner-extra-large: 28px;
     --md-sys-shape-corner-full: 9999px;
 
-    /* M3 tonal & soft elevation levels */
+    /* M3 flat tonal elevation: grounded cards stay flat, floating chrome uses a soft whisper shadow */
     --md-sys-elevation-0: none;
-    --md-sys-elevation-1: 0 1px 2px rgba(60, 40, 20, 0.08), 0 1px 3px 1px rgba(60, 40, 20, 0.05);
-    --md-sys-elevation-2: 0 2px 6px 2px rgba(60, 40, 20, 0.08), 0 1px 2px rgba(60, 40, 20, 0.12);
-    --md-sys-elevation-3: 0 4px 12px 3px rgba(60, 40, 20, 0.12), 0 1px 3px rgba(60, 40, 20, 0.18);
+    --md-sys-elevation-1: none;
+    --md-sys-elevation-2: 0 1px 4px rgba(60, 40, 20, 0.08);
+    --md-sys-elevation-3: 0 2px 8px rgba(60, 40, 20, 0.12);
 
     /* Brand & Primary Colors (warm copper, Pawza-inspired)
        Override antd-mobile's internal --adm-color-primary too, so its
@@ -129,8 +129,8 @@
     --app-primary-text: #964A27;
     /* Icon colour on the accent / status pills behind swipe rows. */
     --app-on-accent: #FFFFFF;
-    /* Brand gradient, deepened, for the buttons that carry white text. */
-    --app-cta-gradient: linear-gradient(135deg, #B35C33 0%, #93441F 100%);
+    /* Flat solid primary fill for CTAs carrying white text. */
+    --app-cta-gradient: var(--app-primary-fill);
 
     /* Status colours as text and as soft tints. The bright iOS values
        above are for fills and icons: as small text on cream they read
@@ -157,10 +157,9 @@
     /* Material 3 surface-container-highest: the fill of a text field. */
     --app-field-fill: var(--md-sys-color-surface-container-highest);
 
-    /* Specific UI Elements */
-    /* Material 3 elevation levels 1, 1 and 3, in the warm shadow colour. */
-    --app-shadow: var(--md-sys-elevation-1);
-    --app-shadow-light: 0 1px 2px rgba(60, 40, 20, 0.12);
+    /* Flat elevation tokens: grounded surfaces rely on tonal separation and 1px outlines. */
+    --app-shadow: none;
+    --app-shadow-light: none;
     --app-shadow-strong: var(--md-sys-elevation-3);
 
     /* Fixed Colors (won't change in dark mode) */
@@ -202,25 +201,20 @@
     --tile-pink: #FFE0E8;
     --tile-gray: #E4E0DA;
 
-    /* Species Placeholder Gradients — the pet photo tile's background
-       when no photo is uploaded (Pets list card, PetSummaryCard hero).
-       Same "135deg, light hue → deep hue" treatment as
-       --app-brand-gradient below (cat and the "unrecognized species"
-       fallback both just point at it) so every species reads as its own
-       identity color instead of one generic orange for everything.
+    /* Flat warm species tones for the pet photo tile when no photo is uploaded.
        Referenced from utils/species.ts, one per species family. */
-    --species-gradient-cat: var(--app-brand-gradient);
+    --species-gradient-cat: #D47B4E;
     /* The dog's gold, on its own: the onboarding confetti uses it next to the tiles. */
     --species-dog-light: #E8B558;
-    --species-gradient-dog: linear-gradient(135deg, var(--species-dog-light) 0%, #B8842A 100%);
-    --species-gradient-bird: linear-gradient(135deg, #7FCBA8 0%, #3F9873 100%);
-    --species-gradient-fish: linear-gradient(135deg, #7FB8E0 0%, #3F7FB0 100%);
-    --species-gradient-rabbit: linear-gradient(135deg, #E89EC0 0%, #B85A8A 100%);
+    --species-gradient-dog: #D6A044;
+    --species-gradient-bird: #56B28B;
+    --species-gradient-fish: #5A9AC8;
+    --species-gradient-rabbit: #D07AA4;
     /* Ferrets, guinea pigs, chinchillas, rats, hamsters. */
-    --species-gradient-small: linear-gradient(135deg, #C9A98A 0%, #8C6A4E 100%);
+    --species-gradient-small: #AA886A;
     /* Turtles, lizards, snakes. */
-    --species-gradient-reptile: linear-gradient(135deg, #A9C77A 0%, #6A8F3E 100%);
-    --species-gradient-default: var(--app-brand-gradient);
+    --species-gradient-reptile: #87AB5B;
+    --species-gradient-default: #D47B4E;
 
     /* Spacing Scale */
     --spacing-2xs: 2px;
@@ -309,8 +303,8 @@
     /* Other */
     --app-border-radius: var(--radius-md);
     --app-font-bubble: 'DynaPuff', system-ui, sans-serif;
-    /* Brand gradient (warm copper — used for hero/CTA) */
-    --app-brand-gradient: linear-gradient(135deg, #E8946A 0%, #C46A3F 100%);
+    /* Flat primary brand fill */
+    --app-brand-gradient: var(--app-primary-fill);
 
     /* Compatibility with old variable names */
     --app-text-color: var(--app-text-primary);
@@ -586,6 +580,13 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
     --border-inner: solid 1px var(--app-divider-color) !important;
     --border-top: solid 1px var(--app-divider-color) !important;
     --border-bottom: solid 1px var(--app-divider-color) !important;
+}
+
+.adm-form .adm-list-body {
+    --border-top: none !important;
+    --border-bottom: none !important;
+    border-top: none !important;
+    border-bottom: none !important;
 }
 
 /* Forms — flatten the card boundary so the form and its fields read as
@@ -906,7 +907,7 @@ html[data-prefers-color-scheme='dark'] {
     --md-sys-color-surface-container-low: #221E1B;
     --md-sys-color-surface-container: #27221E;
     --md-sys-color-surface-container-high: #302A25;
-    --md-sys-color-surface-container-highest: #38322C;
+    --md-sys-color-surface-container-highest: #2E2925;
     --md-sys-color-on-surface: #F5EFE3;
     --md-sys-color-on-surface-variant: #B5AB99;
     --md-sys-color-outline: #9A9080;
@@ -919,9 +920,9 @@ html[data-prefers-color-scheme='dark'] {
     --md-sys-color-inverse-on-surface: #25201C;
     --md-sys-color-inverse-primary: #AD5830;
 
-    --md-sys-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.32);
-    --md-sys-elevation-2: 0 3px 8px rgba(0, 0, 0, 0.40);
-    --md-sys-elevation-3: 0 6px 18px rgba(0, 0, 0, 0.48);
+    --md-sys-elevation-1: none;
+    --md-sys-elevation-2: 0 2px 6px rgba(0, 0, 0, 0.28);
+    --md-sys-elevation-3: 0 4px 12px rgba(0, 0, 0, 0.36);
 
     /* Material 3 dark surface and surface-container, warm-tinted. */
     --app-page-background: var(--md-sys-color-surface);
@@ -936,10 +937,9 @@ html[data-prefers-color-scheme='dark'] {
     --app-border-color: var(--md-sys-color-outline-variant);
     --app-divider-color: #2E2925;
     --app-field-fill: var(--md-sys-color-surface-container-highest);
-    --app-shadow: var(--md-sys-elevation-1);
-    /* The brown light-theme shadows vanish on charcoal. */
-    --app-shadow-light: 0 1px 3px rgba(0, 0, 0, 0.35);
-    --app-shadow-strong: 0 8px 28px rgba(0, 0, 0, 0.5);
+    --app-shadow: none;
+    --app-shadow-light: none;
+    --app-shadow-strong: var(--md-sys-elevation-3);
 
     /* Was left at the light #C46A3F while --app-accent went to the
        lighter #E8946A, so the tab bar and add button were a different
@@ -2177,7 +2177,7 @@ textarea:focus-visible,
     min-height: var(--touch-min);
     padding: 0 var(--spacing-md);
     border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
-    background: var(--md-sys-color-surface-container-highest);
+    background: var(--md-sys-color-surface-container-highest) !important;
     box-shadow: inset 0 -1px 0 var(--md-sys-color-outline);
     transition: box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
 }
@@ -2393,7 +2393,7 @@ html[data-prefers-color-scheme='dark'] .history-filter-trigger:active {
     border-radius: var(--md-sys-shape-corner-large);
     background: var(--app-primary-fill);
     color: var(--app-on-primary-fill);
-    box-shadow: var(--md-sys-elevation-3);
+    box-shadow: var(--md-sys-elevation-2);
     cursor: pointer;
     transition: transform var(--motion-duration-instant) var(--motion-ease-standard),
         box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
@@ -2487,25 +2487,28 @@ button.chip::after {
     transform: translate(-50%, -50%);
 }
 
-/* M3 Search Bar: full pill surface-container-high, 48px tall, 16px text. */
+/* M3 Search Bar: full pill surface-container-high, 48px tall, 16px text.
+   !important wins over late-loaded antd-mobile split CSS chunks. */
 .adm-search-bar {
-    --height: 48px;
-    --background: var(--md-sys-color-surface-container-high);
-    --border-radius: var(--md-sys-shape-corner-full);
-    --padding-left: 16px;
+    --height: 48px !important;
+    --background: var(--md-sys-color-surface-container-high) !important;
+    --border-radius: var(--md-sys-shape-corner-full) !important;
+    --padding-left: 16px !important;
 }
 
 .adm-search-bar .adm-search-bar-input-box {
-    border: 1px solid transparent;
+    background: var(--md-sys-color-surface-container-high) !important;
+    border: 1px solid var(--md-sys-color-outline-variant) !important;
+    border-radius: var(--md-sys-shape-corner-full) !important;
     transition: border-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .adm-search-bar.adm-search-bar-active .adm-search-bar-input-box {
-    border-color: var(--app-primary-fill);
+    border-color: var(--app-primary-fill) !important;
 }
 
 .adm-search-bar .adm-search-bar-input-box .adm-search-bar-input-box-icon {
-    color: var(--md-sys-color-on-surface-variant);
+    color: var(--md-sys-color-on-surface-variant) !important;
 }
 
 .adm-search-bar .adm-input-element {
@@ -3296,6 +3299,18 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
     border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
     box-shadow: inset 0 -1px 0 var(--md-sys-color-outline);
     margin-bottom: var(--spacing-xs);
+}
+
+/* Non-input rows (switches, checkboxes, species tiles, photos, chips, action buttons, notes)
+   sit cleanly on the flat transparent surface instead of looking like filled text inputs. */
+.adm-form-item.adm-list-item.form-item--plain {
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.adm-form-item.adm-list-item.form-item--plain:focus-within {
+    box-shadow: none !important;
 }
 
 /* M3 Text / Pill actions (replacing boxy bordered text links). */

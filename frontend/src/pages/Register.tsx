@@ -138,7 +138,7 @@ export function Register() {
               disabled={isLoading || !statusKnown || status.isError}
               type="submit"
               data-enter-submit
-              style={{ marginTop: 8, background: 'var(--app-cta-gradient)', border: '1px solid var(--app-primary-fill)' }}
+              style={{ marginTop: 8 }}
             >
               Создать аккаунт
             </Button>
@@ -247,6 +247,7 @@ export function Register() {
           />
         </Form.Item>
         <Form.Item
+          className="form-item--plain"
           description={(submitted && consentError ? <FieldError message={consentError} /> : undefined)}
         >
           {/* The texts open in a new tab: following them here would lose the form.

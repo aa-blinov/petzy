@@ -180,7 +180,7 @@ export function VisitPrepForm() {
           </Form.Item>
           <Form.Header>Что изменилось</Form.Header>
           {VISIT_CHECKS.map((key) => (
-            <Form.Item key={key} label={VISIT_CHECK_LABELS[key]}>
+            <Form.Item key={key} className="form-item--plain" label={VISIT_CHECK_LABELS[key]}>
               <ChoiceChips label={VISIT_CHECK_LABELS[key]} flush>
                 <ChoiceChip pressed={checks[key] === 'normal'} onClick={() => setCheck(key, 'normal')}>
                   Как обычно

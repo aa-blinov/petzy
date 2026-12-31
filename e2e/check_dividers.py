@@ -108,9 +108,9 @@ FORMS = [
 # Поле — заполненное поле спецификации M3 (md.comp.filled-text-field): верхние углы extra-small (4px),
 # квадратный низ и линия-индикатор по нижнему краю (тень inset -1px, в фокусе -2px первичная).
 FIELDS = """() => {
-  // A field lives in a form row, or stands on its own (`input-row`, the event type's name): both are
-  // the same filled field now, and both are measured the same way.
-  const items = [...document.querySelectorAll('.adm-form-item, .adm-input.input-row')];
+  // Non-input rows (.form-item--plain: switches, checkboxes, chips, species tiles, photos, action buttons)
+  // sit on the flat transparent surface instead of taking the filled text field treatment.
+  const items = [...document.querySelectorAll('.adm-form-item:not(.form-item--plain), .adm-input.input-row')];
   if (!items.length) return null;
   const bad = items.filter((el) => {
     const cs = getComputedStyle(el);

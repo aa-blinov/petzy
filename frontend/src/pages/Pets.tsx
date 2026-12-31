@@ -464,9 +464,10 @@ function PetCard({
             }}
             style={{
               minHeight: 36,
-              padding: '0 10px',
-              gap: '5px',
+              padding: '0 8px',
+              gap: '4px',
               fontSize: 'var(--text-xs)',
+              whiteSpace: 'nowrap',
             }}
           >
             <FileHeart size={13} strokeWidth={2.1} style={{ display: 'block' }} aria-hidden />
@@ -486,9 +487,10 @@ function PetCard({
               }}
               style={{
                 minHeight: 36,
-                padding: '0 10px',
-                gap: '5px',
+                padding: '0 8px',
+                gap: '4px',
                 fontSize: 'var(--text-xs)',
+                whiteSpace: 'nowrap',
               }}
             >
               <Palette size={13} strokeWidth={2.1} style={{ display: 'block' }} aria-hidden />
@@ -506,9 +508,10 @@ function PetCard({
               }}
               style={{
                 minHeight: 36,
-                padding: '0 10px',
-                gap: '5px',
+                padding: '0 8px',
+                gap: '4px',
                 fontSize: 'var(--text-xs)',
+                whiteSpace: 'nowrap',
               }}
             >
               <Share2 size={13} strokeWidth={2.1} style={{ display: 'block' }} aria-hidden />

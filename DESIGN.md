@@ -155,12 +155,12 @@ Checked against the specification's own files, and every value below is taken fr
 | The three easings | `md.sys.motion.easing.standard` (0.2, 0, 0, 1), `…standard-decelerate` (0, 0, 0, 1), `…emphasized-decelerate` (0.05, 0.7, 0.1, 1) | the same three, to the digit (`--motion-ease-standard`, `--motion-ease-decelerate`, `--motion-ease-emphasized`) |
 | Route transitions | Fade Through for lateral tabs, Shared Axis X for hierarchical push/pop | `.route-transition--tab` (Fade Through), `--push` (slide + fade from right), `--pop` (slide + fade from left) |
 | The state layer of a control | `md.sys.state.pressed-state-layer-opacity` = 12% over the surface | the same 12% on buttons, cards, chips and controls (`--app-accent-wash` / active wash) |
-| The FAB | `md.comp.fab.primary.container.height` and `.width` = 56px, `16px` corners, `icon-size` 24px | 56×56, `border-radius: 16px`, elevation 3, icon 24px (`components/Fab.tsx`) |
+| The FAB | `md.comp.fab.primary.container.height` and `.width` = 56px, `16px` corners, `icon-size` 24px | 56×56, `border-radius: 16px`, flat elevation 2, icon 24px (`components/Fab.tsx`) |
 | The navigation bar & rail | 80px bar, 64×32 stadium active indicator; 80–88px desktop rail | 80px bar on `surface-container`, 64×32 pill indicator; 88px rail on desktop with 56×32 pill indicator |
 | The top app bar | Flat tonal `surface` elevating to `surface-container` on scroll | `.app-header` shifts to `surface-container` + hairline on scroll; sub-screens show labeled back button (`← Родитель`) and collapsed page title when scrolled |
 | The shape scale | `extra-small` 4, `small` 8, `medium` 12, `large` 16, `extra-large` 28, `full` 9999px | Exact `--md-sys-shape-corner-*` tokens bridged to `--radius-xs` … `--radius-pill` |
-| The elevation | Tonal surface hierarchy + soft elevation 0–3 | Flat tonal cards (`surface-container-low` + `outline-variant`, no heavy shadow); sheets/dialogs/FAB use levels 2–3 |
-| The filled text field | `surface-container-highest` fill, 4px top corners, square bottom, 1px outline indicator (2px primary on focus) | Exact M3 shape on `.adm-form-item.adm-list-item` and `.adm-input.input-row` |
+| The elevation | Flat tonal surface hierarchy + whisper floating elevation 2–3 | Flat tonal cards (`surface-container-low` + `outline-variant`, no shadow); floating layers use levels 2–3 |
+| The filled text field | Light `surface-container-highest` fill, 4px top corners, square bottom, 1px outline indicator (2px primary on focus) | Exact M3 shape on text/picker `.adm-form-item.adm-list-item` and `.adm-input.input-row`; non-input rows use `.form-item--plain` (transparent, no box) |
 | Buttons & Search | Stadium pill (`full`) Filled, Filled Tonal (`.btn-tonal`), Outlined, and borderless Text buttons; 48px pill SearchBar | Exact M3 hierarchy across all shared components and screens |
 | Chips & Segmented Buttons | 8px filter/suggestion chips with check icon; connected pill segmented button with check icon | `ChoiceChip` and `Segmented` both show leading check icons and M3 states |
 | Sheets & Dialogs | `28px` corners, `32×4px` drag handle, `surface-container-low/high` | `DraggableSheetBody` and `.adm-dialog` |
@@ -301,11 +301,11 @@ Material Design 3 functional shape scale (`--md-sys-shape-corner-*`):
 
 ## Elevation & Depth
 
-Material Design 3 tonal surface hierarchy replaces heavy shadows on cards:
-- Cards sit flat on `surface-container-low` with a subtle `outline-variant` border and no drop shadow (`--md-sys-elevation-0`).
+Material Design 3 flat tonal surface hierarchy replaces shadows on grounded UI:
+- Cards sit flat on `surface-container-low` with a subtle `outline-variant` border and no drop shadow (`--md-sys-elevation-0`, `--md-sys-elevation-1: none`).
 - Top App Bar sits flat on `surface` and elevates tonally to `surface-container` with a hairline on scroll.
 - Bottom Navigation Bar sits on `surface-container` (88px desktop rail on `surface`).
-- Floating layers use soft M3 shadows: modal bottom sheets (`--md-sys-elevation-2`), dialogs, snackbars and FAB (`--md-sys-elevation-3`).
+- Floating layers use soft flat M3 shadows: FAB and modal bottom sheets (`--md-sys-elevation-2`), dialogs and snackbars (`--md-sys-elevation-3`).
 
 ### Named rules
 **The State Layer Rule (M3).** A pressed control takes a 12% wash of its content colour and nothing else: no scale,
@@ -321,7 +321,7 @@ M3 buttons: one primary per screen.
 - **Press:** the 12% state layer only, no scale or dim.
 - **Size:** two, picked by `size`, never by hand. **Large** (`size="large"`, 48px, the `--btn-height` token) is the main action of a screen or a sheet and the button stacked with it («Добавить» and «Отмена», «Записать» and «Закрыть»). The **usual** size (44px, `--touch-min`) is for a button inside a card or a row («Дали сейчас», «Загрузить ещё»). The small and mini ones keep their look and get an invisible 44px area to touch. Plain `<button>`s that stand in for a large one (`SpinnerButton`, the sheet buttons) use the same `--btn-height`.
 - **Label:** body size (16px), weight 600, on every size but the small and mini ones, which keep their own size.
-- **Primary:** ginger-deep fill, white text, full width at 48px for the main action of a form or screen («Добавить», «Сохранить», «Принять сейчас»). The sign-in and sign-up buttons use the deepened brand gradient instead.
+- **Primary:** flat solid `primary` fill (`--app-primary-fill`), white text, full pill (`9999px`), full width at 48px for the main action of a form or screen («Добавить», «Сохранить», «Принять сейчас», sign-in, sign-up, onboarding CTA). Secondary destructive actions use calm `fill="none"` or `fill="outline"` danger buttons.
 - **Outline:** a copper outline with ginger-deep text for secondary actions in a card («Отметить приём», «Пополнить»).
 - **Neutral outline:** an oat outline with ink text for the way out («Отмена», «Отклонить»): it takes no colour, so a copper outline always means a step forward.
 - **Text:** a navigation link on the sign-in screens only (plain ginger-deep text). Every action, header or row, is an outlined button (see Outline).
@@ -358,8 +358,9 @@ A fixed list of a few choices (a category, a form of a medicine) is a list sheet
 One convention for every list of objects (a document, a medicine, a record, a pet). A tap on the row opens the object's own screen, and that screen carries a visible «Изменить». A file's own screen is its viewer: the photo or the PDF in full, with «Изменить» at the top and «Закрыть» beside it. The swipe and the «Действия» button are shortcuts to the same acts (open, change, delete, and the object's own: «Прикрепить к записи» on a document), never the only way to one of them.
 
 ### Fields
-Filled text fields in the specification's shape (`md.comp.filled-text-field`): every form row (`.adm-form-item`)
-holds a fill (`--app-field-fill`, surface-container-highest) with the 12px corner on top and square bottom corners,
+Filled text fields in the specification's shape (`md.comp.filled-text-field`): text and picker form rows (`.adm-form-item`)
+hold a light fill (`--app-field-fill`, surface-container-highest) with the 4px corner on top and square bottom corners,
+while non-input rows (switches, checkboxes, species tiles, photos, chips, notes, and inline action buttons) carry `.form-item--plain` so they sit flat on the transparent surface without a box.
 and a 1px indicator line along the bottom edge. The focused field takes the 2px primary indicator and its label
 the deeper copper. Rows are told apart by the gap of their fills, and the hairline between them is gone. The label
 sits above the value, as before. A field that stands outside a form row (the event type's name, `input-row`) is the

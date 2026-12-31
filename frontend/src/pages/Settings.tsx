@@ -166,7 +166,7 @@ export function Settings() {
             <SettingsRow
               icon={<Palette size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Оформление питомца"
-              description="Образ, цвет, подпись, рамка фото и фоны: карточки и экранов"
+              description="Цвет, подпись, рамка и фон"
               chevron
               onIntent={intent('/pet-look')}
               onClick={() => navigate('/pet-look')}
@@ -177,7 +177,7 @@ export function Settings() {
               description={
                 getSelectedPet && getSelectedPet.current_user_is_owner === false
                   ? 'Меняет только владелец питомца'
-                  : 'Какие записи предлагает «+» и в каком порядке'
+                  : 'Какие записи в «+» и порядок'
               }
               {...(getSelectedPet && getSelectedPet.current_user_is_owner === false ? {} : { chevron: true, onIntent: intent('/pet-events'), onClick: () => navigate('/pet-events') })}
             />
@@ -186,7 +186,7 @@ export function Settings() {
             <SettingsRow
               icon={<SlidersHorizontal size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Значения по умолчанию"
-              description="Что запомнено для выбранного питомца: поправить или забыть"
+              description="Запомненные значения для форм"
               chevron
               onIntent={intent('/form-defaults')}
               onClick={() => navigate('/form-defaults')}
@@ -215,7 +215,7 @@ export function Settings() {
             <SettingsRow
               icon={<Sparkles size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Типы записей"
-              description="Свои типы записей со своими полями"
+              description="Создать и настроить свои типы"
               chevron
               onIntent={intent('/event-types')}
               onClick={() => navigate('/event-types')}
@@ -243,7 +243,7 @@ export function Settings() {
                 options={[
                   { value: 'light', label: 'Светлая' },
                   { value: 'dark', label: 'Тёмная' },
-                  { value: 'system', label: 'Как в системе' },
+                  { value: 'system', label: 'Системная' },
                 ]}
                 onChange={setTheme}
               />
@@ -261,7 +261,7 @@ export function Settings() {
             <SettingsRow
               icon={<UserRound size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Мой профиль"
-              description="Как вас видят те, с кем вы делитесь питомцем"
+              description="Как вас видят при общем доступе"
               chevron
               onIntent={intent(`/users/${username}`)}
               onClick={() => navigate(`/users/${username}`)}
@@ -303,8 +303,8 @@ export function Settings() {
                   : pushState === 'denied'
                     ? 'Заблокированы в настройках браузера. Разрешите их для Petzy в настройках браузера или телефона'
                     : pushState === 'on'
-                      ? 'Включены на этом телефоне: лекарства, прививки и обработки, документы, необычные показатели'
-                      : 'Лекарства, прививки и обработки, документы, необычные показатели'
+                      ? 'Включены: лекарства, прививки и документы'
+                      : 'Лекарства, прививки, документы и показатели'
               }
               control={
                 <Switch
@@ -318,7 +318,7 @@ export function Settings() {
             <SettingsRow
               icon={<Bot size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Доступ для ассистентов"
-              description="Личные доступы для скриптов и ассистентов: что они читают и пишут, и отзыв"
+              description="Ключи для скриптов и ассистентов"
               chevron
               onIntent={intent('/settings/assistants')}
               onClick={() => navigate('/settings/assistants')}
@@ -335,7 +335,7 @@ export function Settings() {
             <SettingsRow
               icon={<CircleHelp size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Справка"
-              description="Частые вопросы и как устроен каждый экран"
+              description="Вопросы и описание экранов"
               chevron
               onIntent={intent('/help')}
               onClick={() => navigate('/help')}

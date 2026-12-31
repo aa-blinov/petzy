@@ -90,7 +90,6 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
                     color: 'var(--app-text-on-tile)',
                     textAlign: 'left',
                     cursor: 'pointer',
-                    boxShadow: 'var(--app-shadow-light)',
                   }}
                 >
                   {Icon && (

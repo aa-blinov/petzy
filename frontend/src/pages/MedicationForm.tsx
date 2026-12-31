@@ -616,7 +616,7 @@ export function MedicationForm() {
                                         onBlur={field.onBlur}
                                         value={field.value}
                                         onChange={field.onChange}
-                                        placeholder="Например, 300 мг или 0,5 мг/мл"
+                                        placeholder="300 мг или 0,5 мг/мл"
                                         maxLength={50}
                                     />
                                 </Form.Item>
@@ -710,7 +710,7 @@ export function MedicationForm() {
                             )}
                         />
 
-                        <Form.Item label="Частота" required layout="vertical">
+                        <Form.Item className="form-item--plain" label="Частота" required layout="vertical">
                             <div style={{ marginBottom: 'var(--spacing-lg)' }}>
                                 <Segmented
                                     label="Как давать"
@@ -794,7 +794,8 @@ export function MedicationForm() {
                                                     style={{
                                                         padding: '10px 12px', /* Roughly var(--spacing-md) */
                                                         borderRadius: 'var(--radius-sm)',
-                                                        backgroundColor: 'var(--app-page-background)',
+                                                        backgroundColor: 'var(--md-sys-color-surface-container-high)',
+                                                        border: '1px solid var(--md-sys-color-outline-variant)',
                                                         fontSize: 'var(--text-md)',
                                                         fontWeight: 500,
                                                         textAlign: 'center',
@@ -806,6 +807,7 @@ export function MedicationForm() {
                                     {timeFields.length > 1 && (
                                         <Button
                                             size="small"
+                                            fill="none"
                                             color="danger"
                                             onClick={() => removeTime(index)}
                                             aria-label="Удалить это время"
@@ -857,6 +859,7 @@ export function MedicationForm() {
                             control={control}
                             render={({ field }) => (
                                 <Form.Item
+                                    className="form-item--plain"
                                     label="Следить за остатком"
                                     // The whole row toggles, not only the small switch (which stops its own tap from reaching the row).
                                     clickable

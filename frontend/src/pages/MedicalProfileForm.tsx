@@ -163,23 +163,23 @@ function ClinicBlock({ control, index, only, onRemove, getValues }: { control: C
               </Form.Item>
             )}
           />
-          <Form.Item>
-            <Button size="small" color="danger" style={REMOVE_STYLE} onClick={() => removeWithUndo(doctors, j, getValues().clinics[index].doctors[j], 'Врач убран')} aria-label={`Убрать врача ${j + 1} клиники ${index + 1}`}>
+          <Form.Item className="form-item--plain">
+            <Button size="small" fill="none" color="danger" style={REMOVE_STYLE} onClick={() => removeWithUndo(doctors, j, getValues().clinics[index].doctors[j], 'Врач убран')} aria-label={`Убрать врача ${j + 1} клиники ${index + 1}`}>
               <DeleteOutline aria-hidden /> Убрать врача
             </Button>
           </Form.Item>
         </div>
       ))}
       {doctors.fields.length < MAX_DOCTORS && (
-        <Form.Item>
+        <Form.Item className="form-item--plain">
           <Button block fill="outline" color="primary" style={{ minHeight: 'var(--touch-min)' }} onClick={() => doctors.append({ name: '', specialty: '' })}>
             + Добавить врача
           </Button>
         </Form.Item>
       )}
       {!only && (
-        <Form.Item>
-          <Button size="small" color="danger" style={REMOVE_STYLE} onClick={onRemove} aria-label={`Убрать клинику ${index + 1}`}>
+        <Form.Item className="form-item--plain">
+          <Button size="small" fill="none" color="danger" style={REMOVE_STYLE} onClick={onRemove} aria-label={`Убрать клинику ${index + 1}`}>
             <DeleteOutline aria-hidden /> Убрать клинику
           </Button>
         </Form.Item>
@@ -404,7 +404,7 @@ export function MedicalProfileForm() {
             render={({ field }) => (
               <Form.Item
                 layout="horizontal"
-                className="form-item--switch-note"
+                className="form-item--switch-note form-item--plain"
                 label="Аллергий нет"
                 description="Включите, если аллергий нет: врач увидит «не выявлено», а не «не указаны»"
                 extra={
@@ -448,15 +448,15 @@ export function MedicalProfileForm() {
                     </Form.Item>
                   )}
                 />
-                <Form.Item>
-                  <Button size="small" color="danger" style={REMOVE_STYLE} onClick={() => removeWithUndo(allergies, index, getValues().allergies[index], 'Аллерген убран')} aria-label={`Убрать аллергию ${index + 1}`}>
+                <Form.Item className="form-item--plain">
+                  <Button size="small" fill="none" color="danger" style={REMOVE_STYLE} onClick={() => removeWithUndo(allergies, index, getValues().allergies[index], 'Аллерген убран')} aria-label={`Убрать аллергию ${index + 1}`}>
                     <DeleteOutline aria-hidden /> Убрать
                   </Button>
                 </Form.Item>
               </div>
             ))}
           {!noneKnown && (
-            <Form.Item>
+            <Form.Item className="form-item--plain">
               <Button block fill="outline" color="primary" style={{ minHeight: 'var(--touch-min)' }} onClick={() => allergies.append({ substance: '', reaction: '' })}>
                 + Добавить аллерген
               </Button>
@@ -501,14 +501,14 @@ export function MedicalProfileForm() {
                   </Form.Item>
                 )}
               />
-              <Form.Item>
-                <Button size="small" color="danger" style={REMOVE_STYLE} onClick={() => removeWithUndo(conditions, index, getValues().conditions[index], 'Состояние убрано')} aria-label={`Убрать состояние ${index + 1}`}>
+              <Form.Item className="form-item--plain">
+                <Button size="small" fill="none" color="danger" style={REMOVE_STYLE} onClick={() => removeWithUndo(conditions, index, getValues().conditions[index], 'Состояние убрано')} aria-label={`Убрать состояние ${index + 1}`}>
                   <DeleteOutline aria-hidden /> Убрать
                 </Button>
               </Form.Item>
             </div>
           ))}
-          <Form.Item>
+          <Form.Item className="form-item--plain">
             <Button block fill="outline" color="primary" style={{ minHeight: 'var(--touch-min)' }} onClick={() => conditions.append({ name: '', since_year: '', note: '' })}>
               + Добавить состояние
             </Button>
@@ -573,7 +573,7 @@ export function MedicalProfileForm() {
             <ClinicBlock key={row.id} control={control} index={index} only={clinics.fields.length === 1} getValues={getValues} onRemove={() => removeWithUndo(clinics, index, getValues().clinics[index], 'Клиника убрана')} />
           ))}
           {clinics.fields.length < MAX_CLINICS && (
-            <Form.Item>
+            <Form.Item className="form-item--plain">
               <Button block fill="outline" color="primary" style={{ minHeight: 'var(--touch-min)' }} onClick={() => clinics.append({ name: '', phone: '', doctors: [] })}>
                 + Добавить клинику
               </Button>

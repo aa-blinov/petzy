@@ -97,8 +97,9 @@ function Swatches({ label, value, onChange, noneLabel }: { label: string; value:
                 width: 'var(--touch-min)',
                 height: 'var(--touch-min)',
                 borderRadius: '50%',
-                border: on ? '3px solid var(--app-text-primary)' : '3px solid transparent',
-                boxShadow: on ? 'inset 0 0 0 2px var(--app-card-background)' : 'none',
+                border: on ? '2px solid var(--app-text-primary)' : '2px solid transparent',
+                outline: on ? '2px solid var(--app-card-background)' : 'none',
+                outlineOffset: -4,
                 background: a.swatch,
                 color: 'var(--app-text-on-dark)',
                 display: 'flex',
@@ -409,7 +410,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
             Питомец: <strong className="pet-name">{pet.name}</strong>
           </p>
           <p style={{ margin: 'var(--spacing-2xs) 0 0', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
-            Оформление меняют и видят все, у кого есть доступ к питомцу: что сохраните, увидят и остальные
+            Видно всем, у кого есть доступ к питомцу
           </p>
         </div>
 
@@ -423,7 +424,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
           <section id="look-panel" role="tabpanel" aria-labelledby={`look-tab-${tab}`} className="card-soft" style={{ padding: '16px', marginTop: 'var(--spacing-sm)', marginBottom: 'var(--spacing-md)' }}>
             {tab === 'vibes' && (
               <>
-                <p style={{ ...hint, margin: 0 }}>Готовый набор одним нажатием: цвет, шрифт, рамка и оба фона. Потом можно поменять по отдельности</p>
+                <p style={{ ...hint, margin: 0 }}>Цвет, шрифт, рамка и фон одним нажатием</p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', padding: '12px 0 4px' }}>
                   {PET_VIBES.map((v) => {
                     // The set that the look matches exactly is the one marked as chosen; a single change after it un-marks it.
@@ -506,9 +507,10 @@ function PetLookFor({ pet }: { pet: Pet }) {
                     boxSizing: 'border-box',
                     minHeight: 'var(--touch-min)',
                     padding: '0 12px',
-                    border: '1px solid var(--app-text-secondary)',
-                    borderRadius: 'var(--radius-md)',
-                    background: 'var(--app-page-background)',
+                    border: 'none',
+                    borderRadius: 'var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0',
+                    background: 'var(--md-sys-color-surface-container-highest)',
+                    boxShadow: 'inset 0 -1px 0 var(--md-sys-color-outline)',
                     color: 'var(--app-text-primary)',
                     fontSize: 'var(--text-md)',
                     fontFamily: 'inherit',

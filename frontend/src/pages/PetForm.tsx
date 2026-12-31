@@ -311,7 +311,7 @@ export function PetForm() {
               name="species"
               control={control}
               render={({ field }) => (
-                <Form.Item label="Вид питомца" layout="vertical">
+                <Form.Item className="form-item--plain" label="Вид питомца" layout="vertical">
                   <SpeciesTiles value={field.value} onChange={field.onChange} />
                 </Form.Item>
               )}
@@ -341,7 +341,7 @@ export function PetForm() {
               )}
             />
 
-            <Form.Item label="Фото" layout="vertical">
+            <Form.Item className="form-item--plain" label="Фото" layout="vertical">
               <input
                 type="file"
                 accept="image/*"
@@ -369,7 +369,6 @@ export function PetForm() {
                     height: '120px',
                     borderRadius: 'var(--radius-md)',
                     overflow: 'hidden',
-                    boxShadow: 'var(--app-shadow)',
                   }}
                 >
                   <img

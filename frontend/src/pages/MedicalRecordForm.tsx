@@ -50,7 +50,8 @@ import { weightOfDay } from '../utils/visitWeight';
 import { isMissing, isPetGone } from '../utils/notFound';
 import { confirmWithProgress, readinessChecks } from '../utils/medicalReadiness';
 import { formatFileSize } from '../utils/fileSize';
-import { Camera, FileUp, FileHeart, FileText, X } from 'lucide-react';
+import { Camera, FileUp, FileHeart, FileText, X, Bug, Scissors, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
+import { AddTile, AddTiles } from '../components/AddSheet';
 import { DownOutline, UpOutline } from 'antd-mobile-icons';
 import './MedicalRecordForm.css';
 // The rows of the card itself: the kind picker and the «От чего» fallback read like the card they belong to.
@@ -197,7 +198,7 @@ function PushNote() {
   };
   // A row of its own, under the date: a button inside the row that opens the date picker would be a control in a control.
   return (
-    <Form.Item>
+    <Form.Item className="form-item--plain">
       <span className="record-push-note" role="note">
         {state === 'off' && (
           <>
@@ -745,15 +746,27 @@ export function MedicalRecordForm() {
       <div className="page-container">
         <div className="max-width-container safe-area-padding">
           <EmptyState icon={FileText} title="Что добавить?" description="Выберите вид записи, и откроется форма" />
-          <ul className="medcard__list">
-            {KINDS.map((k) => (
-              <li key={k} className="medcard__row" style={{ padding: 0 }}>
-                <button type="button" className="medcard__row-button medcard__todo-row" onClick={() => navigate(`/pets/${petId}/medical-records/new?kind=${k}`, { replace: true })}>
-                  <span className="medcard__row-title">{MEDICAL_KIND_LABELS[k].one}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div style={{ marginTop: 'var(--spacing-md)' }}>
+            <AddTiles>
+              {KINDS.map((k) => {
+                const tileMeta: Record<MedicalKind, { icon: LucideIcon; color: string }> = {
+                  vaccination: { icon: Syringe, color: 'green' },
+                  parasite: { icon: Bug, color: 'orange' },
+                  visit: { icon: Stethoscope, color: 'blue' },
+                  procedure: { icon: Scissors, color: 'purple' },
+                };
+                return (
+                  <AddTile
+                    key={k}
+                    label={MEDICAL_KIND_LABELS[k].one}
+                    icon={tileMeta[k].icon}
+                    color={tileMeta[k].color}
+                    onClick={() => navigate(`/pets/${petId}/medical-records/new?kind=${k}`, { replace: true })}
+                  />
+                );
+              })}
+            </AddTiles>
+          </div>
         </div>
       </div>
     );
@@ -837,7 +850,7 @@ export function MedicalRecordForm() {
                 }}
               />
             ) : (
-              <Form.Item label="От чего" description="Чтобы отметить защиту, укажите её в названии прививки">
+              <Form.Item className="form-item--plain" label="От чего" description="Чтобы отметить защиту, укажите её в названии прививки">
                 <p className="medrec__add-hint">
                   {catalogQuery.isError ? 'Список защит не загрузился. Можно указать защиту в названии прививки' : 'Загружаем…'}
                 </p>

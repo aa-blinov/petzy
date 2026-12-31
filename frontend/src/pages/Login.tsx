@@ -111,13 +111,7 @@ export function Login() {
                 disabled={isLoading || locked}
                 type="submit"
                 data-enter-submit
-                style={{
-                  marginTop: 8,
-                  // The brand gradient, deepened so the white label reads
-                  // (the wordmark above keeps the lighter original).
-                  background: 'var(--app-cta-gradient)',
-                  border: '1px solid var(--app-primary-fill)',
-                }}
+                style={{ marginTop: 8 }}
               >
                 {isLoading ? 'Входим…' : locked ? `Ещё ${retryLeft} с` : 'Войти'}
               </Button>

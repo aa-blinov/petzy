@@ -421,7 +421,7 @@ export function EventTypeForm() {
                 aria-pressed={icon === iconKey}
                 title={iconLabel}
                 style={{
-                  width: 44, height: 44, borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  width: 44, height: 44, borderRadius: 'var(--md-sys-shape-corner-medium)', display: 'flex', alignItems: 'center', justifyContent: 'center',
                   background: icon === iconKey ? (pastelColorMap[color] ?? 'var(--tile-blue)') : 'var(--app-card-background)',
                   border: icon === iconKey ? '2px solid var(--app-primary-color)' : '1px solid var(--app-border-color)',
                   color: icon === iconKey ? 'var(--app-text-on-tile)' : 'var(--app-text-secondary)',
@@ -503,6 +503,7 @@ export function EventTypeForm() {
 
                 <FieldLabel>Тип поля</FieldLabel>
                 <Selector
+                  className="selector-chips"
                   aria-label={`Тип поля ${index + 1}`}
                   options={FIELD_TYPE_OPTIONS}
                   value={[field.type]}
@@ -562,6 +563,7 @@ export function EventTypeForm() {
         <div className="safe-area-padding form-section">
           <h2 className="section-header" style={{ marginBottom: 'var(--spacing-sm)' }}>График в истории</h2>
           <Selector
+            className="selector-chips"
             options={[
               { label: 'Считать количество за день', value: 'count' },
               { label: 'Показывать значение числового поля', value: 'value' },
@@ -580,6 +582,7 @@ export function EventTypeForm() {
               ) : (
                 <>
                   <Selector
+                    className="selector-chips"
                     options={numberFields.map((f) => ({ label: f.label || '(без подписи)', value: f.resolvedName }))}
                     value={chartValueName ? [chartValueName] : []}
                     onChange={(v) => {

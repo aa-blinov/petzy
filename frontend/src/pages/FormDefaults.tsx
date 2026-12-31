@@ -172,14 +172,14 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
             Питомец: <strong className="pet-name">{pet.name}</strong>
           </p>
           <p style={{ margin: 'var(--spacing-2xs) 0 0', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
-            Подставляются в новые записи этого питомца и одинаковы для всех, у кого есть к нему доступ. Запомнить значение проще всего в форме новой записи, под полем: «Запоминать значения». Здесь их можно поправить или забыть. У обязательного поля с вариантами, когда значение не запомнено, выбран первый вариант
+            Включите «Запоминать значения» в форме, чтобы не вводить одно и то же каждый раз
           </p>
         </div>
 
         <div style={{ padding: '0 var(--spacing-md)' }}>
           {groups.length === 0 ? (
             <div className="card-soft" style={{ padding: '16px', color: 'var(--app-text-secondary)', fontSize: 'var(--text-md)', lineHeight: 1.5 }}>
-              Пока ничего не запомнено, и новые записи этого питомца открываются пустыми. У обязательных полей с вариантами выбран первый вариант
+              Запомненных полей пока нет. У обязательных полей с вариантами выбран первый вариант
             </div>
           ) : (
             groups.map((g) => (
@@ -256,7 +256,7 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
           confirmText="Готово"
         />
       )}
-      <Popup visible={!!editing && !isSelect} bodyStyle={{ borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 16 }}>
+      <Popup visible={!!editing && !isSelect} bodyStyle={{ borderTopLeftRadius: 'var(--md-sys-shape-corner-extra-large)', borderTopRightRadius: 'var(--md-sys-shape-corner-extra-large)', padding: 16 }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--spacing-sm)' }}>
           <label
             htmlFor="default-value"
@@ -282,7 +282,7 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
           placeholder="Значение"
           maxLength={200}
           inputMode={editing?.def?.type === 'number' ? 'decimal' : undefined}
-          style={{ '--font-size': 'var(--text-md)', border: '1px solid var(--app-border-color)', borderRadius: 'var(--radius-md)', padding: '0 12px', minHeight: 'var(--touch-min)' } as React.CSSProperties}
+          style={{ '--font-size': 'var(--text-md)', background: 'var(--md-sys-color-surface-container-highest)', borderRadius: 'var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0', boxShadow: 'inset 0 -1px 0 var(--md-sys-color-outline)', padding: '0 12px', minHeight: 'var(--touch-min)' } as React.CSSProperties}
         />
         <div style={{ marginTop: 12 }}>
           <SpinnerButton type="button" block loading={saving} onClick={() => void saveText()}>

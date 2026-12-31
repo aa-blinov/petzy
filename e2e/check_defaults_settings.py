@@ -47,8 +47,7 @@ async def main():
             )
             check(
                 "the empty state tells the same thing as the text above it",
-                "У обязательных полей с вариантами выбран первый вариант" in body
-                and "У обязательного поля с вариантами, когда значение не запомнено, выбран первый вариант" in body,
+                "У обязательных полей с вариантами выбран первый вариант" in body and "открываются пустыми" not in body,
                 body[:240].replace(chr(10), " | "),
             )
             saved = await api(

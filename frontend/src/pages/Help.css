@@ -94,7 +94,7 @@
     min-height: 48px;
     margin-bottom: var(--spacing-md);
     padding: 0 var(--spacing-lg);
-    border: 1px solid transparent;
+    border: 1px solid var(--md-sys-color-outline-variant);
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface);
