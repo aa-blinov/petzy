@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Dialog, ImageViewer, PullToRefresh } from 'antd-mobile';
-import { Pencil, Scale, Trash2, Cat, LogOut, FileHeart, Palette, Share2 } from 'lucide-react';
+import { Pencil, Trash2, Cat, LogOut, Share2 } from 'lucide-react';
 import { type Pet } from '../services/pets.service';
 import { petWeightSummaryQuery, type EventListResponse, type TimelinePage } from '../services/healthRecords.service';
 import type { MedicalCard } from '../services/medicalCard.service';
@@ -20,7 +20,6 @@ import { CardChevron } from '../components/CardChevron';
 import { SwipeableRow, type SwipeAction } from '../components/SwipeableRow';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
-import { UserAvatar } from '../components/UserAvatar';
 import { Fab } from '../components/Fab';
 import { formatAmount } from '../utils/stock';
 import { PetShareSheet } from '../components/PetShareSheet';
@@ -202,9 +201,7 @@ function PetCard({
   onShare: () => void;
   onImageTap: (url: string) => void;
 }) {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { selectPet } = usePet();
   const age = computePetAge(pet.birth_date ?? '');
   const { icon: SpeciesIcon, gradient: speciesGradient } = getSpecies(pet.species);
 
@@ -376,143 +373,26 @@ function PetCard({
                 overflowWrap: 'anywhere',
               }}
             >
-              {[age, pet.breed?.toLowerCase(), genderLabel(pet.gender).toLowerCase()].filter(Boolean).join(', ') || speciesLabel(pet.species) || 'Возраст и порода не указаны'}
+              {[
+                age,
+                pet.breed?.toLowerCase(),
+                genderLabel(pet.gender).toLowerCase(),
+                lastWeight ? `${formatAmount(Number(lastWeight.fields?.weight))} кг` : '',
+              ]
+                .filter(Boolean)
+                .join(', ') || speciesLabel(pet.species) || 'Возраст и порода не указаны'}
             </div>
-            {(lastWeight || (pet.current_user_is_owner === false && pet.owner) || (pet.current_user_is_owner && pet.shared_with && pet.shared_with.length > 0)) && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '4px', alignItems: 'center' }}>
-                {lastWeight && (
-                  <span
-                    className="chip"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      fontSize: 'var(--text-xs)',
-                      borderRadius: 'var(--md-sys-shape-corner-small)',
-                      background: 'var(--md-sys-color-surface-container-high)',
-                      color: 'var(--md-sys-color-on-surface-variant)',
-                    }}
-                  >
-                    <Scale size={13} strokeWidth={2.2} style={{ display: 'block' }} aria-hidden />
-                    {formatAmount(Number(lastWeight.fields?.weight))} кг
-                  </span>
-                )}
-                {pet.current_user_is_owner === false && pet.owner && (
-                  <span
-                    className="chip"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      fontSize: 'var(--text-xs)',
-                      borderRadius: 'var(--md-sys-shape-corner-small)',
-                      background: 'var(--md-sys-color-surface-container-high)',
-                      color: 'var(--md-sys-color-on-surface-variant)',
-                    }}
-                  >
-                    <UserAvatar username={pet.owner} size={16} />
-                    {`Владелец: ${pet.owner}`}
-                  </span>
-                )}
-                {pet.current_user_is_owner && pet.shared_with && pet.shared_with.length > 0 && (
-                  <span
-                    className="chip"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      fontSize: 'var(--text-xs)',
-                      borderRadius: 'var(--md-sys-shape-corner-small)',
-                      background: 'var(--md-sys-color-surface-container-high)',
-                      color: 'var(--md-sys-color-on-surface-variant)',
-                    }}
-                  >
-                    <div style={{ display: 'flex' }}>
-                      {pet.shared_with.slice(0, 3).map((username, i) => (
-                        <UserAvatar
-                          key={username}
-                          username={username}
-                          size={16}
-                          style={i > 0 ? { marginLeft: -4, border: '1.5px solid var(--app-card-background)' } : undefined}
-                        />
-                      ))}
-                      {pet.shared_with.length > 3 && (
-                        <span style={{ marginLeft: 'var(--spacing-xs)' }}>+{pet.shared_with.length - 3}</span>
-                      )}
-                    </div>
-                    {`Общий доступ${pet.shared_with.length > 1 ? ` (${pet.shared_with.length})` : ''}`}
-                  </span>
-                )}
+            {pet.current_user_is_owner === false && pet.owner && (
+              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                {`Владелец: ${pet.owner}`}
+              </div>
+            )}
+            {pet.current_user_is_owner && pet.shared_with && pet.shared_with.length > 0 && (
+              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                {`Общий доступ${pet.shared_with.length > 1 ? ` (${pet.shared_with.length})` : ''}`}
               </div>
             )}
           </div>
-          <span style={{ alignSelf: 'center' }}><CardChevron /></span>
-        </div>
-
-        {/* Horizontal M3 tonal pill action row beneath a subtle divider */}
-        <div
-          style={{
-            marginTop: 'var(--spacing-md)',
-            paddingTop: 'var(--spacing-sm)',
-            borderTop: '1px solid var(--md-sys-color-outline-variant)',
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '6px',
-          }}
-        >
-          <button
-            type="button"
-            className="btn-tonal touch-target"
-            onPointerEnter={() => prefetchRoute(`/pets/${pet._id}/medical-card`, queryClient, pet._id)}
-            onPointerDown={() => prefetchRoute(`/pets/${pet._id}/medical-card`, queryClient, pet._id)}
-            onClick={(e) => {
-              e.stopPropagation();
-              navigate(`/pets/${pet._id}/medical-card`);
-            }}
-            style={{
-              minHeight: 36,
-              padding: '0 8px',
-              gap: '4px',
-              fontSize: 'var(--text-xs)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <FileHeart size={13} strokeWidth={2.1} style={{ display: 'block' }} aria-hidden />
-            Медкарта
-          </button>
-          {pet.current_user_is_owner && (
-            <button
-              type="button"
-              className="tap-feedback touch-target"
-              aria-label={`Оформление: ${pet.name}`}
-              onPointerEnter={() => prefetchRoute('/pet-look', queryClient, pet._id)}
-              onPointerDown={() => prefetchRoute('/pet-look', queryClient, pet._id)}
-              onClick={(e) => {
-                e.stopPropagation();
-                selectPet(pet);
-                navigate('/pet-look');
-              }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                minHeight: 36,
-                padding: '0 8px',
-                gap: '4px',
-                border: 'none',
-                borderRadius: 'var(--md-sys-shape-corner-full)',
-                background: 'transparent',
-                color: 'var(--md-sys-color-on-surface-variant)',
-                fontFamily: 'inherit',
-                fontSize: 'var(--text-xs)',
-                fontWeight: 500,
-                whiteSpace: 'nowrap',
-                cursor: 'pointer',
-              }}
-            >
-              <Palette size={13} strokeWidth={2.1} style={{ display: 'block' }} aria-hidden />
-              Оформление
-            </button>
-          )}
           {pet.current_user_is_owner && (
             <button
               type="button"
@@ -523,26 +403,24 @@ function PetCard({
                 onShare();
               }}
               style={{
-                display: 'inline-flex',
+                flexShrink: 0,
+                alignSelf: 'center',
+                width: 'var(--touch-min)',
+                height: 'var(--touch-min)',
+                display: 'flex',
                 alignItems: 'center',
-                minHeight: 36,
-                padding: '0 8px',
-                gap: '4px',
+                justifyContent: 'center',
                 border: 'none',
-                borderRadius: 'var(--md-sys-shape-corner-full)',
+                borderRadius: '50%',
                 background: 'transparent',
                 color: 'var(--md-sys-color-on-surface-variant)',
-                fontFamily: 'inherit',
-                fontSize: 'var(--text-xs)',
-                fontWeight: 500,
-                whiteSpace: 'nowrap',
                 cursor: 'pointer',
               }}
             >
-              <Share2 size={13} strokeWidth={2.1} style={{ display: 'block' }} aria-hidden />
-              Поделиться
+              <Share2 size={18} strokeWidth={2} style={{ display: 'block' }} aria-hidden />
             </button>
           )}
+          <span style={{ alignSelf: 'center' }}><CardChevron /></span>
         </div>
       </button>
     </SwipeableRow>

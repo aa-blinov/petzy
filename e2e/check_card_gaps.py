@@ -185,10 +185,10 @@ async def main():
                 vet_lead.replace(chr(10), " | "),
             )
             check(
-                "the file is offered up before the blocks",
+                "the full-width PDF button is available at the foot of the card",
                 await vet.evaluate(
                     "(() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.includes('Скачать PDF'));"
-                    " const m = document.querySelector('#medcard-meds'); return b.getBoundingClientRect().top < m.getBoundingClientRect().top; })()"
+                    " const l = document.querySelector('#medcard-life'); return b && l && b.getBoundingClientRect().top > l.getBoundingClientRect().bottom - 4; })()"
                 ),
             )
             # no connection: not the same as a link that stopped working

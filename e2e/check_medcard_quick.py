@@ -14,7 +14,7 @@ async def main():
         rex = await login(pg, "demo", "Рекс")
         card = f"/pets/{rex}/medical-card"
         await pg.goto(BASE + card)
-        await wait_until(pg, lambda t: "Готовность к приёму" in t)
+        await wait_until(pg, lambda t: "Здоровье и аллергии" in t)
         await settle(pg)
 
         passport = pg.locator(".medcard__passport")

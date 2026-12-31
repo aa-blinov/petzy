@@ -35,7 +35,7 @@ function Group({ title, badge, first = false, children }: { title: string; badge
         <h2 className="section-header" style={{ margin: 0 }}>
           {title}
         </h2>
-        {badge && <span className="chip">{badge}</span>}
+        {badge && <span style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', fontWeight: 500 }}>{badge}</span>}
       </div>
       <div className="card-soft" style={{ overflow: 'hidden' }}>
         {children}

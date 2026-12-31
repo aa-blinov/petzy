@@ -28,7 +28,7 @@ async def main():
         rex = await login(pg, "demo", "Рекс")
         card = f"/pets/{rex}/medical-card"
         await pg.goto(BASE + card)
-        await wait_until(pg, lambda t: "Готовность к приёму" in t)
+        await wait_until(pg, lambda t: "Здоровье и аллергии" in t)
         await settle(pg)
 
         check(
@@ -105,9 +105,8 @@ async def main():
             (await pg.locator(".medcard__attention").inner_text()).replace(chr(10), " | "),
         )
         check(
-            "the readiness says how many of the five are filled",
-            "из 5" in await pg.locator(".medcard__ready-count").inner_text(),
-            await pg.locator(".medcard__ready-count").inner_text(),
+            "a complete card hides the readiness box so sections lead",
+            await pg.locator(".medcard__ready").count() == 0,
         )
         check(
             "a card that is already filled does not repeat the first-time line",
@@ -124,7 +123,7 @@ async def main():
         # The file and the link stand in the document, under the passport, where the passport is
         # read: no bar pinned over the card any more.
         check(
-            "the file and the link for the vet stand under the passport, in the document",
+            "the share link icon sits in the top header and the full-width PDF button sits at the bottom",
             await pg.locator(".medcard__bar").count() == 0
             and await pg.get_by_role("button", name="Скачать PDF").count() == 1
             and await pg.get_by_role("button", name="Ссылка для врача").count() == 1,
@@ -132,15 +131,19 @@ async def main():
         handover = await pg.evaluate(
             """() => {
                 const pdf = [...document.querySelectorAll('.medcard__pdf-button')].find((b) => b.textContent.includes('Скачать PDF'));
-                const passport = document.querySelector('.medcard__passport') || document.querySelector('.card-soft');
-                if (!pdf || !passport) return null;
-                return Math.round(pdf.getBoundingClientRect().top - passport.getBoundingClientRect().bottom);
+                const life = document.querySelector('#medcard-life');
+                const share = document.querySelector('.screen-head button[aria-label="Ссылка для врача"]');
+                if (!pdf || !life || !share) return null;
+                return {
+                    pdfBelowLife: pdf.getBoundingClientRect().top > life.getBoundingClientRect().bottom - 4,
+                    shareAtTop: share.getBoundingClientRect().top < life.getBoundingClientRect().top,
+                };
             }"""
         )
         check(
-            "and they sit right under it, before the first block of the card",
-            handover is not None and handover < 120,
-            f"{handover}px под паспортом",
+            "PDF is placed at the foot of the card and Share icon in the top header",
+            bool(handover) and handover["pdfBelowLife"] and handover["shareAtTop"],
+            str(handover),
         )
         # the address of a part of the card opens the card itself and scrolls to that part
         await pg.goto(BASE + card + "/prevention")

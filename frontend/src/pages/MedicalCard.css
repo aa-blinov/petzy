@@ -9,7 +9,7 @@
 .medcard {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-lg);
+    gap: var(--spacing-xl);
     /* Dates, weights, days and phones stand in columns of digits of one width. */
     font-variant-numeric: tabular-nums;
     /* A breed, a clinic or a note typed as one long word may break anywhere, or it pushes the card wider
@@ -42,12 +42,12 @@
     box-shadow: none;
 }
 
-/* The passport: who the card is about, and the weight the doses are counted from. */
+/* The passport: flat facts directly on the page ground, zero enclosing card. */
 .medcard__passport {
-    padding: var(--spacing-md);
-    border-radius: var(--radius-lg);
-    background: var(--app-card-background);
-    border: 1px solid var(--app-border-color);
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    border: none;
 }
 
 .medcard__passport-body {
@@ -58,8 +58,8 @@
 /* The passport's own text. The name is in the bar, so who the pet is stands here: the kind and
    the breed speak at the size the sheet speaks at, the rest of the facts below them. */
 .medcard__pet-facts {
-    font-size: var(--text-md);
-    font-weight: 500;
+    font-size: var(--text-card-title);
+    font-weight: 600;
     color: var(--app-text-primary);
     line-height: 1.35;
 }
@@ -152,7 +152,7 @@
     is a sheet of its own: the tint is laid over an opaque ground, the way the app lays a tint
     over a card elsewhere, so the pet's pattern does not show through it. */
 .medcard__attention {
-    padding: var(--spacing-md);
+    padding: var(--spacing-lg);
     border-radius: var(--radius-lg);
     background-color: var(--app-card-background);
     background-image: linear-gradient(var(--app-danger-soft), var(--app-danger-soft));
@@ -210,8 +210,6 @@
     font-size: var(--text-md);
     font-weight: 600;
     color: var(--app-accent-deep);
-    text-decoration: underline;
-    text-underline-offset: 3px;
 }
 
 .medcard__attention-note {
@@ -291,45 +289,6 @@
     background: var(--app-success-text);
 }
 
-/* M3 scrollable section jump bar for one-tap navigation through the medical card. */
-.medcard__toc {
-    display: flex;
-    gap: var(--spacing-sm);
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 4px 0;
-    -webkit-overflow-scrolling: touch;
-}
-
-.medcard__toc::-webkit-scrollbar {
-    display: none;
-}
-
-.medcard__toc-chip {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 14px;
-    border-radius: var(--md-sys-shape-corner-full);
-    background: var(--md-sys-color-surface-container-high);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    color: var(--md-sys-color-on-surface);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background-color var(--motion-duration-fast) var(--motion-ease-standard),
-        border-color var(--motion-duration-fast) var(--motion-ease-standard);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .medcard__toc-chip:hover {
-        border-color: var(--md-sys-color-outline);
-        background: var(--md-sys-color-surface-container-highest);
-    }
-}
-
 .medcard__ready-hint {
     margin: var(--spacing-sm) 0 0;
     font-size: var(--text-sm);
@@ -363,7 +322,6 @@
 
 /* The words that stand on the screen itself, not inside a sheet, lie on a plate of the page's colour: the pet's pattern
    (dots, paws) must not run behind a line of running text. */
-.medcard .medcard__section-title,
 .medcard .medcard__lead,
 .medcard .medcard__hint {
     width: fit-content;
@@ -388,18 +346,24 @@
 
 .medcard__section-title {
     margin: 0;
-    font-size: var(--text-lg);
-    font-weight: 700;
+    font-size: var(--text-card-title);
+    font-weight: 600;
     text-wrap: balance;
 }
 
-/* The address of a part of the card scrolls to the part: the fixed top bar must not cover its name. */
+/* Flat open sections separated by clean hairlines and generous vertical air. */
 .medcard__section {
+    padding-top: var(--spacing-xl);
+    border-top: 1px solid var(--md-sys-color-outline-variant);
     scroll-margin-top: calc(var(--safe-area-top) + 76px);
 }
 
 .medcard__block {
-    overflow: hidden;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
 }
 
 /* The round «+» of a block: what this block is about is added here, one tap from where it is read. */
@@ -471,15 +435,15 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-sm);
-    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
-    border-top: 1px solid var(--app-divider-color);
+    padding: var(--spacing-xs) 0 0;
+    border-top: none;
 }
 
 /* Allergies and conditions: what a vet asks first, so it comes first. */
 .medcard__risks {
     display: flex;
     gap: var(--spacing-md);
-    padding: var(--spacing-md);
+    padding: var(--spacing-xs) 0;
 }
 
 .medcard__risks--empty {
@@ -543,7 +507,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--spacing-md);
-    padding: var(--spacing-md);
+    padding: var(--spacing-md) 0;
     border-top: 1px solid var(--app-divider-color);
 }
 
@@ -661,14 +625,15 @@ html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
     color: var(--app-text-secondary);
 }
 
-/* The pill of a status: a word and an icon, never colour alone. */
+/* Inline status text + icon (no tinted chip pills). */
 .medcard__status {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-xs);
-    padding: var(--spacing-xs) 10px;
-    border-radius: var(--radius-md);
+    padding: 0;
+    border-radius: 0;
+    background: transparent !important;
     font-size: var(--text-xs);
     font-weight: 500;
     white-space: nowrap;
@@ -676,28 +641,24 @@ html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
 
 .medcard__status--valid {
     color: var(--app-success-text);
-    background: var(--app-success-soft);
 }
 
 .medcard__status--soon {
     color: var(--app-warning-text);
-    background: var(--app-warning-soft);
 }
 
 .medcard__status--expired {
     color: var(--app-danger-text);
-    background: var(--app-danger-soft);
 }
 
 .medcard__status--none {
     color: var(--app-text-secondary);
-    background: var(--app-accent-soft);
 }
 
 /* The first line of the card: what it is and how it is filled in. It says it once, while every block is still empty. */
 .medcard__lead {
     margin: 0;
-    padding: 0 var(--spacing-md);
+    padding: 0;
     font-size: var(--text-sm);
     line-height: 1.45;
     color: var(--app-text-secondary);
@@ -706,7 +667,7 @@ html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
 
 .medcard__empty {
     margin: 0;
-    padding: var(--spacing-md);
+    padding: var(--spacing-xs) 0;
     font-size: var(--text-sm);
     color: var(--app-text-secondary);
     text-wrap: pretty;
@@ -762,7 +723,7 @@ html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
 }
 
 .medcard__past-title {
-    padding: var(--spacing-sm) var(--spacing-md) 0;
+    padding: var(--spacing-sm) 0 0;
     font-size: var(--text-sm);
     font-weight: 500;
     color: var(--app-text-secondary);
@@ -770,9 +731,17 @@ html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
 
 .medcard__more {
     margin: 0;
-    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
+    padding: var(--spacing-sm) 0;
     font-size: var(--text-xs);
     color: var(--app-text-secondary);
+}
+
+/* Bottom full-width action for downloading the medical card PDF. */
+.medcard__footer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    padding-top: var(--spacing-md);
 }
 
 /* A list inside a sheet: the rows reach the edges of the sheet, not the card's padding. */

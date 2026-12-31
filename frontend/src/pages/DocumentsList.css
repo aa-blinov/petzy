@@ -1,12 +1,12 @@
-/* M3 tonal assist chip showing which medical record holds the file. */
+/* Quiet inline text link showing which medical record holds the file (no chip box). */
 .docs__source {
     display: inline-block;
     max-width: 100%;
-    margin: var(--spacing-xs) 0 0;
-    padding: 6px 10px;
-    border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: var(--md-sys-shape-corner-small);
-    background: var(--md-sys-color-surface-container-high);
+    margin: 4px 0 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
     color: var(--app-accent-deep);
     font: inherit;
     font-size: var(--text-xs);
@@ -15,14 +15,6 @@
     text-align: left;
     overflow-wrap: anywhere;
     cursor: pointer;
-    transition: background-color var(--motion-duration-fast) var(--motion-ease-standard),
-        border-color var(--motion-duration-fast) var(--motion-ease-standard);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .docs__source:hover {
-        border-color: var(--md-sys-color-outline);
-    }
 }
 
 /* A photo's own picture in place of the format label: square, cropped from the top, where a sheet of paper has its heading. */

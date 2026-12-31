@@ -69,7 +69,6 @@ import { matchesDocumentQuery } from '../utils/documentSearch';
 import { formatDate } from '../utils/medicalCardFormat';
 import './DocumentsList.css';
 import { LoadError } from '../components/LoadError';
-import { ChoiceChip, ChoiceChips } from '../components/ChoiceChips';
 import { DocumentFab, DocumentSheet } from '../components/DocumentSheet';
 import { AttachToRecordSheet } from '../components/AttachToRecordSheet';
 import { UserAvatar } from '../components/UserAvatar';
@@ -162,8 +161,6 @@ export function DocumentsList() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [addOpen, setAddOpen] = useState(false);
-  // With many files, the sections are narrowed to one kind by a row of chips; with a few, every section is on the screen.
-  const [categoryFilter, setCategoryFilter] = useState<DocumentCategory | null>(null);
   const [deleteDialog, setDeleteDialog] = useState<{ visible: boolean; document: PetDocument | null }>({
     visible: false,
     document: null,
@@ -226,19 +223,6 @@ export function DocumentsList() {
 
   // The day a file belongs to: the day of the visit or the shot that holds it, else the day it was added. Newest first.
   const documentDay = (doc: PetDocument) => doc.medical_records?.[0]?.date ?? documentLocalStamp(doc).slice(0, 10);
-  const CHIPS_FROM = 10;
-  const filterable = documents.length > CHIPS_FROM;
-  const countsByCategory = useMemo(() => {
-    const counts = new Map<DocumentCategory, number>();
-    // The counts are of what the chips actually narrow to: the same files the
-    // search left. Counting the whole list put «Страховка 4» on screen when
-    // the search had narrowed the list to one file.
-    for (const doc of searchedDocuments) {
-      const category: DocumentCategory = doc.category in DOCUMENT_CATEGORY_LABELS ? doc.category : 'other';
-      counts.set(category, (counts.get(category) ?? 0) + 1);
-    }
-    return counts;
-  }, [searchedDocuments]);
 
   // Sections replace the old category filter — with the handful of
   // documents a pet typically has, always showing every category beats
@@ -248,7 +232,6 @@ export function DocumentsList() {
   const groupedDocuments = useMemo(() => {
     const byCategory = new Map<DocumentCategory, PetDocument[]>();
     for (const doc of [...searchedDocuments].sort((a, b) => documentDay(b).localeCompare(documentDay(a)))) {
-      if (filterable && categoryFilter && (doc.category in DOCUMENT_CATEGORY_LABELS ? doc.category : 'other') !== categoryFilter) continue;
       // A file of a kind this screen does not draw (an old record) is under «Другое», not nowhere.
       const category: DocumentCategory = doc.category in DOCUMENT_CATEGORY_LABELS ? doc.category : 'other';
       const list = byCategory.get(category);
@@ -258,7 +241,7 @@ export function DocumentsList() {
     return CATEGORY_ORDER
       .map((category) => [category, byCategory.get(category) ?? []] as const)
       .filter(([, docs]) => docs.length > 0);
-  }, [searchedDocuments, categoryFilter, filterable]);
+  }, [searchedDocuments]);
 
   // The file is not wiped at the tap: the card goes at once and «Отменить» waits a few seconds (as for a record); the server
   // is asked when that time is up, and a failure says so and brings the card back.
@@ -358,9 +341,6 @@ export function DocumentsList() {
               Документы
             </h1>
           </div>
-          <p className="pattern-plate" style={{ color: 'var(--app-text-secondary)', fontSize: 'var(--text-sm)', margin: 'var(--spacing-xs) 0 0', marginInline: 'calc(var(--spacing-sm) * -1)' }}>
-            Все файлы питомца. Визиты, прививки и обработки ведутся в медкарте
-          </p>
         </div>
 
         <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-md)' }}>
@@ -371,21 +351,6 @@ export function DocumentsList() {
             onClear={() => setSearchQuery('')}
           />
         </div>
-
-        {filterable && (
-          <div className="safe-area-padding docs__chips">
-            <ChoiceChips label="Показать" flush>
-              <ChoiceChip pressed={categoryFilter === null} onClick={() => setCategoryFilter(null)}>
-                Все
-              </ChoiceChip>
-              {CATEGORY_ORDER.filter((c) => countsByCategory.has(c)).map((c) => (
-                <ChoiceChip key={c} pressed={categoryFilter === c} onClick={() => setCategoryFilter(categoryFilter === c ? null : c)}>
-                  {DOCUMENT_CATEGORY_LABELS[c]} {countsByCategory.get(c)}
-                </ChoiceChip>
-              ))}
-            </ChoiceChips>
-          </div>
-        )}
 
         {isLoading ? (
           <SkeletonList count={3} render={() => <MedicationCardSkeleton />} />
@@ -505,9 +470,9 @@ export function DocumentsList() {
                                         fontSize: 'var(--text-xs)',
                                         fontWeight: 500,
                                         color: 'var(--app-accent-deep)',
-                                        background: 'var(--md-sys-color-primary-container)',
-                                        padding: '3px 10px',
-                                        borderRadius: 'var(--md-sys-shape-corner-small)',
+                                        background: 'transparent',
+                                        padding: 0,
+                                        borderRadius: 0,
                                         border: 'none',
                                         cursor: 'pointer',
                                         whiteSpace: 'nowrap',
@@ -523,9 +488,9 @@ export function DocumentsList() {
                                         fontSize: 'var(--text-xs)',
                                         fontWeight: 500,
                                         color: expiry.color,
-                                        background: expiry.bg,
-                                        padding: '2px 8px',
-                                        borderRadius: 'var(--radius-sm)',
+                                        background: 'transparent',
+                                        padding: 0,
+                                        borderRadius: 0,
                                         whiteSpace: 'nowrap',
                                       }}
                                     >

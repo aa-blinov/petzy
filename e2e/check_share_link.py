@@ -65,9 +65,9 @@ async def main():
             str(order),
         )
         check(
-            "the one PDF button comes before the blocks that need a connection",
+            "the full-width PDF button sits at the foot of the card",
             await vet.evaluate(
-                "(() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.includes('Скачать PDF')); return b.getBoundingClientRect().top < document.querySelector('#medcard-meds').getBoundingClientRect().top; })()"
+                "(() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.includes('Скачать PDF')); return b && b.getBoundingClientRect().top > document.querySelector('#medcard-life').getBoundingClientRect().bottom - 4; })()"
             ),
         )
         check("no search engines", await vet.locator("meta[name=robots]").count() == 1)

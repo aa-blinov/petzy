@@ -1,7 +1,7 @@
 import { weightRangeByYear } from '../utils/weightRanges';
 import { useState, type ReactNode } from 'react';
 import { Popup } from 'antd-mobile';
-import { AlertTriangle, Bug, CheckCircle2, Clock, Copy, Download, Link2, Loader2, Minus, Plus, Scissors, ShieldAlert, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Bug, CheckCircle2, Clock, Copy, Download, Loader2, Minus, Plus, Scissors, ShieldAlert, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { DraggableSheetBody } from '../components/DraggableSheetBody';
@@ -466,17 +466,7 @@ function ReadinessBlock({ card, petId, canAct, navigate }: { card: Card; petId: 
   const checks = readinessChecks(card, petId);
   const missing = checks.filter((c) => !c.done);
   const done = checks.length - missing.length;
-  if (missing.length === 0) {
-    return (
-      <section className="medcard__ready medcard__ready--done" aria-labelledby="medcard-ready">
-        <span className="medcard__ready-label" id="medcard-ready">
-          <CheckCircle2 size={15} strokeWidth={2.2} aria-hidden />
-          Готовность к приёму
-        </span>
-        <span className="medcard__ready-count">{done} из {checks.length}</span>
-      </section>
-    );
-  }
+  if (missing.length === 0) return null;
   const next = missing[0];
   return (
     <section className="medcard__ready" aria-labelledby="medcard-ready">
@@ -532,7 +522,7 @@ function DocSection({
           </button>
         )}
       </div>
-      <div className="card-soft medcard__block">
+      <div className="medcard__block">
         {children}
         {links && links.length > 0 && (
           <div className="medcard__block-links">
@@ -714,7 +704,7 @@ export interface CardDocumentProps {
   shared?: boolean;
 }
 
-export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, onShare, handoverBlocked, saving, afterPassport, shared }: CardDocumentProps) {
+export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, handoverBlocked, saving, afterPassport, shared }: CardDocumentProps) {
   const [kindSheet, setKindSheet] = useState<null | KindOption[]>(null);
   const [recordsSheet, setRecordsSheet] = useState<null | MedicalKind[]>(null);
   const [weightSheet, setWeightSheet] = useState(false);
@@ -765,62 +755,6 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, onSh
       )}
 
       {afterPassport}
-
-      {/* The file and the link, on the owner's card: the same place as on the copy a vet opens,
-          under the passport. They used to sit in a bar pinned over the document, which cost a tenth
-          of the screen forever and made a quiet document look like a tool. */}
-      {onPdf && owner && (
-        <div className="medcard__topactions">
-          <div className="medcard__handover">
-            <button type="button" className="medcard__pdf-button" onClick={onPdf} disabled={saving || !!handoverBlocked} aria-busy={saving} aria-describedby={handoverBlocked ? 'medcard-handover-hint' : undefined}>
-              {saving ? (
-                <Loader2 size={18} strokeWidth={2.2} className="medcard__spin" aria-hidden />
-              ) : (
-                <Download size={18} strokeWidth={2.2} aria-hidden />
-              )}
-              Скачать PDF
-            </button>
-            {onShare && (
-              <button type="button" className="medcard__pdf-button" onClick={onShare} disabled={!!handoverBlocked} aria-describedby={handoverBlocked ? 'medcard-handover-hint' : undefined}>
-                <Link2 size={18} strokeWidth={2.2} aria-hidden />
-                Ссылка для врача
-              </button>
-            )}
-          </div>
-          {handoverBlocked && <p className="medcard__hint" id="medcard-handover-hint">{handoverBlocked}</p>}
-        </div>
-      )}
-
-      {/* The file, on the copy opened by a link: it is what the visitor takes away with them. */}
-      {onPdf && !owner && (
-        <div className="medcard__topactions">
-          <button type="button" className="medcard__pdf-button" onClick={onPdf} disabled={saving} aria-busy={saving}>
-            {saving && <Loader2 size={18} strokeWidth={2.2} className="medcard__spin" aria-hidden />}
-            Скачать PDF
-          </button>
-        </div>
-      )}
-
-      {/* M3 scrollable section jump bar: jump to any section of the medical card in one tap. */}
-      {!firstTime && (
-        <nav className="medcard__toc" aria-label="Разделы медкарты">
-          {[
-            { id: 'medcard-risks', label: 'Аллергии' },
-            { id: 'medcard-prep', label: 'К приёму' },
-            { id: 'medcard-meds', label: 'Лекарства' },
-            { id: 'medcard-weight', label: 'Вес' },
-            { id: 'medcard-prevention', label: 'Прививки' },
-            { id: 'medcard-visits', label: 'Визиты' },
-            { id: 'medcard-documents', label: 'Анализы' },
-            { id: 'medcard-clinic', label: 'Клиника' },
-            { id: 'medcard-life', label: 'Питание' },
-          ].map((item) => (
-            <a key={item.id} className="medcard__toc-chip touch-target" href={`#${item.id}`}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      )}
 
       <AttentionZone items={items} canAct={canAct} shared={!!shared} petId={petId} />
 
@@ -1049,6 +983,29 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, onSh
           <p className="medcard__empty">{shared ? 'Не заполнено' : 'Чем кормят и где живёт: помогает врачу, когда причина не ясна'}</p>
         )}
       </DocSection>
+
+      {onPdf && (
+        <div className="medcard__footer-actions">
+          <button
+            type="button"
+            className="medcard__pdf-button"
+            onClick={onPdf}
+            disabled={saving || (owner && !!handoverBlocked)}
+            aria-busy={saving}
+            aria-describedby={owner && handoverBlocked ? 'medcard-handover-hint' : undefined}
+          >
+            {saving ? (
+              <Loader2 size={18} strokeWidth={2.2} className="medcard__spin" aria-hidden />
+            ) : (
+              <Download size={18} strokeWidth={2.2} aria-hidden />
+            )}
+            Скачать PDF
+          </button>
+          {owner && handoverBlocked && (
+            <p className="medcard__hint" id="medcard-handover-hint">{handoverBlocked}</p>
+          )}
+        </div>
+      )}
 
       {kindSheet && <KindSheet visible options={kindSheet} onClose={() => setKindSheet(null)} onPick={addTo} />}
       {recordsSheet && (

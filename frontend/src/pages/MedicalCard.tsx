@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { FileHeart } from 'lucide-react';
+import { FileHeart, Share2 } from 'lucide-react';
 
 import { MedicalShareSheet } from '../components/MedicalShareSheet';
 import { AppPullToRefresh } from '../components/AppPullToRefresh';
@@ -127,8 +127,33 @@ export function MedicalCard() {
   return (
     <div className="page-container">
       <div className="max-width-container safe-area-padding">
-        <div className="screen-head">
+        <div className="screen-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--spacing-md)' }}>
           <h1 className="screen-title display-headline" style={{ fontSize: 'var(--text-display)', fontWeight: 700, margin: 0 }}>Медкарта</h1>
+          {isOwner && (
+            <button
+              type="button"
+              className="tap-feedback touch-target"
+              aria-label="Ссылка для врача"
+              disabled={!canHandOver}
+              onClick={() => setShareOpen(true)}
+              style={{
+                width: 'var(--touch-min)',
+                height: 'var(--touch-min)',
+                marginRight: '-10px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                border: 'none',
+                borderRadius: '50%',
+                background: 'transparent',
+                color: 'var(--app-accent-deep)',
+                opacity: canHandOver ? 1 : 0.38,
+                cursor: canHandOver ? 'pointer' : 'not-allowed',
+              }}
+            >
+              <Share2 size={20} strokeWidth={2} aria-hidden />
+            </button>
+          )}
         </div>
 
         <AppPullToRefresh onRefresh={() => query.refetch()}>
@@ -140,7 +165,6 @@ export function MedicalCard() {
             navigate={(to) => navigate(to)}
             saving={saving}
             onPdf={downloadPdf}
-            onShare={isOwner ? () => setShareOpen(true) : undefined}
             handoverBlocked={canHandOver ? undefined : isOwner ? EMPTY_HANDOVER : EMPTY_HANDOVER_COOWNER}
           />
         </AppPullToRefresh>

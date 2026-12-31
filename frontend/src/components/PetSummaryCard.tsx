@@ -325,40 +325,27 @@ export function PetSummaryCard({ pet, look: lookOverride, compact = false, dense
               Добавить возраст и породу
             </button>
           )}
-          {canShare && (
-            <button
-              type="button"
-              className="btn-tonal touch-target"
-              aria-label={`Поделиться: ${pet.name}`}
-              onClick={() => setShareOpen(true)}
-              style={{
-                alignSelf: "flex-start",
-                minHeight: 36,
-                padding: "0 14px",
-                fontSize: "var(--text-xs)",
-              }}
-            >
-              <Share2 size={14} strokeWidth={2.1} style={{ display: "block" }} aria-hidden />
-              Поделиться
-            </button>
-          )}
         </div>
         )}
-        {dense && canShare && (
+        {canShare && (
           <button
             type="button"
+            className="tap-feedback touch-target"
             aria-label={`Поделиться: ${pet.name}`}
             onClick={() => setShareOpen(true)}
             style={{
               flexShrink: 0,
+              alignSelf: dense ? "center" : "flex-start",
+              margin: dense ? 0 : "-6px -8px 0 0",
               width: "var(--touch-min)",
               height: "var(--touch-min)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               border: "none",
-              background: "none",
-              color: "var(--app-accent-deep)",
+              borderRadius: "50%",
+              background: "transparent",
+              color: "var(--md-sys-color-on-surface-variant)",
               cursor: "pointer",
             }}
           >
