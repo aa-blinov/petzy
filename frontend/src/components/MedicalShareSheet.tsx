@@ -5,7 +5,6 @@ import { MdBottomSheet, MdButton } from './md';
 import { getApiErrorMessage } from '../utils/apiError';
 import { formatShareEnd as formatEnd, medicalShareService, shareUrl, type CreatedShare } from '../services/medicalShare.service';
 import { showToast } from '../utils/toast';
-import { DraggableSheetBody } from './DraggableSheetBody';
 import { Segmented } from './Segmented';
 import './MedicalShareSheet.css';
 
@@ -73,9 +72,8 @@ export function MedicalShareSheet({ visible, petId, petName, onClose }: { visibl
   };
 
   return (
-    <MdBottomSheet visible={visible} onClose={close}>
-      <DraggableSheetBody visible={visible} onClose={close} maxHeight="85vh" label="Ссылка для врача">
-        <h2 className="shsheet__title">Ссылка для врача</h2>
+    <MdBottomSheet visible={visible} onClose={close} maxHeight="85vh" label="Ссылка для врача">
+      <h2 className="md-sheet__title">Ссылка для врача</h2>
         <p className="shsheet__lead">Врач откроет карту {petName} без входа и только прочитает её. Ссылка перестанет работать через выбранное время, её можно отозвать в любой момент</p>
 
         {!made && (
@@ -129,7 +127,6 @@ export function MedicalShareSheet({ visible, petId, petName, onClose }: { visibl
             </ul>
           </section>
         )}
-      </DraggableSheetBody>
     </MdBottomSheet>
   );
 }

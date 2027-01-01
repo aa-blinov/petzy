@@ -200,7 +200,8 @@ export function MdPicker({
     <MdBottomSheet
       visible={visible}
       onClose={onClose}
-      surface
+      draggable="handle"
+      padded={false}
       label={typeof title === 'string' && title ? title : 'Выбор'}
       className="md-picker-sheet"
     >

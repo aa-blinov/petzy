@@ -6,11 +6,63 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from playwright.async_api import async_playwright  # noqa: F401  (re-exported to the checks)
+from playwright.async_api import BrowserType, async_playwright  # noqa: F401  (re-exported to the checks)
 from seed_demo import DEMO_PASSWORD  # the demo account of the local stack
 
 BASE = os.environ.get("PETZY_E2E_BASE", "http://localhost:3000")
+_CHROME_PATH = Path("/usr/bin/google-chrome")
+_CUSTOM_LAUNCH_KWARGS = {"proxy", "executable_path", "args", "env", "downloads_path"}
 _fails = []
+
+
+class _SharedBrowser:
+    """Proxy over a CDP-connected Browser so close() only disconnects this check and closes its contexts."""
+
+    def __init__(self, browser):
+        self._browser = browser
+        self._contexts = []
+
+    def __getattr__(self, name):
+        return getattr(self._browser, name)
+
+    async def new_context(self, **kwargs):
+        ctx = await self._browser.new_context(**kwargs)
+        self._contexts.append(ctx)
+        return ctx
+
+    async def new_page(self, **kwargs):
+        pg = await self._browser.new_page(**kwargs)
+        self._contexts.append(pg.context)
+        return pg
+
+    async def close(self):
+        for ctx in self._contexts:
+            try:
+                await ctx.close()
+            except Exception:
+                pass
+        self._contexts.clear()
+        try:
+            await self._browser.close()
+        except Exception:
+            pass
+
+
+_orig_browser_launch = BrowserType.launch
+
+
+async def _patched_browser_launch(self, **kwargs):
+    cdp_url = os.environ.get("PETZY_E2E_CDP_URL")
+    if self.name == "chromium":
+        if cdp_url and not (_CUSTOM_LAUNCH_KWARGS & kwargs.keys()):
+            browser = await self.connect_over_cdp(cdp_url)
+            return _SharedBrowser(browser)
+        if "channel" not in kwargs and "executable_path" not in kwargs and _CHROME_PATH.exists():
+            kwargs["channel"] = "chrome"
+    return await _orig_browser_launch(self, **kwargs)
+
+
+BrowserType.launch = _patched_browser_launch
 
 
 async def new_page(browser, dark=False, width=390, height=844, sw=True, init=None):
@@ -35,7 +87,7 @@ async def new_page(browser, dark=False, width=390, height=844, sw=True, init=Non
 
 _INFLIGHT = {}
 _DOM_QUIET_JS = """() => new Promise((resolve) => {
-    const quietMs = 150;
+    const quietMs = 100;
     const start = Date.now();
     let last = Date.now();
     const observer = new MutationObserver(() => { last = Date.now(); });
@@ -45,7 +97,7 @@ _DOM_QUIET_JS = """() => new Promise((resolve) => {
             observer.disconnect();
             resolve(true);
         } else {
-            setTimeout(tick, 30);
+            setTimeout(tick, 20);
         }
     };
     tick();
@@ -62,22 +114,27 @@ def _track(pg):
 
 
 async def login(pg, user="demo", pet_prefix="Рекс"):
-    await pg.goto(BASE + "/login")
-    await pg.get_by_label("Логин").fill(user)
-    await pg.get_by_label("Пароль").fill(DEMO_PASSWORD)
-    await pg.get_by_role("button", name="Войти").click()
-    await pg.wait_for_url(lambda u: "/login" not in u, timeout=20000)
-    # The app picks a pet on its own once the pets have loaded and writes the choice to the browser; wait for that write,
-    # so that the pet chosen below is the last word (a fixed pause used to stand in for it).
-    await pg.wait_for_function("() => localStorage.getItem('selectedPetId') !== null", timeout=15000)
-    pets = await pg.evaluate("fetch('/api/pets').then(r => r.json()).then(d => d.pets.map(p => [p.name, p._id]))")
-    name, pet_id = next((n, i) for n, i in pets if n.startswith(pet_prefix))
-    # The app opens on the pet chosen last: the pet it was told to be, not whichever the account has newest (a pet added by hand on
-    # the stand must not move the checks to another pet's screens).
-    await pg.evaluate(
-        "([id, n]) => { localStorage.setItem('selectedPetId', JSON.stringify(id)); localStorage.setItem('selectedPetName', JSON.stringify(n)); }",
-        [pet_id, name],
+    # Origin header asks the backend for browser HttpOnly cookies instead of bare JSON tokens.
+    resp = await pg.context.request.post(
+        BASE + "/api/auth/login",
+        headers={"Origin": BASE},
+        data={"username": user, "password": DEMO_PASSWORD},
     )
+    if not resp.ok:
+        raise RuntimeError(f"Login failed for {user!r}: HTTP {resp.status}")
+    pets_resp = await pg.context.request.get(BASE + "/api/pets")
+    if not pets_resp.ok:
+        raise RuntimeError(f"Failed to load pets for {user!r}: HTTP {pets_resp.status}")
+    pets_data = await pets_resp.json()
+    pets = [(p["name"], p["_id"]) for p in pets_data["pets"]]
+    name, pet_id = next((n, i) for n, i in pets if n.startswith(pet_prefix))
+    # Set the signed-in username and chosen pet on the app origin before React reads them, without rendering /login.
+    await pg.goto(BASE + "/favicon.svg", wait_until="commit")
+    await pg.evaluate(
+        "([u, id, n]) => { localStorage.setItem('petzy:auth:username', u); localStorage.setItem('selectedPetId', JSON.stringify(id)); localStorage.setItem('selectedPetName', JSON.stringify(n)); }",
+        [user, pet_id, name],
+    )
+    await pg.goto(BASE + "/", wait_until="domcontentloaded")
     return pet_id
 
 
@@ -119,7 +176,7 @@ async def wait_until(pg, done, timeout=15_000):
     while time.monotonic() < deadline:
         if done(body):
             return body
-        await pg.wait_for_timeout(150)
+        await pg.wait_for_timeout(50)
         body = await pg.inner_text("body")
     return body
 
@@ -141,7 +198,7 @@ async def settle(pg, lead_ms=0):
         return
     deadline = time.monotonic() + 5
     while count[0] > 0 and time.monotonic() < deadline:
-        await pg.wait_for_timeout(40)
+        await pg.wait_for_timeout(25)
     try:
         await pg.wait_for_function(_DOM_QUIET_JS, timeout=4000)
     except Exception:
@@ -173,7 +230,7 @@ async def wheel_settled(pg, timeout_ms=4000):
         if box and last and abs(box["y"] - last["y"]) < 0.5:
             return
         last = box
-        await pg.wait_for_timeout(100)
+        await pg.wait_for_timeout(50)
 
 
 def check(name, ok, detail=""):

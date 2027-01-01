@@ -3,6 +3,18 @@ import { createPortal } from 'react-dom';
 
 const CLOSE_MS = 200;
 
+/** Downward travel that commits the dismiss, in CSS px. */
+const DISMISS_AFTER_PX = 90;
+
+/** Mouse/pen downward travel before a click inside the content region becomes a dismiss drag. */
+const DRAG_START_PX = 6;
+
+/** Default ceiling for the card's height: taller content scrolls inside instead of growing past it. */
+export const DEFAULT_SHEET_MAX_HEIGHT = '85vh';
+
+const FIRST_FOCUS_SELECTOR =
+  'button:not([aria-label="Закрыть"]), md-filled-button, md-outlined-button, md-text-button, md-filled-tonal-button, md-list-item, md-filter-chip, a[href], input, [tabindex="0"]:not([aria-label="Закрыть"])';
+
 let activeSheetCount = 0;
 let previousBodyOverflow = '';
 
@@ -33,36 +45,61 @@ export interface MdBottomSheetProps {
   closeOnMaskClick?: boolean;
   afterClose?: () => void;
   label?: string;
-  /** Render MD3 bottom-sheet card surface directly (for sheets without DraggableSheetBody). */
-  surface?: boolean;
+  /** Ceiling for the card's height: taller content scrolls inside instead of growing past it. */
+  maxHeight?: string;
+  /**
+   * Drag-to-dismiss mode:
+   * - 'both': drag from the handle or from scrolled-to-top content (default when closeOnMaskClick is true)
+   * - 'handle': drag from the top handle only (for wheel pickers whose columns own vertical touch gestures)
+   * - 'none': non-draggable, decorative handle (default when closeOnMaskClick is false)
+   */
+  draggable?: 'both' | 'handle' | 'none';
+  /** Standard 16px horizontal + bottom safe-area content padding (default true; false for flush wheel pickers). */
+  padded?: boolean;
   className?: string;
   bodyStyle?: CSSProperties;
   children: ReactNode;
 }
 
-/** Modal bottom sheet portal replacing antd-mobile Popup. */
+/**
+ * Unified MD3 modal bottom sheet portal with card chrome, 32x4 drag handle,
+ * scroll-safe swipe-to-dismiss, Escape close, focus restore, and body scroll lock.
+ */
 export function MdBottomSheet({
   visible,
   onClose,
   closeOnMaskClick = true,
   afterClose,
   label,
-  surface = false,
+  maxHeight = DEFAULT_SHEET_MAX_HEIGHT,
+  draggable,
+  padded = true,
   className,
   bodyStyle,
   children,
 }: MdBottomSheetProps) {
+  const dragMode = draggable ?? (closeOnMaskClick ? 'both' : 'none');
+
   const [rendered, setRendered] = useState(visible);
   const [prevVisible, setPrevVisible] = useState(visible);
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  const dragYRef = useRef(0);
+  const handleFrom = useRef<number | null>(null);
+  const mouseFrom = useRef<number | null>(null);
+  const mouseDragging = useRef(false);
   const afterCloseRef = useRef(afterClose);
   const onCloseRef = useRef(onClose);
   const openerRef = useRef<HTMLElement | null>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   if (visible !== prevVisible) {
     setPrevVisible(visible);
     if (visible) {
       setRendered(true);
+      setDragY(0);
     }
   }
 
@@ -76,14 +113,26 @@ export function MdBottomSheet({
     onCloseRef.current = onClose;
   }, [onClose]);
 
+  const setDragOffset = (px: number) => {
+    dragYRef.current = px;
+    setDragY(px);
+  };
+
   useEffect(() => {
     if (!visible) return;
+    dragYRef.current = 0;
     if (!openerRef.current) {
       openerRef.current =
         document.activeElement instanceof HTMLElement && document.activeElement !== document.body
           ? document.activeElement
           : null;
     }
+    const focusTimer = window.setTimeout(() => {
+      const card = cardRef.current;
+      if (!card || card.contains(document.activeElement)) return;
+      card.querySelector<HTMLElement>(FIRST_FOCUS_SELECTOR)?.focus({ preventScroll: true });
+    }, 250);
+    return () => window.clearTimeout(focusTimer);
   }, [visible]);
 
   useEffect(() => {
@@ -92,13 +141,13 @@ export function MdBottomSheet({
     const timer = window.setTimeout(() => {
       setRendered(false);
       afterCloseRef.current?.();
-      if (surface && openerRef.current?.isConnected) {
+      if (openerRef.current?.isConnected) {
         openerRef.current.focus({ preventScroll: true });
       }
       openerRef.current = null;
     }, delay);
     return () => window.clearTimeout(timer);
-  }, [visible, rendered, surface]);
+  }, [visible, rendered]);
 
   useEffect(() => {
     if (!rendered) return;
@@ -107,7 +156,7 @@ export function MdBottomSheet({
   }, [rendered]);
 
   useEffect(() => {
-    if (!rendered || !visible || !surface || !closeOnMaskClick) return;
+    if (!rendered || !visible || !closeOnMaskClick) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
@@ -116,14 +165,162 @@ export function MdBottomSheet({
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [rendered, visible, surface, closeOnMaskClick]);
+  }, [rendered, visible, closeOnMaskClick]);
+
+  // Non-passive touch pull-down on the content region so scrolling at scrollTop <= 0
+  // transitions cleanly into dismissing the sheet instead of cancelling mid-drag.
+  useEffect(() => {
+    if (!visible || !rendered || dragMode !== 'both') return;
+    const el = contentRef.current;
+    if (!el) return;
+
+    let startY: number | null = null;
+    let startX = 0;
+    let startedAtTop = false;
+    let pulling = false;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        startY = null;
+        startedAtTop = false;
+        pulling = false;
+        return;
+      }
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      startedAtTop = el.scrollTop <= 0;
+      pulling = false;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (startY === null || e.touches.length !== 1) return;
+      const delta = e.touches[0].clientY - startY;
+      const dx = e.touches[0].clientX - startX;
+      if (el.scrollTop > 0) {
+        startedAtTop = false;
+        if (!pulling) return;
+      }
+      if (!pulling) {
+        if (startedAtTop && el.scrollTop <= 0 && delta > 2 && Math.abs(delta) >= Math.abs(dx)) {
+          pulling = true;
+          if (e.cancelable) e.preventDefault();
+          setDragging(true);
+          dragYRef.current = delta;
+          setDragY(delta);
+        } else if (delta < -2) {
+          startedAtTop = false;
+        }
+      } else {
+        if (e.cancelable) e.preventDefault();
+        const next = Math.max(0, delta);
+        dragYRef.current = next;
+        setDragY(next);
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (pulling) {
+        const travelled = dragYRef.current;
+        pulling = false;
+        startY = null;
+        startedAtTop = false;
+        setDragging(false);
+        if (travelled >= DISMISS_AFTER_PX) onCloseRef.current?.();
+        else {
+          dragYRef.current = 0;
+          setDragY(0);
+        }
+      } else {
+        startY = null;
+        startedAtTop = false;
+      }
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, [visible, rendered, dragMode]);
 
   if (!rendered) return null;
 
+  const onHandlePointerDown = (e: React.PointerEvent) => {
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    handleFrom.current = e.clientY;
+    setDragging(true);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* capture unsupported — plain tracking still works */
+    }
+  };
+
+  const onHandlePointerMove = (e: React.PointerEvent) => {
+    if (handleFrom.current === null) return;
+    setDragOffset(Math.max(0, e.clientY - handleFrom.current));
+  };
+
+  const onHandlePointerUp = () => {
+    if (handleFrom.current === null) return;
+    const travelled = dragYRef.current;
+    handleFrom.current = null;
+    setDragging(false);
+    if (travelled >= DISMISS_AFTER_PX) onCloseRef.current?.();
+    else setDragOffset(0);
+  };
+
+  const onContentPointerDown = (e: React.PointerEvent) => {
+    if (!e.isPrimary || e.pointerType === 'touch' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if ((contentRef.current?.scrollTop ?? 0) <= 0) {
+      mouseFrom.current = e.clientY;
+      mouseDragging.current = false;
+    }
+  };
+
+  const onContentPointerMove = (e: React.PointerEvent) => {
+    if (mouseFrom.current === null) return;
+    const delta = e.clientY - mouseFrom.current;
+    const atTop = (contentRef.current?.scrollTop ?? 0) <= 0;
+    if (!mouseDragging.current) {
+      if (!atTop || delta < 0) {
+        mouseFrom.current = null;
+        return;
+      }
+      if (delta >= DRAG_START_PX) {
+        mouseDragging.current = true;
+        setDragging(true);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          /* capture unsupported — plain tracking still works */
+        }
+        setDragOffset(delta);
+      }
+    } else {
+      setDragOffset(Math.max(0, delta));
+    }
+  };
+
+  const onContentPointerUp = () => {
+    if (mouseDragging.current) {
+      const travelled = dragYRef.current;
+      mouseFrom.current = null;
+      mouseDragging.current = false;
+      setDragging(false);
+      if (travelled >= DISMISS_AFTER_PX) onCloseRef.current?.();
+      else setDragOffset(0);
+    } else {
+      mouseFrom.current = null;
+    }
+  };
+
   const rootClasses = ['md-sheet', closing ? 'md-sheet--closing' : '', className ?? '']
-    .filter(Boolean)
-    .join(' ');
-  const bodyClasses = ['md-sheet__body', surface ? 'md-sheet__body--surface' : '']
     .filter(Boolean)
     .join(' ');
 
@@ -136,15 +333,55 @@ export function MdBottomSheet({
           if (closeOnMaskClick) onClose?.();
         }}
       />
-      <div
-        ref={bodyRef}
-        className={bodyClasses}
-        style={bodyStyle}
-        role={surface ? 'dialog' : undefined}
-        aria-modal={surface ? 'true' : undefined}
-        aria-label={surface ? label : undefined}
-      >
-        {children}
+      <div className="md-sheet__body">
+        <div
+          ref={cardRef}
+          className="md-sheet__card"
+          role="dialog"
+          aria-modal="true"
+          aria-label={label}
+          style={{
+            maxHeight,
+            transform: `translateY(${dragY}px)`,
+            transition: dragging ? 'none' : 'transform var(--motion-duration-slow) var(--motion-ease-spring)',
+          }}
+        >
+          {dragMode !== 'none' ? (
+            <div
+              className="md-sheet__handle"
+              onPointerDown={onHandlePointerDown}
+              onPointerMove={onHandlePointerMove}
+              onPointerUp={onHandlePointerUp}
+              onPointerCancel={onHandlePointerUp}
+              role="button"
+              tabIndex={0}
+              aria-label="Закрыть"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+                  e.preventDefault();
+                  onCloseRef.current?.();
+                }
+              }}
+            >
+              <div className="md-sheet__handle-bar" aria-hidden="true" />
+            </div>
+          ) : (
+            <div className="md-sheet__handle md-sheet__handle--static" aria-hidden="true">
+              <div className="md-sheet__handle-bar" />
+            </div>
+          )}
+          <div
+            ref={contentRef}
+            className={padded ? 'md-sheet__content' : 'md-sheet__content md-sheet__content--flush'}
+            style={bodyStyle}
+            onPointerDown={dragMode === 'both' ? onContentPointerDown : undefined}
+            onPointerMove={dragMode === 'both' ? onContentPointerMove : undefined}
+            onPointerUp={dragMode === 'both' ? onContentPointerUp : undefined}
+            onPointerCancel={dragMode === 'both' ? onContentPointerUp : undefined}
+          >
+            {children}
+          </div>
+        </div>
       </div>
     </div>,
     document.body,

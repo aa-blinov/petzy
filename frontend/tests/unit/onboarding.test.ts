@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dismissOnboarding, hadPets, isOnboardingDismissed, onboardingDismissReason, rememberHavingPets, resumeIndex } from '../../src/utils/onboarding'
 

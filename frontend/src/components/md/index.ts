@@ -9,7 +9,7 @@ export { MdInput, type MdInputProps, type MdInputRef } from './MdInput';
 export { MdTextArea, type MdTextAreaProps, type MdTextAreaRef } from './MdTextArea';
 export { MdDialog, type MdDialogAction, type MdDialogProps } from './MdDialog';
 export { mdConfirm, type MdConfirmOptions } from './mdConfirm';
-export { MdBottomSheet, type MdBottomSheetProps } from './MdBottomSheet';
+export { DEFAULT_SHEET_MAX_HEIGHT, MdBottomSheet, type MdBottomSheetProps } from './MdBottomSheet';
 export { MdActionSheet, type MdActionSheetItem, type MdActionSheetProps } from './MdActionSheet';
 export { MdImageViewer, type MdImageViewerProps } from './MdImageViewer';
 export { MdPullToRefresh, type MdPullToRefreshProps } from './MdPullToRefresh';

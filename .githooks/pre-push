@@ -32,54 +32,20 @@ $RUFF check .
 $RUFF format --check .
 [ $? -ne 0 ] && status=1
 
-# The test suite and the frontend checks start now and run next to the browser
-# checks. Their output is shown once they are done.
-LOG_DIR=$(mktemp -d)
-echo ""
-echo "Starting the backend test suite and the frontend checks in the background..."
-# Four workers, the same number the CI job uses: the machine that runs the checks and
-# the machine that pushes agree on how much of it the suite may take. On a small
-# machine this is the whole of it, on a big one it is a quarter, and the browser
-# checks that run next to it still have room to breathe.
-( $PYTHON -m pytest tests/ --tb=short -q -n 4 ) >"$LOG_DIR/pytest.log" 2>&1 &
-PYTEST_PID=$!
-# The lint and the unit tests take turns, one after the other: the suite already
-# has its share of the cores, and the unit tests would otherwise spread over all
-# of them as well. Two workers are set in the runner's config, and the whole set
-# runs in seconds.
-( cd frontend && npm run lint && npm test ) >"$LOG_DIR/frontend.log" 2>&1 &
-FRONTEND_PID=$!
-
-# Browser checks: the stand first, then every check against it.
-if [ "$PETZY_SKIP_E2E" = "1" ]; then
-    echo ""
-    echo "PETZY_SKIP_E2E=1 — browser checks skipped for this push (say so in the commit)."
-else
-    BASE="${PETZY_E2E_BASE:-http://localhost:3000}"
-    BASE2="${PETZY_E2E_BASE2:-http://localhost:3001}"
-    echo ""
-    echo "Checking that the local stand answers at $BASE..."
-    if ! $PYTHON -c "import sys, urllib.request; urllib.request.urlopen('$BASE/', timeout=5)" 2>/dev/null; then
-        echo "The stand is not up. Start it, then push again:"
-        echo "  docker compose -p petzy-local -f docker-compose.yml -f docker-compose.local.yml up -d --build web frontend"
-        echo "  .venv/bin/python scripts/seed_demo.py"
-        echo "Or push once without the browser checks: PETZY_SKIP_E2E=1 git push"
-        status=1
-    else
-        BASES="$BASE"
-        if $PYTHON -c "import sys, urllib.request; urllib.request.urlopen('$BASE2/', timeout=5)" 2>/dev/null; then
-            BASES="$BASE,$BASE2"
-            echo "The second stand answers at $BASE2: the browser checks run in two lines."
-        else
-            echo "No second stand at $BASE2: the browser checks run in one line (slower)."
-        fi
-        echo "Running browser checks before push..."
-        PETZY_E2E_BASES="$BASES" $PYTHON e2e/run.py
-        [ $? -ne 0 ] && status=1
-    fi
+if [ $status -ne 0 ]; then
+    exit 1
 fi
 
-# Wait for the background checks, then show what they printed.
+# Run fast backend and frontend checks together with gentle CPU usage, and fail fast
+# before starting browser checks if either fails.
+LOG_DIR=$(mktemp -d)
+echo ""
+echo "Running backend tests (-n 2) and frontend checks (tsc, lint, vitest)..."
+( $PYTHON -m pytest tests/ --tb=short -q -n 2 ) >"$LOG_DIR/pytest.log" 2>&1 &
+PYTEST_PID=$!
+( cd frontend && npx tsc -b && npm run lint && npm test ) >"$LOG_DIR/frontend.log" 2>&1 &
+FRONTEND_PID=$!
+
 wait $PYTEST_PID
 PYTEST_STATUS=$?
 wait $FRONTEND_PID
@@ -87,11 +53,62 @@ FRONTEND_STATUS=$?
 echo ""
 echo "Backend test suite:"
 cat "$LOG_DIR/pytest.log"
-echo "Frontend lint and unit tests:"
+echo "Frontend typecheck, lint and unit tests:"
 cat "$LOG_DIR/frontend.log"
 rm -rf "$LOG_DIR"
 [ $PYTEST_STATUS -ne 0 ] && status=1
 [ $FRONTEND_STATUS -ne 0 ] && status=1
+
+if [ $status -ne 0 ]; then
+    echo ""
+    echo "Checks failed — fix them before pushing."
+    exit 1
+fi
+
+# Browser checks: detect healthy Petzy stands (3000 and/or 3001) so unrelated apps are ignored.
+if [ "$PETZY_SKIP_E2E" = "1" ]; then
+    echo ""
+    echo "PETZY_SKIP_E2E=1 — browser checks skipped for this push (say so in the commit)."
+else
+    is_petzy_healthy() {
+        $PYTHON -c "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('$1/health', timeout=5).read().strip() == b'healthy' else 1)" 2>/dev/null
+    }
+    BASES=""
+    if [ -n "$PETZY_E2E_BASE" ]; then
+        if is_petzy_healthy "$PETZY_E2E_BASE"; then
+            BASES="$PETZY_E2E_BASE"
+            if [ -n "$PETZY_E2E_BASE2" ] && is_petzy_healthy "$PETZY_E2E_BASE2"; then
+                BASES="$BASES,$PETZY_E2E_BASE2"
+            fi
+        fi
+    else
+        for candidate in http://localhost:3000 http://localhost:3001; do
+            if is_petzy_healthy "$candidate"; then
+                if [ -z "$BASES" ]; then
+                    BASES="$candidate"
+                else
+                    BASES="$BASES,$candidate"
+                fi
+            fi
+        done
+    fi
+
+    if [ -z "$BASES" ]; then
+        echo ""
+        echo "No healthy local Petzy stand found (checked ${PETZY_E2E_BASE:-http://localhost:3000 and http://localhost:3001}). Start it, then push again:"
+        echo "  docker compose -p petzy-local -f docker-compose.yml -f docker-compose.local.yml up -d --build web frontend"
+        echo "  .venv/bin/python scripts/seed_demo.py"
+        echo "Or push once without the browser checks: PETZY_SKIP_E2E=1 git push"
+        status=1
+    else
+        case "$BASES" in
+            *,*) echo ""; echo "Healthy Petzy stands at $BASES: running browser checks in two lines..." ;;
+            *)   echo ""; echo "Healthy Petzy stand at $BASES: running browser checks..." ;;
+        esac
+        PETZY_E2E_BASES="$BASES" $PYTHON e2e/run.py
+        [ $? -ne 0 ] && status=1
+    fi
+fi
 
 if [ $status -ne 0 ]; then
     echo ""

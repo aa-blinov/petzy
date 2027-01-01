@@ -7,7 +7,6 @@ import { alertText, usePetAlerts } from '../hooks/usePetAlerts';
 import { ArrowLeft, Check, ChevronDown } from 'lucide-react';
 import { hapticFeedback } from '../utils/haptic';
 import { PetImage } from './PetImage';
-import { DraggableSheetBody } from './DraggableSheetBody';
 import { getSpecies, speciesLabel } from '../utils/species';
 import type { Pet } from '../services/pets.service';
 import { goBack, isMainTabPath, medicalCardPetId, parentOfRoute } from '../utils/navigation';
@@ -169,6 +168,7 @@ export function Navbar() {
           <MdBottomSheet
             visible={pickerVisible}
             onClose={() => setPickerVisible(false)}
+            label="Выбрать питомца"
             afterClose={() => {
               if (pendingNavigate) {
                 navigate(pendingNavigate);
@@ -176,8 +176,7 @@ export function Navbar() {
               }
             }}
           >
-            <DraggableSheetBody visible={pickerVisible} onClose={() => setPickerVisible(false)} label="Выбрать питомца">
-              <h2 className="app-navbar__pet-sheet-title">Выбрать питомца</h2>
+            <h2 className="md-sheet__title">Выбрать питомца</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
                 {pets.map(pet => {
                   const selected = pet._id === selectedPetId;
@@ -252,7 +251,6 @@ export function Navbar() {
                   </MdButton>
                 </div>
               </div>
-            </DraggableSheetBody>
           </MdBottomSheet>
         </>
       )}

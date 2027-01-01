@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getApiErrorMessage, NO_ANSWER_MESSAGE, OFFLINE_MESSAGE } from '../../src/utils/apiError'
 

@@ -167,24 +167,26 @@ export function MdFormItem({
         onClick={disabled ? undefined : onClick}
         onKeyDown={handleKeyDown}
       >
-        <div className="md-form-item__row">
-          {resolvedLayout === 'vertical' ? (
-            <div className="md-form-item__main">
-              {labelNode}
-              {hasChildren && <div className="md-form-item__control">{children}</div>}
-            </div>
-          ) : (
-            <>
-              {labelNode}
-              {hasChildren && <div className="md-form-item__control">{children}</div>}
-            </>
-          )}
-          {extra !== undefined && extra !== null && <div className="md-form-item__extra">{extra}</div>}
-          {arrow === true ? (
-            <ChevronRight size={18} strokeWidth={2} aria-hidden className="md-form-item__arrow" />
-          ) : arrow ? (
-            <span className="md-form-item__arrow">{arrow}</span>
-          ) : null}
+        <div className="md-form-item__field">
+          <div className="md-form-item__row">
+            {resolvedLayout === 'vertical' ? (
+              <div className="md-form-item__main">
+                {labelNode}
+                {hasChildren && <div className="md-form-item__control">{children}</div>}
+              </div>
+            ) : (
+              <>
+                {labelNode}
+                {hasChildren && <div className="md-form-item__control">{children}</div>}
+              </>
+            )}
+            {extra !== undefined && extra !== null && <div className="md-form-item__extra">{extra}</div>}
+            {arrow === true ? (
+              <ChevronRight size={18} strokeWidth={2} aria-hidden className="md-form-item__arrow" />
+            ) : arrow ? (
+              <span className="md-form-item__arrow">{arrow}</span>
+            ) : null}
+          </div>
         </div>
         {description !== undefined && description !== null && (
           <div className="md-form-item__description">{description}</div>

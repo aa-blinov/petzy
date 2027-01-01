@@ -160,10 +160,10 @@ Checked against the specification's own files, and every value below is taken fr
 | The top app bar | Flat tonal `surface` elevating to `surface-container` on scroll | `.app-header` shifts to `surface-container` + hairline on scroll; sub-screens show labeled back button (`← Родитель`) and collapsed page title when scrolled |
 | The shape scale | `extra-small` 4, `small` 8, `medium` 12, `large` 16, `extra-large` 28, `full` 9999px | Exact `--md-sys-shape-corner-*` tokens bridged to `--radius-xs` … `--radius-pill` |
 | The elevation | Flat tonal surface hierarchy + whisper floating elevation 2–3 | Flat tonal cards (`surface-container-low` + `outline-variant`, no shadow); floating layers use levels 2–3 |
-| The filled text field | Light `surface-container-highest` fill, 4px top corners, square bottom, 1px outline indicator (2px primary on focus) | Exact M3 shape on text/picker `.adm-form-item.adm-list-item` and `.adm-input.input-row`; non-input rows use `.form-item--plain` (transparent, no box) |
+| The outlined text field | `12px` rounded corners, `surface-container-lowest` fill, `1px` outline ring (`2px` primary on focus), supporting text outside beneath | `.md-form-item:not(.form-item--plain) .md-form-item__field`, `.md-input.input-row`, `.md-textarea.input-row`; non-input rows use `.form-item--plain` (transparent, no box) |
 | Buttons & Search | Stadium pill (`full`) Filled, Filled Tonal (`.btn-tonal`), Outlined, and borderless Text buttons; 48px pill SearchBar | Exact M3 hierarchy across all shared components and screens |
 | Chips & Segmented Buttons | 8px filter/suggestion chips with check icon; connected pill segmented button with check icon | `ChoiceChip` and `Segmented` both show leading check icons and M3 states |
-| Sheets & Dialogs | `28px` corners, `32×4px` drag handle, `surface-container-low/high` | `DraggableSheetBody` and `.adm-dialog` |
+| Sheets & Dialogs | `28px` corners, `32×4px` drag handle, `surface-container-low/high` | `MdBottomSheet` and `MdDialog` |
 | The type sizes | `body-small` 12, `title-small` 14, `body-large` 16, `title-large` 22, `headline-small` 24, `headline-medium` 28 | `--text-xs` 12, `--text-sm` 14, `--text-md` 16, `--text-lg` 22, `--text-xl` 24, `--text-display` 28 |
 
 **Deviates, and why**

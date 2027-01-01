@@ -60,7 +60,8 @@ async def main():
                 "the look screen is open on the pet of this check",
                 "Тест-М" in await pg.inner_text("body"),
             )
-            await pg.get_by_role("tab", name="Подпись и шрифт").click()
+            await pg.get_by_role("button", name="Что менять").click()
+            await pg.get_by_role("option", name="Подпись и шрифт").click()
             await settle(pg, 150)
             field = pg.locator("#pet-tagline")
             # A space at the end: the saved line is 13 characters, the typed one 14.
@@ -68,7 +69,8 @@ async def main():
             await pg.wait_for_timeout(600)
             counter = await pg.evaluate(
                 "() => { const i = document.getElementById('pet-tagline');"
-                " return i && i.nextElementSibling ? i.nextElementSibling.textContent : ''; }",
+                " const d = i && i.closest('.md-form-item')?.querySelector('.md-form-item__description');"
+                " return d ? d.textContent : ''; }",
             )
             check(
                 "the counter counts the saved line, not the space at the end of it",

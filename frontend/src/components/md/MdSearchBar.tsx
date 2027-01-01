@@ -47,7 +47,7 @@ export const MdSearchBar = forwardRef<MdSearchBarRef, MdSearchBarProps>(function
         enterKeyHint="search"
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === 'Enter') {
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
             event.preventDefault();
             onSearch?.(value);
           }

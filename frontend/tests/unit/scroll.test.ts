@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { jumpToTop, prefersReducedMotion, restorePosition, savePosition, savedPosition, scrollToTop } from '../../src/utils/scroll'
 

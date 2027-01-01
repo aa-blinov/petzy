@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { closeSnackbar, getSnackbar, runSnackbarAction } from '../../src/utils/snackbar'
 import { showUndo } from '../../src/utils/undo'

@@ -105,24 +105,23 @@ FORMS = [
 ]
 
 
-# Поле — заполненное поле спецификации M3 (md.comp.filled-text-field): верхние углы extra-small (4px),
-# квадратный низ и линия-индикатор по нижнему краю (тень inset -1px, в фокусе -2px первичная).
+# Поле — скруглённое обведённое поле спецификации M3 (md.comp.outlined-text-field):
+# углы medium (12px), контур по периметру (inset 1px, в фокусе 2px первичная), без лишней border-top.
 FIELDS = """() => {
   // Non-input rows (.form-item--plain: switches, checkboxes, chips, species tiles, photos, action buttons)
-  // sit on the flat transparent surface instead of taking the filled text field treatment.
-  // Filled fields must also carry no redundant border-top (prevents "double rails").
-  const items = [...document.querySelectorAll('.md-form-item:not(.form-item--plain), .md-input.input-row')];
+  // sit on the flat transparent surface instead of taking the outlined text field treatment.
+  const items = [...document.querySelectorAll('.md-form-item:not(.form-item--plain) .md-form-item__field, .md-input.input-row')];
   if (!items.length) return null;
   const bad = items.filter((el) => {
     const cs = getComputedStyle(el);
     const corners = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius]
       .map((v) => parseFloat(v) || 0);
-    const topOk = corners[0] >= 3.5 && corners[1] >= 3.5;
-    const bottomOk = corners[2] <= 0.5 && corners[3] <= 0.5;
-    const indicator = cs.boxShadow.includes('-1px') || cs.boxShadow.includes('-2px')
-      || (cs.borderBottomWidth !== '0px' && cs.borderBottomColor !== 'rgba(0, 0, 0, 0)');
-    const noDoubleRail = !el.classList.contains('md-form-item') || (parseFloat(cs.borderTopWidth) || 0) < 0.5;
-    return !topOk || !bottomOk || !indicator || !noDoubleRail;
+    const roundedOk = corners.every((r) => r >= 10);
+    const outlineOk = cs.boxShadow.includes('inset')
+      || (parseFloat(cs.borderTopWidth) >= 0.5 && cs.borderTopColor !== 'rgba(0, 0, 0, 0)');
+    const outer = el.closest('.md-form-item');
+    const noDoubleRail = !outer || (parseFloat(getComputedStyle(outer).borderTopWidth) || 0) < 0.5;
+    return !roundedOk || !outlineOk || !noDoubleRail;
   }).length;
   return { count: items.length, bad };
 }"""
@@ -133,7 +132,7 @@ async def check_fields(pg, name: str) -> None:
     if not got:
         return
     check(
-        f"{name}: поля по спецификации — верхние углы дома, квадратный низ, линия снизу",
+        f"{name}: поля по спецификации — скруглённые (12px) с контуром M3",
         got["bad"] == 0,
         f"полей {got['count']}, не тех {got['bad']}",
     )

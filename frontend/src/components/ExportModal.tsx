@@ -84,50 +84,40 @@ export function ExportModal({ visible, onClose, petId, defaultType = 'feeding' }
     <MdBottomSheet
       visible={visible}
       onClose={onClose}
-      surface
       label="Экспорт данных"
     >
-      <div style={{ padding: '16px' }}>
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '16px'
-        }}>
-          <h3 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 500 }}>Экспорт: {pets.find((p) => p._id === petId)?.name ?? 'данные питомца'}</h3>
-          <MdButton variant="text" neutral size="small" onClick={onClose}>Закрыть</MdButton>
-        </div>
+      <h2 className="md-sheet__title">Экспорт: {pets.find((p) => p._id === petId)?.name ?? 'данные питомца'}</h2>
 
-        <MdForm layout="vertical">
-          <MdFormItem className="form-item--plain" label="Тип данных">
-            <MdSelector
-              className="selector-chips export-chips"
-              options={typeOptions}
-              value={exportType}
-              onChange={v => v.length && setExportType(v)}
-            />
-          </MdFormItem>
+      <MdForm layout="vertical">
+        <MdFormItem className="form-item--plain" label="Тип данных">
+          <MdSelector
+            className="selector-chips export-chips"
+            options={typeOptions}
+            value={exportType}
+            onChange={v => v.length && setExportType(v)}
+          />
+        </MdFormItem>
 
-          <MdFormItem className="form-item--plain" label="Формат файла">
-            <MdSelector
-              className="selector-chips export-chips"
-              options={formatOptions}
-              value={format}
-              onChange={v => v.length && setFormat(v)}
-            />
-          </MdFormItem>
+        <MdFormItem className="form-item--plain" label="Формат файла">
+          <MdSelector
+            className="selector-chips export-chips"
+            columns={2}
+            options={formatOptions}
+            value={format}
+            onChange={v => v.length && setFormat(v)}
+          />
+        </MdFormItem>
 
-          <MdButton
-            block
-            size="large"
-            onClick={handleExport}
-            loading={loading}
-            style={{ marginTop: '16px' }}
-          >
-            Скачать файл
-          </MdButton>
-        </MdForm>
-      </div>
+        <MdButton
+          block
+          size="large"
+          onClick={handleExport}
+          loading={loading}
+          style={{ marginTop: '16px' }}
+        >
+          Скачать файл
+        </MdButton>
+      </MdForm>
     </MdBottomSheet>
   );
 }

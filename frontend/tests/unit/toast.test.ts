@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { showToast } from '../../src/utils/toast'
 import { closeSnackbar, getSnackbar } from '../../src/utils/snackbar'

@@ -4,7 +4,6 @@ import { Check } from 'lucide-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { useRefreshAfterLink } from '../hooks/useRefreshAfterLink';
-import { DraggableSheetBody } from './DraggableSheetBody';
 import { medicalRecordsService } from '../services/medicalRecords.service';
 import { attachDocumentToRecord, buildRecordRows, MAX_RECORD_DOCUMENTS, type RecordRow } from '../utils/documentRecords';
 import { getApiErrorMessage } from '../utils/apiError';
@@ -60,9 +59,8 @@ export function AttachToRecordSheet({
   };
 
   return (
-    <MdBottomSheet visible={visible} onClose={onClose}>
-      <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="75vh" label="Прикрепить к записи">
-        <h2 className="choice-sheet__title">Прикрепить к записи</h2>
+    <MdBottomSheet visible={visible} onClose={onClose} maxHeight="75vh" label="Прикрепить к записи">
+      <h2 className="md-sheet__title">Прикрепить к записи</h2>
         {records.isError ? (
           <p className="choice-sheet__empty">Не удалось загрузить записи</p>
         ) : records.isFetching && !records.data ? (
@@ -91,7 +89,6 @@ export function AttachToRecordSheet({
             ))}
           </ul>
         )}
-      </DraggableSheetBody>
     </MdBottomSheet>
   );
 }

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { installAntdA11y } from '../../src/utils/antdA11y'
 

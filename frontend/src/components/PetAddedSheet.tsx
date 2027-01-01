@@ -1,7 +1,6 @@
 import { createElement } from 'react';
 import { MdBottomSheet } from './md';
 
-import { DraggableSheetBody } from './DraggableSheetBody';
 import type { Pet } from '../services/pets.service';
 import { useEventTypes } from '../hooks/useEventTypes';
 import { defaultTilesFor, getSpecies } from '../utils/species';
@@ -33,8 +32,7 @@ export function PetAddedSheet({
   const firstLabel = eventTypesByKey[first]?.label ?? 'запись';
 
   return (
-    <MdBottomSheet visible={visible} onClose={onClose}>
-      <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="85vh" label={`${pet.name} добавлен`}>
+    <MdBottomSheet visible={visible} onClose={onClose} maxHeight="85vh" label={`${pet.name} добавлен`}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)', margin: '4px 4px var(--spacing-md)' }}>
           <span
             aria-hidden
@@ -74,8 +72,7 @@ export function PetAddedSheet({
           style={{ width: '100%', minHeight: 'var(--touch-min)', margin: 'var(--spacing-sm) 0 var(--spacing-md)', background: 'none', border: 'none', font: 'inherit', fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--app-text-secondary)', cursor: 'pointer' }}
         >
           Закрыть
-        </button>
-      </DraggableSheetBody>
+      </button>
     </MdBottomSheet>
   );
 }

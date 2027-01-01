@@ -1,11 +1,4 @@
 /* The one «Что добавить?» sheet: the feed's «+», the medical card's blocks and the Documents list all open it. */
-.addsheet__title {
-    margin: var(--spacing-xs) var(--spacing-xs) var(--spacing-lg);
-    font-size: 1.25rem;
-    line-height: 1.2;
-    color: var(--app-text-primary);
-}
-
 .addsheet__subtitle {
     margin: var(--spacing-lg) var(--spacing-xs) var(--spacing-sm);
     font-size: var(--text-md);

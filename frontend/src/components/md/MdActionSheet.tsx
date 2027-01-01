@@ -39,7 +39,6 @@ export function MdActionSheet({
   return (
     <MdBottomSheet
       visible={visible}
-      surface
       label="Действия"
       className="md-action-sheet"
       onClose={onClose}

@@ -31,7 +31,6 @@ import { refreshAfterIntake, refreshMedicationViews } from '../utils/intakeViews
 import { showUndo } from '../utils/undo';
 import { SwipeableRow } from '../components/SwipeableRow';
 import { IntakeTimePicker } from '../components/IntakeTimePicker';
-import { DraggableSheetBody } from '../components/DraggableSheetBody';
 import { Fab } from '../components/Fab';
 import { minutesAgo, nowWhen, whenLabel, whenPhrase, yesterdayEvening, type IntakeWhen } from '../utils/intakeWhen';
 import { ChoiceChip, ChoiceChips } from '../components/ChoiceChips';
@@ -779,10 +778,11 @@ export function MedicationsList() {
             {/* A sheet from the bottom, as every other form of the app: the thumb reaches the one button that writes. */}
             <MdBottomSheet
                 visible={logIntakeDialog.visible}
+                maxHeight="90vh"
+                label="Отметить приём"
                 onClose={() => setLogIntakeDialog(prev => ({ ...prev, visible: false }))}
                 afterClose={() => setLogIntakeDialog({ visible: false, medication: null, dose: '1', choice: 'now', slot: null, other: null, ago: null })}
             >
-                <DraggableSheetBody visible={logIntakeDialog.visible} onClose={() => setLogIntakeDialog(prev => ({ ...prev, visible: false }))} maxHeight="90vh" label="Отметить приём">
                     {logIntakeDialog.medication && (
                         <div className="intake">
                             <h2 className="intake__title">Отметить приём</h2>
@@ -853,7 +853,6 @@ export function MedicationsList() {
                             </div>
                         </div>
                     )}
-                </DraggableSheetBody>
             </MdBottomSheet>
 
             <IntakeTimePicker

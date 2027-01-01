@@ -56,6 +56,18 @@ async def main():
 
         ctx, pg = await new_page(browser)
         await login(pg)
+        # Wait for the service worker to finish installing and controlling this tab before going offline.
+        await pg.evaluate(
+            """async () => {
+                if (!('serviceWorker' in navigator)) return;
+                await navigator.serviceWorker.ready;
+                if (navigator.serviceWorker.controller) return;
+                await new Promise((resolve) => {
+                    navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
+                    setTimeout(resolve, 4000);
+                });
+            }"""
+        )
         await ctx.set_offline(True)
         await pg.goto(BASE + "/medications", wait_until="commit")
         await pg.get_by_text("Нет связи с интернетом").first.wait_for(timeout=8000)

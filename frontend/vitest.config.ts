@@ -12,15 +12,31 @@ export default defineConfig({
     },
   },
   test: {
-    // The app's own logic runs in a browser: localStorage, the caches API, timers.
-    environment: 'jsdom',
+    // Pure TypeScript logic runs in fast Node workers; component tests opt into jsdom.
+    // Keep forks so vi.stubEnv('TZ', ...) works reliably in timezone/date tests.
+    environment: 'node',
+    pool: 'forks',
     setupFiles: ['./tests/setup.ts'],
-    include: ['tests/unit/**/*.test.{ts,tsx}'],
-    // Two workers, not one per core. Every worker is a separate process with its own
-    // browser environment, and the machine may already be busy: the backend suite takes
-    // every core, and the browser checks run next to it. The whole set takes seconds
-    // this way, and nothing else is slowed down by it.
+    // Two workers keep CPU and memory use gentle even when backend tests run alongside.
     maxWorkers: 2,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          environment: 'node',
+          include: ['tests/unit/**/*.test.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'jsdom',
+          environment: 'jsdom',
+          include: ['tests/unit/**/*.test.tsx'],
+        },
+      },
+    ],
     coverage: {
       provider: 'v8',
       // The app's own logic, not the markup around it.

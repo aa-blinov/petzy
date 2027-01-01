@@ -1,5 +1,6 @@
 """Pytest configuration and fixtures."""
 
+import copy
 import os
 import bcrypt
 from datetime import datetime, timedelta, timezone
@@ -10,9 +11,20 @@ import boto3
 import jwt
 import pytest
 from moto import mock_aws
+from moto.s3.models import s3_backends
 from mongomock import MongoClient
 
 from web.builtin_event_types import seed_builtin_event_types
+
+# Use minimum bcrypt cost factor in tests (~275x faster, still exercises real bcrypt).
+_orig_bcrypt_gensalt = bcrypt.gensalt
+
+
+def _fast_bcrypt_gensalt(rounds: int = 12, prefix: bytes = b"2b") -> bytes:
+    return _orig_bcrypt_gensalt(rounds=min(rounds, 4), prefix=prefix)
+
+
+bcrypt.gensalt = _fast_bcrypt_gensalt
 
 # Set test environment variables before importing app
 os.environ["FLASK_SECRET_KEY"] = "test-secret-key"
@@ -40,15 +52,33 @@ os.environ["AWS_SECRET_ACCESS_KEY"] = "testing"
 # Create mock database and patch before importing app
 _mock_client = MongoClient()
 _mock_db = _mock_client["test_db"]
-# The import itself reaches for S3: web.app sets the bucket's CORS rules at startup, and it runs before any fixture. Without
-# the mock around this import that call went to the real amazonaws.com with the dummy key, failed, and botocore retried it
-# with pauses: a warning in every run, seconds of waiting, and a test suite that hangs on a machine without a network. The
-# mock ends with the import; the per-test fixture below takes over from there.
+_TEST_MONGO_CLIENT = MongoClient()
+
+# Pre-compute builtin event-type seed docs once per worker session.
+_seed_scratch = _TEST_MONGO_CLIENT["_seed_event_types"]
+seed_builtin_event_types(_seed_scratch)
+_BUILTIN_EVENT_TYPE_DOCS = [
+    {k: copy.deepcopy(v) for k, v in doc.items() if k != "_id"} for doc in _seed_scratch["event_types"].find({})
+]
+_TEST_MONGO_CLIENT.drop_database("_seed_event_types")
+
+# Keep one moto S3 mock active for the whole worker session instead of recreating it per test.
+_S3_MOCK = mock_aws()
+_S3_MOCK.start()
+_S3_BUCKET = os.environ["S3_BUCKET"]
+_S3_CLIENT = boto3.client("s3", region_name="us-east-1")
+_S3_CLIENT.create_bucket(Bucket=_S3_BUCKET)
+
+
+def pytest_sessionfinish(session, exitstatus):
+    _S3_MOCK.stop()
+
+
+# The import itself reaches for S3: web.app sets the bucket's CORS rules at startup, and it runs before any fixture.
+# With the session mock already started above, that call stays strictly in memory.
 with patch("web.db.db", _mock_db), patch("web.db.client", _mock_client), patch("gridfs.GridFS", MagicMock):
-    with mock_aws():
-        boto3.client("s3", region_name="us-east-1").create_bucket(Bucket=os.environ["S3_BUCKET"])
-        from web.app import app
-        from web.security import create_access_token
+    from web.app import app
+    from web.security import create_access_token
 
 
 @pytest.fixture(autouse=True)
@@ -68,27 +98,43 @@ def clean_rate_limits():
     limiter.reset()
 
 
+def _reset_s3_bucket() -> None:
+    backend = s3_backends["123456789012"]["global"]
+    bucket = backend.buckets.get(_S3_BUCKET)
+    if (
+        len(backend.buckets) == 1
+        and bucket is not None
+        and not bucket.is_versioned
+        and not bucket.versioning_status
+        and not bucket.cors
+        and not bucket.policy
+    ):
+        bucket.keys.clear()
+        bucket.multiparts.clear()
+    else:
+        backend.reset()
+        _S3_CLIENT.create_bucket(Bucket=_S3_BUCKET)
+
+
 @pytest.fixture(autouse=True)
 def s3_storage():
     """A fresh, empty in-memory bucket for every test."""
-    import boto3
-    from moto import mock_aws
-
     from web import storage
 
-    with mock_aws():
-        storage.reset_client()
-        s3 = boto3.client("s3", region_name="us-east-1")
-        s3.create_bucket(Bucket=os.environ["S3_BUCKET"])
-        yield s3
     storage.reset_client()
+    _reset_s3_bucket()
+    try:
+        yield _S3_CLIENT
+    finally:
+        storage.reset_client()
+        _reset_s3_bucket()
 
 
 @pytest.fixture(scope="function")
 def mock_db():
     """Create a mock MongoDB database for testing."""
-    mock_client = MongoClient()
-    mock_db = mock_client["test_db"]
+    _TEST_MONGO_CLIENT.drop_database("test_db")
+    mock_db = _TEST_MONGO_CLIENT["test_db"]
 
     # Patch the db module and GridFS
     with (
@@ -97,26 +143,10 @@ def mock_db():
         patch("web.security.db", mock_db),
         patch("web.app.fs", MagicMock()),
     ):
-        # Clear any existing data
-        mock_db["users"].delete_many({})
-        mock_db["pets"].delete_many({})
-        mock_db["refresh_tokens"].delete_many({})
-        mock_db["asthma_attacks"].delete_many({})
-        mock_db["defecations"].delete_many({})
-        mock_db["litter_changes"].delete_many({})
-        mock_db["weights"].delete_many({})
-        mock_db["feedings"].delete_many({})
-        mock_db["medications"].delete_many({})
-        mock_db["medication_intakes"].delete_many({})
-        mock_db["eye_drops"].delete_many({})
-        mock_db["ear_cleaning"].delete_many({})
-        mock_db["tooth_brushing"].delete_many({})
-        mock_db["events"].delete_many({})
-        mock_db["event_types"].delete_many({})
-
         # Populate the event-type registry the same way production does at
         # startup, so every test sees the eight builtin types available.
-        seed_builtin_event_types(mock_db)
+        if _BUILTIN_EVENT_TYPE_DOCS:
+            mock_db["event_types"].insert_many([copy.deepcopy(doc) for doc in _BUILTIN_EVENT_TYPE_DOCS])
 
         # Create default admin user
         admin_password_hash = os.environ["ADMIN_PASSWORD_HASH"]
@@ -135,7 +165,7 @@ def mock_db():
         yield mock_db
 
         # Cleanup
-        mock_client.drop_database("test_db")
+        _TEST_MONGO_CLIENT.drop_database("test_db")
 
 
 @pytest.fixture(scope="function")

@@ -17,7 +17,6 @@ import type { LucideIcon } from 'lucide-react';
 
 import { pastelColorMap } from '../utils/constants';
 import { hapticFeedback } from '../utils/haptic';
-import { DraggableSheetBody } from './DraggableSheetBody';
 
 export interface HistoryFilterOption {
   id: string;
@@ -39,18 +38,12 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
     <MdBottomSheet
       visible={visible}
       onClose={onClose}
+      maxHeight="75vh"
+      label="Фильтр по типу записи"
     >
-      <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="75vh" label="Фильтр по типу записи">
-        <h2
-          className="section-header"
-          style={{
-            marginBottom: 'var(--spacing-lg)',
-            paddingLeft: 4,
-            fontSize: '1.125rem',
-          }}
-        >
-          Показать записи
-        </h2>
+      <h2 className="md-sheet__title">
+        Показать записи
+      </h2>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--spacing-md)' }}>
           {options.map(option => {
@@ -129,7 +122,6 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
             );
           })}
         </div>
-      </DraggableSheetBody>
     </MdBottomSheet>
   );
 }

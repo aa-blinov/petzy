@@ -9,7 +9,6 @@ import { usePet } from '../hooks/usePet';
 import { getApiErrorMessage } from '../utils/apiError';
 import { SHARE_STATUS_LABEL, shareInviteFailure, shareLoginProblem, sharePeople } from '../utils/petShare';
 import { showToast } from '../utils/toast';
-import { DraggableSheetBody } from './DraggableSheetBody';
 import { UserAvatar } from './UserAvatar';
 import './PetShareSheet.css';
 
@@ -211,15 +210,13 @@ export function PetShareSheet({ visible, petId, onClose }: { visible: boolean; p
   const { pets } = usePet();
   const pet = pets.find((p) => p._id === petId);
   return (
-    <MdBottomSheet visible={visible && !!pet} onClose={onClose}>
-      <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="88vh" label="Поделиться питомцем">
-        {pet && (
-          <>
-            <h2 className="pshare__title">Поделиться: {pet.name}</h2>
-            <PetSharePanel pet={pet} />
-          </>
-        )}
-      </DraggableSheetBody>
+    <MdBottomSheet visible={visible && !!pet} onClose={onClose} maxHeight="88vh" label="Поделиться питомцем">
+      {pet && (
+        <>
+          <h2 className="md-sheet__title">Поделиться: {pet.name}</h2>
+          <PetSharePanel pet={pet} />
+        </>
+      )}
     </MdBottomSheet>
   );
 }

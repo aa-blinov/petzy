@@ -54,6 +54,8 @@ export function MdDialog({
 }: MdDialogProps) {
   const [rendered, setRendered] = useState(visible);
   const [prevVisible, setPrevVisible] = useState(visible);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const closingRef = useRef(false);
   const afterCloseFiredRef = useRef(false);
   const fallbackTimerRef = useRef<number | null>(null);
@@ -63,6 +65,8 @@ export function MdDialog({
     setPrevVisible(visible);
     if (visible) {
       setRendered(true);
+      busyRef.current = false;
+      setBusy(false);
     }
   }
 
@@ -77,6 +81,8 @@ export function MdDialog({
     }
     if (!closingRef.current) return;
     closingRef.current = false;
+    busyRef.current = false;
+    setBusy(false);
     setRendered(false);
     if (!afterCloseFiredRef.current) {
       afterCloseFiredRef.current = true;
@@ -113,13 +119,20 @@ export function MdDialog({
   );
 
   const handleAction = async (action: MdDialogAction) => {
-    if (action.disabled) return;
-    await action.onClick?.();
-    if (closeOnAction) onClose?.();
+    if (action.disabled || busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      await action.onClick?.();
+      if (closeOnAction) onClose?.();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   };
 
   return createPortal(
-    <div className="md-dialog-layer">
+    <div className="md-dialog-layer" onClick={(event) => event.stopPropagation()}>
       <MdDialogEl
         className={className ? `md-dialog ${className}` : 'md-dialog'}
         open={visible}
@@ -150,7 +163,7 @@ export function MdDialog({
                 variant="text"
                 danger={action.danger}
                 neutral={!action.danger && !action.bold}
-                disabled={action.disabled}
+                disabled={action.disabled || busy}
                 className="md-dialog__action"
                 onClick={() => void handleAction(action)}
               >

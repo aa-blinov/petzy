@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
+import { MdSearchBar } from '../components/md';
 import { HELP_FAQ, HELP_SCREENS, type HelpEntry } from '../content/help';
 import './Help.css';
 
@@ -136,14 +137,14 @@ export function Help() {
           </p>
         </div>
         <div className="safe-area-padding">
-          <input
-            type="search"
-            className="help-search"
-            placeholder="Найти в справке"
-            aria-label="Поиск по справке"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
+          <div style={{ marginBottom: 'var(--space-section)' }}>
+            <MdSearchBar
+              value={query}
+              onChange={setQuery}
+              placeholder="Найти в справке"
+              aria-label="Поиск по справке"
+            />
+          </div>
           {/* How much the search found, so an empty-looking list isn't read as
               a broken screen. */}
           {needle && found > 0 && (

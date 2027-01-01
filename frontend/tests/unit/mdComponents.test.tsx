@@ -338,7 +338,7 @@ describe('@material/web React wrappers', () => {
   it('handles scrim clicks in MdBottomSheet and actions in MdActionSheet', () => {
     const onClose = vi.fn();
     const { rerender } = render(
-      <MdBottomSheet visible surface label="Тест" closeOnMaskClick={false} onClose={onClose}>
+      <MdBottomSheet visible label="Тест" closeOnMaskClick={false} onClose={onClose}>
         <div>Содержимое</div>
       </MdBottomSheet>,
     );
@@ -347,7 +347,7 @@ describe('@material/web React wrappers', () => {
     expect(onClose).not.toHaveBeenCalled();
 
     rerender(
-      <MdBottomSheet visible surface label="Тест" closeOnMaskClick onClose={onClose}>
+      <MdBottomSheet visible label="Тест" closeOnMaskClick onClose={onClose}>
         <div>Содержимое</div>
       </MdBottomSheet>,
     );
@@ -595,5 +595,58 @@ describe('@material/web React wrappers', () => {
       fireEvent.touchEnd(root, { changedTouches: [{ clientX: 100, clientY: 260 }] });
     });
     expect(onRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops click bubbling from MdDialog portal layer to parent handlers', () => {
+    const onParentClick = vi.fn();
+    render(
+      <div onClick={onParentClick}>
+        <MdDialog visible title="Диалог" content="Текст" />
+      </div>,
+    );
+    const layer = document.querySelector<HTMLElement>('.md-dialog-layer')!;
+    expect(layer).not.toBeNull();
+    fireEvent.click(layer);
+    expect(onParentClick).not.toHaveBeenCalled();
+  });
+
+  it('ignores repeated clicks while an async MdDialog action is still pending', async () => {
+    let resolveAction!: () => void;
+    const onAction = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveAction = resolve;
+        }),
+    );
+    const onClose = vi.fn();
+    render(
+      <MdDialog
+        visible
+        title="Удалить?"
+        closeOnAction
+        onClose={onClose}
+        actions={[{ key: 'delete', text: 'Удалить', danger: true, onClick: onAction }]}
+      />,
+    );
+    const actionButton = document.querySelector<HTMLElement>('.md-dialog__action')!;
+    fireEvent.click(actionButton);
+    fireEvent.click(actionButton);
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveAction();
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores Enter in MdSearchBar during IME composition', () => {
+    const onSearch = vi.fn();
+    const { container } = render(
+      <MdSearchBar value="кот" onChange={vi.fn()} onSearch={onSearch} />,
+    );
+    const input = container.querySelector('input')!;
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    expect(onSearch).not.toHaveBeenCalled();
   });
 });

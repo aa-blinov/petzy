@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check } from 'lucide-react';
-import { MdDialog, mdConfirm } from '../components/md';
+import { Check, ChevronDown } from 'lucide-react';
+import { ChoiceSheet } from '../components/ChoiceSheetField';
+import { MdDialog, MdForm, MdFormItem, MdInput, mdConfirm } from '../components/md';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
 import { petsService, type Pet } from '../services/pets.service';
@@ -184,58 +185,37 @@ type TabKey = (typeof TABS)[number]['key'];
 const hint: CSSProperties = { margin: '8px 0 0', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' };
 
 /** What to change, one at a time: the card above stays in view, so each change is seen where it is made. */
-function TabStrip({ value, onChange }: { value: TabKey; onChange: (key: TabKey) => void }) {
-  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const move = (key: TabKey) => {
-    onChange(key);
-    refs.current[key]?.focus();
-  };
+function SectionPicker({ value, onChange }: { value: TabKey; onChange: (key: TabKey) => void }) {
+  const [open, setOpen] = useState(false);
+  const current = TABS.find((t) => t.key === value) ?? TABS[0];
   return (
-    <div role="tablist" aria-label="Что менять" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '4px 8px', padding: '2px 0' }}>
-      {TABS.map((t, i) => {
-        const on = value === t.key;
-        return (
-          <button
-            key={t.key}
-            ref={(el) => {
-              refs.current[t.key] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`look-tab-${t.key}`}
-            aria-selected={on}
-            aria-controls="look-panel"
-            tabIndex={on ? 0 : -1}
-            onClick={() => onChange(t.key)}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight') move(TABS[(i + 1) % TABS.length].key);
-              else if (e.key === 'ArrowLeft') move(TABS[(i + TABS.length - 1) % TABS.length].key);
-              else if (e.key === 'Home') move(TABS[0].key);
-              else if (e.key === 'End') move(TABS[TABS.length - 1].key);
-              else return;
-              e.preventDefault();
-            }}
-            className="tap-feedback"
-            style={{
-              minHeight: 'var(--touch-min)',
-              // Three equal columns make two full rows; a label too long for its column wraps inside it.
-              padding: '0 6px',
-              border: 'none',
-              borderBottom: on ? '3px solid var(--app-accent-deep)' : '3px solid transparent',
-              background: 'none',
-              color: on ? 'var(--app-accent-deep)' : 'var(--app-text-secondary)',
-              fontFamily: 'inherit',
-              fontSize: 'var(--text-sm)',
-              fontWeight: 500,
-              cursor: 'pointer',
-              textAlign: 'center',
-            }}
-          >
-            {t.label}
-          </button>
-        );
-      })}
-    </div>
+    <>
+      <div className="look-section-row">
+        <span className="look-section-row__label">Раздел</span>
+        <button
+          type="button"
+          className="look-section-picker tap-feedback"
+          aria-label="Что менять"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          onClick={() => setOpen(true)}
+        >
+          <span>{current.label}</span>
+          <ChevronDown size={16} strokeWidth={2.2} aria-hidden />
+        </button>
+      </div>
+      <ChoiceSheet
+        visible={open}
+        title="Что менять"
+        options={TABS.map((t) => ({ value: t.key, label: t.label }))}
+        value={value}
+        onClose={() => setOpen(false)}
+        onSelect={(next) => {
+          onChange(next as TabKey);
+          setOpen(false);
+        }}
+      />
+    </>
   );
 }
 
@@ -418,10 +398,10 @@ function PetLookFor({ pet }: { pet: Pet }) {
           {/* The card and the switch of what to change stay in view while the options scroll beneath them. */}
           <div className="look-sticky" ref={pinRef}>
             <PetSummaryCard pet={pet} look={draft} compact />
-            <TabStrip value={tab} onChange={setTab} />
+            <SectionPicker value={tab} onChange={setTab} />
           </div>
 
-          <section id="look-panel" role="tabpanel" aria-labelledby={`look-tab-${tab}`} style={{ padding: 'var(--spacing-md) 0', marginTop: 'var(--spacing-sm)', marginBottom: 'var(--spacing-md)' }}>
+          <section id="look-panel" aria-label={TABS.find((t) => t.key === tab)?.label} style={{ padding: 'var(--spacing-md) 0', marginTop: 'var(--spacing-sm)', marginBottom: 'var(--spacing-md)' }}>
             {tab === 'vibes' && (
               <>
                 <p style={{ ...hint, margin: 0 }}>Цвет, шрифт, рамка и фон одним нажатием</p>
@@ -499,41 +479,24 @@ function PetLookFor({ pet }: { pet: Pet }) {
 
             {tab === 'name' && (
               <>
-                <label htmlFor="pet-tagline" style={{ ...labelStyle, marginTop: 0 }}>
-                  Подпись
-                </label>
-                <input
-                  id="pet-tagline"
-                  value={tagline}
-                  maxLength={PET_TAGLINE_MAX}
-                  onChange={(e) => setTagline(e.target.value)}
-                  enterKeyHint="done"
-                  onKeyDown={(e) => {
-                    // Enter closes the keyboard; saving stays on the button, so a half-made look is not sent by accident.
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      e.currentTarget.blur();
-                    }
-                  }}
-                  placeholder="Например, хозяин дивана"
-                  autoComplete="off"
-                  style={{
-                    width: '100%',
-                    boxSizing: 'border-box',
-                    minHeight: 'var(--touch-min)',
-                    padding: '0 12px',
-                    border: 'none',
-                    borderRadius: 'var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0',
-                    background: 'var(--md-sys-color-surface-container-highest)',
-                    boxShadow: 'inset 0 -1px 0 var(--md-sys-color-outline)',
-                    color: 'var(--app-text-primary)',
-                    fontSize: 'var(--text-md)',
-                    fontFamily: 'inherit',
-                  }}
-                />
-                <div style={{ marginTop: 'var(--spacing-xs)', fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', textAlign: 'right' }}>
-                  {taglineLength} из {PET_TAGLINE_MAX}
-                </div>
+                <MdForm layout="vertical">
+                  <MdFormItem label="Подпись" description={`${taglineLength} из ${PET_TAGLINE_MAX}`}>
+                    <MdInput
+                      id="pet-tagline"
+                      value={tagline}
+                      maxLength={PET_TAGLINE_MAX}
+                      onChange={setTagline}
+                      enterKeyHint="done"
+                      onEnterPress={(e) => {
+                        // Enter closes the keyboard; saving stays on the button, so a half-made look is not sent by accident.
+                        e.preventDefault();
+                        e.currentTarget.blur();
+                      }}
+                      placeholder="Например, хозяин дивана"
+                      autoComplete="off"
+                    />
+                  </MdFormItem>
+                </MdForm>
 
                 <div id="pet-font-label" style={labelStyle}>
                   Шрифт имени

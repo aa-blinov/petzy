@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { MdBottomSheet, MdInput, MdPicker, mdConfirm } from '../components/md';
+import { MdBottomSheet, MdForm, MdFormItem, MdInput, MdPicker, mdConfirm } from '../components/md';
 import { X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { petsService, type Pet } from '../services/pets.service';
@@ -258,35 +258,39 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
           confirmText="Готово"
         />
       )}
-      <MdBottomSheet visible={!!editing && !isSelect} closeOnMaskClick={false} surface label="Значение по умолчанию" bodyStyle={{ padding: 'var(--spacing-md)' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--spacing-sm)' }}>
+      <MdBottomSheet visible={!!editing && !isSelect} closeOnMaskClick={false} label="Значение по умолчанию">
+        <div className="md-sheet__header">
           <label
             htmlFor="default-value"
-            style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--app-text-primary)', paddingTop: 12 }}
+            className="md-sheet__title"
+            style={{ margin: 0, flex: 1, minWidth: 0, fontSize: 'var(--text-lg)' }}
           >
             {editing ? `${editing.typeLabel}: ${editing.label}` : ''}
           </label>
           <button
             type="button"
-            className="tap-feedback"
+            className="tap-feedback touch-target"
             aria-label="Закрыть без сохранения"
             onClick={() => void closeEditing()}
-            style={{ width: 'var(--touch-min)', height: 'var(--touch-min)', flexShrink: 0, margin: 'calc(var(--touch-min) / -2) -8px -8px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--app-text-secondary)', cursor: 'pointer' }}
+            style={{ width: 32, height: 32, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--app-text-secondary)', cursor: 'pointer', padding: 0 }}
           >
-            <X size={18} strokeWidth={2.2} aria-hidden />
+            <X size={20} strokeWidth={2.2} aria-hidden />
           </button>
         </div>
-        <MdInput
-          id="default-value"
-          value={text}
-          onChange={setText}
-          onEnterPress={() => void saveText()}
-          placeholder="Значение"
-          maxLength={200}
-          inputMode={editing?.def?.type === 'number' ? 'decimal' : undefined}
-          style={{ '--font-size': 'var(--text-md)', background: 'var(--md-sys-color-surface-container-highest)', borderRadius: 'var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0', boxShadow: 'inset 0 -1px 0 var(--md-sys-color-outline)', padding: '0 12px', minHeight: 'var(--touch-min)' } as React.CSSProperties}
-        />
-        <div style={{ marginTop: 12 }}>
+        <MdForm layout="vertical">
+          <MdFormItem>
+            <MdInput
+              id="default-value"
+              value={text}
+              onChange={setText}
+              onEnterPress={() => void saveText()}
+              placeholder="Значение"
+              maxLength={200}
+              inputMode={editing?.def?.type === 'number' ? 'decimal' : undefined}
+            />
+          </MdFormItem>
+        </MdForm>
+        <div style={{ marginTop: 'var(--spacing-md)' }}>
           <SpinnerButton type="button" block loading={saving} onClick={() => void saveText()}>
             Сохранить
           </SpinnerButton>

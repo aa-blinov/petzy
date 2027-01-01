@@ -39,7 +39,7 @@ def test_the_secret_has_a_copy_button():
 
 def test_a_revoke_asks_first():
     list_page = _source("pages/AssistantAccess.tsx")
-    assert "Dialog.confirm" in list_page
+    assert "mdConfirm" in list_page
     assert "Отозвать доступ?" in list_page
 
 

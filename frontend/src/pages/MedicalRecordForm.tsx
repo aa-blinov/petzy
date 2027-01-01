@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { drawableImage, isHeicFile } from '../utils/drawableImage';
-import { DraggableSheetBody } from '../components/DraggableSheetBody';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -1223,9 +1222,8 @@ export function MedicalRecordForm() {
         }}
       />
 
-      <MdBottomSheet visible={docsOpen} onClose={() => setDocsOpen(false)}>
-        <DraggableSheetBody visible={docsOpen} onClose={() => setDocsOpen(false)} maxHeight="75vh" label="Уже загруженные документы">
-          <h2 style={{ margin: '0 0 var(--spacing-sm)', fontSize: 'var(--text-lg)' }}>Уже загруженные документы</h2>
+      <MdBottomSheet visible={docsOpen} onClose={() => setDocsOpen(false)} maxHeight="75vh" label="Уже загруженные документы">
+        <h2 className="md-sheet__title">Уже загруженные документы</h2>
 
           {(documents.data ?? []).length > 0 && (
             <MdList>
@@ -1258,7 +1256,6 @@ export function MedicalRecordForm() {
           <MdButton block size="large" style={{ marginTop: 'var(--spacing-md)' }} onClick={() => setDocsOpen(false)}>
             Выбрать
           </MdButton>
-        </DraggableSheetBody>
       </MdBottomSheet>
       {leaveDialog}
     </div>

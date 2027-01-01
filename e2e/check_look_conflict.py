@@ -32,7 +32,8 @@ async def main():
             )
             await pg.goto(BASE + "/pet-look")
             await settle(pg)
-            await pg.get_by_role("tab", name="Подпись и шрифт").first.click()
+            await pg.get_by_role("button", name="Что менять").click()
+            await pg.get_by_role("option", name="Подпись и шрифт").click()
             await settle(pg, 150)
             check("the screen shows the caption as saved", await pg.locator("#pet-tagline").input_value() == "первая")
 

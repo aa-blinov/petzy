@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react';
 import { MdBottomSheet, MdFormItem } from './md';
 import { Check } from 'lucide-react';
 
-import { DraggableSheetBody } from './DraggableSheetBody';
 import { PickerValue } from './PickerValue';
 import { hapticFeedback } from '../utils/haptic';
 import './ChoiceSheetField.css';
@@ -57,18 +56,16 @@ export function ChoiceSheet({
   onSelect: (value: string) => void;
 }) {
   return (
-    <MdBottomSheet visible={visible} onClose={onClose}>
-      <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="75vh" label={title}>
-        <h2 className="choice-sheet__title">{title}</h2>
-        <ChoiceList
-          options={options}
-          value={value ?? ''}
-          onPick={(next) => {
-            hapticFeedback('light');
-            onSelect(next);
-          }}
-        />
-      </DraggableSheetBody>
+    <MdBottomSheet visible={visible} onClose={onClose} maxHeight="75vh" label={title}>
+      <h2 className="md-sheet__title">{title}</h2>
+      <ChoiceList
+        options={options}
+        value={value ?? ''}
+        onPick={(next) => {
+          hapticFeedback('light');
+          onSelect(next);
+        }}
+      />
     </MdBottomSheet>
   );
 }

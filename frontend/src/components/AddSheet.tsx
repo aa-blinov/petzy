@@ -4,7 +4,6 @@ import { ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react';
 
 import { pastelColorMap } from '../utils/constants';
 import { hapticFeedback } from '../utils/haptic';
-import { DraggableSheetBody } from './DraggableSheetBody';
 import './AddSheet.css';
 
 /** The one name of every sheet that asks what to add. */
@@ -28,11 +27,9 @@ export function AddSheet({
   children: ReactNode;
 }) {
   return (
-    <MdBottomSheet visible={visible} onClose={onClose}>
-      <DraggableSheetBody visible={visible} onClose={onClose} maxHeight={maxHeight} label={title}>
-        <h2 className="addsheet__title">{title}</h2>
-        {children}
-      </DraggableSheetBody>
+    <MdBottomSheet visible={visible} onClose={onClose} maxHeight={maxHeight} label={title}>
+      <h2 className="md-sheet__title">{title}</h2>
+      {children}
     </MdBottomSheet>
   );
 }

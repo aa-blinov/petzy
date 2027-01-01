@@ -119,7 +119,7 @@ async def main():
                 await pg.get_by_text("Такого лекарства нет").count() == 1
                 and await pg.get_by_role("button", name="К лекарствам").count() == 1
                 # and no empty new-course form under it, which is what it used to draw
-                and await pg.get_by_text("Название", exact=True).count() == 0,
+                and await pg.locator(".md-form").count() == 0,
                 (await pg.inner_text("body"))[:160].replace(chr(10), " | "),
             )
 

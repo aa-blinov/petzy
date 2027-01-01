@@ -119,6 +119,7 @@ export function AssistantAccessForm() {
                 control={control}
                 render={({ field }) => (
                   <MdFormItem
+                    className="form-item--plain"
                     label="Что может делать"
                     description={errors.scopes ? <FieldError message={errors.scopes.message} /> : undefined}
                   >
@@ -142,7 +143,7 @@ export function AssistantAccessForm() {
                 name="days"
                 control={control}
                 render={({ field }) => (
-                  <MdFormItem label="Срок действия">
+                  <MdFormItem className="form-item--plain" label="Срок действия">
                     <div className="assist__days">
                       <Segmented
                         label="Срок действия"

@@ -4,7 +4,6 @@ import { MdBottomSheet } from '../components/md';
 import { AlertTriangle, Bug, CheckCircle2, Clock, Copy, Download, Loader2, Minus, Phone, Plus, Scissors, ShieldAlert, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { DraggableSheetBody } from '../components/DraggableSheetBody';
 import { AddSheet, AddTile, AddTiles } from '../components/AddSheet';
 import { PARASITE_TARGET_LABELS, medicalRecordsService, type MedicalKind, type MedicalRecord } from '../services/medicalRecords.service';
 import { VISIT_CHECKS, VISIT_CHECK_LABELS, type MedicalCard as Card, type MedicalCardCourse, type MedicalCardVaccination, type MedicalClinic, type VisitPrep } from '../services/medicalCard.service';
@@ -622,9 +621,8 @@ function RecordsSheet({
   // The sheet names the block it came from, so that the list says what it is.
   const title = kinds.includes('vaccination') ? 'Все прививки и обработки' : 'Все визиты и операции';
   return (
-    <MdBottomSheet visible={visible} onClose={onClose}>
-      <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="85vh" label={title}>
-        <h2 className="medcard__sheet-title">{title}</h2>
+    <MdBottomSheet visible={visible} onClose={onClose} maxHeight="85vh" label={title}>
+      <h2 className="md-sheet__title">{title}</h2>
         {all.isError ? (
           <p className="medcard__empty">Не удалось загрузить записи</p>
         ) : all.isFetching && !all.data ? (
@@ -644,7 +642,6 @@ function RecordsSheet({
             ))}
           </ul>
         )}
-      </DraggableSheetBody>
     </MdBottomSheet>
   );
 }
@@ -653,9 +650,8 @@ function RecordsSheet({
 function WeightSheet({ visible, onClose, series }: { visible: boolean; onClose: () => void; series: { date: string; value: number }[] }) {
   const before = series.slice(0, -1).slice(-6).reverse();
   return (
-    <MdBottomSheet visible={visible} onClose={onClose}>
-      <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="85vh" label="Замеры веса">
-        <h2 className="medcard__sheet-title">Замеры веса</h2>
+    <MdBottomSheet visible={visible} onClose={onClose} maxHeight="85vh" label="Замеры веса">
+      <h2 className="md-sheet__title">Замеры веса</h2>
         {before.length === 0 ? (
           <p className="medcard__empty">Замеров пока нет</p>
         ) : (
@@ -670,7 +666,6 @@ function WeightSheet({ visible, onClose, series }: { visible: boolean; onClose: 
             ))}
           </ul>
         )}
-      </DraggableSheetBody>
     </MdBottomSheet>
   );
 }

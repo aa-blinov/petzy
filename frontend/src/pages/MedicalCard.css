@@ -434,14 +434,6 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
     font-size: var(--text-sm);
 }
 
-/* The name of a sheet over the card, in the size the house gives a sheet title. */
-.medcard__sheet-title {
-    margin: var(--spacing-xs) var(--spacing-xs) 0;
-    font-size: 1.25rem;
-    line-height: 1.2;
-    color: var(--app-text-primary);
-}
-
 /* The quiet doors under a block: they belong to the block, not to its head. */
 .medcard__block-links {
     display: flex;

@@ -45,7 +45,7 @@ async def main():
             await settle(pg)
 
             # Where a name is typed is said on the row, so the sheet is not a dead end.
-            await pg.get_by_text("Название", exact=True).first.click()
+            await pg.locator(".md-form-item", has_text="Название").first.click()
             await settle(pg, 150)
             search = pg.get_by_role("searchbox").first
             await search.fill("Т-несуществующее")

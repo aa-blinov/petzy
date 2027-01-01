@@ -1,9 +1,8 @@
 import { createElement, useMemo, useState } from 'react';
-import { MdBottomSheet } from './md';
-import { Plus, Search } from 'lucide-react';
+import { MdBottomSheet, MdSearchBar } from './md';
+import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-import { DraggableSheetBody } from './DraggableSheetBody';
 import type { EventType } from '../services/eventTypes.service';
 import { EVENT_CATEGORIES } from '../utils/tilesConfig';
 import { getEventIcon } from '../utils/iconRegistry';
@@ -64,37 +63,19 @@ export function EventCatalogSheet({
   }, [types, suggested, speciesLabel, needle]);
 
   return (
-    <MdBottomSheet visible={visible} onClose={onClose}>
-      <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="88vh" label="Добавить тип записи">
-        <h2 className="section-header" style={{ marginBottom: 'var(--spacing-md)', paddingLeft: 4, fontSize: '1.125rem' }}>
-          Добавить тип записи
-        </h2>
+    <MdBottomSheet visible={visible} onClose={onClose} maxHeight="88vh" label="Добавить тип записи">
+      <h2 className="md-sheet__title">
+        Добавить тип записи
+      </h2>
 
-        <label style={{ position: 'relative', display: 'block', marginBottom: 'var(--spacing-md)' }}>
-          <span className="sr-only">Найти тип записи</span>
-          <Search size={18} strokeWidth={2} aria-hidden style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--app-text-secondary)' }} />
-          <input
-            type="text"
-            inputMode="search"
-            enterKeyHint="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Найти тип записи"
-            autoComplete="off"
-            style={{
-              width: '100%',
-              boxSizing: 'border-box',
-              minHeight: 'var(--touch-min)',
-              padding: '0 12px 0 38px',
-              border: '1px solid var(--app-border-color)',
-              borderRadius: 'var(--radius-md)',
-              background: 'var(--app-page-background)',
-              color: 'var(--app-text-primary)',
-              fontFamily: 'inherit',
-              fontSize: 'var(--text-md)',
-            }}
-          />
-        </label>
+      <div style={{ marginBottom: 'var(--spacing-md)' }}>
+        <MdSearchBar
+          value={query}
+          onChange={setQuery}
+          placeholder="Найти тип записи"
+          aria-label="Найти тип записи"
+        />
+      </div>
 
         {groups.length === 0 && (
           <p style={{ margin: '0 4px var(--spacing-md)', color: 'var(--app-text-secondary)' }}>
@@ -161,7 +142,6 @@ export function EventCatalogSheet({
         >
           Создать свой тип записи
         </button>
-      </DraggableSheetBody>
     </MdBottomSheet>
   );
 }

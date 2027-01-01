@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MdBottomSheet, MdSearchBar, type MdSearchBarRef } from './md';
 
-import { DraggableSheetBody } from './DraggableSheetBody';
 import { LoadingSpinner } from './LoadingSpinner';
 import './ProductPickerSheet.css';
 
@@ -89,9 +88,8 @@ export function ProductPickerSheet({
   };
 
   return (
-    <MdBottomSheet visible={visible} onClose={close}>
-      <DraggableSheetBody visible={visible} onClose={close} maxHeight="85vh" label={title}>
-        <h2 className="prodpick__title">{title}</h2>
+    <MdBottomSheet visible={visible} onClose={close} maxHeight="85vh" label={title}>
+      <h2 className="md-sheet__title">{title}</h2>
         <div className="prodpick__search">
           <MdSearchBar ref={search} placeholder={placeholder} value={query} onChange={setQuery} onClear={() => setQuery('')} onSearch={enter} aria-label={title} />
         </div>
@@ -148,7 +146,6 @@ export function ProductPickerSheet({
             Использовать «{query.trim()}»
           </button>
         )}
-      </DraggableSheetBody>
     </MdBottomSheet>
   );
 }

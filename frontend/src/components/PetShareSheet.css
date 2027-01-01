@@ -1,10 +1,3 @@
-.pshare__title {
-    margin: 4px 4px 0;
-    font-size: 1.25rem;
-    line-height: 1.2;
-    color: var(--app-text-primary);
-}
-
 .pshare__lead {
     margin: var(--spacing-sm) 4px 0;
     color: var(--app-text-secondary);

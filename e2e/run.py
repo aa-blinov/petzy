@@ -18,6 +18,7 @@ each other's way.
 import json
 import os
 import queue
+import socket
 import subprocess
 import sys
 import threading
@@ -26,8 +27,12 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from playwright.sync_api import sync_playwright
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from seed_demo import DEMO_PASSWORD  # noqa: E402
+
+_CHROME_PATH = Path("/usr/bin/google-chrome")
 
 here = Path(__file__).resolve().parent
 DEFAULT_BASE = os.environ.get("PETZY_E2E_BASE", "http://localhost:3000")
@@ -93,10 +98,32 @@ def _clean_scratch(base: str) -> tuple[list[str], bool]:
     return removed, True
 
 
+# Verified pure read-only checks: safe to run two at a time per stand without DB or scratch-pet conflicts.
+READ_ONLY_CHECKS = frozenset(
+    {
+        "check_dividers.py",
+        "check_choice_marks.py",
+        "check_form_rhythm.py",
+        "check_bar_chrome_toolbar.py",
+        "check_swipe_back.py",
+        "check_pull_to_refresh.py",
+        "check_bar_stays.py",
+        "check_records_sheet_scroll.py",
+        "check_tab_bar.py",
+        "check_pet_look.py",
+        "check_medcard_tiles.py",
+        "check_accent_contrast.py",
+        "check_medcard_summary.py",
+        "check_help_labels.py",
+        "check_nginx_headers.py",
+    }
+)
+
 checks = [path for path in sorted(here.glob("check_*.py")) if only in path.name]
-work: queue.Queue = queue.Queue()
+ro_work: queue.Queue = queue.Queue()
+rw_work: queue.Queue = queue.Queue()
 for path in checks:
-    work.put(path)
+    (ro_work if path.name in READ_ONLY_CHECKS else rw_work).put(path)
 
 can_reset: dict[str, bool] = {}
 for base in BASES:
@@ -114,43 +141,98 @@ skips: list[str] = []
 took: list[tuple[float, str]] = []
 
 
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def _launch_shared_browser(pw, port: int):
+    channel = "chrome" if _CHROME_PATH.exists() else None
+    return pw.chromium.launch(channel=channel, args=[f"--remote-debugging-port={port}"])
+
+
+def _run_one(base: str, cdp_url: str, path: Path) -> None:
+    started = time.monotonic()
+    env = {**os.environ, "PETZY_E2E_BASE": base, "PETZY_E2E_CDP_URL": cdp_url}
+    result = subprocess.run([sys.executable, str(path)], capture_output=True, text=True, env=env)
+    seconds = time.monotonic() - started
+    lines = [line for line in result.stdout.splitlines() if line.startswith(("PASS", "FAIL", "==", "SKIP", "NOTE"))]
+    # A check that says it skipped is not a failure: it refuses by design and says why (the
+    # medications check will not run at a day's edge). Counted as a failure it stopped the push
+    # hook every night between 23:55 and 00:05.
+    skipped = any(line.startswith("SKIP") for line in lines)
+    bad = (
+        result.returncode != 0
+        or any(line.startswith("FAIL") for line in lines)
+        or not (skipped or any("ALL PASS" in line for line in lines))
+    )
+    with results_lock:
+        took.append((seconds, path.name))
+        if skipped:
+            skips.append(path.name)
+        print(f"## {path.name}  ({seconds:.1f}s)" + (f"  [{base}]" if multi else ""), flush=True)
+        print("\n".join(lines) or result.stdout[-400:], flush=True)
+        if bad:
+            failed.append(path.name)
+            if result.returncode != 0:
+                print(result.stderr[-600:], flush=True)
+
+
 def lane(base: str) -> None:
-    """Takes the next check off the queue and runs it on this stand, until the queue is empty."""
-    first = True
-    while True:
+    """Runs pure read-only checks with 2 gentle workers first, then mutating checks sequentially on one shared Chrome."""
+    port = _free_port()
+    cdp_url = f"http://127.0.0.1:{port}"
+    with sync_playwright() as pw:
+        browser = _launch_shared_browser(pw, port)
+        browser_lock = threading.Lock()
         try:
-            path = work.get_nowait()
-        except queue.Empty:
-            return
-        if not first:
-            # No pause: the counters are what the pause was waiting for.
-            if not (can_reset[base] and _reset_limits(base)):
-                time.sleep(15)
-        first = False
-        started = time.monotonic()
-        env = {**os.environ, "PETZY_E2E_BASE": base}
-        result = subprocess.run([sys.executable, str(path)], capture_output=True, text=True, env=env)
-        seconds = time.monotonic() - started
-        lines = [line for line in result.stdout.splitlines() if line.startswith(("PASS", "FAIL", "==", "SKIP", "NOTE"))]
-        # A check that says it skipped is not a failure: it refuses by design and says why (the
-        # medications check will not run at a day's edge). Counted as a failure it stopped the push
-        # hook every night between 23:55 and 00:05.
-        skipped = any(line.startswith("SKIP") for line in lines)
-        bad = (
-            result.returncode != 0
-            or any(line.startswith("FAIL") for line in lines)
-            or not (skipped or any("ALL PASS" in line for line in lines))
-        )
-        with results_lock:
-            took.append((seconds, path.name))
-            if skipped:
-                skips.append(path.name)
-            print(f"## {path.name}  ({seconds:.1f}s)" + (f"  [{base}]" if multi else ""), flush=True)
-            print("\n".join(lines) or result.stdout[-400:], flush=True)
-            if bad:
-                failed.append(path.name)
-                if result.returncode != 0:
-                    print(result.stderr[-600:], flush=True)
+
+            def _ensure_browser():
+                with browser_lock:
+                    nonlocal browser
+                    if not browser.is_connected():
+                        try:
+                            browser.close()
+                        except Exception:
+                            pass
+                        browser = _launch_shared_browser(pw, port)
+
+            def _ro_worker(first_worker: bool) -> None:
+                first = first_worker
+                while True:
+                    try:
+                        path = ro_work.get_nowait()
+                    except queue.Empty:
+                        return
+                    if not first and not (can_reset[base] and _reset_limits(base)):
+                        time.sleep(15)
+                    first = False
+                    _ensure_browser()
+                    _run_one(base, cdp_url, path)
+
+            ro_threads = [threading.Thread(target=_ro_worker, args=(i == 0,), daemon=True) for i in range(2)]
+            for t in ro_threads:
+                t.start()
+            for t in ro_threads:
+                t.join()
+
+            first = not checks or ro_work.qsize() == 0
+            while True:
+                try:
+                    path = rw_work.get_nowait()
+                except queue.Empty:
+                    return
+                if not first and not (can_reset[base] and _reset_limits(base)):
+                    time.sleep(15)
+                first = False
+                _ensure_browser()
+                _run_one(base, cdp_url, path)
+        finally:
+            try:
+                browser.close()
+            except Exception:
+                pass
 
 
 started_all = time.monotonic()
