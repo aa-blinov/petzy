@@ -48,7 +48,7 @@ async def main():
             check("a restock link to another pet's course opens its dialog", opened)
             chosen = await pg.evaluate("() => localStorage.getItem('selectedPetId')")
             check("the course's pet is chosen", pid is not None and pid in (chosen or ""), str(chosen)[:30])
-            cancel = pg.locator(".adm-dialog").get_by_text("Отмена", exact=True)
+            cancel = pg.locator("md-dialog[open]").get_by_text("Отмена", exact=True)
             if await cancel.count():
                 await cancel.first.click(timeout=3000)
                 await settle(pg, 150)

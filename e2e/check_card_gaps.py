@@ -91,7 +91,7 @@ async def main():
             await pg.goto(BASE + f"/pets/{pid}/medical-card/prevention")
             await pg.locator("#medcard-prevention .medcard__add").click()
             await wait_until(pg, lambda t: "Прививка" in t)
-            sheet = await pg.locator(".adm-popup").last.inner_text()
+            sheet = await pg.locator(".md-sheet").last.inner_text()
             check(
                 "the «+» of «Прививки и обработки» offers the vaccine and the parasite treatment and nothing else",
                 "Прививка" in sheet and "Обработка от паразитов" in sheet and "Визит" not in sheet,

@@ -2,7 +2,7 @@ import { useState, memo, type CSSProperties } from 'react';
 import { deleteWithUndo } from '../utils/deferredDelete';
 import { showToast } from '../utils/toast';
 import { useNavigate } from 'react-router-dom';
-import { Dialog } from 'antd-mobile';
+import { MdDialog } from './md';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { HistoryItem as HistoryItemType, EventDisplayConfig } from '../utils/eventDisplay';
@@ -273,7 +273,7 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
         </div>
       </SwipeableRow>
 
-      <Dialog
+      <MdDialog
         visible={intakeInfoVisible}
         title={intakeTitle}
         aria-label={intakeTitle}
@@ -288,7 +288,6 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
         }
         closeOnAction
         onClose={() => setIntakeInfoVisible(false)}
-        getContainer={() => document.body}
         actions={[
           { key: 'time', text: 'Изменить время', onClick: () => setTimePickerVisible(true) },
           { key: 'delete', text: 'Удалить', danger: true, onClick: handleDelete },

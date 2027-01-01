@@ -148,7 +148,7 @@ async def main():
             # A sheet over the card names itself.
             await pg.locator("#medcard-prevention .medcard__add").click()
             await settle(pg, 200)
-            sheet = pg.locator(".adm-popup").last
+            sheet = pg.locator(".md-sheet").last
             sheet_title = sheet.locator(".addsheet__title")
             check(
                 "the sheet that asks what to add names itself",

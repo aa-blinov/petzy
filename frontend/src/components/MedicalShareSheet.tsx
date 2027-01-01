@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Popup } from 'antd-mobile';
-import { MdButton } from './md';
+import { MdBottomSheet, MdButton } from './md';
 
 import { getApiErrorMessage } from '../utils/apiError';
 import { formatShareEnd as formatEnd, medicalShareService, shareUrl, type CreatedShare } from '../services/medicalShare.service';
@@ -74,7 +73,7 @@ export function MedicalShareSheet({ visible, petId, petName, onClose }: { visibl
   };
 
   return (
-    <Popup visible={visible} onMaskClick={close} position="bottom" bodyStyle={{ background: 'transparent' }}>
+    <MdBottomSheet visible={visible} onClose={close}>
       <DraggableSheetBody visible={visible} onClose={close} maxHeight="85vh" label="Ссылка для врача">
         <h2 className="shsheet__title">Ссылка для врача</h2>
         <p className="shsheet__lead">Врач откроет карту {petName} без входа и только прочитает её. Ссылка перестанет работать через выбранное время, её можно отозвать в любой момент</p>
@@ -131,6 +130,6 @@ export function MedicalShareSheet({ visible, petId, petName, onClose }: { visibl
           </section>
         )}
       </DraggableSheetBody>
-    </Popup>
+    </MdBottomSheet>
   );
 }

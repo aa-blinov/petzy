@@ -31,6 +31,8 @@ const OWN_DRAG = [
   'select',
   '[contenteditable="true"]',
   '[role="dialog"]',
+  'md-dialog',
+  '.md-sheet',
   '.adm-popup',
   '.adm-modal',
   '.adm-center-popup',
@@ -72,7 +74,7 @@ export function useSwipeBack() {
     function onTouchEnd(e: TouchEvent) {
       if (!tracking) return;
       tracking = false;
-      if (document.querySelector('[role="dialog"], .adm-popup')) return;
+      if (document.querySelector('[role="dialog"], md-dialog[open], .md-sheet, .adm-popup')) return;
       const t = e.changedTouches[0];
       const dx = t.clientX - startX;
       const dy = t.clientY - startY;

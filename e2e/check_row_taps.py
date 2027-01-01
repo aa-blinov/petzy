@@ -75,7 +75,7 @@ async def main():
             except Exception:
                 opened = False
             check("a 6 px drift on «Пополнить» still opens its dialog", opened)
-            cancel = pg.locator(".adm-dialog").get_by_text("Отмена", exact=True)
+            cancel = pg.locator("md-dialog[open]").get_by_text("Отмена", exact=True)
             if await cancel.count():
                 await cancel.first.click(timeout=3000)
                 await settle(pg, 150)

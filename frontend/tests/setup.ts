@@ -56,6 +56,21 @@ if (typeof ShadowRoot !== 'undefined' && !('adoptedStyleSheets' in ShadowRoot.pr
   });
 }
 
+if (typeof HTMLDialogElement !== 'undefined') {
+  if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
+    HTMLDialogElement.prototype.showModal = function showModal() {
+      this.setAttribute('open', '');
+    };
+  }
+  if (typeof HTMLDialogElement.prototype.close !== 'function') {
+    HTMLDialogElement.prototype.close = function close(returnValue?: string) {
+      if (returnValue !== undefined) this.returnValue = returnValue;
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    };
+  }
+}
+
 if (typeof Element !== 'undefined' && typeof Element.prototype.animate !== 'function') {
   Element.prototype.animate = function animate(): Animation {
     return {
@@ -68,4 +83,18 @@ if (typeof Element !== 'undefined' && typeof Element.prototype.animate !== 'func
       removeEventListener() {},
     } as unknown as Animation;
   };
+}
+
+if (typeof IntersectionObserver === 'undefined') {
+  globalThis.IntersectionObserver = class IntersectionObserver {
+    readonly root = null;
+    readonly rootMargin = '0px';
+    readonly thresholds = [0];
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+  } as unknown as typeof globalThis.IntersectionObserver;
 }

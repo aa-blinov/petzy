@@ -1,6 +1,6 @@
 import { weightRangeByYear } from '../utils/weightRanges';
 import { useState, type ReactNode } from 'react';
-import { Popup } from 'antd-mobile';
+import { MdBottomSheet } from '../components/md';
 import { AlertTriangle, Bug, CheckCircle2, Clock, Copy, Download, Loader2, Minus, Phone, Plus, Scissors, ShieldAlert, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -622,7 +622,7 @@ function RecordsSheet({
   // The sheet names the block it came from, so that the list says what it is.
   const title = kinds.includes('vaccination') ? 'Все прививки и обработки' : 'Все визиты и операции';
   return (
-    <Popup visible={visible} onMaskClick={onClose} position="bottom" bodyStyle={{ background: 'transparent' }}>
+    <MdBottomSheet visible={visible} onClose={onClose}>
       <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="85vh" label={title}>
         <h2 className="medcard__sheet-title">{title}</h2>
         {all.isError ? (
@@ -645,7 +645,7 @@ function RecordsSheet({
           </ul>
         )}
       </DraggableSheetBody>
-    </Popup>
+    </MdBottomSheet>
   );
 }
 
@@ -653,7 +653,7 @@ function RecordsSheet({
 function WeightSheet({ visible, onClose, series }: { visible: boolean; onClose: () => void; series: { date: string; value: number }[] }) {
   const before = series.slice(0, -1).slice(-6).reverse();
   return (
-    <Popup visible={visible} onMaskClick={onClose} position="bottom" bodyStyle={{ background: 'transparent' }}>
+    <MdBottomSheet visible={visible} onClose={onClose}>
       <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="85vh" label="Замеры веса">
         <h2 className="medcard__sheet-title">Замеры веса</h2>
         {before.length === 0 ? (
@@ -671,7 +671,7 @@ function WeightSheet({ visible, onClose, series }: { visible: boolean; onClose: 
           </ul>
         )}
       </DraggableSheetBody>
-    </Popup>
+    </MdBottomSheet>
   );
 }
 

@@ -62,7 +62,7 @@ async def main():
             field = pg.get_by_placeholder("Значение")
             await field.wait_for(timeout=10000)
             await field.fill("Пакетя XL")
-            await pg.locator(".adm-mask").click(position={"x": 195, "y": 100})
+            await pg.locator(".md-sheet__scrim").click(position={"x": 195, "y": 100})
             check(
                 "a tap on the background keeps the typed value instead of closing it silently",
                 await pg.get_by_placeholder("Значение").count() == 1,
@@ -168,7 +168,7 @@ async def main():
                 dialog[-220:].replace(chr(10), " | "),
             )
             # The dialog's actions are divs, as in every dialog of the app (see check_settings_links.py)
-            await pg.locator(".adm-dialog-button", has_text="Удалить тип и записи").last.click()
+            await pg.locator("md-dialog[open] .md-dialog__action", has_text="Удалить тип и записи").last.click()
             await settle(pg, 150)
             left = (await api(pg, "GET", "/event-types"))["json"]["event_types"]
             check("the type and its record are gone", not any(t["key"] == walk_type for t in left))

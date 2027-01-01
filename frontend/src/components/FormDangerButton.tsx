@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Dialog } from 'antd-mobile';
-import { MdButton } from './md';
+import { MdButton, MdDialog } from './md';
 import { hapticFeedback } from '../utils/haptic';
 
 interface FormDangerButtonProps {
@@ -55,13 +54,12 @@ export function FormDangerButton({ label, confirmTitle, confirmContent, onConfir
       >
         {label}
       </MdButton>
-      <Dialog
+      <MdDialog
         visible={confirmVisible}
         title={confirmTitle}
         aria-label={confirmTitle}
         content={confirmContent}
         onClose={() => setConfirmVisible(false)}
-        getContainer={() => document.body}
         actions={[
           { key: 'confirm', text: label, danger: true, disabled: pending, onClick: confirm },
           { key: 'cancel', text: 'Отмена', onClick: () => setConfirmVisible(false) },

@@ -122,7 +122,7 @@ async def main():
             await sheet.get_by_role("button", name="Убрать доступ: family").click()
             await settle(pg, 300)
             check("taking an access away asks first", "Закрыть доступ" in await pg.inner_text("body"))
-            await pg.locator(".adm-dialog-button", has_text="Закрыть доступ").last.click()
+            await pg.locator("md-dialog[open] .md-dialog__action", has_text="Закрыть доступ").last.click()
             await settle(pg, 500)
             pet = (await api(pg, "GET", f"/pets/{pet_id}"))["json"]["pet"]
             check("the access is closed", "family" not in (pet.get("shared_with") or []), str(pet.get("shared_with")))

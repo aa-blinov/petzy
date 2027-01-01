@@ -3,8 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { eventTypesService } from '../services/eventTypes.service';
 import { getApiErrorMessage } from '../utils/apiError';
 import { showToast } from '../utils/toast';
-import { Popup, Form } from 'antd-mobile';
-import { MdButton, MdSelector } from './md';
+import { Form } from 'antd-mobile';
+import { MdBottomSheet, MdButton, MdSelector } from './md';
 import { exportService, type ExportFormat } from '../services/export.service';
 import { useEventTypes } from '../hooks/useEventTypes';
 import { usePet } from '../hooks/usePet';
@@ -82,11 +82,11 @@ export function ExportModal({ visible, onClose, petId, defaultType = 'feeding' }
   ];
 
   return (
-    <Popup
+    <MdBottomSheet
       visible={visible}
-      onMaskClick={onClose}
       onClose={onClose}
-      bodyStyle={{ borderTopLeftRadius: 'var(--radius-xl)', borderTopRightRadius: 'var(--radius-xl)' }}
+      surface
+      label="Экспорт данных"
     >
       <div style={{ padding: '16px' }}>
         <div style={{
@@ -129,6 +129,6 @@ export function ExportModal({ visible, onClose, petId, defaultType = 'feeding' }
           </MdButton>
         </Form>
       </div>
-    </Popup>
+    </MdBottomSheet>
   );
 }

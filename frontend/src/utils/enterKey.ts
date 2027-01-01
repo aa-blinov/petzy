@@ -24,7 +24,7 @@ const NON_TEXT_INPUTS = new Set(['checkbox', 'radio', 'button', 'submit', 'reset
 // The screen (or the dialog on it) the field belongs to. Not the nearest
 // <form>: a screen's fields and its main button often sit in different ones
 // (or the button outside any), and the natural order is the one on screen.
-const GROUP_SELECTOR = '[role="dialog"], .adm-popup, .adm-modal, .adm-dialog-wrap, main';
+const GROUP_SELECTOR = '[role="dialog"], md-dialog, .md-sheet, .adm-popup, .adm-modal, .adm-dialog-wrap, main';
 
 type TextField = HTMLInputElement | HTMLTextAreaElement;
 

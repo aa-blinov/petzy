@@ -9,8 +9,7 @@
 
 import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Dialog } from 'antd-mobile';
-import { MdButton } from '../components/md';
+import { MdButton, MdDialog } from '../components/md';
 import { Plus, Trash2, Sparkles } from 'lucide-react';
 
 import { showToast } from '../utils/toast';
@@ -193,7 +192,7 @@ export function EventTypesSettings() {
         )}
       </div>
 
-      <Dialog
+      <MdDialog
         visible={!!pending}
         title="Удалить тип записи?"
         aria-label="Удалить тип записи?"

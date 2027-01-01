@@ -26,7 +26,7 @@ async def main():
             await pg.goto(f"{BASE}/pets/{pid}/edit")
             await settle(pg)
             await pg.get_by_role("button", name="Удалить питомца").first.click()
-            await pg.locator(".adm-dialog-button", has_text="Удалить").last.click()
+            await pg.locator("md-dialog[open] .md-dialog__action", has_text="Удалить").last.click()
             await settle(pg, 150)
 
             check("the undo bar is shown", await pg.get_by_text("Отменить").count() > 0)

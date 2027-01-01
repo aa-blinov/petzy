@@ -80,7 +80,7 @@ async def main():
             await pg.goto(BASE + "/medications")
             card = pg.locator(".card-soft", has_text=COURSE).first
             await card.get_by_role("button", name="Пополнить").click()
-            await pg.locator(".adm-dialog").get_by_text("Добавить", exact=True).click()
+            await pg.locator("md-dialog[open]").get_by_text("Добавить", exact=True).click()
             await wait_until(pg, lambda t: "Укажите, сколько купили" in t)
             check(
                 "an empty amount is said under the field, and the dialog stays open",
@@ -88,7 +88,7 @@ async def main():
                 and await pg.get_by_text("Пополнить остаток").count() == 1,
                 (await pg.inner_text("body"))[-160:].replace(chr(10), " | "),
             )
-            await pg.locator(".adm-dialog").get_by_text("Отмена", exact=True).click()
+            await pg.locator("md-dialog[open]").get_by_text("Отмена", exact=True).click()
 
             # ---- «Напомнить за»: потолок в 60 дней назван под полем, а не только в ошибке.
             await pg.goto(BASE + f"/medications/{med}/edit")
@@ -153,15 +153,15 @@ async def main():
             # Delete sits behind the row's actions menu, as a swipe-only row is unreachable by keyboard otherwise.
             await pg.get_by_role("button", name="Действия: Т-проверка прививка").click()
             await settle(pg, 150)
-            await pg.locator(".adm-action-sheet-button-item", has_text="Удалить").click()
+            await pg.locator(".md-action-sheet__item", has_text="Удалить").click()
             await settle(pg, 150)
-            asked = await pg.inner_text(".adm-dialog")
+            asked = await pg.inner_text("md-dialog[open]")
             check(
                 "deleting from the list says the file is erased for good, as the form does",
                 "будет стёрт насовсем" in asked,
                 asked.replace(chr(10), " | "),
             )
-            await pg.locator(".adm-dialog").get_by_text("Отмена", exact=True).click()
+            await pg.locator("md-dialog[open]").get_by_text("Отмена", exact=True).click()
             await pg.goto(BASE + f"/documents/{doc['_id']}/edit")
             await pg.get_by_role("button", name="Сохранить", exact=True).wait_for(timeout=10000)
             check(

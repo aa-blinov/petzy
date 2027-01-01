@@ -1,8 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isAxiosError } from 'axios';
-import { Dialog } from 'antd-mobile';
-import { MdSwitch } from '../components/md';
+import { MdDialog, MdSwitch } from '../components/md';
 import { Bell, Bot, CircleHelp, HeartPulse, Link2, Compass, Download, History as KeyRound, Mail, SlidersHorizontal, LayoutGrid, Palette, LogOut, PawPrint, ShieldCheck, Sparkles, Tag, Trash2, UserRound, Users } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { serverVersionQuery } from '../services/api';
@@ -391,7 +390,7 @@ export function Settings() {
         </AppPullToRefresh>
       </div>
 
-      <Dialog
+      <MdDialog
         visible={logoutDialogVisible}
         title="Выйти из аккаунта?"
         aria-label="Выйти из аккаунта?"
@@ -411,7 +410,7 @@ export function Settings() {
         ]}
       />
 
-      <Dialog
+      <MdDialog
         visible={logoutEverywhereVisible}
         title="Выйти на всех устройствах?"
         aria-label="Выйти на всех устройствах?"

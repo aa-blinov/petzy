@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Dialog, Form, TextArea } from 'antd-mobile';
-import { MdButton } from '../components/md';
+import { Form, TextArea } from 'antd-mobile';
+import { MdButton, mdConfirm } from '../components/md';
 import { isAxiosError } from 'axios';
 import { FileHeart } from 'lucide-react';
 
@@ -118,7 +118,7 @@ export function VisitPrepForm() {
   // Someone else saved the note while this form was open. Saving over it would wipe what they wrote: say so,
   // and let the person take their copy, or knowingly keep their own version.
   const resolveConflict = async (current: VisitPrep | null) => {
-    const showCurrent = await Dialog.confirm({
+    const showCurrent = await mdConfirm({
       title: 'Заметку изменили в другом месте',
       'aria-label': 'Заметку изменили в другом месте',
       content: 'Пока вы её правили, её сохранили с другого устройства или в другой форме. Показать, что там сейчас? Ваши правки в этой форме тогда не сохранятся',

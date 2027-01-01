@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { drawableImage } from '../utils/drawableImage';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { DatePicker, Dialog, Input, Picker } from 'antd-mobile';
-import { MdButton } from '../components/md';
+import { DatePicker, Input, Picker } from 'antd-mobile';
+import { MdButton, mdConfirm } from '../components/md';
 import {
   Bell,
   Bird,
@@ -299,7 +299,7 @@ function OnboardingFlow({ initialReplay }: { initialReplay: boolean }) {
   };
 
   const waitForShare = async () => {
-    const confirmed = await Dialog.confirm({
+    const confirmed = await mdConfirm({
       title: 'С вами поделятся питомцем?',
       'aria-label': 'С вами поделятся питомцем?',
       content: (

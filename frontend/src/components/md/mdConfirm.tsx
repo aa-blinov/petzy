@@ -1,0 +1,74 @@
+import type { ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MdDialog } from './MdDialog';
+
+const CLOSE_FALLBACK_MS = 350;
+
+export interface MdConfirmOptions {
+  title?: ReactNode;
+  content?: ReactNode;
+  confirmText?: string;
+  cancelText?: string;
+  danger?: boolean;
+  'aria-label'?: string;
+}
+
+/** Imperative confirmation dialog returning a Promise<boolean>, replacing Dialog.confirm. */
+export function mdConfirm(options: MdConfirmOptions): Promise<boolean> {
+  return new Promise((resolve) => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    let settled = false;
+    let cleaned = false;
+    let cleanupTimer: number | null = null;
+
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      if (cleanupTimer !== null) {
+        window.clearTimeout(cleanupTimer);
+        cleanupTimer = null;
+      }
+      root.unmount();
+      host.remove();
+    };
+
+    const renderDialog = (open: boolean) => {
+      root.render(
+        <MdDialog
+          visible={open}
+          title={options.title}
+          content={options.content}
+          aria-label={options['aria-label'] ?? (typeof options.title === 'string' ? options.title : undefined)}
+          onClose={() => finish(false)}
+          afterClose={cleanup}
+          actions={[
+            {
+              key: 'confirm',
+              text: options.confirmText ?? 'ОК',
+              danger: options.danger,
+              bold: !options.danger,
+              onClick: () => finish(true),
+            },
+            {
+              key: 'cancel',
+              text: options.cancelText ?? 'Отмена',
+              onClick: () => finish(false),
+            },
+          ]}
+        />,
+      );
+    };
+
+    const finish = (result: boolean) => {
+      if (settled) return;
+      settled = true;
+      renderDialog(false);
+      cleanupTimer = window.setTimeout(cleanup, CLOSE_FALLBACK_MS + 100);
+      resolve(result);
+    };
+
+    renderDialog(true);
+  });
+}

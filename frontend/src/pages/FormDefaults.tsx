@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Dialog, Input, Picker, Popup } from 'antd-mobile';
+import { Input, Picker } from 'antd-mobile';
+import { MdBottomSheet, mdConfirm } from '../components/md';
 import { X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { petsService, type Pet } from '../services/pets.service';
@@ -111,12 +112,13 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
       setEditing(null);
       return;
     }
-    const sure = await Dialog.confirm({
+    const sure = await mdConfirm({
       title: 'Не сохранить изменения?',
       'aria-label': 'Не сохранить изменения?',
       content: 'Введённое значение пропадёт',
       confirmText: 'Не сохранять',
       cancelText: 'Остаться',
+      danger: true,
     });
     if (sure) setEditing(null);
   };
@@ -136,12 +138,13 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
   };
 
   const forgetAll = async () => {
-    const confirmed = await Dialog.confirm({
+    const confirmed = await mdConfirm({
       title: 'Забыть значения по умолчанию?',
       'aria-label': 'Забыть значения по умолчанию?',
       content: 'Это коснётся всех, у кого есть доступ к питомцу. Новые записи будут открываться пустыми',
       confirmText: 'Забыть',
       cancelText: 'Отмена',
+      danger: true,
     });
     if (confirmed) await persist({}, 'Значения забыты');
   };
@@ -256,7 +259,7 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
           confirmText="Готово"
         />
       )}
-      <Popup visible={!!editing && !isSelect} bodyStyle={{ borderTopLeftRadius: 'var(--md-sys-shape-corner-extra-large)', borderTopRightRadius: 'var(--md-sys-shape-corner-extra-large)', padding: 16 }}>
+      <MdBottomSheet visible={!!editing && !isSelect} closeOnMaskClick={false} surface label="Значение по умолчанию" bodyStyle={{ padding: 'var(--spacing-md)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--spacing-sm)' }}>
           <label
             htmlFor="default-value"
@@ -289,7 +292,7 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
             Сохранить
           </SpinnerButton>
         </div>
-      </Popup>
+      </MdBottomSheet>
     </div>
   );
 }

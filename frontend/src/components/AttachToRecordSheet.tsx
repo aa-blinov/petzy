@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Popup } from 'antd-mobile';
+import { MdBottomSheet } from './md';
 import { Check } from 'lucide-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
@@ -60,7 +60,7 @@ export function AttachToRecordSheet({
   };
 
   return (
-    <Popup visible={visible} onMaskClick={onClose} position="bottom" closeOnSwipe bodyStyle={{ background: 'transparent' }}>
+    <MdBottomSheet visible={visible} onClose={onClose}>
       <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="75vh" label="Прикрепить к записи">
         <h2 className="choice-sheet__title">Прикрепить к записи</h2>
         {records.isError ? (
@@ -92,6 +92,6 @@ export function AttachToRecordSheet({
           </ul>
         )}
       </DraggableSheetBody>
-    </Popup>
+    </MdBottomSheet>
   );
 }

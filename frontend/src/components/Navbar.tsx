@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Popup } from 'antd-mobile';
-import { MdButton } from './md';
+import { MdBottomSheet, MdButton } from './md';
 import { usePet } from '../hooks/usePet';
 import { alertText, usePetAlerts } from '../hooks/usePetAlerts';
 import { ArrowLeft, Check, ChevronDown } from 'lucide-react';
@@ -167,18 +166,15 @@ export function Navbar() {
             {canSwitchPet && <ChevronDown size={15} strokeWidth={2.2} aria-hidden style={{ color: 'var(--md-sys-color-on-surface-variant)', flexShrink: 0 }} />}
           </button>
 
-          <Popup
+          <MdBottomSheet
             visible={pickerVisible}
-            onMaskClick={() => setPickerVisible(false)}
             onClose={() => setPickerVisible(false)}
-            position="bottom"
             afterClose={() => {
               if (pendingNavigate) {
                 navigate(pendingNavigate);
                 setPendingNavigate(null);
               }
             }}
-            bodyStyle={{ background: 'transparent' }}
           >
             <DraggableSheetBody visible={pickerVisible} onClose={() => setPickerVisible(false)} label="Выбрать питомца">
               <h2 className="app-navbar__pet-sheet-title">Выбрать питомца</h2>
@@ -257,7 +253,7 @@ export function Navbar() {
                 </div>
               </div>
             </DraggableSheetBody>
-          </Popup>
+          </MdBottomSheet>
         </>
       )}
     </div>

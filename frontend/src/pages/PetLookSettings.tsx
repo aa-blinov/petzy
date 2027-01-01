@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
-import { Dialog } from 'antd-mobile';
+import { MdDialog, mdConfirm } from '../components/md';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
 import { petsService, type Pet } from '../services/pets.service';
@@ -382,7 +382,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
   };
 
   const resolveConflict = async (current: PetLook) => {
-    const showCurrent = await Dialog.confirm({
+    const showCurrent = await mdConfirm({
       title: 'Оформление изменили в другом месте',
       'aria-label': 'Оформление изменили в другом месте',
       content: 'Пока вы его правили, его сохранили с другого устройства или другой член семьи. Показать, что там сейчас? Ваши правки в этой форме тогда не сохранятся',
@@ -670,12 +670,11 @@ function PetLookFor({ pet }: { pet: Pet }) {
         </div>
       </div>
       {leaveDialog}
-      <Dialog
+      <MdDialog
         visible={askReset}
         title="Сбросить оформление?"
         aria-label="Сбросить оформление?"
         content="Уберутся подпись, цвет, шрифт, рамка, фон и кадрирование фото. Пока не сохранено, закрытие экрана вернёт всё как было"
-        getContainer={() => document.body}
         onClose={() => setAskReset(false)}
         actions={[
           // Destructive action first, cancel second: the app's dialog order.

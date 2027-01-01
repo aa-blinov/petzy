@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Dialog, Form, Input } from 'antd-mobile';
-import { MdButton } from '../components/md';
+import { Form, Input } from 'antd-mobile';
+import { MdButton, MdDialog } from '../components/md';
 import { isAxiosError } from 'axios';
 import { accountService, type DeletionPet } from '../services/account.service';
 import { useAuth } from '../hooks/useAuth';
@@ -237,13 +237,12 @@ export function AccountDelete() {
         </div>
       </div>
 
-      <Dialog
+      <MdDialog
         visible={confirmVisible}
         title="Удалить аккаунт?"
         aria-label="Удалить аккаунт?"
         content={summary || 'Это нельзя отменить'}
         onClose={() => setConfirmVisible(false)}
-        getContainer={() => document.body}
         actions={[
           { key: 'confirm', text: 'Удалить', danger: true, disabled: busy, onClick: remove },
           { key: 'cancel', text: 'Отмена', onClick: () => setConfirmVisible(false) },

@@ -5,9 +5,9 @@ import { useFieldArray, useForm, Controller, useWatch, type Control, type UseFor
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { isAxiosError } from 'axios';
-import { Dialog, Form, Input } from 'antd-mobile';
+import { Form, Input } from 'antd-mobile';
 import { FileHeart, Trash2 } from 'lucide-react';
-import { MdButton, MdSwitch } from '../components/md';
+import { MdButton, MdSwitch, mdConfirm } from '../components/md';
 import { medicalCardService, type MedicalProfile } from '../services/medicalCard.service';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
@@ -326,7 +326,7 @@ export function MedicalProfileForm() {
   // Someone else saved the profile while this form was open. Saving over it would wipe what they entered: say so,
   // and let the person look at what is there now, or knowingly keep their own version.
   const resolveConflict = async (current: MedicalProfile) => {
-    const showCurrent = await Dialog.confirm({
+    const showCurrent = await mdConfirm({
       title: 'Профиль изменили',
       'aria-label': 'Профиль изменили',
       content: 'Пока вы правили, другой человек сохранил профиль. Показать, что там сейчас? Ваши правки в этой форме тогда не сохранятся',

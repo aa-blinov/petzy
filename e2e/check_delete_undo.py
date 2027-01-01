@@ -43,11 +43,11 @@ async def _delete_pet(pg, name):
     menu = pg.get_by_role("button", name=f"Действия: {name}", exact=True)
     menu.focus()
     await menu.press("Enter")
-    await pg.locator(".adm-action-sheet-button-item", has_text="Удалить").last.click()
+    await pg.locator(".md-action-sheet__item", has_text="Удалить").last.click()
     # The sheet closes over the question it opened; wait for it to be gone,
     # or its mask keeps swallowing the click on the dialog's button.
-    await pg.locator(".adm-action-sheet").wait_for(state="hidden")
-    await pg.locator(".adm-dialog-button", has_text="Удалить").last.click()
+    await pg.locator(".md-action-sheet").wait_for(state="hidden")
+    await pg.locator("md-dialog[open] .md-dialog__action", has_text="Удалить").last.click()
 
 
 async def main():

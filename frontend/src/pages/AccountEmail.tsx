@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Dialog, Form, Input } from 'antd-mobile';
-import { MdButton } from '../components/md';
+import { Form, Input } from 'antd-mobile';
+import { MdButton, mdConfirm } from '../components/md';
 import { isAxiosError } from 'axios';
 import { FieldError } from '../components/FieldError';
 import { fieldNote } from '../components/FieldNote';
@@ -48,12 +48,13 @@ export function AccountEmail() {
       return;
     }
     if (kind === 'remove') {
-      const sure = await Dialog.confirm({
+      const sure = await mdConfirm({
         title: 'Удалить почту?',
         'aria-label': 'Удалить почту?',
         content: 'Без неё забытый пароль придётся сбрасывать через администратора',
         confirmText: 'Удалить',
         cancelText: 'Отмена',
+        danger: true,
       });
       if (!sure) return;
     }

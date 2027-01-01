@@ -52,7 +52,7 @@ async def main():
             )
             check("nothing was overwritten yet", (await stored(pg, pid)).get("tagline") == "вторая")
 
-            await pg.locator(".adm-dialog-button", has_text="Показать актуальное").first.click()
+            await pg.locator("md-dialog[open] .md-dialog__action", has_text="Показать актуальное").first.click()
             await settle(pg, 150)
             check(
                 "«Показать актуальное» brings the other phone's caption into the form",
@@ -72,7 +72,7 @@ async def main():
                 "a second stale save is refused as well",
                 await pg.get_by_text("Оформление изменили в другом месте").count() == 1,
             )
-            await pg.locator(".adm-dialog-button", has_text="Сохранить моё").first.click()
+            await pg.locator("md-dialog[open] .md-dialog__action", has_text="Сохранить моё").first.click()
             await settle(pg, 150)
             check("«Сохранить моё» saves the person's own caption", (await stored(pg, pid)).get("tagline") == "моя")
         finally:

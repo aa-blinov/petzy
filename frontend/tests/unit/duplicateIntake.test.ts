@@ -8,10 +8,9 @@ vi.mock('../../src/services/medications.service', () => ({
   medicationsService: { logIntake: mocks.logIntake },
 }))
 
-vi.mock('antd-mobile', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('antd-mobile')>()
-  return { ...actual, Dialog: { ...actual.Dialog, confirm: mocks.confirm } }
-})
+vi.mock('../../src/components/md', () => ({
+  mdConfirm: mocks.confirm,
+}))
 
 vi.hoisted(() => {
   // В этом окружении у jsdom нет хранилища, а очередь отметок живёт в нём

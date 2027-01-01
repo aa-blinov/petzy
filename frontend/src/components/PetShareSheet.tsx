@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
-import { Dialog, Input, Popup } from 'antd-mobile';
-import { MdButton } from './md';
+import { Input } from 'antd-mobile';
+import { MdBottomSheet, MdButton, mdConfirm } from './md';
 
 import { petsService, type Pet } from '../services/pets.service';
 import { usersService } from '../services/users.service';
@@ -89,13 +89,13 @@ export function PetSharePanel({ pet }: { pet: Pet }) {
   const remove = async (username: string, member: boolean) => {
     // Taking access from someone who has it is not undone by a tap: ask. A waiting invitation is only withdrawn.
     if (member) {
-      const confirmed = await Dialog.confirm({
+      const confirmed = await mdConfirm({
         title: 'Закрыть доступ',
         'aria-label': 'Закрыть доступ',
         content: `${username} больше не увидит «${pet.name}» и его записи`,
         confirmText: 'Закрыть доступ',
         cancelText: 'Оставить',
-        getContainer: () => document.body,
+        danger: true,
       });
       if (!confirmed) return;
     }
@@ -212,7 +212,7 @@ export function PetShareSheet({ visible, petId, onClose }: { visible: boolean; p
   const { pets } = usePet();
   const pet = pets.find((p) => p._id === petId);
   return (
-    <Popup visible={visible && !!pet} onMaskClick={onClose} position="bottom" bodyStyle={{ background: 'transparent' }}>
+    <MdBottomSheet visible={visible && !!pet} onClose={onClose}>
       <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="88vh" label="Поделиться питомцем">
         {pet && (
           <>
@@ -221,6 +221,6 @@ export function PetShareSheet({ visible, petId, onClose }: { visible: boolean; p
           </>
         )}
       </DraggableSheetBody>
-    </Popup>
+    </MdBottomSheet>
   );
 }

@@ -9,8 +9,8 @@ import { usePendingIntakes } from '../utils/offlineIntakes';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Dialog, Input, Popup } from 'antd-mobile';
-import { MdButton, MdSearchBar } from '../components/md';
+import { Input } from 'antd-mobile';
+import { MdBottomSheet, MdButton, MdDialog, MdSearchBar } from '../components/md';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Clock, Pill, Droplets, Syringe, Pencil, Trash2 } from 'lucide-react';
 import { medicationsListQuery, medicationsService, type IntakeInput, type Medication } from '../services/medications.service';
@@ -778,12 +778,10 @@ export function MedicationsList() {
             )}
 
             {/* A sheet from the bottom, as every other form of the app: the thumb reaches the one button that writes. */}
-            <Popup
+            <MdBottomSheet
                 visible={logIntakeDialog.visible}
-                onMaskClick={() => setLogIntakeDialog(prev => ({ ...prev, visible: false }))}
+                onClose={() => setLogIntakeDialog(prev => ({ ...prev, visible: false }))}
                 afterClose={() => setLogIntakeDialog({ visible: false, medication: null, dose: '1', choice: 'now', slot: null, other: null, ago: null })}
-                position="bottom"
-                bodyStyle={{ background: 'transparent' }}
             >
                 <DraggableSheetBody visible={logIntakeDialog.visible} onClose={() => setLogIntakeDialog(prev => ({ ...prev, visible: false }))} maxHeight="90vh" label="Отметить приём">
                     {logIntakeDialog.medication && (
@@ -857,7 +855,7 @@ export function MedicationsList() {
                         </div>
                     )}
                 </DraggableSheetBody>
-            </Popup>
+            </MdBottomSheet>
 
             <IntakeTimePicker
                 visible={whenPickerVisible}
@@ -866,7 +864,7 @@ export function MedicationsList() {
                 onConfirm={(when) => setLogIntakeDialog(prev => ({ ...prev, choice: 'other', other: when, ago: null }))}
             />
 
-            <Dialog
+            <MdDialog
                 visible={!!restock.medication}
                 title="Пополнить остаток"
                 aria-label="Пополнить остаток"
@@ -921,7 +919,7 @@ export function MedicationsList() {
                 ]}
             />
 
-            <Dialog
+            <MdDialog
                 visible={deleteDialog.visible}
                 title="Удалить лекарство?"
                 aria-label="Удалить лекарство?"

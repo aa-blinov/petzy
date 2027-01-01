@@ -53,9 +53,8 @@ async def open_weight_form(pg):
     await pg.locator(".app-fab").click()
     # The sheet of event types, waited for as a sheet: the name of the type is also on the form the
     # sheet opens, so waiting for the text alone passes before the sheet has even arrived. Waiting on
-    # `.adm-popup` itself does not work either — the wrapper has no box of its own, so it reads as
-    # hidden while the sheet stands there fully drawn; the button inside it does have a box.
-    sheet = pg.locator(".adm-popup").filter(has_text="Что добавить?")
+    # `.md-sheet` itself does not have a single box; wait on the button inside it.
+    sheet = pg.locator(".md-sheet").filter(has_text="Что добавить?")
     weight_in_sheet = sheet.get_by_text("Вес", exact=True).first
     await weight_in_sheet.wait_for(state="visible", timeout=8000)
     await weight_in_sheet.click()
@@ -106,7 +105,7 @@ async def main():
             # column is 7em (107px at 320px) and any name of two words breaks onto a second line.
             block_lines = await pg.evaluate(
                 """() => {
-                  const sw = document.querySelector('[role="switch"][aria-label="Запоминать значения"]');
+                  const sw = document.querySelector('md-switch[aria-label="Запоминать значения"], [role="switch"][aria-label="Запоминать значения"], .choice-block--remember md-switch');
                   const block = sw && sw.closest('.choice-block');
                   if (!block) return null;
                   const lines = (el) => {
@@ -146,8 +145,8 @@ async def main():
             await settle(pg, 150)
             check(
                 "the «запоминать» switch takes the tap on the form as it opens, focus and all",
-                await sw.get_attribute("aria-checked") == "true",
-                await sw.get_attribute("aria-checked"),
+                await sw.is_checked(),
+                str(await sw.is_checked()),
             )
             size_on = await sw.bounding_box()
             await sw.click()
@@ -155,7 +154,7 @@ async def main():
             size_off = await sw.bounding_box()
             check(
                 "and takes it back, at the same size both ways",
-                await sw.get_attribute("aria-checked") == "false"
+                not await sw.is_checked()
                 and abs(size_on["width"] - size_off["width"]) < 1
                 and abs(size_on["height"] - size_off["height"]) < 1,
                 f"включён {round(size_on['width'])}x{round(size_on['height'])}, выключен {round(size_off['width'])}x{round(size_off['height'])}",
@@ -167,11 +166,14 @@ async def main():
             await pg.fill("#weight", "12,4")
             await pg.wait_for_timeout(300)
 
-            body = await pg.inner_text("body")
+            when_labels = await pg.evaluate(
+                """() => [...document.querySelectorAll('[role=group][aria-label="Когда"] .choice-chip')]
+                    .map((c) => (c.label || c.textContent || '').trim())"""
+            )
             check(
                 "the quick row of times is on a new record",
-                all(c in body for c in WHEN_CHIPS),
-                [c for c in WHEN_CHIPS if c not in body],
+                all(c in when_labels for c in WHEN_CHIPS),
+                [c for c in WHEN_CHIPS if c not in when_labels],
             )
             check(
                 "nothing is pressed before a tap: a chip says what was chosen, not what is there by default",
@@ -213,7 +215,7 @@ async def main():
             # says what is in the form.
             await pg.locator("#time").click()
             await wheel_settled(pg)
-            await swipe_wheel(pg, ctx, 0, 1, up=False)
+            await swipe_wheel(pg, ctx, 0, 1, up=shown.startswith("00:"))
             await pg.locator(".adm-picker-header-button", has_text="Готово").last.click()
             await pg.locator(".adm-picker-view-column-wheel").first.wait_for(state="hidden", timeout=8000)
             await pg.wait_for_timeout(400)

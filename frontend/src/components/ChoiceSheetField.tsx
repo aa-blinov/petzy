@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Form, Popup } from 'antd-mobile';
+import { Form } from 'antd-mobile';
+import { MdBottomSheet } from './md';
 import { Check } from 'lucide-react';
 
 import { DraggableSheetBody } from './DraggableSheetBody';
@@ -57,7 +58,7 @@ export function ChoiceSheet({
   onSelect: (value: string) => void;
 }) {
   return (
-    <Popup visible={visible} onMaskClick={onClose} position="bottom" closeOnSwipe bodyStyle={{ background: 'transparent' }}>
+    <MdBottomSheet visible={visible} onClose={onClose}>
       <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="75vh" label={title}>
         <h2 className="choice-sheet__title">{title}</h2>
         <ChoiceList
@@ -69,7 +70,7 @@ export function ChoiceSheet({
           }}
         />
       </DraggableSheetBody>
-    </Popup>
+    </MdBottomSheet>
   );
 }
 

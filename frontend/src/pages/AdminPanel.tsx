@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Dialog, PullToRefresh } from 'antd-mobile';
-import { MdButton, MdSearchBar } from '../components/md';
+import { PullToRefresh } from 'antd-mobile';
+import { MdButton, MdDialog, MdSearchBar } from '../components/md';
 import { Pencil, ShieldAlert, UserX, UserCheck, Users } from 'lucide-react';
 import { useAdmin } from '../hooks/useAdmin';
 import { usersService, type User } from '../services/users.service';
@@ -360,7 +360,7 @@ export function AdminPanel() {
       {/* A user is added from the bottom right, as everything else in the app. */}
       {users.length > 0 && <Fab label="Добавить пользователя" onClick={handleNewUser} />}
 
-      <Dialog
+      <MdDialog
         visible={deleteDialog.visible}
         title="Деактивировать пользователя?"
         aria-label="Деактивировать пользователя?"

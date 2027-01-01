@@ -8,8 +8,7 @@
  */
 import { createElement, useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Dialog } from 'antd-mobile';
-import { MdButton } from '../components/md';
+import { MdButton, mdConfirm } from '../components/md';
 import { GripVertical, LayoutGrid, Plus, X } from 'lucide-react';
 import {
   DndContext,
@@ -145,7 +144,7 @@ export function PetEvents() {
   };
 
   const resetToKind = async () => {
-    const sure = await Dialog.confirm({
+    const sure = await mdConfirm({
       'aria-label': 'Вернуть набор типов записей?',
       content: `Вернуть набор типов записей для ${species.forWhom}? Порядок и состав станут такими, какими были у нового питомца`,
       confirmText: 'Вернуть',

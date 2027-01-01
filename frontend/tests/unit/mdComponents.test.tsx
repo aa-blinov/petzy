@@ -1,10 +1,14 @@
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import {
+  MdActionSheet,
+  MdBottomSheet,
   MdButton,
   MdCheckboxField,
   MdCircularProgress,
+  MdDialog,
+  mdConfirm,
   MdFabElement,
   MdFilterChip,
   MdIconButton,
@@ -231,5 +235,126 @@ describe('@material/web React wrappers', () => {
     expect(container.querySelector('md-fab')).not.toBeNull();
     expect(container.querySelector('md-circular-progress')).not.toBeNull();
     expect(container.querySelector('md-linear-progress')).not.toBeNull();
+  });
+
+  it('renders MdDialog actions and respects closeOnMaskClick on cancel', () => {
+    const onClose = vi.fn();
+    const onAction = vi.fn();
+    const { rerender } = render(
+      <MdDialog
+        visible
+        title="Подтверждение"
+        content="Удалить запись?"
+        closeOnMaskClick={false}
+        onClose={onClose}
+        actions={[
+          { key: 'ok', text: 'Удалить', danger: true, onClick: onAction },
+          { key: 'cancel', text: 'Отмена', onClick: onClose },
+        ]}
+      />,
+    );
+    const dialog = document.body.querySelector('md-dialog')!;
+    expect(dialog).not.toBeNull();
+    expect(dialog.textContent).toContain('Подтверждение');
+    expect(dialog.textContent).toContain('Удалить запись?');
+
+    const cancelEvent = new Event('cancel', { bubbles: true, cancelable: true });
+    dialog.dispatchEvent(cancelEvent);
+    expect(cancelEvent.defaultPrevented).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+
+    const actionBtns = dialog.querySelectorAll('.md-dialog__action');
+    fireEvent.click(actionBtns[0]);
+    expect(onAction).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <MdDialog
+        visible
+        title="Подтверждение"
+        closeOnMaskClick
+        onClose={onClose}
+        actions={[{ key: 'cancel', text: 'Отмена', onClick: onClose }]}
+      />,
+    );
+    dialog.dispatchEvent(new Event('cancel', { bubbles: true, cancelable: true }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('resolves mdConfirm true/false and removes its host element', async () => {
+    let confirmPromise!: Promise<boolean>;
+    act(() => {
+      confirmPromise = mdConfirm({
+        title: 'Удалить?',
+        content: 'Нельзя отменить',
+        confirmText: 'Удалить',
+        cancelText: 'Отмена',
+        danger: true,
+      });
+    });
+    const dialog = await waitFor(() => {
+      const el = document.body.querySelector('md-dialog');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    const buttons = dialog.querySelectorAll('.md-dialog__action');
+    fireEvent.click(buttons[0]);
+    await expect(confirmPromise).resolves.toBe(true);
+    await waitFor(() => {
+      expect(document.body.querySelector('md-dialog')).toBeNull();
+    });
+
+    let cancelPromise!: Promise<boolean>;
+    act(() => {
+      cancelPromise = mdConfirm({
+        title: 'Закрыть?',
+        confirmText: 'Да',
+        cancelText: 'Нет',
+      });
+    });
+    const dialog2 = await waitFor(() => {
+      const el = document.body.querySelector('md-dialog');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    fireEvent.click(dialog2.querySelectorAll('.md-dialog__action')[1]);
+    await expect(cancelPromise).resolves.toBe(false);
+    await waitFor(() => {
+      expect(document.body.querySelector('md-dialog')).toBeNull();
+    });
+  });
+
+  it('handles scrim clicks in MdBottomSheet and actions in MdActionSheet', () => {
+    const onClose = vi.fn();
+    const { rerender } = render(
+      <MdBottomSheet visible surface label="Тест" closeOnMaskClick={false} onClose={onClose}>
+        <div>Содержимое</div>
+      </MdBottomSheet>,
+    );
+    const scrim = document.body.querySelector('.md-sheet__scrim')!;
+    fireEvent.click(scrim);
+    expect(onClose).not.toHaveBeenCalled();
+
+    rerender(
+      <MdBottomSheet visible surface label="Тест" closeOnMaskClick onClose={onClose}>
+        <div>Содержимое</div>
+      </MdBottomSheet>,
+    );
+    fireEvent.click(document.body.querySelector('.md-sheet__scrim')!);
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    const onAction = vi.fn();
+    const onSheetClose = vi.fn();
+    rerender(
+      <MdActionSheet
+        visible
+        onClose={onSheetClose}
+        actions={[{ key: 'delete', text: 'Удалить', danger: true, onClick: onAction }]}
+      />,
+    );
+    const item = document.body.querySelector('.md-action-sheet__item')!;
+    expect(item.className).toContain('md-action-sheet__item--danger');
+    fireEvent.click(item);
+    expect(onSheetClose).toHaveBeenCalledTimes(1);
+    expect(onAction).toHaveBeenCalledTimes(1);
   });
 });

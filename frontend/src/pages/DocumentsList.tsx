@@ -3,8 +3,8 @@ import { markSeen, wasSeen } from '../utils/seenImages';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Dialog, ImageViewer } from 'antd-mobile';
-import { MdSearchBar } from '../components/md';
+import { ImageViewer } from 'antd-mobile';
+import { MdDialog, MdSearchBar } from '../components/md';
 import { FileText, Pencil, Trash2, X } from 'lucide-react';
 
 /**
@@ -805,7 +805,7 @@ export function DocumentsList() {
         <AttachToRecordSheet visible petId={selectedPetId} documentId={attachTo._id} onClose={() => setAttachTo(null)} />
       )}
 
-      <Dialog
+      <MdDialog
         visible={deleteDialog.visible}
         title="Удалить документ?"
         aria-label="Удалить документ?"

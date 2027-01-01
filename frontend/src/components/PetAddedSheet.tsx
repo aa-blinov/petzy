@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import { Popup } from 'antd-mobile';
+import { MdBottomSheet } from './md';
 
 import { DraggableSheetBody } from './DraggableSheetBody';
 import type { Pet } from '../services/pets.service';
@@ -33,7 +33,7 @@ export function PetAddedSheet({
   const firstLabel = eventTypesByKey[first]?.label ?? 'запись';
 
   return (
-    <Popup visible={visible} onMaskClick={onClose} position="bottom" bodyStyle={{ background: 'transparent' }}>
+    <MdBottomSheet visible={visible} onClose={onClose}>
       <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="85vh" label={`${pet.name} добавлен`}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)', margin: '4px 4px var(--spacing-md)' }}>
           <span
@@ -76,6 +76,6 @@ export function PetAddedSheet({
           Закрыть
         </button>
       </DraggableSheetBody>
-    </Popup>
+    </MdBottomSheet>
   );
 }

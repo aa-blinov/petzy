@@ -1,5 +1,5 @@
 import { createElement, useMemo, useState } from 'react';
-import { Popup } from 'antd-mobile';
+import { MdBottomSheet } from './md';
 import { Plus, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -64,7 +64,7 @@ export function EventCatalogSheet({
   }, [types, suggested, speciesLabel, needle]);
 
   return (
-    <Popup visible={visible} onMaskClick={onClose} position="bottom" bodyStyle={{ background: 'transparent' }}>
+    <MdBottomSheet visible={visible} onClose={onClose}>
       <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="88vh" label="Добавить тип записи">
         <h2 className="section-header" style={{ marginBottom: 'var(--spacing-md)', paddingLeft: 4, fontSize: '1.125rem' }}>
           Добавить тип записи
@@ -162,6 +162,6 @@ export function EventCatalogSheet({
           Создать свой тип записи
         </button>
       </DraggableSheetBody>
-    </Popup>
+    </MdBottomSheet>
   );
 }

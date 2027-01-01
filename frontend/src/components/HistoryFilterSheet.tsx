@@ -11,7 +11,7 @@
  * to show.
  */
 
-import { Popup } from 'antd-mobile';
+import { MdBottomSheet } from './md';
 import { Check } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -36,15 +36,9 @@ interface HistoryFilterSheetProps {
 
 export function HistoryFilterSheet({ visible, onClose, options, activeId, onSelect }: HistoryFilterSheetProps) {
   return (
-    <Popup
+    <MdBottomSheet
       visible={visible}
-      onMaskClick={onClose}
-      position="bottom"
-      closeOnSwipe
-      // The visible card (background, radius, height) lives on
-      // DraggableSheetBody now, so the whole card moves as one rigid
-      // block while dragging — this slot just needs to be invisible.
-      bodyStyle={{ background: 'transparent' }}
+      onClose={onClose}
     >
       <DraggableSheetBody visible={visible} onClose={onClose} maxHeight="75vh" label="Фильтр по типу записи">
         <h2
@@ -136,6 +130,6 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
           })}
         </div>
       </DraggableSheetBody>
-    </Popup>
+    </MdBottomSheet>
   );
 }

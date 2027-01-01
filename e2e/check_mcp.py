@@ -217,7 +217,7 @@ async def revoked_token_leaves_the_list(pg):
         await pg.goto(BASE + "/settings/assistants")
         item = pg.locator(".assist__item", has_text="Проверка уборки")
         await item.get_by_role("button", name="Убрать").click()
-        await pg.locator(".adm-dialog").get_by_role("button", name="Убрать").click()
+        await pg.locator("md-dialog[open]").get_by_role("button", name="Убрать").click()
         await item.wait_for(state="detached", timeout=10000)
         listed = await api(pg, "GET", "/me/tokens")
         gone = all(t.get("id") != token_id for t in (listed["json"] or {}).get("tokens", []))

@@ -1,5 +1,5 @@
 import { isAxiosError } from 'axios';
-import { Dialog } from 'antd-mobile';
+import { mdConfirm } from '../components/md';
 import { medicationsService, type IntakeInput } from '../services/medications.service';
 import { enqueueIntake, isOffline } from './offlineIntakes';
 
@@ -51,7 +51,7 @@ export async function logIntakeAsking(
     // said with «вами» or a name, never with the person's gender in the verb.
     const who = existing.own ? ' вами' : `: ${existing.username ?? 'другой человек'}`;
     const title = existing.slot ? 'Это время уже отмечено' : 'Приём уже отмечен';
-    const sure = await Dialog.confirm({
+    const sure = await mdConfirm({
       title,
       'aria-label': title,
       content: existing.slot

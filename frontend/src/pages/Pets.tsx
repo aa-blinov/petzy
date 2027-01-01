@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Dialog, ImageViewer, PullToRefresh } from 'antd-mobile';
+import { ImageViewer, PullToRefresh } from 'antd-mobile';
+import { MdDialog } from '../components/md';
 import { Pencil, Trash2, Cat, LogOut, Share2 } from 'lucide-react';
 import { type Pet } from '../services/pets.service';
 import { petWeightSummaryQuery, type EventListResponse, type TimelinePage } from '../services/healthRecords.service';
@@ -133,7 +134,7 @@ export function Pets() {
         onClick={handleAddPet}
       />
 
-      <Dialog
+      <MdDialog
         visible={deleteDialog.visible}
         title={deleteTitle}
         aria-label={deleteTitle}

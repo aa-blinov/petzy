@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useBlocker } from 'react-router-dom';
-import { Dialog } from 'antd-mobile';
+import { MdDialog } from '../components/md';
 
 /**
  * A form that holds typed-in data asks before it is left.
@@ -38,12 +38,11 @@ export function useUnsavedChangesGuard(dirty: boolean): { dialog: ReactNode; rel
   }, [dirty]);
 
   const dialog = (
-    <Dialog
+    <MdDialog
       visible={blocker.state === 'blocked'}
       title="Не сохранить изменения?"
       aria-label="Не сохранить изменения?"
       content="То, что вы ввели, пропадёт"
-      getContainer={() => document.body}
       onClose={() => blocker.reset?.()}
       actions={[
         // Destructive action first, cancel second: the app's dialog order.

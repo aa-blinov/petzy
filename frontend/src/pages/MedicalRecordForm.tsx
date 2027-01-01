@@ -6,8 +6,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Form, Input, Popup, TextArea } from 'antd-mobile';
-import { MdButton, MdCheckbox, MdList, MdListItem } from '../components/md';
+import { Form, Input, TextArea } from 'antd-mobile';
+import { MdBottomSheet, MdButton, MdCheckbox, MdList, MdListItem } from '../components/md';
 import { medicalCardService, type MedicalCard } from '../services/medicalCard.service';
 import {
   MEDICAL_KIND_LABELS,
@@ -1224,7 +1224,7 @@ export function MedicalRecordForm() {
         }}
       />
 
-      <Popup visible={docsOpen} onMaskClick={() => setDocsOpen(false)} position="bottom" bodyStyle={{ background: 'transparent' }}>
+      <MdBottomSheet visible={docsOpen} onClose={() => setDocsOpen(false)}>
         <DraggableSheetBody visible={docsOpen} onClose={() => setDocsOpen(false)} maxHeight="75vh" label="Уже загруженные документы">
           <h2 style={{ margin: '0 0 var(--spacing-sm)', fontSize: 'var(--text-lg)' }}>Уже загруженные документы</h2>
 
@@ -1260,7 +1260,7 @@ export function MedicalRecordForm() {
             Выбрать
           </MdButton>
         </DraggableSheetBody>
-      </Popup>
+      </MdBottomSheet>
       {leaveDialog}
     </div>
   );

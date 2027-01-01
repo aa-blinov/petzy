@@ -147,7 +147,7 @@ async def main():
         await pg.locator("#delete-account-password").fill("что-то")
         await pg.get_by_role("button", name="Удалить аккаунт", exact=True).click()
         await settle(pg, 150)
-        dialog = await pg.inner_text(".adm-dialog")
+        dialog = await pg.inner_text("md-dialog[open]")
         check(
             "the confirmation says what is deleted with the account, not only «это нельзя отменить»",
             ("Удалится" in dialog or "Удалятся" in dialog) and "Рекс" in dialog,

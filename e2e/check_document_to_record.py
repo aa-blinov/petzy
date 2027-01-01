@@ -69,7 +69,7 @@ async def main():
             await pg.goto(BASE + "/documents")
             await settle(pg)
             await pg.get_by_role("button", name="Действия: Анализ крови").click()
-            await pg.locator(".adm-action-sheet-button-item", has_text="Прикрепить к записи").click()
+            await pg.locator(".md-action-sheet__item", has_text="Прикрепить к записи").click()
             label = f"Визит к врачу, {ru(day)}: Осмотр"
             row = pg.get_by_role("button", name=label)
             await row.wait_for(state="visible", timeout=10000)

@@ -10,7 +10,7 @@ import asyncio
 
 from common import BASE, async_playwright, check, login, new_page, settle, summary, wait_until
 
-SHEET = ".adm-popup-body [role=dialog]"
+SHEET = ".md-sheet__body [role=dialog]"
 
 
 async def touch_drag(pg, x: float, y_from: float, y_to: float) -> None:

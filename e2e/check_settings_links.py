@@ -82,7 +82,7 @@ async def main():
             )
             await rex_row.click()
             await settle(pg, 150)
-            await pg.locator(".adm-dialog-button", has_text="Отозвать").last.click()
+            await pg.locator("md-dialog[open] .md-dialog__action", has_text="Отозвать").last.click()
             await settle(pg, 150)
             left = [
                 len((await api(pg, "GET", f"/pets/{pid}/medical-card/shares"))["json"]["shares"]) for pid, _ in made

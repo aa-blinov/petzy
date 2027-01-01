@@ -1,8 +1,8 @@
-import { useRef, type ReactNode } from 'react';
-import { ActionSheet } from 'antd-mobile';
+import { useRef, useState, type ReactNode } from 'react';
 import { MoreHorizontal } from 'lucide-react';
 import { useSwipeableRow } from '../hooks/useSwipeableRow';
 import { hapticFeedback } from '../utils/haptic';
+import { MdActionSheet } from './md';
 import './SwipeableRow.css';
 
 export interface SwipeAction {
@@ -56,6 +56,7 @@ interface SwipeableRowProps {
  */
 export function SwipeableRow({ leftAction, rightAction, children, disabled, itemLabel, openAction, extraActions, menuVisible, menuTop, moreActions }: SwipeableRowProps) {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const handleLeft = () => {
     hapticFeedback('medium');
     rightAction?.onTrigger();
@@ -83,33 +84,7 @@ export function SwipeableRow({ leftAction, rightAction, children, disabled, item
   ].filter((action): action is NonNullable<typeof action> => Boolean(action));
 
   const openMenu = () => {
-    const sheetClass = `swipe-menu-${Date.now()}`;
-    const handler = ActionSheet.show({
-      popupClassName: sheetClass,
-      actions: menuActions,
-      cancelText: 'Отмена',
-      closeOnAction: true,
-      closeOnMaskClick: true,
-      afterClose: () => {
-        document.removeEventListener('keydown', onEscape);
-        // Back where the user was, unless the action moved them on.
-        if (menuButtonRef.current?.isConnected) menuButtonRef.current.focus();
-      },
-    });
-    const onEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handler.close();
-    };
-    document.addEventListener('keydown', onEscape);
-    // The sheet renders in a portal at the end of <body>, a few frames
-    // after show(); once its first action exists, put focus there so the
-    // keyboard user lands inside the sheet rather than behind its mask.
-    let tries = 0;
-    const focusFirstAction = () => {
-      const first = document.querySelector<HTMLElement>(`.${sheetClass} .adm-action-sheet-button-item`);
-      if (first) first.focus();
-      else if (++tries < 30) requestAnimationFrame(focusFirstAction);
-    };
-    requestAnimationFrame(focusFirstAction);
+    setMenuOpen(true);
   };
 
   const { offset, dragging, handlers } = useSwipeableRow({
@@ -168,17 +143,27 @@ export function SwipeableRow({ leftAction, rightAction, children, disabled, item
       {/* After the row in DOM order: a screen reader reads the entry
           first, then offers its actions. */}
       {menuActions.length > 0 && (
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className="swipeable-row__menu"
-          aria-label={itemLabel ? `Действия: ${itemLabel}` : 'Действия'}
-          aria-haspopup="dialog"
-          disabled={disabled}
-          onClick={openMenu}
-        >
-          <MoreHorizontal size={20} strokeWidth={2} aria-hidden />
-        </button>
+        <>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="swipeable-row__menu"
+            aria-label={itemLabel ? `Действия: ${itemLabel}` : 'Действия'}
+            aria-haspopup="dialog"
+            disabled={disabled}
+            onClick={openMenu}
+          >
+            <MoreHorizontal size={20} strokeWidth={2} aria-hidden />
+          </button>
+          <MdActionSheet
+            visible={menuOpen}
+            actions={menuActions}
+            onClose={() => setMenuOpen(false)}
+            afterClose={() => {
+              if (menuButtonRef.current?.isConnected) menuButtonRef.current.focus();
+            }}
+          />
+        </>
       )}
     </div>
   );

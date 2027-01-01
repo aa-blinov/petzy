@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Dialog } from 'antd-mobile';
+import { MdDialog } from './md';
 import { accountService, ACCOUNT_QUERY_KEY } from '../services/account.service';
 import { legalService, LEGAL_QUERY_KEY } from '../services/legal.service';
 import { httpStatus } from '../services/api';
@@ -66,7 +66,7 @@ export function PrivacyConsentGate() {
   );
 
   return (
-    <Dialog
+    <MdDialog
       visible={needed || accountUnknown}
       title="Согласие на обработку данных"
       aria-label="Согласие на обработку данных"
@@ -85,7 +85,6 @@ export function PrivacyConsentGate() {
         )
       }
       closeOnMaskClick={false}
-      getContainer={() => document.body}
       actions={[
         { key: 'accept', text: 'Даю согласие', bold: true, disabled: busy || !legal, onClick: accept },
         { key: 'delete', text: 'Удалить аккаунт', onClick: () => navigate('/settings/delete-account') },

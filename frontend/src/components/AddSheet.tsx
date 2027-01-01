@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from 'react';
-import { Popup } from 'antd-mobile';
+import { MdBottomSheet } from './md';
 import { ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react';
 
 import { pastelColorMap } from '../utils/constants';
@@ -28,12 +28,12 @@ export function AddSheet({
   children: ReactNode;
 }) {
   return (
-    <Popup visible={visible} onMaskClick={onClose} position="bottom" closeOnSwipe bodyStyle={{ background: 'transparent' }}>
+    <MdBottomSheet visible={visible} onClose={onClose}>
       <DraggableSheetBody visible={visible} onClose={onClose} maxHeight={maxHeight} label={title}>
         <h2 className="addsheet__title">{title}</h2>
         {children}
       </DraggableSheetBody>
-    </Popup>
+    </MdBottomSheet>
   );
 }
 

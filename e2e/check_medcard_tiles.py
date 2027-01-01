@@ -93,7 +93,7 @@ async def main():
         await settle(pg)
         await pg.locator("section:has(h2:text-is('Прививки и обработки'))").locator(".medcard__add").click()
         await settle(pg, 150)
-        t = await pg.locator(".adm-popup").last.inner_text()
+        t = await pg.locator(".md-sheet").last.inner_text()
         check(
             "the «+» of «Прививки и обработки» offers the vaccine and the parasite treatment and nothing else",
             "Прививка" in t and "Обработка от паразитов" in t and "Визит" not in t,
@@ -104,7 +104,7 @@ async def main():
 
         await pg.locator("section:has(h2:text-is('Визиты и операции'))").locator(".medcard__add").click()
         await settle(pg, 150)
-        t = await pg.locator(".adm-popup").last.inner_text()
+        t = await pg.locator(".md-sheet").last.inner_text()
         check(
             "the «+» of «Визиты и операции» offers the visit and the operation and nothing else",
             "Визит" in t and "Операция" in t and "Прививка" not in t,

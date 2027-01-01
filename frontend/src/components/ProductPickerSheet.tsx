@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Popup } from 'antd-mobile';
-import { MdSearchBar, type MdSearchBarRef } from './md';
+import { MdBottomSheet, MdSearchBar, type MdSearchBarRef } from './md';
 
 import { DraggableSheetBody } from './DraggableSheetBody';
 import { LoadingSpinner } from './LoadingSpinner';
@@ -90,7 +89,7 @@ export function ProductPickerSheet({
   };
 
   return (
-    <Popup visible={visible} onMaskClick={close} position="bottom" bodyStyle={{ background: 'transparent' }}>
+    <MdBottomSheet visible={visible} onClose={close}>
       <DraggableSheetBody visible={visible} onClose={close} maxHeight="85vh" label={title}>
         <h2 className="prodpick__title">{title}</h2>
         <div className="prodpick__search">
@@ -150,6 +149,6 @@ export function ProductPickerSheet({
           </button>
         )}
       </DraggableSheetBody>
-    </Popup>
+    </MdBottomSheet>
   );
 }

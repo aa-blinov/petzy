@@ -48,6 +48,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 /** Downward travel that commits the dismiss, in CSS px. */
 const DISMISS_AFTER_PX = 90;
 
+/** Mouse/pen downward travel before a click inside the content region becomes a dismiss drag. */
+const DRAG_START_PX = 6;
+
 /** The card's ceiling when the sheet names none. Without one a long list grew past the screen: its foot was cut
     off, the content region never scrolled, and pulling the list back up read as pulling the sheet shut. */
 export const DEFAULT_SHEET_MAX_HEIGHT = '85vh';
@@ -68,21 +71,36 @@ export function DraggableSheetBody({
   maxHeight?: string;
 }) {
   const [dragY, setDragY] = useState(0);
+  const dragYRef = useRef(0);
+  const onCloseRef = useRef(onClose);
   // State, not a ref: the render below picks its transition from this,
   // and a ref read during render neither triggers an update nor is safe
   // under concurrent rendering.
   const [dragging, setDragging] = useState(false);
-  const dragFrom = useRef<number | null>(null);
+  const handleFrom = useRef<number | null>(null);
+  const mouseFrom = useRef<number | null>(null);
+  const mouseDragging = useRef(false);
   // The scrollable content region for the drag in progress, if any.
   const contentRef = useRef<HTMLDivElement>(null);
 
   const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const setDragOffset = (px: number) => {
+    dragYRef.current = px;
+    setDragY(px);
+  };
+
   // Opened: the keyboard goes into it (the first thing to choose), and Escape closes it. A sheet that left focus on the
   // button that opened it made Tab walk the page behind.
   useEffect(() => {
     if (!visible) return;
+    dragYRef.current = 0;
     const focusTimer = window.setTimeout(() => {
-      cardRef.current?.querySelector<HTMLElement>('button:not([aria-label="Закрыть"]), a[href], input, [tabindex="0"]:not([aria-label="Закрыть"])')?.focus({ preventScroll: true });
+      cardRef.current?.querySelector<HTMLElement>('button:not([aria-label="Закрыть"]), md-filled-button, md-outlined-button, md-text-button, md-filled-tonal-button, md-list-item, md-filter-chip, a[href], input, [tabindex="0"]:not([aria-label="Закрыть"])')?.focus({ preventScroll: true });
     }, 250);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -94,15 +112,96 @@ export function DraggableSheetBody({
     };
   }, [visible, onClose]);
 
+  // Non-passive touch pull-down on the content region: touchmove with passive: false lets us
+  // cancel native panning at scrollTop <= 0 instead of receiving pointercancel mid-drag.
+  useEffect(() => {
+    if (!visible) return;
+    const el = contentRef.current;
+    if (!el) return;
+
+    let startY: number | null = null;
+    let startX = 0;
+    let startedAtTop = false;
+    let pulling = false;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        startY = null;
+        startedAtTop = false;
+        pulling = false;
+        return;
+      }
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      startedAtTop = el.scrollTop <= 0;
+      pulling = false;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (startY === null || e.touches.length !== 1) return;
+      const delta = e.touches[0].clientY - startY;
+      const dx = e.touches[0].clientX - startX;
+      if (el.scrollTop > 0) {
+        startedAtTop = false;
+        if (!pulling) return;
+      }
+      if (!pulling) {
+        if (startedAtTop && el.scrollTop <= 0 && delta > 2 && Math.abs(delta) >= Math.abs(dx)) {
+          pulling = true;
+          if (e.cancelable) e.preventDefault();
+          setDragging(true);
+          dragYRef.current = delta;
+          setDragY(delta);
+        } else if (delta < -2) {
+          startedAtTop = false;
+        }
+      } else {
+        if (e.cancelable) e.preventDefault();
+        const next = Math.max(0, delta);
+        dragYRef.current = next;
+        setDragY(next);
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (pulling) {
+        const travelled = dragYRef.current;
+        pulling = false;
+        startY = null;
+        startedAtTop = false;
+        setDragging(false);
+        if (travelled >= DISMISS_AFTER_PX) onCloseRef.current();
+        else {
+          dragYRef.current = 0;
+          setDragY(0);
+        }
+      } else {
+        startY = null;
+        startedAtTop = false;
+      }
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, [visible]);
+
   const [wasVisible, setWasVisible] = useState(visible);
   if (visible !== wasVisible) {
     setWasVisible(visible);
     if (visible) setDragY(0);
   }
 
-  const onPointerDown = (e: React.PointerEvent) => {
+  const onHandlePointerDown = (e: React.PointerEvent) => {
     if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    dragFrom.current = e.clientY;
+    handleFrom.current = e.clientY;
     setDragging(true);
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -111,33 +210,63 @@ export function DraggableSheetBody({
     }
   };
 
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (dragFrom.current === null) return;
-    const delta = e.clientY - dragFrom.current;
-    const atTop = (contentRef.current?.scrollTop ?? 0) <= 0;
-    if (delta > 0 && atTop) {
-      // Scrolled to the top (or never scrollable) and still pulling
-      // down — drag the sheet closed instead of letting the content
-      // rubber-band-scroll.
-      e.preventDefault();
-      setDragY(delta);
-    } else {
-      // Either scrolling normally, or pushed back up after a partial
-      // dismiss drag — hand control back to the scrollview and
-      // recalibrate so a later pull-at-top starts from 0, not from
-      // wherever the finger happened to be when this branch began.
-      if (dragY !== 0) setDragY(0);
-      dragFrom.current = e.clientY;
+  const onHandlePointerMove = (e: React.PointerEvent) => {
+    if (handleFrom.current === null) return;
+    setDragOffset(Math.max(0, e.clientY - handleFrom.current));
+  };
+
+  const onHandlePointerUp = () => {
+    if (handleFrom.current === null) return;
+    const travelled = dragYRef.current;
+    handleFrom.current = null;
+    setDragging(false);
+    if (travelled >= DISMISS_AFTER_PX) onClose();
+    else setDragOffset(0);
+  };
+
+  const onContentPointerDown = (e: React.PointerEvent) => {
+    if (!e.isPrimary || e.pointerType === 'touch' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if ((contentRef.current?.scrollTop ?? 0) <= 0) {
+      mouseFrom.current = e.clientY;
+      mouseDragging.current = false;
     }
   };
 
-  const onPointerUp = () => {
-    if (dragFrom.current === null) return;
-    const travelled = dragY;
-    dragFrom.current = null;
-    setDragging(false);
-    if (travelled >= DISMISS_AFTER_PX) onClose();
-    else setDragY(0);
+  const onContentPointerMove = (e: React.PointerEvent) => {
+    if (mouseFrom.current === null) return;
+    const delta = e.clientY - mouseFrom.current;
+    const atTop = (contentRef.current?.scrollTop ?? 0) <= 0;
+    if (!mouseDragging.current) {
+      if (!atTop || delta < 0) {
+        mouseFrom.current = null;
+        return;
+      }
+      if (delta >= DRAG_START_PX) {
+        mouseDragging.current = true;
+        setDragging(true);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          /* capture unsupported — plain tracking still works */
+        }
+        setDragOffset(delta);
+      }
+    } else {
+      setDragOffset(Math.max(0, delta));
+    }
+  };
+
+  const onContentPointerUp = () => {
+    if (mouseDragging.current) {
+      const travelled = dragYRef.current;
+      mouseFrom.current = null;
+      mouseDragging.current = false;
+      setDragging(false);
+      if (travelled >= DISMISS_AFTER_PX) onClose();
+      else setDragOffset(0);
+    } else {
+      mouseFrom.current = null;
+    }
   };
 
   return (
@@ -169,10 +298,10 @@ export function DraggableSheetBody({
           surface regardless of scroll position, same as a native sheet's
           handle. */}
       <div
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onPointerDown={onHandlePointerDown}
+        onPointerMove={onHandlePointerMove}
+        onPointerUp={onHandlePointerUp}
+        onPointerCancel={onHandlePointerUp}
         role="button"
         tabIndex={0}
         aria-label="Закрыть"
@@ -204,10 +333,10 @@ export function DraggableSheetBody({
           max height, instead of spilling past its rounded corners. */}
       <div
         ref={contentRef}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onPointerDown={onContentPointerDown}
+        onPointerMove={onContentPointerMove}
+        onPointerUp={onContentPointerUp}
+        onPointerCancel={onContentPointerUp}
         style={{
           flex: 1,
           minHeight: 0,
