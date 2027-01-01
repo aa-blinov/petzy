@@ -2,7 +2,29 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { MdDialog, MdSwitch } from '../components/md';
-import { Bell, Bot, CircleHelp, HeartPulse, Link2, Compass, Download, KeyRound, Mail, SlidersHorizontal, LayoutGrid, Palette, LogOut, PawPrint, ShieldCheck, Sparkles, Tag, Trash2, UserRound, Users } from 'lucide-react';
+import {
+  Bell,
+  Bot,
+  CircleHelp,
+  Compass,
+  Download,
+  HeartPulse,
+  KeyRound,
+  LayoutGrid,
+  Link2,
+  LogOut,
+  Mail,
+  MonitorSmartphone,
+  Palette,
+  PawPrint,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  SunMoon,
+  Trash2,
+  UserRound,
+  Users,
+} from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { serverVersionQuery } from '../services/api';
 import { accountService, ACCOUNT_QUERY_KEY, type Account } from '../services/account.service';
@@ -11,11 +33,14 @@ import { loadLogin, prefetchRoute } from '../utils/routePrefetch';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../hooks/useAuth';
 import { useAdmin } from '../hooks/useAdmin';
+import { PetImage } from '../components/PetImage';
 import { SettingsRow } from '../components/SettingsRow';
 import { Segmented } from '../components/Segmented';
 import { ExportModal, ALL_TYPES } from '../components/ExportModal';
 import { AppPullToRefresh } from '../components/AppPullToRefresh';
 import { usePet } from '../hooks/usePet';
+import { petAccentAttr, petLookOf } from '../utils/petLook';
+import { getSpecies } from '../utils/species';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
 import {
@@ -27,15 +52,15 @@ import {
   type PushSupportState,
 } from '../utils/pushNotifications';
 
-/** A titled card of rows: every group of the settings looks the same and sits the same distance from the one above. */
-function Group({ title, badge, first = false, children }: { title: string; badge?: string | null; first?: boolean; children: ReactNode }) {
+/** A titled group of rows: every group of the settings looks the same and sits the same distance from the one above. */
+function Group({ title, badge, first = false, children }: { title: string; badge?: ReactNode; first?: boolean; children: ReactNode }) {
   return (
     <section style={{ marginTop: first ? 0 : 'var(--space-section)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--spacing-sm)', marginBottom: 'var(--space-section-title)' }}>
-        <h2 className="section-header" style={{ margin: 0 }}>
+      <div className="settings-group__head">
+        <h2 className="section-header" style={{ margin: 0, flexShrink: 0 }}>
           {title}
         </h2>
-        {badge && <span style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', fontWeight: 500 }}>{badge}</span>}
+        {badge}
       </div>
       <div className="settings-group">
         {children}
@@ -47,7 +72,7 @@ function Group({ title, badge, first = false, children }: { title: string; badge
 export function Settings() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { selectedPetId, selectedPetName, getSelectedPet, isLoading: petsLoading } = usePet();
+  const { pets, selectedPetId, selectedPetName, getSelectedPet, isLoading: petsLoading } = usePet();
   const [exportVisible, setExportVisible] = useState(false);
   const { theme, setTheme } = useTheme();
   const { logout, username } = useAuth();
@@ -78,6 +103,30 @@ export function Settings() {
       : petsLoading
         ? {}
         : { chevron: true, onClick: () => navigate('/pets'), onIntent: intent('/pets') };
+
+  const SelectedSpeciesIcon = getSelectedPet ? getSpecies(getSelectedPet.species).icon : null;
+  const petBadge = getSelectedPet ? (
+    <span className="settings-pet-badge">
+      <span
+        className="settings-pet-badge__avatar"
+        aria-hidden
+        {...petAccentAttr(petLookOf(getSelectedPet))}
+      >
+        {getSelectedPet.photo_url ? (
+          <PetImage
+            src={getSelectedPet.photo_url}
+            alt=""
+            size={20}
+            species={getSelectedPet.species}
+            style={{ width: 20, height: 20, borderRadius: '50%' }}
+          />
+        ) : (
+          SelectedSpeciesIcon && <SelectedSpeciesIcon size={13} strokeWidth={2} aria-hidden />
+        )}
+      </span>
+      <span className="settings-pet-badge__name">{selectedPetName}</span>
+    </span>
+  ) : undefined;
 
   // Start from the browser's remembered state so the switch and description don't jump after mount.
   const [pushState, setPushState] = useState<PushSupportState | null>(initialPushState);
@@ -165,25 +214,44 @@ export function Settings() {
         </div>
 
         <div className="safe-area-padding">
-          {/* Order: by whose it is. First the pet, then records, per-device app settings (theme and reminders),
-              the person's account, admin (when applicable), help and version, and sign-out/deletion at the bottom. */}
+          {/* Order: by scope. First settings across all pets, then the selected pet only, per-device app
+              settings (theme and reminders), the person's account, admin (when applicable), help and legal
+              info, sign-out/deletion, and a quiet version footer at the bottom. */}
 
-          <Group title="Питомец" badge={selectedPetName} first>
+          <Group title="Все питомцы" first>
             <SettingsRow
               icon={<PawPrint size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Мои питомцы"
+              description={!petsLoading && pets.length === 0 ? 'Добавьте первого питомца' : 'Список питомцев, добавление и общий доступ'}
               chevron
               onIntent={intent('/pets')}
               onClick={() => navigate('/pets')}
             />
             <SettingsRow
+              icon={<Link2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Ссылки на медкарту"
+              description="Общие ссылки по всем питомцам: отозвать может любой, у кого есть доступ к питомцу"
+              chevron
+              onIntent={intent('/settings/medical-links')}
+              onClick={() => navigate('/settings/medical-links')}
+            />
+            <SettingsRow
+              icon={<Sparkles size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Типы записей"
+              description="Свои виды записей для всех питомцев"
+              chevron
+              onIntent={intent('/event-types')}
+              onClick={() => navigate('/event-types')}
+            />
+          </Group>
+
+          <Group title="Питомец" badge={petBadge}>
+            <SettingsRow
               icon={<Palette size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Оформление питомца"
-              chevron
-              onIntent={intent('/pet-look')}
-              onClick={() => navigate('/pet-look')}
+              description={petRowText('Цвет, шрифт, рамка и фон карточки')}
+              {...petRow('/pet-look')}
             />
-            {/* The medical card's own settings: what a vet asks (the profile of the selected pet) and the links given to a vet. */}
             <SettingsRow
               icon={<HeartPulse size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Данные для врача"
@@ -191,44 +259,20 @@ export function Settings() {
               {...petRow(`/pets/${selectedPetId}/medical-profile`)}
             />
             <SettingsRow
-              icon={<Link2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Ссылки на медкарту"
-              description="Общие ссылки на медкарты: открыть и отозвать может любой, у кого есть доступ к питомцу"
-              chevron
-              onIntent={intent('/settings/medical-links')}
-              onClick={() => navigate('/settings/medical-links')}
-            />
-            <SettingsRow
               icon={<LayoutGrid size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Типы записей питомца"
               description={
                 getSelectedPet && getSelectedPet.current_user_is_owner === false
                   ? 'Меняет только владелец питомца'
-                  : undefined
+                  : petRowText('Какие записи в меню «+» и в каком порядке')
               }
-              {...(getSelectedPet && getSelectedPet.current_user_is_owner === false ? {} : { chevron: true, onIntent: intent('/pet-events'), onClick: () => navigate('/pet-events') })}
+              {...(getSelectedPet && getSelectedPet.current_user_is_owner === false ? {} : petRow('/pet-events'))}
             />
-            {/* What a new form of this pet starts with: of everything on this screen, the only thing that is
-                not the pet itself, but the pet's own values, so it sits with the pet. */}
             <SettingsRow
               icon={<SlidersHorizontal size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Значения по умолчанию"
-              chevron
-              onIntent={intent('/form-defaults')}
-              onClick={() => navigate('/form-defaults')}
-            />
-          </Group>
-
-          {/* The history screen is not a tab: this group's export and the card's «Вес» lead to it. The types of record
-              themselves: builtin ones can be relabelled and recoloured, custom ones made from scratch. They are the
-              household's, not one pet's: they are added to a pet in «Типы записей питомца». */}
-          <Group title="Записи">
-            <SettingsRow
-              icon={<Sparkles size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Типы записей"
-              chevron
-              onIntent={intent('/event-types')}
-              onClick={() => navigate('/event-types')}
+              description={petRowText('Запомненные поля форм: корм, дозы и другое')}
+              {...petRow('/form-defaults')}
             />
             <SettingsRow
               icon={<Download size={18} strokeWidth={2} style={{ display: 'block' }} />}
@@ -245,7 +289,15 @@ export function Settings() {
           {/* Both settings below live on this device/browser rather than syncing across devices. */}
           <Group title="Приложение">
             <div className="setting-theme-block">
-              <div className="setting-row__label" id="theme-label">Тема оформления</div>
+              <div className="settings-theme-block__head">
+                <div className="setting-row__icon" aria-hidden>
+                  <SunMoon size={18} strokeWidth={2} style={{ display: 'block' }} />
+                </div>
+                <div className="setting-row__body">
+                  <div className="setting-row__label" id="theme-label">Тема оформления</div>
+                  <div className="setting-row__description">Сохраняется на этом устройстве</div>
+                </div>
+              </div>
               <Segmented
                 label="Тема оформления"
                 value={theme}
@@ -256,7 +308,6 @@ export function Settings() {
                 ]}
                 onChange={setTheme}
               />
-              <div className="setting-row__description">Сохраняется на этом устройстве</div>
             </div>
             {/* The row itself only ever shows a switch: the states where it cannot be turned on disable it and
                 say, in the row, both why and what to do about it. On iPhone push works in an app added to the
@@ -294,6 +345,7 @@ export function Settings() {
             <SettingsRow
               icon={<UserRound size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Мой профиль"
+              description={accountText((a) => (a.full_name?.trim() ? `${a.full_name.trim()}. Логин: ${a.username}` : `Логин: ${a.username}`))}
               chevron
               onIntent={intent(`/users/${username}`)}
               onClick={() => navigate(`/users/${username}`)}
@@ -303,7 +355,7 @@ export function Settings() {
               label="Почта"
               description={accountText((a) =>
                 a.pending_email
-                  ? `${a.email_verified && a.email ? `Подтверждена: ${a.email} ` : ''}Ждёт подтверждения: ${a.pending_email}`
+                  ? `${a.email_verified && a.email ? `Подтверждена: ${a.email}. ` : ''}Ждёт подтверждения: ${a.pending_email}`
                   : a.email_verified
                     ? a.email
                     : 'Не указана. Нужна, чтобы восстановить пароль'
@@ -315,7 +367,7 @@ export function Settings() {
             <SettingsRow
               icon={<KeyRound size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Пароль"
-              description={accountText((a) => `Логин: ${a.username}`)}
+              description="Сменить пароль для входа"
               chevron
               onIntent={intent('/settings/password')}
               onClick={() => navigate('/settings/password')}
@@ -323,6 +375,7 @@ export function Settings() {
             <SettingsRow
               icon={<Bot size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Доступ для ассистентов"
+              description="Подключить ИИ-ассистента по OAuth или токену"
               chevron
               onIntent={intent('/settings/assistants')}
               onClick={() => navigate('/settings/assistants')}
@@ -336,6 +389,7 @@ export function Settings() {
               <SettingsRow
                 icon={<Users size={18} strokeWidth={2} style={{ display: 'block' }} />}
                 label="Пользователи"
+                description="Создание и управление аккаунтами"
                 chevron
                 onIntent={intent('/admin')}
                 onClick={() => navigate('/admin')}
@@ -347,6 +401,7 @@ export function Settings() {
             <SettingsRow
               icon={<CircleHelp size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Справка"
+              description="Ответы на вопросы и описание экранов"
               chevron
               onIntent={intent('/help')}
               onClick={() => navigate('/help')}
@@ -354,6 +409,7 @@ export function Settings() {
             <SettingsRow
               icon={<Compass size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Знакомство с Petzy"
+              description="Показать вводные экраны снова"
               chevron
               onIntent={intent('/welcome?replay=1')}
               onClick={() => navigate('/welcome?replay=1')}
@@ -361,11 +417,11 @@ export function Settings() {
             <SettingsRow
               icon={<ShieldCheck size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Политика конфиденциальности"
+              description="Как хранятся и обрабатываются данные"
               chevron
               onIntent={intent('/privacy')}
               onClick={() => navigate('/privacy')}
             />
-            <VersionRow />
           </Group>
 
           {/* All sign-out actions and account deletion together at the bottom. */}
@@ -373,17 +429,20 @@ export function Settings() {
             <SettingsRow
               icon={<LogOut size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Выйти из аккаунта"
+              description="Только на этом устройстве"
               onClick={openLogoutDialog}
             />
             <SettingsRow
-              icon={<LogOut size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              icon={<MonitorSmartphone size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Выйти на всех устройствах"
+              description="Закрыть вход на других телефонах и в браузерах"
               onClick={openLogoutEverywhereDialog}
             />
             {!isAdmin ? (
               <SettingsRow
                 icon={<Trash2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
                 label="Удалить аккаунт"
+                description="Удалить профиль и связанные данные"
                 danger
                 chevron
                 onIntent={intent('/settings/delete-account')}
@@ -399,6 +458,8 @@ export function Settings() {
               />
             )}
           </Group>
+
+          <VersionFooter />
         </div>
         </AppPullToRefresh>
       </div>
@@ -447,12 +508,17 @@ export function Settings() {
 
 /** «Версия»: the build on this phone and the one the server runs, each by its commit, so a bug report and a release
  *  say the same number. Both come from the deploy (the commit it built), nothing is numbered by hand. */
-function VersionRow() {
+function VersionFooter() {
   const app = (import.meta.env.VITE_SENTRY_RELEASE as string | undefined) || '';
   const built = import.meta.env.VITE_BUILD_TIME as string | undefined;
   const { data: server } = useQuery(serverVersionQuery());
   const date = built ? new Date(built).toLocaleDateString('ru-RU') : '';
   const parts = [app ? `Приложение ${app}${date ? ` от ${date}` : ''}` : 'Приложение: локальная сборка'];
   if (server) parts.push(server.known ? `сервер ${server.short}` : 'сервер: локальный');
-  return <SettingsRow icon={<Tag size={18} strokeWidth={2} style={{ display: 'block' }} />} label="Версия" description={parts.join(', ')} />;
+  return (
+    <footer className="settings-version">
+      <span className="settings-version__label">Версия</span>
+      <span>{parts.join(', ')}</span>
+    </footer>
+  );
 }

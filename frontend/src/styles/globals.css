@@ -527,6 +527,46 @@ html[data-prefers-color-scheme='dark'] .pill-icon--feed {
 }
 
 /* Flat unboxed Settings group */
+.settings-group__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    min-width: 0;
+    margin-bottom: var(--space-section-title);
+}
+
+.settings-pet-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 60%;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--app-text-secondary);
+}
+
+.settings-pet-badge__avatar {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    border-radius: var(--radius-round);
+    overflow: hidden;
+    background: var(--app-accent-soft);
+    color: var(--app-accent-deep);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.settings-pet-badge__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .settings-group .setting-row {
     padding: var(--space-row-y) 0;
 }
@@ -534,21 +574,45 @@ html[data-prefers-color-scheme='dark'] .pill-icon--feed {
 .settings-group .setting-row + .setting-row::before {
     left: 36px;
     right: 0;
+    border-top-color: var(--app-divider-color);
 }
 
 .settings-group .setting-theme-block {
     padding: var(--space-row-y) 0;
     display: grid;
-    gap: var(--spacing-sm);
+    gap: var(--spacing-md);
+}
+
+.settings-theme-block__head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
 }
 
 .settings-group .setting-theme-block + .setting-row::before {
     content: '';
     position: absolute;
     top: 0;
-    left: 0;
+    left: 36px;
     right: 0;
-    border-top: 1px solid var(--md-sys-color-outline-variant);
+    border-top: 1px solid var(--app-divider-color);
+}
+
+.settings-version {
+    margin-top: var(--space-section);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--app-divider-color);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+    font-size: var(--text-xs);
+    color: var(--app-text-tertiary);
+    line-height: 1.4;
+}
+
+.settings-version__label {
+    font-weight: 500;
+    color: var(--app-text-secondary);
 }
 
 /* Tonal notice banner — quiet flat M3 surface-container-high callout for
@@ -674,7 +738,7 @@ html[data-prefers-color-scheme='dark'] .pill-icon--feed {
     top: 0;
     left: 52px;
     right: var(--spacing-lg);
-    border-top: 1px solid var(--md-sys-color-outline-variant);
+    border-top: 1px solid var(--app-divider-color);
 }
 
 button.setting-row {
