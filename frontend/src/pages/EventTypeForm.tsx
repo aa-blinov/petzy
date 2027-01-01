@@ -11,8 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
-import { Input, TextArea } from 'antd-mobile';
-import { MdButton, MdSelector, MdSwitch } from '../components/md';
+import { MdButton, MdInput, MdSelector, MdSwitch, MdTextArea } from '../components/md';
 import { Trash2, Plus } from 'lucide-react';
 
 import { showToast } from '../utils/toast';
@@ -396,7 +395,7 @@ export function EventTypeForm() {
           >
             <RequiredLabel>Название</RequiredLabel>
           </label>
-          <Input
+          <MdInput
             id="event-type-label"
             className="input-row"
             value={label}
@@ -489,7 +488,7 @@ export function EventTypeForm() {
                 </div>
 
                 <FieldLabel htmlFor={`field-label-${field.key}`}><RequiredLabel>Подпись поля</RequiredLabel></FieldLabel>
-                <Input
+                <MdInput
                   id={`field-label-${field.key}`}
                   className="input-row"
                   value={field.label}
@@ -515,8 +514,9 @@ export function EventTypeForm() {
                 {field.type === 'select' && (
                   <>
                     <FieldLabel htmlFor={`field-options-${field.key}`}>Варианты, по одному на строку</FieldLabel>
-                    <TextArea
+                    <MdTextArea
                       id={`field-options-${field.key}`}
+                      className="input-row"
                       value={field.optionsText}
                       onChange={(v) => updateField(field.key, { optionsText: v })}
                       placeholder={'Мало\nСредне\nМного'}
@@ -599,7 +599,7 @@ export function EventTypeForm() {
               )}
               <FieldError message={chartError ?? undefined} />
               <FieldLabel htmlFor="event-type-chart-axis">Подпись оси</FieldLabel>
-              <Input
+              <MdInput
                 id="event-type-chart-axis"
                 className="input-row"
                 value={chartValueLabel}

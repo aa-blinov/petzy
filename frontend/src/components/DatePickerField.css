@@ -1,36 +1,51 @@
-/* DatePickerField with a label beside its value (a horizontal form): the hint under the value spans the whole row instead
-   of the narrow column of the value, which wrapped it to a few letters a line. */
-.datefield .adm-form-item-horizontal > .adm-list-item-content {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-}
-.datefield .adm-form-item-horizontal .adm-list-item-content-main {
-    display: contents;
-}
-.datefield .adm-form-item-horizontal .adm-list-item-content-prefix {
-    grid-column: 1;
-    grid-row: 1;
-}
-.datefield .adm-form-item-horizontal .adm-form-item-child {
-    grid-column: 2;
-    grid-row: 1;
-    min-width: 0;
-}
-.datefield .adm-form-item-horizontal .adm-list-item-content-arrow {
-    grid-column: 3;
-    grid-row: 1;
-}
-.datefield .adm-form-item-horizontal .adm-list-item-description {
-    grid-column: 1 / -1;
-    grid-row: 2;
+/* Quick date chips and utility actions sit outside MdFormItem so they do not inherit the filled text-field box. */
+.datefield-group:has(.datefield__chips, .datefield__actions) .datefield .md-form-item {
+    margin-bottom: 0;
 }
 
-/* Quick date chips sit outside Form.Item so they do not inherit the filled text-field box or underline. */
 .datefield__chips {
-    padding: var(--spacing-xs) 0 var(--spacing-sm);
+    padding: var(--spacing-sm) 0 var(--spacing-xs);
+}
+
+.datefield__chips:last-child {
+    padding-bottom: var(--spacing-sm);
+}
+
+.datefield__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    padding: 2px 0 var(--spacing-sm);
+}
+
+.datefield__chips + .datefield__actions {
+    padding-top: 0;
+}
+
+.datefield__action {
+    --md-text-button-container-height: 32px;
+    --md-filled-tonal-button-container-height: 32px;
+    --md-text-button-leading-space: 4px;
+    --md-text-button-trailing-space: 8px;
+    --md-text-button-with-leading-icon-leading-space: 4px;
+    --md-text-button-with-leading-icon-trailing-space: 10px;
+    --md-filled-tonal-button-with-leading-icon-leading-space: 10px;
+    --md-filled-tonal-button-with-leading-icon-trailing-space: 12px;
 }
 
 .datepair .datefield__chips {
-    padding: var(--spacing-xs) var(--spacing-md) var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-xs);
+}
+
+.datepair .datefield__chips:last-child {
+    padding-bottom: var(--spacing-sm);
+}
+
+.datepair .datefield__actions {
+    padding: 2px var(--spacing-md) var(--spacing-sm);
+}
+
+.datepair .datefield__chips + .datefield__actions {
+    padding-top: 0;
 }

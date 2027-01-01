@@ -5,9 +5,8 @@ import { useFieldArray, useForm, Controller, useWatch, type Control, type UseFor
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { isAxiosError } from 'axios';
-import { Form, Input } from 'antd-mobile';
 import { FileHeart, Trash2 } from 'lucide-react';
-import { MdButton, MdSwitch, mdConfirm } from '../components/md';
+import { MdButton, MdForm, MdFormHeader, MdFormItem, MdInput, MdSwitch, mdConfirm } from '../components/md';
 import { medicalCardService, type MedicalProfile } from '../services/medicalCard.service';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
@@ -92,9 +91,9 @@ const LIVING_CHIPS = ['Квартира', 'Частный дом, выгул', '
 
 /** Taps instead of typing: a chip puts its words in the field, or adds them after what is there. A chip whose words
     are already in the field takes nothing away: the text is the person's. */
-function SuggestionChips({ ariaLabel, options, value, onPick }: { ariaLabel: string; options: string[]; value: string; onPick: (next: string) => void }) {
+function SuggestionChips({ ariaLabel, options, value, columns, onPick }: { ariaLabel: string; options: string[]; value: string; columns?: 2 | 3; onPick: (next: string) => void }) {
   return (
-    <ChoiceChips label={ariaLabel}>
+    <ChoiceChips label={ariaLabel} columns={columns}>
       {options.map((option) => {
         const used = value.toLowerCase().includes(option.toLowerCase());
         return (
@@ -129,18 +128,18 @@ function ClinicBlock({ control, index, only, onRemove, getValues }: { control: C
         name={`clinics.${index}.name`}
         control={control}
         render={({ field }) => (
-          <Form.Item label="Название">
-            <Input {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder={index === 0 ? 'Где наблюдается' : 'Название клиники'} maxLength={100} />
-          </Form.Item>
+          <MdFormItem label="Название">
+            <MdInput {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder={index === 0 ? 'Где наблюдается' : 'Название клиники'} maxLength={100} />
+          </MdFormItem>
         )}
       />
       <Controller
         name={`clinics.${index}.phone`}
         control={control}
         render={({ field }) => (
-          <Form.Item label="Телефон">
-            <Input {...textProps} type="tel" inputMode="tel" autoComplete="off" value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={30} />
-          </Form.Item>
+          <MdFormItem label="Телефон">
+            <MdInput {...textProps} type="tel" inputMode="tel" autoComplete="off" value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={30} />
+          </MdFormItem>
         )}
       />
       {doctors.fields.map((row, j) => (
@@ -149,40 +148,40 @@ function ClinicBlock({ control, index, only, onRemove, getValues }: { control: C
             name={`clinics.${index}.doctors.${j}.name`}
             control={control}
             render={({ field, fieldState: { error } }) => (
-              <Form.Item label="Врач" description={error?.message ? <FieldError message={error.message} /> : undefined}>
-                <Input {...textProps} value={field.value} onChange={field.onChange} onBlur={field.onBlur} placeholder="Например, Иванова А. П." maxLength={100} />
-              </Form.Item>
+              <MdFormItem label="Врач" description={error?.message ? <FieldError message={error.message} /> : undefined}>
+                <MdInput {...textProps} value={field.value} onChange={field.onChange} onBlur={field.onBlur} placeholder="Например, Иванова А. П." maxLength={100} />
+              </MdFormItem>
             )}
           />
           <Controller
             name={`clinics.${index}.doctors.${j}.specialty`}
             control={control}
             render={({ field }) => (
-              <Form.Item label="Специальность">
-                <Input {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Терапевт, кардиолог, стоматолог" maxLength={60} />
-              </Form.Item>
+              <MdFormItem label="Специальность">
+                <MdInput {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Терапевт, кардиолог, стоматолог" maxLength={60} />
+              </MdFormItem>
             )}
           />
-          <Form.Item className="form-item--plain">
+          <MdFormItem className="form-item--plain">
             <MdButton size="small" variant="text" danger icon={<Trash2 size={16} strokeWidth={2} />} style={REMOVE_STYLE} onClick={() => removeWithUndo(doctors, j, getValues().clinics[index].doctors[j], 'Врач убран')} aria-label={`Убрать врача ${j + 1} клиники ${index + 1}`}>
               Убрать врача
             </MdButton>
-          </Form.Item>
+          </MdFormItem>
         </div>
       ))}
       {doctors.fields.length < MAX_DOCTORS && (
-        <Form.Item className="form-item--plain">
+        <MdFormItem className="form-item--plain">
           <MdButton block variant="outlined" style={{ minHeight: 'var(--touch-min)' }} onClick={() => doctors.append({ name: '', specialty: '' })}>
             + Добавить врача
           </MdButton>
-        </Form.Item>
+        </MdFormItem>
       )}
       {!only && (
-        <Form.Item className="form-item--plain">
+        <MdFormItem className="form-item--plain">
           <MdButton size="small" variant="text" danger icon={<Trash2 size={16} strokeWidth={2} />} style={REMOVE_STYLE} onClick={onRemove} aria-label={`Убрать клинику ${index + 1}`}>
             Убрать клинику
           </MdButton>
-        </Form.Item>
+        </MdFormItem>
       )}
     </div>
   );
@@ -395,14 +394,13 @@ export function MedicalProfileForm() {
           </p>
         </div>
 
-        <Form layout="vertical" mode="card">
-          <span id="medprofile-allergies" />
-          <Form.Header>Аллергии</Form.Header>
+        <MdForm layout="vertical" mode="card">
+          <MdFormHeader id="medprofile-allergies">Аллергии</MdFormHeader>
           <Controller
             name="allergies_none_known"
             control={control}
             render={({ field }) => (
-              <Form.Item
+              <MdFormItem
                 layout="horizontal"
                 className="form-item--switch-note form-item--plain"
                 label="Аллергий нет"
@@ -434,54 +432,53 @@ export function MedicalProfileForm() {
                   name={`allergies.${index}.substance`}
                   control={control}
                   render={({ field, fieldState: { error } }) => (
-                    <Form.Item label="На что" description={error?.message ? <FieldError message={error.message} /> : fieldNote({ value: field.value, max: 100 })}>
-                      <Input {...textProps} value={field.value} onChange={field.onChange} onBlur={field.onBlur} placeholder="Например, курица" maxLength={100} />
-                    </Form.Item>
+                    <MdFormItem label="На что" description={error?.message ? <FieldError message={error.message} /> : fieldNote({ value: field.value, max: 100 })}>
+                      <MdInput {...textProps} value={field.value} onChange={field.onChange} onBlur={field.onBlur} placeholder="Например, курица" maxLength={100} />
+                    </MdFormItem>
                   )}
                 />
                 <Controller
                   name={`allergies.${index}.reaction`}
                   control={control}
                   render={({ field }) => (
-                    <Form.Item label="Как проявляется" description={fieldNote({ value: field.value, max: 200 })}>
-                      <Input {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Зуд, покраснение ушей" maxLength={200} />
-                    </Form.Item>
+                    <MdFormItem label="Как проявляется" description={fieldNote({ value: field.value, max: 200 })}>
+                      <MdInput {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Зуд, покраснение ушей" maxLength={200} />
+                    </MdFormItem>
                   )}
                 />
-                <Form.Item className="form-item--plain">
+                <MdFormItem className="form-item--plain">
                   <MdButton size="small" variant="text" danger icon={<Trash2 size={16} strokeWidth={2} />} style={REMOVE_STYLE} onClick={() => removeWithUndo(allergies, index, getValues().allergies[index], 'Аллерген убран')} aria-label={`Убрать аллергию ${index + 1}`}>
                     Убрать
                   </MdButton>
-                </Form.Item>
+                </MdFormItem>
               </div>
             ))}
           {!noneKnown && (
-            <Form.Item className="form-item--plain">
+            <MdFormItem className="form-item--plain">
               <MdButton block variant="outlined" style={{ minHeight: 'var(--touch-min)' }} onClick={() => allergies.append({ substance: '', reaction: '' })}>
                 + Добавить аллерген
               </MdButton>
-            </Form.Item>
+            </MdFormItem>
           )}
 
-          <span id="medprofile-conditions" />
-          <Form.Header>Хронические состояния</Form.Header>
+          <MdFormHeader id="medprofile-conditions">Хронические состояния</MdFormHeader>
           {conditions.fields.map((row, index) => (
             <div key={row.id}>
               <Controller
                 name={`conditions.${index}.name`}
                 control={control}
                 render={({ field, fieldState: { error } }) => (
-                  <Form.Item label="Состояние или диагноз" description={error?.message ? <FieldError message={error.message} /> : fieldNote({ value: field.value, max: 100 })}>
-                    <Input {...textProps} value={field.value} onChange={field.onChange} onBlur={field.onBlur} placeholder="Например, хронический гастрит" maxLength={100} />
-                  </Form.Item>
+                  <MdFormItem label="Состояние или диагноз" description={error?.message ? <FieldError message={error.message} /> : fieldNote({ value: field.value, max: 100 })}>
+                    <MdInput {...textProps} value={field.value} onChange={field.onChange} onBlur={field.onBlur} placeholder="Например, хронический гастрит" maxLength={100} />
+                  </MdFormItem>
                 )}
               />
               <Controller
                 name={`conditions.${index}.since_year`}
                 control={control}
                 render={({ field, fieldState: { error } }) => (
-                  <Form.Item label="С какого года" description={error?.message ? <FieldError message={error.message} /> : undefined}>
-                    <Input
+                  <MdFormItem label="С какого года" description={error?.message ? <FieldError message={error.message} /> : undefined}>
+                    <MdInput
                       {...textProps}
                       value={field.value ?? ''}
                       onChange={(v) => /^\d{0,4}$/.test(v) && field.onChange(v)}
@@ -489,101 +486,98 @@ export function MedicalProfileForm() {
                       inputMode="numeric"
                       placeholder="Необязательно"
                     />
-                  </Form.Item>
+                  </MdFormItem>
                 )}
               />
               <Controller
                 name={`conditions.${index}.note`}
                 control={control}
                 render={({ field }) => (
-                  <Form.Item label="Заметка" description={fieldNote({ value: field.value, max: 300 })}>
-                    <Input {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Например, обострения осенью" maxLength={300} />
-                  </Form.Item>
+                  <MdFormItem label="Заметка" description={fieldNote({ value: field.value, max: 300 })}>
+                    <MdInput {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Например, обострения осенью" maxLength={300} />
+                  </MdFormItem>
                 )}
               />
-              <Form.Item className="form-item--plain">
+              <MdFormItem className="form-item--plain">
                 <MdButton size="small" variant="text" danger icon={<Trash2 size={16} strokeWidth={2} />} style={REMOVE_STYLE} onClick={() => removeWithUndo(conditions, index, getValues().conditions[index], 'Состояние убрано')} aria-label={`Убрать состояние ${index + 1}`}>
                   Убрать
                 </MdButton>
-              </Form.Item>
+              </MdFormItem>
             </div>
           ))}
-          <Form.Item className="form-item--plain">
+          <MdFormItem className="form-item--plain">
             <MdButton block variant="outlined" style={{ minHeight: 'var(--touch-min)' }} onClick={() => conditions.append({ name: '', since_year: '', note: '' })}>
               + Добавить состояние
             </MdButton>
-          </Form.Item>
+          </MdFormItem>
 
-          <span id="medprofile-id" />
-          <Form.Header>Чип и группа крови</Form.Header>
+          <MdFormHeader id="medprofile-id">Чип и группа крови</MdFormHeader>
           <Controller
             name="blood_type"
             control={control}
             render={({ field }) => (
-              <Form.Item label="Группа крови" description={fieldNote({ value: field.value, max: 20 })}>
-                <Input {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={20} />
-              </Form.Item>
+              <MdFormItem label="Группа крови" description={fieldNote({ value: field.value, max: 20 })}>
+                <MdInput {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={20} />
+              </MdFormItem>
             )}
           />
           <Controller
             name="chip_number"
             control={control}
             render={({ field }) => (
-              <Form.Item label="Номер чипа или клейма" description={fieldNote({ value: field.value, max: 30 })}>
-                <Input {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={30} />
-              </Form.Item>
+              <MdFormItem label="Номер чипа или клейма" description={fieldNote({ value: field.value, max: 30 })}>
+                <MdInput {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={30} />
+              </MdFormItem>
             )}
           />
 
-          <span id="medprofile-life" />
-          <Form.Header>Питание и условия жизни</Form.Header>
+          <MdFormHeader id="medprofile-life">Питание и условия жизни</MdFormHeader>
           <Controller
             name="diet"
             control={control}
             render={({ field }) => (
-              <Form.Item label="Чем кормят" description={fieldNote({ value: field.value, max: 200 })}>
-                <Input {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Например, сухой корм, два раза в день" maxLength={200} />
-                <SuggestionChips ariaLabel="Чем кормят, подсказки" options={DIET_CHIPS} value={field.value ?? ''} onPick={field.onChange} />
-              </Form.Item>
+              <MdFormItem label="Чем кормят" description={fieldNote({ value: field.value, max: 200 })}>
+                <MdInput {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Например, сухой корм, два раза в день" maxLength={200} />
+                <SuggestionChips ariaLabel="Чем кормят, подсказки" options={DIET_CHIPS} columns={2} value={field.value ?? ''} onPick={field.onChange} />
+              </MdFormItem>
             )}
           />
           <Controller
             name="living"
             control={control}
             render={({ field }) => (
-              <Form.Item label="Условия жизни" description={fieldNote({ value: field.value, max: 200 })}>
-                <Input {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Например, квартира, живёт с собакой" maxLength={200} />
+              <MdFormItem label="Условия жизни" description={fieldNote({ value: field.value, max: 200 })}>
+                <MdInput {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Например, квартира, живёт с собакой" maxLength={200} />
                 <SuggestionChips ariaLabel="Условия жизни, подсказки" options={LIVING_CHIPS} value={field.value ?? ''} onPick={field.onChange} />
-              </Form.Item>
+              </MdFormItem>
             )}
           />
           <Controller
             name="reproduction"
             control={control}
             render={({ field }) => (
-              <Form.Item label="Репродуктивный статус" description={fieldNote({ value: field.value, max: 200 })}>
-                <Input {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно: беременности, роды, течка" maxLength={200} />
-              </Form.Item>
+              <MdFormItem label="Репродуктивный статус" description={fieldNote({ value: field.value, max: 200 })}>
+                <MdInput {...textProps} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно: беременности, роды, течка" maxLength={200} />
+              </MdFormItem>
             )}
           />
 
-          <span id="medprofile-clinic" />
-          <Form.Header>Клиники и врачи</Form.Header>
+          <MdFormHeader id="medprofile-clinic">Клиники и врачи</MdFormHeader>
           {clinics.fields.map((row, index) => (
             <ClinicBlock key={row.id} control={control} index={index} only={clinics.fields.length === 1} getValues={getValues} onRemove={() => removeWithUndo(clinics, index, getValues().clinics[index], 'Клиника убрана')} />
           ))}
           {clinics.fields.length < MAX_CLINICS && (
-            <Form.Item className="form-item--plain">
+            <MdFormItem className="form-item--plain">
               <MdButton block variant="outlined" style={{ minHeight: 'var(--touch-min)' }} onClick={() => clinics.append({ name: '', phone: '', doctors: [] })}>
                 + Добавить клинику
               </MdButton>
-            </Form.Item>
+            </MdFormItem>
           )}
           {/* The cap is the server's too: the button that would add a sixth one says nothing, so the limit is said here. */}
           {clinics.fields.length >= MAX_CLINICS && (
             <p className="medcard__empty">Больше пяти клиник добавить нельзя, лишние уберите</p>
           )}
-        </Form>
+        </MdForm>
 
         {/* A long form: the save button stays in reach above the tab bar, not three screens down. */}
         <div className="form-sticky-action safe-area-padding">

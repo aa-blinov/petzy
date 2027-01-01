@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Form, Input } from 'antd-mobile';
-import { MdButton, MdCheckboxField } from '../components/md';
+import { MdButton, MdCheckboxField, MdForm, MdFormItem, MdInput } from '../components/md';
 import { useAuth } from '../hooks/useAuth';
 import { authService } from '../services/auth.service';
 import { AuthShell } from '../components/AuthShell';
@@ -126,7 +125,7 @@ export function Register() {
           Не удалось узнать, можно ли создать аккаунт. Проверьте соединение и попробуйте ещё раз
         </p>
       )}
-      <Form
+      <MdForm
         layout="vertical"
         onFinish={handleSubmit}
         footer={
@@ -166,11 +165,11 @@ export function Register() {
           </>
         }
       >
-        <Form.Item
+        <MdFormItem
           label={<span style={labelStyle}>Логин</span>}
           description={below('username', usernameError, 'По нему вас найдут для общего доступа')}
         >
-          <Input
+          <MdInput
             placeholder="например, vera"
             onBlur={touch('username')}
             value={username}
@@ -180,12 +179,12 @@ export function Register() {
             clearable
             autoComplete="username"
           />
-        </Form.Item>
-        <Form.Item
+        </MdFormItem>
+        <MdFormItem
           label={<span style={labelStyle}>Как к вам обращаться</span>}
           description={below('name', nameError, 'Видят те, с кем вы делитесь питомцем')}
         >
-          <Input
+          <MdInput
             placeholder="Имя"
             onBlur={touch('name')}
             maxLength={100}
@@ -195,13 +194,13 @@ export function Register() {
             clearable
             autoComplete="name"
           />
-        </Form.Item>
+        </MdFormItem>
         {askEmail && (
-          <Form.Item
+          <MdFormItem
             label={<span style={labelStyle}>Почта</span>}
             description={below('email', emailError, 'Чтобы восстановить пароль')}
           >
-            <Input
+            <MdInput
               type="email"
               placeholder="name@example.com"
               onBlur={touch('email')}
@@ -212,9 +211,9 @@ export function Register() {
               clearable
               autoComplete="email"
             />
-          </Form.Item>
+          </MdFormItem>
         )}
-        <Form.Item
+        <MdFormItem
           label={<span style={labelStyle}>Пароль</span>}
           // The server's answer about a guessed password shows right away:
           // it isn't a guess, the list is the server's.
@@ -222,7 +221,7 @@ export function Register() {
             ? <FieldError message={COMMON_PASSWORD_NOTE} />
             : below('password', passwordError, 'Не короче 8 символов, хотя бы три разных')}
         >
-          <Input
+          <MdInput
             type="password"
             placeholder="Придумайте пароль"
             onBlur={touch('password')}
@@ -232,9 +231,9 @@ export function Register() {
             clearable
             autoComplete="new-password"
           />
-        </Form.Item>
-        <Form.Item label={<span style={labelStyle}>Пароль ещё раз</span>} description={below('repeat', repeatError)}>
-          <Input
+        </MdFormItem>
+        <MdFormItem label={<span style={labelStyle}>Пароль ещё раз</span>} description={below('repeat', repeatError)}>
+          <MdInput
             type="password"
             placeholder="Повторите пароль"
             onBlur={touch('repeat')}
@@ -244,8 +243,8 @@ export function Register() {
             clearable
             autoComplete="new-password"
           />
-        </Form.Item>
-        <Form.Item
+        </MdFormItem>
+        <MdFormItem
           className="form-item--plain"
           description={(submitted && consentError ? <FieldError message={consentError} /> : undefined)}
         >
@@ -285,8 +284,8 @@ export function Register() {
               </span>
             </span>
           </MdCheckboxField>
-        </Form.Item>
-      </Form>
+        </MdFormItem>
+      </MdForm>
       {leaveDialog}
     </AuthShell>
   );

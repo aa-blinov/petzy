@@ -32,7 +32,7 @@ TITLE_BLOCK = ".max-width-container > .safe-area-padding"
 # Half a pixel: the row is a whole number of pixels tall, a sub-pixel difference is rounding.
 TOLERANCE = 0.5
 
-ROWS = """() => [...document.querySelectorAll('main .adm-list-item')].map((el) => {
+ROWS = """() => [...document.querySelectorAll('main .md-form-item')].map((el) => {
   const r = el.getBoundingClientRect();
   const cs = getComputedStyle(el);
   if (cs.visibility === 'hidden' || cs.display === 'none') return null;

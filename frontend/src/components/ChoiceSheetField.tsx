@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Form } from 'antd-mobile';
-import { MdBottomSheet } from './md';
+import { MdBottomSheet, MdFormItem } from './md';
 import { Check } from 'lucide-react';
 
 import { DraggableSheetBody } from './DraggableSheetBody';
@@ -107,7 +106,7 @@ export function ChoiceSheetField({
   const close = () => setOpen(false);
   return (
     <>
-      <Form.Item
+      <MdFormItem
         label={label}
         required={required}
         clickable={!disabled}
@@ -117,7 +116,7 @@ export function ChoiceSheetField({
         style={{ cursor: disabled ? 'default' : 'pointer' }}
       >
         <PickerValue value={shown} placeholder={placeholder} />
-      </Form.Item>
+      </MdFormItem>
       <ChoiceSheet
         visible={open}
         title={name}

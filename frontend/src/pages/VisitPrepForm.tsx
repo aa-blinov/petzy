@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Form, TextArea } from 'antd-mobile';
-import { MdButton, mdConfirm } from '../components/md';
+import { MdButton, MdForm, MdFormHeader, MdFormItem, MdTextArea, mdConfirm } from '../components/md';
 import { isAxiosError } from 'axios';
 import { FileHeart } from 'lucide-react';
 
@@ -168,9 +167,9 @@ export function VisitPrepForm() {
           </p>
         </div>
 
-        <Form layout="vertical" mode="card">
-          <Form.Item label="Что беспокоит" layout="vertical" description={fieldNote({ value: complaint, max: 500 })}>
-            <TextArea
+        <MdForm layout="vertical" mode="card">
+          <MdFormItem label="Что беспокоит" layout="vertical" description={fieldNote({ value: complaint, max: 500 })}>
+            <MdTextArea
               value={complaint}
               onChange={setComplaint}
               placeholder="Например, третий день не ест, кашляет по ночам"
@@ -178,11 +177,11 @@ export function VisitPrepForm() {
               rows={3}
               autoSize={{ minRows: 3, maxRows: 8 }}
             />
-          </Form.Item>
-          <Form.Header>Что изменилось</Form.Header>
+          </MdFormItem>
+          <MdFormHeader>Что изменилось</MdFormHeader>
           {VISIT_CHECKS.map((key) => (
-            <Form.Item key={key} className="form-item--plain" label={VISIT_CHECK_LABELS[key]}>
-              <ChoiceChips label={VISIT_CHECK_LABELS[key]} flush>
+            <MdFormItem key={key} className="form-item--plain" label={VISIT_CHECK_LABELS[key]}>
+              <ChoiceChips label={VISIT_CHECK_LABELS[key]} flush columns={2}>
                 <ChoiceChip pressed={checks[key] === 'normal'} onClick={() => setCheck(key, 'normal')}>
                   Как обычно
                 </ChoiceChip>
@@ -190,9 +189,9 @@ export function VisitPrepForm() {
                   Изменилось
                 </ChoiceChip>
               </ChoiceChips>
-            </Form.Item>
+            </MdFormItem>
           ))}
-        </Form>
+        </MdForm>
 
         <div className="form-sticky-action safe-area-padding">
           <SpinnerButton loading={save.isPending} onClick={() => save.mutate()}>

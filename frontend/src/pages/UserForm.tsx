@@ -5,8 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { goBack } from '../utils/navigation';
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
-import { Form, Input } from 'antd-mobile';
-import { MdButton } from '../components/md';
+import { MdButton, MdForm, MdFormHeader, MdFormItem, MdInput } from '../components/md';
 import { ShieldAlert, UserRound } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller, useWatch } from 'react-hook-form';
@@ -285,24 +284,42 @@ export function UserForm() {
           </div>
         </div>
 
-        {/* A real form around the fields: Enter in any of them submits, as it does on every other form in the
-            app. The fields used to sit outside one, behind a hidden submit button nothing could reach. */}
-        <form onSubmit={handleSubmit(onSubmit, onInvalidSubmit)}>
-          <div className="safe-area-padding">
-          <Form
-            layout="horizontal"
-            mode="card"
-            style={{
-              '--prefix-width': '7em'
-            } as React.CSSProperties}
-          >
-            <Form.Header>Учётные данные</Form.Header>
+        <MdForm
+          layout="horizontal"
+          mode="card"
+          onFinish={handleSubmit(onSubmit, onInvalidSubmit)}
+          style={{
+            '--prefix-width': '7em'
+          } as React.CSSProperties}
+          footer={
+            <>
+              <div className="form-sticky-action">
+                <SpinnerButton loading={isLoading}>
+                  {isEditing ? 'Сохранить' : 'Добавить'}
+                </SpinnerButton>
+              </div>
+              <div className="form-actions">
+                <MdButton
+                  block
+                  variant="outlined"
+                  neutral
+                  size="large"
+                  type="button"
+                  onClick={() => goBack(navigate, '/admin')}
+                >
+                  Отмена
+                </MdButton>
+              </div>
+            </>
+          }
+        >
+            <MdFormHeader>Учётные данные</MdFormHeader>
             {!isEditing && (
               <Controller
                 name="username"
                 control={control}
                 render={({ field, fieldState: { error } }) => (
-                  <Form.Item
+                  <MdFormItem
                     label="Логин"
                     required
                     description={
@@ -315,14 +332,14 @@ export function UserForm() {
                       )
                     }
                   >
-                    <Input
+                    <MdInput
                       {...field}
                       id="username"
                       placeholder="Например, anna"
                       clearable
                       autoComplete="username"
                     />
-                  </Form.Item>
+                  </MdFormItem>
                 )}
               />
             )}
@@ -343,7 +360,7 @@ export function UserForm() {
                       aria-hidden="true"
                     />
                   )}
-                  <Form.Item
+                  <MdFormItem
                     label={isEditing ? "Новый пароль" : "Пароль"}
                     required={!isEditing}
                     description={
@@ -358,7 +375,7 @@ export function UserForm() {
                       ) : undefined
                     }
                   >
-                    <Input
+                    <MdInput
                       {...field}
                       id="password"
                       type="password"
@@ -366,26 +383,26 @@ export function UserForm() {
                       clearable
                       autoComplete="new-password"
                     />
-                  </Form.Item>
+                  </MdFormItem>
                 </>
               )}
             />
 
-            <Form.Header>Профиль</Form.Header>
+            <MdFormHeader>Профиль</MdFormHeader>
 
             <Controller
               name="full_name"
               control={control}
               render={({ field }) => (
-                <Form.Item label="Имя">
-                  <Input
+                <MdFormItem label="Имя">
+                  <MdInput
                     {...field}
                     id="full_name"
                     placeholder="Необязательно"
                     clearable
                     autoComplete="name"
                   />
-                </Form.Item>
+                </MdFormItem>
               )}
             />
 
@@ -393,8 +410,8 @@ export function UserForm() {
               name="email"
               control={control}
               render={({ field, fieldState: { error } }) => (
-                <Form.Item label="Почта" description={error?.message ? <FieldError message={error.message} /> : undefined}>
-                  <Input
+                <MdFormItem label="Почта" description={error?.message ? <FieldError message={error.message} /> : undefined}>
+                  <MdInput
                     {...field}
                     id="email"
                     type="email"
@@ -402,30 +419,10 @@ export function UserForm() {
                     clearable
                     autoComplete="email"
                   />
-                </Form.Item>
+                </MdFormItem>
               )}
             />
-          </Form>
-
-          <div className="form-sticky-action">
-            <SpinnerButton loading={isLoading}>
-              {isEditing ? 'Сохранить' : 'Добавить'}
-            </SpinnerButton>
-          </div>
-          <div className="form-actions">
-            <MdButton
-              block
-              variant="outlined"
-              neutral
-              size="large"
-              type="button"
-              onClick={() => goBack(navigate, '/admin')}
-            >
-              Отмена
-            </MdButton>
-          </div>
-          </div>
-        </form>
+        </MdForm>
 
         {/* Users are never deleted, only deactivated (and back), and not your own account: the server refuses,
             and it would lock you out. It sat under «Сохранить» and «Отмена», so turning the account off looked

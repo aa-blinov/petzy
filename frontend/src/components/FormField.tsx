@@ -1,8 +1,8 @@
 import { useState, useRef, type Ref } from 'react';
 import { showToast } from '../utils/toast';
 import { useFormContext, Controller } from 'react-hook-form';
-import { Input, TextArea, Picker, Form } from 'antd-mobile';
-import type { InputRef, TextAreaRef } from 'antd-mobile';
+import { Picker } from 'antd-mobile';
+import { MdFormItem, MdInput, MdTextArea, type MdInputRef, type MdTextAreaRef } from './md';
 import type { FormField as FormFieldType } from '../utils/formsConfig';
 import { getCurrentDate, getCurrentTime, parseDateTime } from '../utils/dateUtils';
 import { fieldNote } from './FieldNote';
@@ -24,7 +24,7 @@ export function FormField({ field, defaultValue, autoFocus, onTypedProblem, refu
   const { control, getValues } = useFormContext();
   const [pickerVisible, setPickerVisible] = useState(false);
   const [internalPickerDate, setInternalPickerDate] = useState<string[]>([]);
-  const inputRef = useRef<InputRef | TextAreaRef | null>(null);
+  const inputRef = useRef<MdInputRef | MdTextAreaRef | null>(null);
 
   // Use provided defaultValue or fallback to first option for select
   const defaultVal = defaultValue || (field.options && field.options.length > 0 ? field.options[0].value : '');
@@ -182,8 +182,8 @@ export function FormField({ field, defaultValue, autoFocus, onTypedProblem, refu
 
             case 'textarea':
               return (
-                <TextArea
-                  ref={inputRef as Ref<TextAreaRef>}
+                <MdTextArea
+                  ref={inputRef as Ref<MdTextAreaRef>}
                   id={field.name}
                   value={value !== undefined && value !== null ? String(value) : ''}
                   onChange={onChange}
@@ -199,8 +199,8 @@ export function FormField({ field, defaultValue, autoFocus, onTypedProblem, refu
             default: {
               const displayValue = value !== undefined && value !== null ? String(value) : '';
               return (
-                <Input
-                  ref={inputRef as Ref<InputRef>}
+                <MdInput
+                  ref={inputRef as Ref<MdInputRef>}
                   type={field.type === 'number' ? 'text' : field.type}
                   inputMode={field.type === 'number' ? 'decimal' : undefined}
                   id={field.name}
@@ -220,7 +220,7 @@ export function FormField({ field, defaultValue, autoFocus, onTypedProblem, refu
         };
 
         return (
-          <Form.Item
+          <MdFormItem
             clickable
             onClick={handleRowClick}
             arrow={['time', 'select'].includes(field.type)}
@@ -240,7 +240,7 @@ export function FormField({ field, defaultValue, autoFocus, onTypedProblem, refu
             })}
           >
             {renderInput()}
-          </Form.Item>
+          </MdFormItem>
         );
       }}
     />

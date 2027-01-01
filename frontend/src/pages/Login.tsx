@@ -5,8 +5,7 @@ import { resumePetFor } from '../utils/sessionDraft';
 import { getApiErrorMessage } from '../utils/apiError';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Input, Form } from 'antd-mobile';
-import { MdButton } from '../components/md';
+import { MdButton, MdForm, MdFormItem, MdInput } from '../components/md';
 import { isAxiosError } from 'axios';
 import { AuthShell } from '../components/AuthShell';
 import { FieldError } from '../components/FieldError';
@@ -135,11 +134,11 @@ export function Login() {
               Войдите, и вы вернётесь на тот же экран, где были
             </p>
           )}
-          <Form
+          <MdForm
             layout="vertical"
             onFinish={handleSubmit}
           >
-            <Form.Item
+            <MdFormItem
               label={
                 <span style={{ color: 'var(--app-text-primary)', fontWeight: 500 }}>
                   Логин
@@ -151,7 +150,7 @@ export function Login() {
               {/* An example, not an instruction: the error under the field already says «Введите логин», and
                   the two together read as the same sentence twice. The example also leaves the line a height,
                   so an empty field shows a caret instead of a gap. */}
-              <Input
+              <MdInput
                 placeholder="например, demo"
                 value={username}
                 onChange={(val) => setUsername(val)}
@@ -160,8 +159,8 @@ export function Login() {
                 clearable
                 autoComplete="username"
               />
-            </Form.Item>
-            <Form.Item
+            </MdFormItem>
+            <MdFormItem
               label={
                 <span style={{ color: 'var(--app-text-primary)', fontWeight: 500 }}>
                   Пароль
@@ -171,7 +170,7 @@ export function Login() {
               description={shows('password') && passwordError ? <FieldError message={passwordError} /> : undefined}
             >
               {/* No placeholder here: the label says «Пароль», and the error under the field says what to do. */}
-              <Input
+              <MdInput
                 type="password"
                 placeholder={undefined}
                 value={password}
@@ -181,8 +180,8 @@ export function Login() {
                 clearable
                 autoComplete="current-password"
               />
-            </Form.Item>
-          </Form>
+            </MdFormItem>
+          </MdForm>
           <p style={{ margin: 'var(--spacing-sm) 0 0', fontSize: 'var(--text-sm)', textAlign: 'right' }}>
             <Link to="/forgot-password" className="tap-link" style={{ color: 'var(--app-accent-deep)', fontWeight: 500, textDecoration: 'none' }}>
               Забыли пароль?

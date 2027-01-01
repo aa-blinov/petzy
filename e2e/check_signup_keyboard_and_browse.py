@@ -23,7 +23,7 @@ async def consent_by_keyboard(pg) -> None:
     reached = False
     for _ in range(12):
         await pg.keyboard.press("Tab")
-        if await pg.evaluate(FOCUS_NOW) == "INPUT:checkbox":
+        if await pg.evaluate(FOCUS_NOW) in ("INPUT:checkbox", "MD-CHECKBOX:"):
             reached = True
             break
     check("Tab reaches the consent checkbox", reached)
@@ -73,9 +73,9 @@ async def delete_account(pg, username: str) -> None:
     await pg.get_by_label("Пароль").fill(DEMO_PASSWORD)
     await pg.get_by_role("button", name="Удалить аккаунт").click()
     await pg.wait_for_timeout(1000)
-    dialog = pg.get_by_role("dialog")
+    dialog = pg.locator("md-dialog[open]")
     if await dialog.count():
-        await dialog.get_by_role("button", name="Удалить").first.click()
+        await dialog.locator(".md-dialog__action", has_text="Удалить").first.click()
     await pg.wait_for_timeout(2000)
     await settle(pg)
     check("the throwaway account is deleted", "Аккаунт удалён" in await pg.locator("body").inner_text(), username)

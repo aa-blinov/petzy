@@ -6,8 +6,8 @@ import { fieldNote } from '../components/FieldNote';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useNavigate, useParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
-import { Form, Input, Picker } from 'antd-mobile';
-import { MdButton, MdIconButton, MdSelector, MdSwitch } from '../components/md';
+import { Picker } from 'antd-mobile';
+import { MdButton, MdForm, MdFormHeader, MdFormItem, MdIconButton, MdInput, MdSelector, MdSwitch } from '../components/md';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -516,18 +516,18 @@ export function MedicationForm() {
                 )}
 
                 <div>
-                    <Form
+                    <MdForm
                         layout="horizontal"
                         mode="card"
                         onFinish={submit}
-                        style={{ '--prefix-width': '7em' } as React.CSSProperties}
+                        style={{ '--prefix-width': '8.8em' } as React.CSSProperties}
                     >
-                        <Form.Header>Лекарство</Form.Header>
+                        <MdFormHeader>Лекарство</MdFormHeader>
                         <Controller
                             name="name"
                             control={control}
                             render={({ field }) => (
-                                <Form.Item
+                                <MdFormItem
                                     label="Название"
                                     required
                                     clickable
@@ -540,7 +540,7 @@ export function MedicationForm() {
                                     }
                                 >
                                     <PickerValue value={field.value} placeholder="Выберите или впишите" />
-                                </Form.Item>
+                                </MdFormItem>
                             )}
                         />
 
@@ -549,7 +549,7 @@ export function MedicationForm() {
                             control={control}
                             render={({ field }) => (
                                 <>
-                                    <Form.Item
+                                    <MdFormItem
                                         label="Форма выпуска"
                                         required
                                         onClick={() => setTypePickerVisible(true)}
@@ -558,11 +558,11 @@ export function MedicationForm() {
                                         arrow
                                     >
                                         <PickerValue value={field.value} placeholder="Выберите" />
-                                    </Form.Item>
+                                    </MdFormItem>
                                     {(showCustomType || (!!field.value && !COMMON_TYPES.includes(field.value))) && (
-                                        <Form.Item label="Какая форма" required>
-                                            <Input value={field.value} onChange={field.onChange} placeholder="Например, ушные капли" maxLength={50} clearable />
-                                        </Form.Item>
+                                        <MdFormItem label="Какая форма" required>
+                                            <MdInput value={field.value} onChange={field.onChange} placeholder="Например, ушные капли" maxLength={50} clearable />
+                                        </MdFormItem>
                                     )}
                                     {/* A list, not a wheel: a tap chooses and closes, and «Готово» cannot accept the first line unseen. */}
                                     <ChoiceSheet
@@ -596,30 +596,30 @@ export function MedicationForm() {
                             name="strength"
                             control={control}
                             render={({ field }) => (
-                                <Form.Item
+                                <MdFormItem
                                     label="На упаковке"
                                     description={fieldNote({
                                         value: field.value,
                                         max: 50,
                                     })}
                                 >
-                                    <Input
+                                    <MdInput
                                         onBlur={field.onBlur}
                                         value={field.value}
                                         onChange={field.onChange}
                                         placeholder="300 мг или 0,5 мг/мл"
                                         maxLength={50}
                                     />
-                                </Form.Item>
+                                </MdFormItem>
                             )}
                         />
 
-                        <Form.Header>Схема приёма</Form.Header>
+                        <MdFormHeader>Схема приёма</MdFormHeader>
                         <Controller
                             name="default_dose"
                             control={control}
                             render={({ field }) => (
-                                <Form.Item
+                                <MdFormItem
                                     label="За один приём"
                                     required
                                     description={
@@ -634,8 +634,8 @@ export function MedicationForm() {
                                         ) : undefined
                                     }
                                 >
-                                    <div style={{ display: 'flex', gap: 'var(--spacing-md)', alignItems: 'center' }}>
-                                        <Input
+                                    <div style={{ display: 'flex', gap: 'var(--spacing-sm)', alignItems: 'center' }}>
+                                        <MdInput
                                             onBlur={field.onBlur}
                                             value={field.value?.toString()}
                                             onChange={val => {
@@ -643,12 +643,12 @@ export function MedicationForm() {
                                             }}
                                             type="text"
                                             inputMode="decimal"
-                                            style={{ width: '80px' }}
+                                            style={{ flex: '1 1 48px', minWidth: 44, maxWidth: 80 }}
                                         />
 
                                         <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--app-border-color)', margin: `0 var(--spacing-xs)` }} />
 
-                                        <div style={{ width: '80px' }}>
+                                        <div style={{ flex: '0 0 auto', minWidth: 64 }}>
                                             <Controller
                                                 name="dose_unit"
                                                 control={control}
@@ -695,11 +695,11 @@ export function MedicationForm() {
                                             confirmText="Готово"
                                         />
                                     </div>
-                                </Form.Item>
+                                </MdFormItem>
                             )}
                         />
 
-                        <Form.Item className="form-item--plain" label="Частота" required layout="vertical">
+                        <MdFormItem className="form-item--plain" label="Частота" required layout="vertical">
                             <div style={{ marginBottom: 'var(--spacing-lg)' }}>
                                 <Segmented
                                     label="Как давать"
@@ -833,13 +833,13 @@ export function MedicationForm() {
                             />
                             </>
                             )}
-                        </Form.Item>
+                        </MdFormItem>
 
                         <Controller
                             name="inventory_enabled"
                             control={control}
                             render={({ field }) => (
-                                <Form.Item
+                                <MdFormItem
                                     className="form-item--plain"
                                     label="Следить за остатком"
                                     // The whole row toggles, not only the small switch (which stops its own tap from reaching the row).
@@ -862,7 +862,7 @@ export function MedicationForm() {
                                     name="inventory_current"
                                     control={control}
                                     render={({ field, fieldState: { error } }) => (
-                                        <Form.Item
+                                        <MdFormItem
                                             label="Остаток"
                                             className="form-item--unit"
                                             extra={<span style={{ color: 'var(--app-text-secondary)' }}>{doseUnit}</span>}
@@ -870,7 +870,7 @@ export function MedicationForm() {
                                                 error?.message ? <FieldError message={error.message} /> : stockPreview || undefined
                                             }
                                         >
-                                            <Input
+                                            <MdInput
                                                 onBlur={field.onBlur}
                                                 value={field.value !== null && field.value !== undefined ? String(field.value) : ''}
                                                 onChange={val => {
@@ -880,14 +880,14 @@ export function MedicationForm() {
                                                 inputMode="decimal"
                                                 placeholder="0"
                                             />
-                                        </Form.Item>
+                                        </MdFormItem>
                                     )}
                                 />
                                 <Controller
                                     name="inventory_total"
                                     control={control}
                                     render={({ field, fieldState: { error } }) => (
-                                        <Form.Item
+                                        <MdFormItem
                                             label="В упаковке"
                                             className="form-item--unit"
                                             extra={<span style={{ color: 'var(--app-text-secondary)' }}>{doseUnit}</span>}
@@ -897,7 +897,7 @@ export function MedicationForm() {
                                                     : 'Подставится, когда нажмёте «Пополнить»'
                                             }
                                         >
-                                            <Input
+                                            <MdInput
                                                 onBlur={field.onBlur}
                                                 value={field.value !== null && field.value !== undefined ? String(field.value) : ''}
                                                 onChange={val => {
@@ -907,14 +907,14 @@ export function MedicationForm() {
                                                 inputMode="decimal"
                                                 placeholder="Необязательно"
                                             />
-                                        </Form.Item>
+                                        </MdFormItem>
                                     )}
                                 />
                                 <Controller
                                     name="inventory_warning_days"
                                     control={control}
                                     render={({ field, fieldState: { error } }) => (
-                                        <Form.Item
+                                        <MdFormItem
                                             label="Напомнить за"
                                             className="form-item--unit"
                                             description={
@@ -929,7 +929,7 @@ export function MedicationForm() {
                                             }
                                             extra={<span style={{ color: 'var(--app-text-secondary)' }}>{pluralRu(Number(field.value) || 0, 'день', 'дня', 'дней')}</span>}
                                         >
-                                            <Input
+                                            <MdInput
                                                 onBlur={field.onBlur}
                                                 value={field.value !== null && field.value !== undefined ? String(field.value) : ''}
                                                 onChange={val => {
@@ -939,19 +939,19 @@ export function MedicationForm() {
                                                 inputMode="numeric"
                                                 placeholder="3"
                                             />
-                                        </Form.Item>
+                                        </MdFormItem>
                                     )}
                                 />
                             </>
                         )}
 
-                        <Form.Header>Курс</Form.Header>
+                        <MdFormHeader>Курс</MdFormHeader>
                         <Controller
                             name="purpose"
                             control={control}
                             render={({ field }) => (
-                                <Form.Item label="От чего" description={fieldNote({ value: field.value, max: 200 })}>
-                                    <Input
+                                <MdFormItem label="От чего" description={fieldNote({ value: field.value, max: 200 })}>
+                                    <MdInput
                                         onBlur={field.onBlur}
                                         value={field.value}
                                         onChange={field.onChange}
@@ -959,15 +959,15 @@ export function MedicationForm() {
                                         maxLength={200}
                                         style={{ '--text-align': 'left' }}
                                     />
-                                </Form.Item>
+                                </MdFormItem>
                             )}
                         />
                         <Controller
                             name="prescribed_by"
                             control={control}
                             render={({ field }) => (
-                                <Form.Item label="Назначил" description={fieldNote({ value: field.value, max: 100 })}>
-                                    <Input
+                                <MdFormItem label="Назначил" description={fieldNote({ value: field.value, max: 100 })}>
+                                    <MdInput
                                         onBlur={field.onBlur}
                                         value={field.value}
                                         onChange={field.onChange}
@@ -975,7 +975,7 @@ export function MedicationForm() {
                                         maxLength={100}
                                         style={{ '--text-align': 'left' }}
                                     />
-                                </Form.Item>
+                                </MdFormItem>
                             )}
                         />
                         <div className="datepair">
@@ -1021,8 +1021,8 @@ export function MedicationForm() {
                             name="comment"
                             control={control}
                             render={({ field }) => (
-                                <Form.Item label="Заметка" description={fieldNote({ value: field.value, max: 500 })}>
-                                    <Input
+                                <MdFormItem label="Заметка" description={fieldNote({ value: field.value, max: 500 })}>
+                                    <MdInput
                                         onBlur={field.onBlur}
                                         value={field.value}
                                         onChange={field.onChange}
@@ -1030,10 +1030,10 @@ export function MedicationForm() {
                                         maxLength={500}
                                         style={{ '--text-align': 'left' }}
                                     />
-                                </Form.Item>
+                                </MdFormItem>
                             )}
                         />
-                    </Form>
+                    </MdForm>
 
                     {/* A long form: the main button stays above the tab bar, not three screens down. */}
                     <div className="form-sticky-action safe-area-padding">

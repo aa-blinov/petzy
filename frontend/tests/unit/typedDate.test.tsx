@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
-import { Form } from 'antd-mobile'
+import { MdForm } from '../../src/components/md'
 import { useState } from 'react'
 import { DatePickerField } from '../../src/components/DatePickerField'
 import { useTypedDateProblems } from '../../src/hooks/useTypedDateProblems'
@@ -83,17 +83,17 @@ describe('weightOfDay', () => {
 function Harness({ onProblem }: { onProblem: (m: string) => void }) {
   const [value, setValue] = useState('2026-10-01')
   return (
-    <Form>
+    <MdForm>
       <DatePickerField label="Начало" value={value} onChange={setValue} yearsBack={5} yearsForward={1} onTypedProblem={onProblem} />
       <output data-testid="value">{value}</output>
-    </Form>
+    </MdForm>
   )
 }
 
 describe('DatePickerField: введённая цифрами дата', () => {
   const findChip = (label: string) => {
-    const chip = [...document.querySelectorAll<HTMLElement & { label?: string }>('md-filter-chip')].find(
-      (el) => el.label === label,
+    const chip = [...document.querySelectorAll<HTMLElement & { label?: string }>('md-text-button, md-filled-tonal-button, md-filter-chip')].find(
+      (el) => (el.label || el.textContent || '').trim() === label,
     )
     if (!chip) throw new Error(`Chip not found: ${label}`)
     return chip

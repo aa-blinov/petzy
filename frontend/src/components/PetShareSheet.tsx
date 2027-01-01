@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
-import { Input } from 'antd-mobile';
-import { MdBottomSheet, MdButton, mdConfirm } from './md';
+import { MdBottomSheet, MdButton, MdInput, mdConfirm } from './md';
 
 import { petsService, type Pet } from '../services/pets.service';
 import { usersService } from '../services/users.service';
@@ -130,7 +129,7 @@ export function PetSharePanel({ pet }: { pet: Pet }) {
           Логин человека
         </label>
         <div className="pshare__input">
-          <Input
+          <MdInput
             id={`pshare-login-${pet._id}`}
             value={login}
             onChange={change}

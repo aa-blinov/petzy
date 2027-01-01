@@ -9,8 +9,7 @@ import { usePendingIntakes } from '../utils/offlineIntakes';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Input } from 'antd-mobile';
-import { MdBottomSheet, MdButton, MdDialog, MdSearchBar } from '../components/md';
+import { MdBottomSheet, MdButton, MdDialog, MdInput, MdSearchBar } from '../components/md';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Clock, Pill, Droplets, Syringe, Pencil, Trash2 } from 'lucide-react';
 import { medicationsListQuery, medicationsService, type IntakeInput, type Medication } from '../services/medications.service';
@@ -794,7 +793,7 @@ export function MedicationsList() {
 
                             <h3 className="intake__label">Сколько дали?</h3>
                             <div className="intake__dose">
-                                <Input
+                                <MdInput
                                     value={logIntakeDialog.dose}
                                     type="text"
                                     inputMode="decimal"
@@ -809,7 +808,7 @@ export function MedicationsList() {
 
                             <h3 className="intake__label">Когда дали?</h3>
                             {/* One question, one row of answers: now, the slot's time, a little while ago, or a time of one's own. */}
-                            <ChoiceChips label="Когда дали" flush>
+                            <ChoiceChips label="Когда дали" flush columns={2}>
                                 <ChoiceChip pressed={logIntakeDialog.choice === 'now'} onClick={() => setLogIntakeDialog(prev => ({ ...prev, choice: 'now', ago: null }))}>
                                     Сейчас
                                 </ChoiceChip>
@@ -878,7 +877,7 @@ export function MedicationsList() {
                                 Сколько купили?
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
-                                <Input
+                                <MdInput
                                     value={restock.amount}
                                     type="text"
                                     inputMode="decimal"

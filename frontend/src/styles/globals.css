@@ -447,28 +447,11 @@ html[data-prefers-color-scheme='dark'] .pill-icon--feed {
     box-decoration-break: clone;
 }
 
-/* A switch row with a note («Аллергий нет»): the label and the switch share the first line, the note stands under them
-   at the width of the row. The note was a column of 80px between the label and the switch. */
-.adm-form .form-item--switch-note > .adm-list-item-content {
-    flex-wrap: wrap;
-    align-items: center;
-}
-
-.adm-form .form-item--switch-note .adm-list-item-content-prefix {
-    order: 1;
+/* A switch row with a note («Аллергий нет»): label and switch share the first line, note sits below at full row width. */
+.md-form-item.form-item--switch-note .md-form-item__label {
     flex: 1 1 0;
-    min-width: 0;
     width: auto;
-}
-
-.adm-form .form-item--switch-note .adm-list-item-content-extra {
-    order: 2;
-}
-
-.adm-form .form-item--switch-note .adm-list-item-content-main {
-    order: 3;
-    flex: 1 1 100%;
-    padding-top: 0;
+    min-width: 0;
 }
 
 .chip--action {
@@ -569,15 +552,6 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
     background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
 }
 
-/* antd-mobile's Form.Item mode="card" renders a hard-white card by
-   default — too clinical against the cream page. Inherit our warm
-   off-white so forms sit naturally in the system. */
-.adm-form-card,
-.adm-list-card,
-.adm-form-card .adm-list-inner {
-    background-color: var(--app-card-background) !important;
-}
-
 /* CapsuleTabs (the History chart's date-range switcher) hardcodes a
    20px pill radius in its own CSS, not a CSS variable — the app's
    other segmented controls (view-mode toggle, category filter) use
@@ -587,133 +561,56 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
     border-radius: var(--radius-md);
 }
 
-/* antd-mobile wraps every Form.Item in an .adm-list-item, which paints
-   `#ffffff` via `--adm-color-background`. Against a warm off-white card
-   this reads as two stark horizontal bands. Drop the white fill and
-   switch the cold-grey hairline borders to our warm border token so
-   the entire form blends into the card — applies to Login, PetForm,
-   HealthForm, MedicationForm and any future Form-based screen. */
-.adm-list-body,
-.adm-list-item {
-    background-color: transparent !important;
-    --adm-color-background: transparent !important;
-    --border-inner: solid 1px var(--app-divider-color) !important;
-    --border-top: solid 1px var(--app-divider-color) !important;
-    --border-bottom: solid 1px var(--app-divider-color) !important;
+/* Native MD3 forms (MdForm, MdFormHeader, MdFormItem). */
+.md-form {
+    padding-inline: var(--layout-padding-left);
 }
 
-.adm-form .adm-list-body {
-    --border-top: none !important;
-    --border-bottom: none !important;
-    border-top: none !important;
-    border-bottom: none !important;
+.auth-shell__card .md-form,
+.md-sheet .md-form {
+    padding-inline: 0;
 }
 
-/* Forms — flatten the card boundary so the form and its fields read as
-   one continuous surface on the page. The user wants no visible
-   distinction between the form section and its rows; section headers
-   (Form.Header → .adm-list-header) and spacing do the segmentation. */
-.adm-form .adm-list-card {
-    background-color: transparent !important;
-    box-shadow: none !important;
-    border: none !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-}
-.adm-form .adm-list-item {
-    background-color: transparent !important;
-    --adm-color-background: transparent !important;
-    /* The card stays flat (no box, no outer lines), but rows get a
-       hairline between them. Without one, a label and its value, 90px
-       apart in the two-column layout, had nothing tying them together,
-       least of all when the value was an empty grey placeholder, and a
-       tappable row (it opens a picker) had no visible edge.
-
-       The line is the row's own top border, so it runs the whole width of the card like
-       the section line above it. antd-mobile draws `--border-inner` on the row's *content*
-       instead, and that line starts at the label: two lengths of the same rule on one
-       screen, and the eye read it as lines being here and there. `--border-top` is not it —
-       the list body consumes that one — hence a plain property here. */
-    --border-inner: none !important;
-    --border-top: none !important;
-    --border-bottom: none !important;
-    /* !important: antd-mobile's list styles now arrive in split chunks that can land after this file,
-       and at equal specificity the later sheet wins — its border-top reads the very variables nulled above. */
-    border-top: 1px solid var(--app-divider-color) !important;
-    /* One height for the row, so the hairlines between the fields of a card fall on one
-       rhythm whatever the control inside is. A row with a note or a textarea keeps the
-       height its content asks for. */
-    min-height: var(--form-row-height);
+.md-form__footer {
+    margin-top: var(--spacing-xl);
 }
 
-/* Nothing to separate at the top of a group: the first thing in the card, and the row right
-   under a section header, whose card line is already above it. A field may bring its own
-   wrapper (a date field does), and that row is the first child of *its* wrapper rather than
-   of the card, so the wrapper's row is given no line either. */
-.adm-form .adm-list-body-inner > :first-child,
-.adm-form .adm-list-body-inner > :first-child > .adm-list-item,
-.adm-form .adm-list-header + *,
-.adm-form .adm-list-header + * > .adm-list-item {
-    border-top: none !important;
+.md-form-header {
+    color: var(--app-text-secondary);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    padding: 0 0 var(--spacing-sm);
 }
 
-/* The blocks that are not fields — a row of choice buttons, the «Запоминать значения»
-   switch — are blocks too, so the line separates them like everything else. Without it they
-   had no edge of their own and read as a stray part of the field above.
-
-   The side margins become padding, or the line would be 24px shorter than the one above a
-   field: same indent for the text, full width for the line. */
-.adm-form .choice-block {
-    margin-left: 0;
-    margin-right: 0;
-    padding-left: var(--spacing-md);
-    padding-right: var(--spacing-md);
-    /* 12px below the line, the same distance a field's label has from the line above it. */
+.md-form-header:not(:first-child) {
+    margin-top: var(--spacing-lg);
     padding-top: var(--spacing-md);
     border-top: 1px solid var(--app-divider-color);
 }
 
-.adm-form .choice-block:first-child {
+/* The blocks that are not fields — a row of choice buttons, the «Запоминать значения»
+   switch — are blocks too, so the line separates them like everything else. */
+.md-form .choice-block {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--app-divider-color);
+}
+
+.md-form .choice-block:first-child {
+    margin-top: 0;
+    margin-bottom: var(--spacing-md);
     border-top: none;
     padding-top: 0;
 }
 
 /* The switch row is a 44px row with its label in the middle, so it brings that room itself. */
-.adm-form .choice-block--remember {
+.md-form .choice-block--remember {
     padding-top: 0;
-}
-
-/* Section headers (Form.Header → .adm-list-header) need the same
-   left indent as the form rows they introduce. By default the header
-   uses only --padding-left (12px), while rows in horizontal layout
-   push content past the --prefix-width (6em for "Разовая" / "Форма").
-   That left-shift made "Препарат", "Схема приема", "Учет остатков"
-   look glued to the screen edge. */
-.adm-form .adm-list-header {
-    padding-left: var(--layout-padding-left) !important;
-    padding-right: var(--layout-padding-left) !important;
-    /* Drop the colour antd-mobile applies by default — secondary text
-       doesn't carry enough weight to act as a section title. */
-    color: var(--app-text-secondary) !important;
-    font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.01em;
-}
-
-/* Section headers were also flush against the previous field row
-   (no vertical breathing room above). antd-mobile wraps each
-   <Form.Header> in its own .adm-list-card, so headers are not
-   siblings — they are the first child of their own card. Give every
-   card after the first a clear top margin and a hairline so each
-   "Приступ астмы" / "Дефекация" / "Вес" / "Схема приема" reads as
-   its own region. The selector is intentionally scoped to the
-   + combinator because the earlier rule on `.adm-form .adm-list-card`
-   uses `border: none !important` to flatten the card surface — we
-   re-introduce only the top border for subsequent cards. */
-.adm-form .adm-list-card + .adm-list-card {
-    margin-top: var(--spacing-lg) !important;
-    padding-top: var(--spacing-md) !important;
-    border-top: 1px solid var(--app-divider-color) !important;
 }
 
 /* The same line between blocks that are not antd cards (the event type form, whose fields are
@@ -742,27 +639,7 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
     border-top: 1px solid var(--app-divider-color);
 }
 
-/* Give every form the safe-area-aware horizontal indent the rest of
-   the page chrome already has via `.safe-area-padding`. Without this,
-   forms (PetForm, HealthForm, MedicationForm, UserForm, FormDefaults)
-   sat flush against the screen edge at x=0, while every other screen
-   starts at x=16+. The form's internal list-item padding alone wasn't
-   enough to feel aligned. */
-.adm-form {
-    padding-left: var(--layout-padding-left) !important;
-    padding-right: var(--layout-padding-left) !important;
-}
-
-/* antd-mobile's Input defaults to `--background-color: #ffffff`, which
-   paints a stark-white rectangle inside any warm card. Drop the white
-   fill so inputs sit flush with their parent card. */
-.adm-input,
-.adm-text-area,
-.adm-input-wrapper,
-.adm-text-area-wrapper {
-    --background-color: transparent !important;
-    background-color: transparent !important;
-}
+/* A block outside MdForm (the event type form): inset hairline matching form section headers. */
 
 /* Settings row — icon left, label/description center, control right.
    Used by Settings page and any future list-of-options screens. */
@@ -887,9 +764,7 @@ html[data-prefers-color-scheme='dark'] button.setting-row:active {
 }
 
 .tap-feedback,
-.adm-button,
-.adm-list-item-clickable,
-.adm-list-item-active-allow,
+.md-form-item--clickable,
 .app-tab-bar__item,
 .adm-picker-header-button,
 [role="button"] {
@@ -903,9 +778,7 @@ html[data-prefers-color-scheme='dark'] button.setting-row:active {
    surface (md.sys.state.pressed-state-layer-opacity). No scale, no dim: the specification keeps the pressed thing
    still, and one answer is enough. */
 .tap-feedback:active,
-.adm-button:active,
-.adm-list-item-clickable:active,
-.adm-list-item-active-allow:active,
+.md-form-item--clickable:active,
 .app-tab-bar__item:active,
 .adm-picker-header-button:active,
 [role="button"]:active {
@@ -913,9 +786,7 @@ html[data-prefers-color-scheme='dark'] button.setting-row:active {
 }
 
 html[data-prefers-color-scheme='dark'] .tap-feedback:active,
-html[data-prefers-color-scheme='dark'] .adm-button:active,
-html[data-prefers-color-scheme='dark'] .adm-list-item-clickable:active,
-html[data-prefers-color-scheme='dark'] .adm-list-item-active-allow:active,
+html[data-prefers-color-scheme='dark'] .md-form-item--clickable:active,
 html[data-prefers-color-scheme='dark'] .app-tab-bar__item:active,
 html[data-prefers-color-scheme='dark'] .adm-picker-header-button:active,
 html[data-prefers-color-scheme='dark'] [role="button"]:active {
@@ -1058,24 +929,13 @@ html[data-prefers-color-scheme='dark'] .adm-button-danger:not(.adm-button-fill-o
     --checked-text-color: var(--app-accent-deep);
 }
 
-/* Placeholders used antd's --adm-color-light, which is mapped to the
-   outline-variant colour (~1.1:1 on the field fill). Force readable tertiary ink
-   with higher specificity so late-loaded antd split chunks cannot override it. */
-.adm-input,
-.adm-text-area {
-    --placeholder-color: var(--app-text-placeholder) !important;
-}
-
-.adm-input .adm-input-element::placeholder,
-.adm-text-area .adm-text-area-element::placeholder,
+/* Placeholder ink keeps WCAG contrast against surface-container-highest. */
+.md-input__native::placeholder,
+.md-textarea__native::placeholder,
 input::placeholder,
 textarea::placeholder {
-    color: var(--app-text-placeholder) !important;
-    opacity: 1 !important;
-}
-
-.adm-list-item-content-arrow {
-    color: var(--md-sys-color-on-surface-variant) !important;
+    color: var(--app-text-placeholder);
+    opacity: 1;
 }
 
 /* iOS Safe Area Overrides for antd-mobile components */
@@ -1887,120 +1747,166 @@ md-list-item {
     transform: translate(-50%, -50%);
 }
 
-/* Mobile form text size adjustments */
-.adm-form-item {
-    --padding-top: var(--spacing-sm) !important;
-    --padding-bottom: var(--spacing-sm) !important;
+/* Native MD3 form rows and text inputs (MdFormItem, MdInput, MdTextArea). */
+.md-form-item {
+    min-height: var(--form-row-height);
+    padding: var(--spacing-sm) var(--spacing-md);
+    box-sizing: border-box;
+    transition:
+        box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+        background-color var(--motion-duration-instant) var(--motion-ease-standard);
 }
 
-.adm-form-item-label {
-    /* 15px beside a 16px value (below): one scale for the pair. The value
-       was 17px next to a 14px label, so every value, and every
-       placeholder («Выберите дату»), read a size bigger than what it
-       answers. 15px has no token; it sits between --text-sm and -md. */
-    font-size: 0.9375rem !important;
-    margin-bottom: 0 !important;
+.md-form-item__row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    min-height: calc(var(--form-row-height) - 2 * var(--spacing-sm));
+}
+
+.md-form-item--vertical .md-form-item__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.md-form-item__label {
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: var(--app-text-secondary);
     transition: color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
-/* A form row's value, typed or picked: 16px (--text-md), the smallest
-   size iOS doesn't zoom the page in for when a field takes focus.
-   antd-mobile sizes its fields through --font-size (17px by default);
-   setting font-size on the .adm-input wrapper, as this file used to,
-   never reached the <input> inside. */
-.adm-form-item .adm-form-item-child-inner {
-    font-size: var(--text-md);
+.md-form-item--horizontal .md-form-item__label {
+    flex: 0 0 var(--prefix-width, 6.5em);
+    width: var(--prefix-width, 6.5em);
+    color: var(--app-text-primary);
 }
 
-.adm-form-item .adm-input,
-.adm-form-item .adm-text-area {
-    --font-size: var(--text-md);
+.md-form-item--horizontal.md-form-item--no-control .md-form-item__label {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
 }
 
-/* Where the typing goes, without boxing the field: the caret, and the
-   row's label taking the accent while its field has focus. */
-.adm-form-item:focus-within .adm-form-item-label {
+.md-form-item:focus-within .md-form-item__label {
     color: var(--app-accent-deep);
 }
 
-.adm-form-item-description {
-    font-size: var(--text-xs) !important;
+.md-form-item__req {
+    color: var(--app-danger-text);
 }
 
-.adm-list-item-description {
-    font-size: var(--text-xs) !important;
+.md-form-item__control {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+    font-size: var(--text-md);
+    color: var(--app-text-primary);
+    overflow: hidden;
 }
 
-/* Fix input alignment in forms */
-.adm-input {
-    text-align: left !important;
-    --text-align: left;
-    justify-content: flex-start !important;
+.md-form-item__extra {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    font-size: var(--text-sm);
+    color: var(--app-text-secondary);
 }
 
-.adm-text-area {
-    text-align: left !important;
+.md-form-item__arrow {
+    flex-shrink: 0;
+    color: var(--app-text-tertiary);
 }
 
-/* Picker triggers can hold long values (e.g. "Royal Canin Fibre
-   Response 30"). Without ellipsis the value clips at the right
-   edge. antd-mobile's Form.Item puts its children inside a
-   `.adm-form-item-child` wrapper inside `.adm-list-item-content-
-   main`, which is a `flex: auto` column. Flex children default to
-   `min-width: auto`, refusing to shrink below content size — that
-   is why the value overflows past the row. Force the wrapper to
-   truncate cleanly with !important since the antd-mobile defaults
-   are sticky. */
-.adm-list-item-content-main,
-.adm-form-item-child,
-.adm-form-item-child-inner {
-    min-width: 0 !important;
-    max-width: 100% !important;
-    overflow: hidden !important;
+.md-form-item__description {
+    margin-top: 4px;
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    color: var(--app-text-secondary);
 }
 
-.adm-form-item-child-inner {
-    justify-content: flex-start !important;
-    align-items: center !important;
+.md-form-item--clickable {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.adm-form-item-child > span:not([class]),
-.adm-form-item-child > div:not([class]),
-.adm-form-item-child > input,
-.adm-list-item-content-main > span:not([class]),
-.adm-list-item-content-main > div:not([class]):not(.adm-form-item-child),
-.adm-list-item-content-main > input {
-    display: block !important;
-    max-width: 100% !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
+.md-form-item--disabled {
+    opacity: 0.6;
 }
 
-.adm-form-header {
-    font-size: 15px !important;
-    /* Keeping 15px if it's specific, or use 0.9375rem */
-    font-weight: 500 !important;
+.md-input {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    gap: 4px;
 }
 
-.adm-input-element {
-    text-align: left !important;
+.md-input__native {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    font-size: var(--text-md);
+    line-height: 1.4;
+    color: var(--app-text-primary);
+    text-align: var(--text-align, left);
+    outline: none;
+    caret-color: var(--app-primary-fill);
 }
 
-input.adm-input-element[type="number"] {
-    text-align: left !important;
-    width: 100% !important;
+.md-input__clear {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--app-text-tertiary);
+    cursor: pointer;
+    padding: 0;
 }
 
-/* Fix date input spacing - remove large gap between date text and calendar icon */
-input.adm-input-element[type="date"] {
-    padding-right: var(--spacing-sm) !important;
-    width: 100% !important;
+.md-textarea {
+    width: 100%;
+    min-width: 0;
 }
 
-input.adm-input-element[type="date"]::-webkit-calendar-picker-indicator {
-    margin-left: var(--spacing-xs) !important;
-    padding: 0 !important;
+.md-textarea__native {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    font-size: var(--text-md);
+    line-height: 1.45;
+    color: var(--app-text-primary);
+    resize: none;
+    outline: none;
+    caret-color: var(--app-primary-fill);
+}
+
+input.md-input__native[type="date"] {
+    padding-right: var(--spacing-sm);
+    width: 100%;
+}
+
+input.md-input__native[type="date"]::-webkit-calendar-picker-indicator {
+    margin-left: var(--spacing-xs);
+    padding: 0;
     cursor: pointer;
 }
 
@@ -2454,22 +2360,25 @@ textarea:focus-visible {
    so that it reads as a field and not as a grey line of text; the accent line under it takes the focus. */
 /* M3 filled text field outside a Form.Item: 4px top corners, square bottom,
    surface-container-highest fill and 1px outline indicator line (2px primary on focus). */
-.adm-input.input-row {
+.md-input.input-row {
     min-height: var(--touch-min);
     padding: 0 var(--spacing-md);
     border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
-    background: var(--md-sys-color-surface-container-highest) !important;
+    background: var(--md-sys-color-surface-container-highest);
     box-shadow: inset 0 -1px 0 var(--md-sys-color-outline);
     transition: box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
-.adm-input.input-row:focus-within {
-    box-shadow: inset 0 -2px 0 var(--app-primary-fill);
+.md-textarea.input-row {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
+    background: var(--md-sys-color-surface-container-highest);
+    box-shadow: inset 0 -1px 0 var(--md-sys-color-outline);
+    transition: box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
-/* A form row says it has the cursor: the label turns accent (above) and the field's indicator line takes the
-   primary colour and double weight, so keyboard focus is seen without boxing the field on every tap. */
-.adm-form-item:focus-within {
+.md-input.input-row:focus-within,
+.md-textarea.input-row:focus-within {
     box-shadow: inset 0 -2px 0 var(--app-primary-fill);
 }
 
@@ -2720,19 +2629,9 @@ md-switch {
     border: 0;
 }
 
-/* A unit beside a value («таб», «дня») sits on the value's line. antd
-   centres the extra on the whole item, so under a hint («Подставится,
-   когда нажмёте…») it hung halfway down, beside the hint. */
-.adm-form-item.form-item--unit > .adm-list-item-content {
-    align-items: flex-start;
-}
-
-/* antd's own rule (align-self: center) wins on specificity without the
-   doubled class. The value's line starts 12px down and is 24px tall. */
-.adm-form-item.form-item--unit .adm-list-item-content-extra {
-    align-self: flex-start;
-    padding-top: 12px;
-    line-height: 24px;
+/* A unit beside a value («таб», «дня») stays aligned with the value line; description sits outside .md-form-item__row. */
+.md-form-item.form-item--unit .md-form-item__extra {
+    line-height: 1.4;
 }
 
 /* «Политика конфиденциальности» and «Согласие»: a document to read, public. */
@@ -3408,10 +3307,7 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
     overflow: hidden;
 }
 /* The rows inside lie on the block's own fill and touch one another: no plate, no round corner, no gap of a row of their own. */
-.datepair .adm-list-item,
-.datepair .adm-form .adm-list-item {
-    background: transparent !important;
-    border-radius: 0;
+.datepair .md-form-item {
     margin-bottom: 0;
 }
 .datepair > .datefield-group + .datefield-group {
@@ -3508,42 +3404,55 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
 /* Material 3 filled text fields (md.comp.filled-text-field): 4px top corners,
    square bottom edge, surface-container-highest fill and 1px outline indicator
    line (2px primary on focus). */
-.adm-form-item.adm-list-item {
-    --border-inner: none !important;
-    --border-top: none !important;
-    --border-bottom: none !important;
-    background: var(--md-sys-color-surface-container-highest) !important;
+.md-form-item:not(.form-item--plain) {
+    background: var(--md-sys-color-surface-container-highest);
     border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
     box-shadow: inset 0 -1px 0 var(--md-sys-color-outline);
-    margin-bottom: var(--spacing-xs);
+    margin-bottom: var(--spacing-sm);
+    border-top: none;
+}
+
+.md-form-item:not(.form-item--plain):focus-within {
+    box-shadow: inset 0 -2px 0 var(--app-primary-fill);
+}
+
+.md-form-item:not(.form-item--plain):has(.field-error) {
+    box-shadow: inset 0 -2px 0 var(--md-sys-color-error);
 }
 
 /* Non-input rows (switches, checkboxes, species tiles, photos, chips, action buttons, notes)
    sit cleanly on the flat transparent surface instead of looking like filled text inputs. */
-.adm-form-item.adm-list-item.form-item--plain {
-    background: transparent !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
+.md-form-item.form-item--plain {
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    padding: var(--spacing-md) 0;
+    border-top: 1px solid var(--app-divider-color);
+    margin-bottom: 0;
 }
 
-.adm-form-item.adm-list-item.form-item--plain:focus-within {
-    box-shadow: none !important;
+.md-form-item--horizontal.form-item--plain {
+    padding: var(--spacing-sm) 0;
+}
+
+.md-form-item--horizontal.form-item--plain .md-form-item__row {
+    min-height: calc(var(--form-row-height) - 2 * var(--spacing-sm) - 1px);
+}
+
+.md-form-item.form-item--plain:focus-within {
+    box-shadow: none;
 }
 
 /* Filled fields have their own surface and bottom indicator: never draw a second hairline
-   above a filled field or right underneath one (prevents "double rails"). */
-.adm-form .adm-list-item.adm-form-item:not(.form-item--plain) {
-    border-top: none !important;
-    margin-bottom: var(--spacing-sm);
-}
-
-.adm-form .adm-list-item.adm-form-item:not(.form-item--plain) + .adm-list-item.form-item--plain {
-    border-top: none !important;
-}
-
-.adm-form .adm-list-body-inner > div:has(> .adm-form-item:not(.form-item--plain)) + .form-item--plain,
-.adm-form .adm-list-body-inner > div:has(> .adm-form-item:not(.form-item--plain)) + div > .form-item--plain:first-child {
-    border-top: none !important;
+   above a filled field, first item, right after a header, or right underneath a filled field. */
+.md-form__body > :first-child,
+.md-form__body > :first-child > .md-form-item.form-item--plain,
+.md-form-header + .md-form-item.form-item--plain,
+.md-form-header + * > .md-form-item.form-item--plain:first-child,
+.md-form-item:not(.form-item--plain) + .md-form-item.form-item--plain,
+div:has(> .md-form-item:not(.form-item--plain)) + .md-form-item.form-item--plain,
+div:has(> .md-form-item:not(.form-item--plain)) + div > .md-form-item.form-item--plain:first-child {
+    border-top: none;
 }
 
 /* M3 Text / Pill actions (replacing boxy bordered text links). */

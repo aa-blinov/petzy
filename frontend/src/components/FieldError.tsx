@@ -17,7 +17,7 @@ export function FieldError({ message }: { message?: string }) {
 
   useEffect(() => {
     if (!message) return;
-    const item = ref.current?.closest('.adm-form-item');
+    const item = ref.current?.closest('.md-form-item, .adm-form-item');
     if (!item) return;
     const control = item.matches('[role="button"]')
       ? item

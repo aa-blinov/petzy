@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Form, Input } from 'antd-mobile';
-import { MdButton } from '../components/md';
+import { MdButton, MdForm, MdFormItem, MdInput } from '../components/md';
 import { isAxiosError } from 'axios';
 import { authService } from '../services/auth.service';
 import { useAuth } from '../hooks/useAuth';
@@ -109,7 +108,7 @@ export function ResetPassword() {
       <p style={{ margin: '0 0 var(--spacing-md)', textAlign: 'center', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
         После смены пароля на других устройствах придётся войти заново
       </p>
-      <Form
+      <MdForm
         layout="vertical"
         onFinish={submit}
         footer={
@@ -123,21 +122,21 @@ export function ResetPassword() {
           </>
         }
       >
-        <Form.Item
+        <MdFormItem
           label={<span style={{ fontWeight: 500 }}>Новый пароль</span>}
           description={shows('password') && passwordError
             ? <FieldError message={passwordError} />
             : <span style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)' }}>Не короче 8 символов, хотя бы три разных</span>}
         >
-          <Input type="password" value={password} onChange={setPassword} onBlur={touch('password')} placeholder="Новый пароль" clearable autoComplete="new-password" disabled={isLoading} maxLength={PASSWORD_MAX} />
-        </Form.Item>
-        <Form.Item
+          <MdInput type="password" value={password} onChange={setPassword} onBlur={touch('password')} placeholder="Новый пароль" clearable autoComplete="new-password" disabled={isLoading} maxLength={PASSWORD_MAX} />
+        </MdFormItem>
+        <MdFormItem
           label={<span style={{ fontWeight: 500 }}>Ещё раз</span>}
           description={shows('repeat') && repeatError ? <FieldError message={repeatError} /> : undefined}
         >
-          <Input type="password" value={repeat} onChange={setRepeat} onBlur={touch('repeat')} placeholder="Повторите пароль" clearable autoComplete="new-password" disabled={isLoading} maxLength={PASSWORD_MAX} />
-        </Form.Item>
-      </Form>
+          <MdInput type="password" value={repeat} onChange={setRepeat} onBlur={touch('repeat')} placeholder="Повторите пароль" clearable autoComplete="new-password" disabled={isLoading} maxLength={PASSWORD_MAX} />
+        </MdFormItem>
+      </MdForm>
     </AuthShell>
   );
 }

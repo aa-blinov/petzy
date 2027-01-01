@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Form, Input } from 'antd-mobile';
-import { MdButton, MdDialog } from '../components/md';
+import { MdButton, MdDialog, MdForm, MdFormItem, MdInput } from '../components/md';
 import { isAxiosError } from 'axios';
 import { accountService, type DeletionPet } from '../services/account.service';
 import { useAuth } from '../hooks/useAuth';
@@ -210,17 +209,17 @@ export function AccountDelete() {
         </div>
 
         {preview?.can_delete && (
-          <Form layout="vertical" mode="card" style={{ marginTop: 'var(--spacing-lg)' }}>
-            <Form.Item label="Пароль" description={asked && !password ? <FieldError message="Введите пароль" /> : 'Чтобы подтвердить, что это вы'}>
-              <Input
+          <MdForm layout="vertical" mode="card" style={{ marginTop: 'var(--spacing-lg)' }}>
+            <MdFormItem label="Пароль" description={asked && !password ? <FieldError message="Введите пароль" /> : 'Чтобы подтвердить, что это вы'}>
+              <MdInput
                 id="delete-account-password"
                 type="password"
                 value={password}
                 onChange={setPassword}
                 autoComplete="current-password"
               />
-            </Form.Item>
-          </Form>
+            </MdFormItem>
+          </MdForm>
         )}
 
         <div

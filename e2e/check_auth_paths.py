@@ -20,7 +20,7 @@ async def main():
         await settle(pg, 300)
         await pg.wait_for_timeout(500)
         doubled = await pg.evaluate(
-            """() => [...document.querySelectorAll('.adm-form-item')]
+            """() => [...document.querySelectorAll('.md-form-item')]
                 .filter((item) => {
                     const text = item.innerText.split('\\n').map((line) => line.trim()).filter(Boolean);
                     return text.length !== new Set(text).size;

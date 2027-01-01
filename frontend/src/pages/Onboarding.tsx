@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { drawableImage } from '../utils/drawableImage';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { DatePicker, Input, Picker } from 'antd-mobile';
-import { MdButton, mdConfirm } from '../components/md';
+import { DatePicker, Picker } from 'antd-mobile';
+import { MdButton, MdInput, mdConfirm } from '../components/md';
 import {
   Bell,
   Bird,
@@ -460,7 +460,7 @@ function OnboardingFlow({ initialReplay }: { initialReplay: boolean }) {
       lead = 'Добавьте фото: так питомца легче узнать в ленте';
       body = (
         <>
-          <Input
+          <MdInput
             className="onb__name-input"
             value={name}
             onChange={setName}

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Form, Input } from 'antd-mobile';
-import { MdButton } from '../components/md';
+import { MdButton, MdForm, MdFormItem, MdInput } from '../components/md';
 import { isAxiosError } from 'axios';
 import { accountService } from '../services/account.service';
 import { FieldError } from '../components/FieldError';
@@ -91,16 +90,16 @@ export function AccountPassword() {
             После смены пароля на других устройствах придётся войти заново
           </p>
         </div>
-        <Form layout="vertical" mode="card">
-          <Form.Item label="Текущий пароль" description={shows('current') && !current ? <FieldError message="Введите текущий пароль" /> : undefined}>
-            <Input type="password" value={current} onChange={setCurrent} onBlur={touch('current')} autoComplete="current-password" />
-          </Form.Item>
-          <Form.Item label="Новый пароль" description={shows('next') && nextError ? <FieldError message={nextError} /> : 'Не короче 8 символов, хотя бы три разных и не логин'}>
-            <Input type="password" value={next} onChange={setNext} onBlur={touch('next')} autoComplete="new-password" />
-          </Form.Item>
-          <Form.Item label="Новый пароль ещё раз" description={shows('repeat') && repeatError ? <FieldError message={repeatError} /> : undefined}>
-            <Input type="password" value={repeat} onChange={setRepeat} onBlur={touch('repeat')} autoComplete="new-password" />
-          </Form.Item>
+        <MdForm layout="vertical" mode="card">
+          <MdFormItem label="Текущий пароль" description={shows('current') && !current ? <FieldError message="Введите текущий пароль" /> : undefined}>
+            <MdInput type="password" value={current} onChange={setCurrent} onBlur={touch('current')} autoComplete="current-password" />
+          </MdFormItem>
+          <MdFormItem label="Новый пароль" description={shows('next') && nextError ? <FieldError message={nextError} /> : 'Не короче 8 символов, хотя бы три разных и не логин'}>
+            <MdInput type="password" value={next} onChange={setNext} onBlur={touch('next')} autoComplete="new-password" />
+          </MdFormItem>
+          <MdFormItem label="Новый пароль ещё раз" description={shows('repeat') && repeatError ? <FieldError message={repeatError} /> : undefined}>
+            <MdInput type="password" value={repeat} onChange={setRepeat} onBlur={touch('repeat')} autoComplete="new-password" />
+          </MdFormItem>
           {/* The way out, but only once the save has refused: a question
               about the current password under an empty form is one nobody
               asked. */}
@@ -111,7 +110,7 @@ export function AccountPassword() {
               </Link>
             </p>
           )}
-        </Form>
+        </MdForm>
         <div className="safe-area-padding form-actions page-bottom-action">
           <MdButton block size="large" data-enter-submit loading={busy} disabled={busy || locked} onClick={save}>
             {locked ? `Ещё ${retryLeft} с` : 'Сменить пароль'}

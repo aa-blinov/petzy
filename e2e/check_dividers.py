@@ -63,7 +63,7 @@ LINES = """() => {
     lines.push({ w: Math.round(w * 10) / 10, left: Math.round(left), top: Math.round(top),
                  gap: t === null ? null : Math.round((t - top) * 10) / 10, what });
   };
-  for (const el of main.querySelectorAll('.adm-list-item, .adm-list-card, .choice-block, .adm-list-item-content')) {
+  for (const el of main.querySelectorAll('.md-form-item, .md-form-header, .choice-block')) {
     if (!shown(el)) continue;
     const cs = getComputedStyle(el);
     if (parseFloat(cs.borderTopWidth) < 0.5 || cs.borderTopStyle !== 'solid') continue;
@@ -80,10 +80,10 @@ LINES = """() => {
   }
   // Первое, с чего начинается форма, и ряд под заголовком секции: над ними отделять нечего.
   const bare = [];
-  for (const sel of ['.adm-form .adm-list-body-inner > :first-child',
-                     '.adm-form .adm-list-body-inner > :first-child > *',
-                     '.adm-form .adm-list-header + *',
-                     '.adm-form .adm-list-header + * > *']) {
+  for (const sel of ['.md-form__body > :first-child',
+                     '.md-form__body > :first-child > .md-form-item:first-child',
+                     '.md-form-header + *',
+                     '.md-form-header + * > .md-form-item:first-child']) {
     for (const el of main.querySelectorAll(sel)) {
       if (!shown(el)) continue;
       if (parseFloat(getComputedStyle(el).borderTopWidth) >= 0.5) bare.push(sel);
@@ -111,7 +111,7 @@ FIELDS = """() => {
   // Non-input rows (.form-item--plain: switches, checkboxes, chips, species tiles, photos, action buttons)
   // sit on the flat transparent surface instead of taking the filled text field treatment.
   // Filled fields must also carry no redundant border-top (prevents "double rails").
-  const items = [...document.querySelectorAll('.adm-form-item:not(.form-item--plain), .adm-input.input-row')];
+  const items = [...document.querySelectorAll('.md-form-item:not(.form-item--plain), .md-input.input-row')];
   if (!items.length) return null;
   const bad = items.filter((el) => {
     const cs = getComputedStyle(el);
@@ -121,7 +121,7 @@ FIELDS = """() => {
     const bottomOk = corners[2] <= 0.5 && corners[3] <= 0.5;
     const indicator = cs.boxShadow.includes('-1px') || cs.boxShadow.includes('-2px')
       || (cs.borderBottomWidth !== '0px' && cs.borderBottomColor !== 'rgba(0, 0, 0, 0)');
-    const noDoubleRail = !el.classList.contains('adm-form-item') || (parseFloat(cs.borderTopWidth) || 0) < 0.5;
+    const noDoubleRail = !el.classList.contains('md-form-item') || (parseFloat(cs.borderTopWidth) || 0) < 0.5;
     return !topOk || !bottomOk || !indicator || !noDoubleRail;
   }).length;
   return { count: items.length, bad };

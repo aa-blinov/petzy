@@ -120,6 +120,15 @@ describe('onInvalidSubmit', () => {
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: 'center', behavior: 'auto' })
   })
 
+  it('поле с первой ошибкой внутри md-form-item получает фокус', async () => {
+    formItem(
+      '<div class="md-form-item"><input name="pet_name" /><div class="field-error">Укажите имя</div></div>',
+    )
+    onInvalidSubmit({ pet_name: { message: 'Укажите имя' } })
+    await frame()
+    expect(document.activeElement).toBe(document.querySelector('input[name="pet_name"]'))
+  })
+
   it('без ошибки на странице ничего не ломается', async () => {
     onInvalidSubmit({ name: { message: 'Укажите имя' } })
     await frame()

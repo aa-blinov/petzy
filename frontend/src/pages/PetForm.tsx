@@ -7,9 +7,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
 import { usePet } from '../hooks/usePet';
 import { useSessionDraft } from '../hooks/useSessionDraft';
-import { Form, Input, Picker, TextArea, ImageViewer } from 'antd-mobile';
-import { MdButton } from '../components/md';
-import type { InputRef, TextAreaRef } from 'antd-mobile';
+import { Picker, ImageViewer } from 'antd-mobile';
+import { MdButton, MdForm, MdFormHeader, MdFormItem, MdInput, MdTextArea, type MdInputRef, type MdTextAreaRef } from '../components/md';
 import { Camera } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch, Controller } from 'react-hook-form';
@@ -96,9 +95,9 @@ export function PetForm() {
   const initializedPetId = useRef<string | null>(null);
 
   // Refs for focusing inputs on row click
-  const nameInputRef = useRef<InputRef>(null);
-  const breedInputRef = useRef<InputRef>(null);
-  const healthNotesInputRef = useRef<TextAreaRef>(null);
+  const nameInputRef = useRef<MdInputRef>(null);
+  const breedInputRef = useRef<MdInputRef>(null);
+  const healthNotesInputRef = useRef<MdTextAreaRef>(null);
 
   const { control, handleSubmit, reset, getValues, formState: { isDirty } } = useForm<PetFormData>({
     // onInvalidSubmit scrolls to and focuses the first error in page order;
@@ -299,7 +298,7 @@ export function PetForm() {
         )}
         {/* inert: nothing in a card that cannot be saved takes focus or a tap. */}
         <div {...(readOnly ? { inert: '' } : {})} style={readOnly ? { opacity: 0.7 } : undefined}>
-          <Form
+          <MdForm
             layout="horizontal"
             mode="card"
             style={{
@@ -307,14 +306,14 @@ export function PetForm() {
               '--prefix-width': '8em'
             } as React.CSSProperties}
           >
-            <Form.Header>О питомце</Form.Header>
+            <MdFormHeader>О питомце</MdFormHeader>
             <Controller
               name="species"
               control={control}
               render={({ field }) => (
-                <Form.Item className="form-item--plain" label="Вид питомца" layout="vertical">
+                <MdFormItem className="form-item--plain" label="Вид питомца" layout="vertical">
                   <SpeciesTiles value={field.value} onChange={field.onChange} />
-                </Form.Item>
+                </MdFormItem>
               )}
             />
 
@@ -322,7 +321,7 @@ export function PetForm() {
               name="name"
               control={control}
               render={({ field, fieldState: { error } }) => (
-                <Form.Item
+                <MdFormItem
                   label="Имя"
                   required
                   description={fieldNote({ error: error?.message, value: field.value, max: 100 })}
@@ -331,18 +330,18 @@ export function PetForm() {
                   arrow={false}
                   onClick={() => nameInputRef.current?.focus()}
                 >
-                  <Input
+                  <MdInput
                     {...field}
                     ref={nameInputRef}
                     maxLength={100}
                     id="name"
                     placeholder="Имя питомца"
                   />
-                </Form.Item>
+                </MdFormItem>
               )}
             />
 
-            <Form.Item className="form-item--plain" label="Фото" layout="vertical">
+            <MdFormItem className="form-item--plain" label="Фото" layout="vertical">
               <input
                 type="file"
                 accept="image/*"
@@ -457,17 +456,17 @@ export function PetForm() {
                   </span>
                 </label>
               )}
-            </Form.Item>
+            </MdFormItem>
             {/* A new pet needs a name and a kind; the rest can be told later, so it is one tap away and not the whole form. */}
             {!isEditing && !showMore && (
-              <Form.Item
+              <MdFormItem
                 clickable
                 arrow
                 onClick={() => setShowMore(true)}
                 description="Порода, дата рождения, пол, заметки о здоровье"
               >
                 Ещё о питомце
-              </Form.Item>
+              </MdFormItem>
             )}
             {(isEditing || showMore) && (
               <>
@@ -475,21 +474,21 @@ export function PetForm() {
               name="breed"
               control={control}
               render={({ field }) => (
-                <Form.Item
+                <MdFormItem
                   label={species.breedLabel}
                   description={fieldNote({ value: field.value, max: 100 })}
                   clickable
                   arrow={false}
                   onClick={() => breedInputRef.current?.focus()}
                 >
-                  <Input
+                  <MdInput
                     {...field}
                     ref={breedInputRef}
                     maxLength={100}
                     id="breed"
                     placeholder={speciesValue ? species.breedPlaceholder : 'Необязательно'}
                   />
-                </Form.Item>
+                </MdFormItem>
               )}
             />
 
@@ -521,7 +520,7 @@ export function PetForm() {
               render={({ field }) => {
                 const selectedLabel = GENDER_OPTIONS.find(o => o.value === (field.value || ''))?.label || '';
                 return (
-                  <Form.Item
+                  <MdFormItem
                     label="Пол"
                     clickable
                     arrow
@@ -542,7 +541,7 @@ export function PetForm() {
                       cancelText="Отмена"
                       confirmText="Готово"
                     />
-                  </Form.Item>
+                  </MdFormItem>
                 );
               }}
             />
@@ -558,7 +557,7 @@ export function PetForm() {
                 const displayValue = value === undefined ? '' : String(value);
                 const selectedLabel = NEUTERED_OPTIONS.find(o => o.value === displayValue)?.label || '';
                 return (
-                  <Form.Item
+                  <MdFormItem
                     label={neuteringLabel(genderValue)}
                     clickable
                     arrow
@@ -581,7 +580,7 @@ export function PetForm() {
                       cancelText="Отмена"
                       confirmText="Готово"
                     />
-                  </Form.Item>
+                  </MdFormItem>
                 );
               }}
             />
@@ -590,7 +589,7 @@ export function PetForm() {
               name="health_notes"
               control={control}
               render={({ field }) => (
-                <Form.Item
+                <MdFormItem
                   label="Заметки о здоровье"
                   layout="vertical"
                   description={fieldNote({
@@ -600,20 +599,20 @@ export function PetForm() {
                     hint: isEditing ? 'Аллергии, хронические состояния и прививки вносятся в медкарте' : undefined,
                   })}
                 >
-                  <TextArea
+                  <MdTextArea
                     {...field}
                     ref={healthNotesInputRef}
                     maxLength={1000}
                     placeholder="Важная информация о здоровье"
                     autoSize={{ minRows: 2, maxRows: 5 }}
                   />
-                </Form.Item>
+                </MdFormItem>
               )}
             />
 
               </>
             )}
-          </Form>
+          </MdForm>
 
           {/* Sharing is an owner-only capability: the backend already rejects a non-owner's attempt to add or remove access,
               and a shared user is not shown who else has it. A new pet has no owner yet, so the section waits for it.
@@ -636,8 +635,8 @@ export function PetForm() {
             way out for someone the pet is shared with, and a dimmed card may not take a tap. */}
         {isEditing && id && pet && (
           // One place for the pet's events: its own screen. This row takes the person there for this pet.
-          <Form layout="horizontal" mode="card">
-            <Form.Item
+          <MdForm layout="horizontal" mode="card">
+            <MdFormItem
               label="Типы записей питомца"
               description="Какие записи предлагает «+» и в каком порядке"
               clickable
@@ -647,7 +646,7 @@ export function PetForm() {
                 navigate('/pet-events');
               }}
             />
-          </Form>
+          </MdForm>
         )}
 
 

@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Form, Input } from 'antd-mobile';
-import { MdButton, mdConfirm } from '../components/md';
+import { MdButton, MdForm, MdFormItem, MdInput, mdConfirm } from '../components/md';
 import { isAxiosError } from 'axios';
 import { FieldError } from '../components/FieldError';
 import { fieldNote } from '../components/FieldNote';
@@ -141,11 +140,11 @@ export function AccountEmail() {
                 </MdButton>
               </div>
             )}
-            <Form layout="vertical" mode="card">
-              <Form.Item label="Почта" description={fieldNote({ error: saveEmailError ?? undefined, value, max: 254 })}>
-                <Input type="email" value={value} onChange={setEmail} placeholder="name@example.com" clearable maxLength={254} autoComplete="email" />
-              </Form.Item>
-              <Form.Item
+            <MdForm layout="vertical" mode="card">
+              <MdFormItem label="Почта" description={fieldNote({ error: saveEmailError ?? undefined, value, max: 254 })}>
+                <MdInput type="email" value={value} onChange={setEmail} placeholder="name@example.com" clearable maxLength={254} autoComplete="email" />
+              </MdFormItem>
+              <MdFormItem
                 label="Текущий пароль"
                 description={savePasswordError
                   ? <FieldError message={savePasswordError} />
@@ -153,9 +152,9 @@ export function AccountEmail() {
                     ? <FieldError message="Введите текущий пароль" />
                     : 'Почтой можно вернуть доступ к аккаунту, поэтому менять её можно только с паролем'}
               >
-                <Input type="password" value={password} onChange={setPassword} placeholder="Пароль от Petzy" autoComplete="current-password" />
-              </Form.Item>
-            </Form>
+                <MdInput type="password" value={password} onChange={setPassword} placeholder="Пароль от Petzy" autoComplete="current-password" />
+              </MdFormItem>
+            </MdForm>
             <div className="safe-area-padding form-actions page-bottom-action">
               <MdButton block size="large" data-enter-submit loading={busy === 'save'} disabled={!!busy || !value.trim()} onClick={() => save(value.trim(), 'save')}>
                 Сохранить и подтвердить

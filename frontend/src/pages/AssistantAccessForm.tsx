@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { Form, Input } from 'antd-mobile';
-import { MdButton, MdCheckboxField } from '../components/md';
+import { MdButton, MdCheckboxField, MdForm, MdFormItem, MdInput } from '../components/md';
 import { z } from 'zod';
 
 import { FieldError } from '../components/FieldError';
@@ -97,29 +96,29 @@ export function AssistantAccessForm() {
 
         {!created && (
           <div className="safe-area-padding assist__body">
-            <Form layout="vertical" mode="card">
+            <MdForm layout="vertical" mode="card">
               <Controller
                 name="name"
                 control={control}
                 render={({ field }) => (
-                  <Form.Item
+                  <MdFormItem
                     label="Название"
                     description={errors.name ? <FieldError message={errors.name.message} /> : 'Чтобы узнать доступ в списке'}
                   >
-                    <Input
+                    <MdInput
                       value={field.value}
                       onChange={field.onChange}
                       onBlur={field.onBlur}
                       placeholder="Например, ассистент для врача"
                     />
-                  </Form.Item>
+                  </MdFormItem>
                 )}
               />
               <Controller
                 name="scopes"
                 control={control}
                 render={({ field }) => (
-                  <Form.Item
+                  <MdFormItem
                     label="Что может делать"
                     description={errors.scopes ? <FieldError message={errors.scopes.message} /> : undefined}
                   >
@@ -136,14 +135,14 @@ export function AssistantAccessForm() {
                         </MdCheckboxField>
                       ))}
                     </div>
-                  </Form.Item>
+                  </MdFormItem>
                 )}
               />
               <Controller
                 name="days"
                 control={control}
                 render={({ field }) => (
-                  <Form.Item label="Срок действия">
+                  <MdFormItem label="Срок действия">
                     <div className="assist__days">
                       <Segmented
                         label="Срок действия"
@@ -152,10 +151,10 @@ export function AssistantAccessForm() {
                         onChange={(value) => field.onChange(Number(value) as FormValues['days'])}
                       />
                     </div>
-                  </Form.Item>
+                  </MdFormItem>
                 )}
               />
-            </Form>
+            </MdForm>
             <p className="assist__note">Доступ не даёт больше ваших прав: питомцы, которых вы не видите, по нему тоже не открываются</p>
             <div className="form-actions page-bottom-action">
               <SpinnerButton type="button" loading={create.isPending} onClick={() => void submit()}>

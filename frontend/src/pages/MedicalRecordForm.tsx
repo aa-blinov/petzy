@@ -6,8 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Form, Input, TextArea } from 'antd-mobile';
-import { MdBottomSheet, MdButton, MdCheckbox, MdList, MdListItem } from '../components/md';
+import { MdBottomSheet, MdButton, MdCheckbox, MdForm, MdFormItem, MdInput, MdList, MdListItem, MdTextArea } from '../components/md';
 import { medicalCardService, type MedicalCard } from '../services/medicalCard.service';
 import {
   MEDICAL_KIND_LABELS,
@@ -198,7 +197,7 @@ function PushNote() {
   };
   // A row of its own, under the date: a button inside the row that opens the date picker would be a control in a control.
   return (
-    <Form.Item className="form-item--plain">
+    <MdFormItem className="form-item--plain">
       <span className="record-push-note" role="note">
         {state === 'off' && (
           <>
@@ -209,7 +208,7 @@ function PushNote() {
         {state === 'denied' && 'Уведомления заблокированы в настройках браузера, напоминание сюда не придёт'}
         {state === 'unsupported' && 'На этом устройстве уведомления недоступны, срок виден в медкарте'}
       </span>
-    </Form.Item>
+    </MdFormItem>
   );
 }
 
@@ -790,12 +789,12 @@ export function MedicalRecordForm() {
           )}
         </div>
 
-        <Form layout="vertical" mode="card">
+        <MdForm layout="vertical" mode="card">
           <Controller
             name="title"
             control={control}
             render={({ field, fieldState: { error } }) => (
-                <Form.Item
+                <MdFormItem
                   label={<RequiredLabel>{labels!.titleLabel}</RequiredLabel>}
                   clickable
                   arrow
@@ -823,7 +822,7 @@ export function MedicalRecordForm() {
                   }
                 >
                   <PickerValue value={field.value} placeholder={kind === 'vaccination' ? 'Выберите или впишите' : 'Выберите или впишите'} />
-                </Form.Item>
+                </MdFormItem>
             )}
           />
 
@@ -850,7 +849,7 @@ export function MedicalRecordForm() {
                 }}
               />
             ) : (
-              <Form.Item className="form-item--plain" label="От чего" description="Чтобы отметить защиту, укажите её в названии прививки">
+              <MdFormItem className="form-item--plain" label="От чего" description="Чтобы отметить защиту, укажите её в названии прививки">
                 <p className="medrec__add-hint">
                   {catalogQuery.isError ? 'Список защит не загрузился. Можно указать защиту в названии прививки' : 'Загружаем…'}
                 </p>
@@ -859,7 +858,7 @@ export function MedicalRecordForm() {
                     Повторить
                   </MdButton>
                 )}
-              </Form.Item>
+              </MdFormItem>
             ))}
 
           {kind === 'parasite' && (
@@ -973,32 +972,32 @@ export function MedicalRecordForm() {
                 name="complaint"
                 control={control}
                 render={({ field }) => (
-                  <Form.Item label="Жалобы" layout="vertical" description={fieldNote({ value: field.value, max: 500 })}>
-                    <TextArea value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={500} rows={2} autoSize={{ minRows: 2, maxRows: 6 }} />
-                  </Form.Item>
+                  <MdFormItem label="Жалобы" layout="vertical" description={fieldNote({ value: field.value, max: 500 })}>
+                    <MdTextArea value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={500} rows={2} autoSize={{ minRows: 2, maxRows: 6 }} />
+                  </MdFormItem>
                 )}
               />
               <Controller
                 name="diagnosis"
                 control={control}
                 render={({ field }) => (
-                  <Form.Item label="Диагноз" description={fieldNote({ value: field.value, max: 300 })}>
-                    <Input {...left} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={300} />
-                  </Form.Item>
+                  <MdFormItem label="Диагноз" description={fieldNote({ value: field.value, max: 300 })}>
+                    <MdInput {...left} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={300} />
+                  </MdFormItem>
                 )}
               />
               <Controller
                 name="recommendations"
                 control={control}
                 render={({ field }) => (
-                  <Form.Item label="Рекомендации врача" layout="vertical" description={fieldNote({ value: field.value, max: 500, always: true })}>
-                    <TextArea value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={500} rows={3} autoSize={{ minRows: 3, maxRows: 8 }} />
-                  </Form.Item>
+                  <MdFormItem label="Рекомендации врача" layout="vertical" description={fieldNote({ value: field.value, max: 500, always: true })}>
+                    <MdTextArea value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={500} rows={3} autoSize={{ minRows: 3, maxRows: 8 }} />
+                  </MdFormItem>
                 )}
               />
               {isEditing && weightThatDay !== undefined && (
                 // The weight said at the visit lives in the weight diary, not in this record: the row says so and goes there.
-                <Form.Item
+                <MdFormItem
                   label="Вес в этот день"
                   clickable
                   arrow
@@ -1014,9 +1013,9 @@ export function MedicalRecordForm() {
                   name="weight"
                   control={control}
                   render={({ field, fieldState }) => (
-                    <Form.Item label="Вес (кг)" description={fieldState.error ? <FieldError message={fieldState.error.message} /> : weightThatDay !== undefined ? `За этот день вес уже записан: ${formatAmount(weightThatDay)} кг. Запишется ещё одно взвешивание` : 'Если взвешивали, запишется и в вес питомца'}>
-                      <Input {...left} type="text" inputMode="decimal" value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={6} />
-                    </Form.Item>
+                    <MdFormItem label="Вес (кг)" description={fieldState.error ? <FieldError message={fieldState.error.message} /> : weightThatDay !== undefined ? `За этот день вес уже записан: ${formatAmount(weightThatDay)} кг. Запишется ещё одно взвешивание` : 'Если взвешивали, запишется и в вес питомца'}>
+                      <MdInput {...left} type="text" inputMode="decimal" value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={6} />
+                    </MdFormItem>
                   )}
                 />
               )}
@@ -1024,7 +1023,7 @@ export function MedicalRecordForm() {
           )}
 
           {/* Series, clinic, doctor and a note are optional and chosen from a list: one row says what is there, and opens them. */}
-          <Form.Item
+          <MdFormItem
             label={kind === 'vaccination' ? 'Серия, клиника, врач и заметка' : 'Клиника, врач и заметка'}
             clickable
             arrow={moreOpen ? <ChevronUp size={18} strokeWidth={2} aria-hidden /> : <ChevronDown size={18} strokeWidth={2} aria-hidden />}
@@ -1038,9 +1037,9 @@ export function MedicalRecordForm() {
                   name="batch"
                   control={control}
                   render={({ field }) => (
-                    <Form.Item label="Серия или лот" description={fieldNote({ value: field.value, max: 50 })}>
-                      <Input {...left} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={50} />
-                    </Form.Item>
+                    <MdFormItem label="Серия или лот" description={fieldNote({ value: field.value, max: 50 })}>
+                      <MdInput {...left} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={50} />
+                    </MdFormItem>
                   )}
                 />
               )}
@@ -1059,7 +1058,7 @@ export function MedicalRecordForm() {
                   name="clinic"
                   control={control}
                   render={({ field }) => (
-                    <Form.Item
+                    <MdFormItem
                       label="Клиника"
                       description={
                         clinicOptions.length > 0 ? (
@@ -1069,8 +1068,8 @@ export function MedicalRecordForm() {
                         ) : undefined
                       }
                     >
-                      <Input {...left} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Название клиники" maxLength={100} autoFocus={clinicOther} />
-                    </Form.Item>
+                      <MdInput {...left} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Название клиники" maxLength={100} autoFocus={clinicOther} />
+                    </MdFormItem>
                   )}
                 />
               )}
@@ -1089,7 +1088,7 @@ export function MedicalRecordForm() {
                   name="vet"
                   control={control}
                   render={({ field }) => (
-                    <Form.Item
+                    <MdFormItem
                       label="Врач"
                       description={
                         doctorOptions.length > 0 ? (
@@ -1099,8 +1098,8 @@ export function MedicalRecordForm() {
                         ) : undefined
                       }
                     >
-                      <Input {...left} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="ФИО врача" maxLength={100} autoFocus={vetOther} />
-                    </Form.Item>
+                      <MdInput {...left} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="ФИО врача" maxLength={100} autoFocus={vetOther} />
+                    </MdFormItem>
                   )}
                 />
               )}
@@ -1108,16 +1107,16 @@ export function MedicalRecordForm() {
                 name="note"
                 control={control}
                 render={({ field }) => (
-                  <Form.Item label="Заметка" layout="vertical" description={fieldNote({ value: field.value, max: 500, always: false })}>
-                    <TextArea value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={500} rows={2} autoSize={{ minRows: 2, maxRows: 6 }} />
-                  </Form.Item>
+                  <MdFormItem label="Заметка" layout="vertical" description={fieldNote({ value: field.value, max: 500, always: false })}>
+                    <MdTextArea value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} placeholder="Необязательно" maxLength={500} rows={2} autoSize={{ minRows: 2, maxRows: 6 }} />
+                  </MdFormItem>
                 )}
               />
 
             </>
           )}
 
-        </Form>
+        </MdForm>
 
         {/* The photo of what the clinic gave (a discharge, a sticker, a certificate) is often the quickest way to record a visit:
             the camera is one tap away here, not behind a row that opens a sheet. A file waits to be saved with the record. */}

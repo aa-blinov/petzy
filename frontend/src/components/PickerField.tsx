@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Form, Picker } from 'antd-mobile';
+import { Picker } from 'antd-mobile';
+import { MdFormItem } from './md';
 
 import { PickerValue } from './PickerValue';
 
@@ -28,7 +29,7 @@ export function PickerField({
   const columns = [empty ? [{ label: empty, value: '' }, ...options] : options];
   const shown = options.find((o) => o.value === value)?.label ?? '';
   return (
-    <Form.Item label={label} clickable arrow description={description} onClick={() => {
+    <MdFormItem label={label} clickable arrow description={description} onClick={() => {
         setDraft(null);
         setOpen(true);
       }}>
@@ -47,6 +48,6 @@ export function PickerField({
         cancelText="Отмена"
         confirmText="Готово"
       />
-    </Form.Item>
+    </MdFormItem>
   );
 }

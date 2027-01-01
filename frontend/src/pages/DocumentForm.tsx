@@ -7,8 +7,7 @@ import { fieldNote } from '../components/FieldNote';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
-import { Form, Input, TextArea } from 'antd-mobile';
-import { MdButton } from '../components/md';
+import { MdButton, MdForm, MdFormHeader, MdFormItem, MdInput, MdTextArea } from '../components/md';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch, Controller, type FieldErrors } from 'react-hook-form';
 import { isAxiosError } from 'axios';
@@ -509,9 +508,10 @@ export function DocumentForm() {
         {pageHead}
 
         <div>
-          <Form layout="horizontal" mode="card" style={{ '--prefix-width': '7em' } as React.CSSProperties}>
-            <Form.Item
+          <MdForm layout="horizontal" mode="card" style={{ '--prefix-width': '7em' } as React.CSSProperties}>
+            <MdFormItem
               className="form-item--plain"
+              layout="vertical"
               label="Файл"
               required={!isEditing}
               description={
@@ -553,7 +553,7 @@ export function DocumentForm() {
                     <Upload size={18} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} />
                   )}
                   {/* A file name is cut with an ellipsis, the prompt «Выбрать фото или PDF» wraps: it is the main action of the form. */}
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: file || isEditing ? 'nowrap' : 'normal', textAlign: 'right' }}>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: file || isEditing ? 'nowrap' : 'normal', textAlign: 'left' }}>
                     {file
                       ? file.name
                       : isEditing
@@ -631,7 +631,7 @@ export function DocumentForm() {
                   e.target.value = '';
                 }}
               />
-            </Form.Item>
+            </MdFormItem>
             {isUploading && file && (
               <div
                 role="status"
@@ -707,7 +707,7 @@ export function DocumentForm() {
               </div>
             )}
 
-            <Form.Header>Описание</Form.Header>
+            <MdFormHeader>Описание</MdFormHeader>
 
             <Controller
               name="category"
@@ -743,9 +743,9 @@ export function DocumentForm() {
               name="title"
               control={control}
               render={({ field, fieldState: { error } }) => (
-                <Form.Item label="Название" required description={fieldNote({ error: error?.message, value: field.value, max: 100 })}>
-                  <Input {...field} placeholder="Например, Прививка от бешенства" clearable maxLength={100} />
-                </Form.Item>
+                <MdFormItem label="Название" required description={fieldNote({ error: error?.message, value: field.value, max: 100 })}>
+                  <MdInput {...field} placeholder="Например, Прививка от бешенства" clearable maxLength={100} />
+                </MdFormItem>
               )}
             />
 
@@ -753,9 +753,9 @@ export function DocumentForm() {
               name="note"
               control={control}
               render={({ field }) => (
-                <Form.Item label="Заметка" description={fieldNote({ value: field.value, max: 500, always: true })}>
-                  <TextArea {...field} placeholder="Необязательно" rows={3} maxLength={500} />
-                </Form.Item>
+                <MdFormItem label="Заметка" description={fieldNote({ value: field.value, max: 500, always: true })}>
+                  <MdTextArea {...field} placeholder="Необязательно" rows={3} maxLength={500} />
+                </MdFormItem>
               )}
             />
 
@@ -782,14 +782,14 @@ export function DocumentForm() {
 
             {isEditing && document && selectedPetId && (
               <>
-                <Form.Header>Записи медкарты</Form.Header>
+                <MdFormHeader>Записи медкарты</MdFormHeader>
                 {(document.medical_records ?? []).length === 0 ? (
-                  <Form.Item className="form-item--plain" description="Файл можно прикрепить к визиту, прививке или обработке: он будет виден и в записи">
+                  <MdFormItem className="form-item--plain" description="Файл можно прикрепить к визиту, прививке или обработке: он будет виден и в записи">
                     <span className="picker-value picker-value--empty">Не прикреплён ни к одной записи</span>
-                  </Form.Item>
+                  </MdFormItem>
                 ) : (
                   (document.medical_records ?? []).map((record) => (
-                    <Form.Item key={record.id} className="form-item--plain">
+                    <MdFormItem key={record.id} className="form-item--plain">
                       <div className="doc-links__row">
                         <button
                           type="button"
@@ -807,17 +807,17 @@ export function DocumentForm() {
                           Открепить
                         </button>
                       </div>
-                    </Form.Item>
+                    </MdFormItem>
                   ))
                 )}
-                <Form.Item className="form-item--plain">
+                <MdFormItem className="form-item--plain">
                   <button type="button" className="doc-links__attach touch-target" onClick={() => setAttachOpen(true)}>
                     Прикрепить к записи
                   </button>
-                </Form.Item>
+                </MdFormItem>
               </>
             )}
-          </Form>
+          </MdForm>
 
           {/* A long form: the main button stays above the tab bar, not three screens down. */}
           <div className="form-sticky-action safe-area-padding">

@@ -3,8 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { eventTypesService } from '../services/eventTypes.service';
 import { getApiErrorMessage } from '../utils/apiError';
 import { showToast } from '../utils/toast';
-import { Form } from 'antd-mobile';
-import { MdBottomSheet, MdButton, MdSelector } from './md';
+import { MdBottomSheet, MdButton, MdForm, MdFormItem, MdSelector } from './md';
 import { exportService, type ExportFormat } from '../services/export.service';
 import { useEventTypes } from '../hooks/useEventTypes';
 import { usePet } from '../hooks/usePet';
@@ -99,24 +98,24 @@ export function ExportModal({ visible, onClose, petId, defaultType = 'feeding' }
           <MdButton variant="text" neutral size="small" onClick={onClose}>Закрыть</MdButton>
         </div>
 
-        <Form layout="vertical">
-          <Form.Item className="form-item--plain" label="Тип данных">
+        <MdForm layout="vertical">
+          <MdFormItem className="form-item--plain" label="Тип данных">
             <MdSelector
               className="selector-chips export-chips"
               options={typeOptions}
               value={exportType}
               onChange={v => v.length && setExportType(v)}
             />
-          </Form.Item>
+          </MdFormItem>
 
-          <Form.Item className="form-item--plain" label="Формат файла">
+          <MdFormItem className="form-item--plain" label="Формат файла">
             <MdSelector
               className="selector-chips export-chips"
               options={formatOptions}
               value={format}
               onChange={v => v.length && setFormat(v)}
             />
-          </Form.Item>
+          </MdFormItem>
 
           <MdButton
             block
@@ -127,7 +126,7 @@ export function ExportModal({ visible, onClose, petId, defaultType = 'feeding' }
           >
             Скачать файл
           </MdButton>
-        </Form>
+        </MdForm>
       </div>
     </MdBottomSheet>
   );

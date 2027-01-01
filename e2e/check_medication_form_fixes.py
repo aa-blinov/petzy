@@ -65,24 +65,24 @@ async def main():
             # P-25: the weekday chips have a name
             check(
                 "the weekdays are a group named «Дни недели»",
-                await pg.get_by_role("listbox", name="Дни недели").count() == 1,
+                await pg.get_by_role("group", name="Дни недели").count() == 1,
             )
             check(
                 "and a day is named in full",
-                await pg.get_by_role("option", name="Понедельник").count() == 1
-                and await pg.get_by_role("option", name="Воскресенье").count() == 1,
+                await pg.get_by_role("button", name="Понедельник").count() == 1
+                and await pg.get_by_role("button", name="Воскресенье").count() == 1,
             )
 
             # P-23: the label toggles the row
             switch = pg.get_by_role("switch", name="Следить за остатком")
-            before = await switch.get_attribute("aria-checked")
+            before = await switch.is_checked()
             await pg.get_by_text("Следить за остатком", exact=True).click()
             await settle(pg, 150)
-            after = await switch.get_attribute("aria-checked")
+            after = await switch.is_checked()
             check("a tap on the label «Следить за остатком» toggles the stock", before != after, f"{before} -> {after}")
             await pg.get_by_text("Следить за остатком", exact=True).click()
             await settle(pg, 150)
-            check("and again back", await switch.get_attribute("aria-checked") == before)
+            check("and again back", await switch.is_checked() == before)
 
             # P-01: an impossible end date is refused
             await pg.get_by_role("button", name="Ввести цифрами", exact=True).nth(1).click()

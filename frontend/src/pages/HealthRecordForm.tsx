@@ -14,8 +14,7 @@ import { useForm, FormProvider, useWatch } from 'react-hook-form';
 import { useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Form } from 'antd-mobile';
-import { MdButton, MdSwitch } from '../components/md';
+import { MdButton, MdForm, MdSwitch } from '../components/md';
 import { usePet } from '../hooks/usePet';
 import { useEventTypes } from '../hooks/useEventTypes';
 import type { EventType } from '../services/eventTypes.service';
@@ -647,7 +646,7 @@ export function HealthRecordForm() {
 
         <div>
           <FormProvider {...methods}>
-            <Form
+            <MdForm
               layout="horizontal"
               mode="card"
               style={{
@@ -658,7 +657,7 @@ export function HealthRecordForm() {
                 <div className="choice-block">
                   <span className="choice-block__hint" aria-hidden>Когда было</span>
                   {/* Written down afterwards: the common «when» is one tap, not two wheels turned by a finger. */}
-                  <ChoiceChips label="Когда">
+                  <ChoiceChips label="Когда" columns={2}>
                     {WHEN_CHOICES.map((choice) => (
                       <ChoiceChip
                         key={choice.label}
@@ -724,7 +723,16 @@ export function HealthRecordForm() {
                     // What was given or weighed last time is one tap, not typed from the start again.
                     <div className="choice-block">
                       <span className="choice-block__hint" aria-hidden>Как раньше</span>
-                      <ChoiceChips label="Как раньше">
+                      <ChoiceChips
+                        label="Как раньше"
+                        columns={
+                          recentValues[field.name].length === 3
+                            ? 3
+                            : recentValues[field.name].length >= 2
+                              ? 2
+                              : undefined
+                        }
+                      >
                         {recentValues[field.name].map((value) => (
                           <ChoiceChip key={value} pressed={recentIs(field.name, value)} onClick={() => methods.setValue(field.name, value, { shouldDirty: true, shouldValidate: true })}>
                             {value.replace('.', ',')}
@@ -739,7 +747,7 @@ export function HealthRecordForm() {
                 field={{ name: 'comment', type: 'textarea', label: 'Заметка', placeholder: 'Необязательно', rows: 2, id: 'event-comment' }}
                 defaultValue={textDefault(defaultValues.comment)}
               />
-            </Form>
+            </MdForm>
           </FormProvider>
 
           {/* A long form: the main button stays above the tab bar (the hidden submit keeps Enter working). */}

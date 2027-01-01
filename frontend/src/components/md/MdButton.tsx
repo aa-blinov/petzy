@@ -48,6 +48,7 @@ export interface MdButtonProps {
   className?: string;
   style?: React.CSSProperties;
   onClick?: React.MouseEventHandler<HTMLElement>;
+  onMouseDown?: React.MouseEventHandler<HTMLElement>;
   'data-enter-submit'?: boolean | string;
   'aria-label'?: string;
   'aria-expanded'?: boolean;
@@ -71,6 +72,7 @@ export function MdButton({
   className,
   style,
   onClick,
+  onMouseDown,
   'data-enter-submit': dataEnterSubmit,
   'aria-label': ariaLabel,
   'aria-expanded': ariaExpanded,
@@ -106,6 +108,7 @@ export function MdButton({
     type,
     disabled: disabled || loading,
     onClick,
+    onMouseDown,
     'aria-busy': loading || undefined,
     'aria-label': ariaLabel,
     'aria-expanded': ariaExpanded,

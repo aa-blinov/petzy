@@ -486,7 +486,7 @@
     max-width: 320px;
 }
 
-.onb__name-input .adm-input-element {
+.onb__name-input .md-input__native {
     text-align: center;
     font-family: var(--font-display);
     font-size: 1.5rem;
@@ -497,16 +497,13 @@
     transition: border-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
-.onb__name-input .adm-input-element:focus { border-bottom-color: var(--app-accent); }
+.onb__name-input .md-input__native:focus { border-bottom-color: var(--app-accent); }
 
-/* The app's form defaults pin inputs left (`!important`) and draw an inset
-   focus ring — right for form rows, wrong for this single hero field,
-   where the copper underline already marks focus. */
-.onb__name-input.adm-input { --text-align: center; }
-.onb__name-input .adm-input-element { text-align: center !important; }
-.onb__name-input .adm-input-element:focus-visible { outline: none; border-radius: 0; }
+/* Hero field uses a centred copper underline instead of the default left form alignment. */
+.onb__name-input.md-input { --text-align: center; }
+.onb__name-input .md-input__native:focus-visible { outline: none; border-radius: 0; }
 
-.onb__name-input .adm-input-element::placeholder {
+.onb__name-input .md-input__native::placeholder {
     color: var(--app-text-tertiary);
     font-weight: 500;
 }
@@ -740,6 +737,5 @@
 
     /* In the right-hand column the name reads with the left-aligned
        question above it, not centred under the art's axis. */
-    .onb__name-input.adm-input { --text-align: left; }
-    .onb__name-input .adm-input-element { text-align: left !important; }
+    .onb__name-input.md-input { --text-align: left; }
 }

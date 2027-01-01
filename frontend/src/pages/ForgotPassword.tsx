@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Form, Input } from 'antd-mobile';
-import { MdButton } from '../components/md';
+import { MdButton, MdForm, MdFormItem, MdInput } from '../components/md';
 import { authService } from '../services/auth.service';
 import type { ForgotPasswordResult } from '../services/auth.service';
 import { AuthShell } from '../components/AuthShell';
@@ -100,7 +99,7 @@ export function ForgotPassword() {
       <p style={{ margin: '0 0 var(--spacing-md)', textAlign: 'center', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
         Пришлём ссылку на почту, которую вы подтвердили в аккаунте
       </p>
-      <Form
+      <MdForm
         layout="vertical"
         onFinish={submit}
         footer={
@@ -134,15 +133,15 @@ export function ForgotPassword() {
           </>
         }
       >
-        <Form.Item
+        <MdFormItem
           label={<span style={{ fontWeight: 500 }}>Логин или почта</span>}
           description={shows('login') && loginError
             ? <FieldError message={loginError} />
             : <span style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)' }}>Письмо придёт на подтверждённый адрес аккаунта</span>}
         >
-          <Input value={login} onChange={setLogin} onBlur={touch('login')} placeholder="vera или vera@example.com" clearable autoComplete="username" disabled={isLoading} />
-        </Form.Item>
-      </Form>
+          <MdInput value={login} onChange={setLogin} onBlur={touch('login')} placeholder="vera или vera@example.com" clearable autoComplete="username" disabled={isLoading} />
+        </MdFormItem>
+      </MdForm>
     </AuthShell>
   );
 }

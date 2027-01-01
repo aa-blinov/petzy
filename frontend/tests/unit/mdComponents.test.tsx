@@ -11,7 +11,12 @@ import {
   mdConfirm,
   MdFabElement,
   MdFilterChip,
+  MdForm,
+  MdFormHeader,
+  MdFormItem,
   MdIconButton,
+  MdInput,
+  type MdInputRef,
   MdLinearProgress,
   MdList,
   MdListItem,
@@ -20,7 +25,10 @@ import {
   MdSelector,
   MdSlider,
   MdSwitch,
+  MdTextArea,
+  type MdTextAreaRef,
 } from '../../src/components/md';
+import { ChoiceChip, ChoiceChips } from '../../src/components/ChoiceChips';
 
 afterEach(() => cleanup());
 
@@ -356,5 +364,92 @@ describe('@material/web React wrappers', () => {
     fireEvent.click(item);
     expect(onSheetClose).toHaveBeenCalledTimes(1);
     expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it('links MdFormItem label to MdInput, sets aria-required, handles keyboard clickable rows and submit', () => {
+    const onFinish = vi.fn();
+    const onRowClick = vi.fn();
+    const { container, getByText } = render(
+      <MdForm layout="vertical" onFinish={onFinish}>
+        <MdFormHeader>Основное</MdFormHeader>
+        <MdFormItem label="Имя" required>
+          <MdInput value="Рекс" onChange={() => {}} />
+        </MdFormItem>
+        <MdFormItem label="Дата" clickable arrow onClick={onRowClick}>
+          <span>20.10.2026</span>
+        </MdFormItem>
+        <button type="submit">Сохранить</button>
+      </MdForm>,
+    );
+
+    const input = container.querySelector('input')!;
+    const label = container.querySelector('label')!;
+    expect(label.htmlFor).toBe(input.id);
+    expect(input.getAttribute('aria-required')).toBe('true');
+
+    const clickableRow = container.querySelector<HTMLElement>('.md-form-item--clickable')!;
+    expect(clickableRow.getAttribute('role')).toBe('button');
+    expect(clickableRow.tabIndex).toBe(0);
+    fireEvent.keyDown(clickableRow, { key: 'Enter' });
+    fireEvent.keyDown(clickableRow, { key: ' ' });
+    expect(onRowClick).toHaveBeenCalledTimes(2);
+
+    fireEvent.click(getByText('Сохранить'));
+    expect(onFinish).toHaveBeenCalledTimes(1);
+  });
+
+  it('handles MdInput change, clear button, onEnterPress, and ref focus', () => {
+    const ref = createRef<MdInputRef>();
+    const onChange = vi.fn();
+    const onEnterPress = vi.fn();
+    const { container } = render(
+      <MdInput ref={ref} value="Синулокс" clearable onChange={onChange} onEnterPress={onEnterPress} />,
+    );
+
+    const input = container.querySelector('input')!;
+    ref.current?.focus();
+    expect(document.activeElement).toBe(input);
+
+    fireEvent.change(input, { target: { value: 'Мелоксидил' } });
+    expect(onChange).toHaveBeenCalledWith('Мелоксидил');
+
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onEnterPress).toHaveBeenCalledTimes(1);
+
+    const clear = container.querySelector<HTMLButtonElement>('.md-input__clear')!;
+    fireEvent.click(clear);
+    expect(onChange).toHaveBeenLastCalledWith('');
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('handles MdTextArea change, autoSize height clamp, and ref focus', () => {
+    const ref = createRef<MdTextAreaRef>();
+    const onChange = vi.fn();
+    const { container } = render(
+      <MdTextArea ref={ref} value="Заметка" autoSize={{ minRows: 2, maxRows: 4 }} onChange={onChange} />,
+    );
+
+    const textarea = container.querySelector('textarea')!;
+    ref.current?.focus();
+    expect(document.activeElement).toBe(textarea);
+    expect(textarea.style.height).toBe('44px');
+
+    fireEvent.change(textarea, { target: { value: 'Новая заметка' } });
+    expect(onChange).toHaveBeenCalledWith('Новая заметка');
+  });
+
+  it('applies grid classes and data-fill when ChoiceChips uses columns', () => {
+    const { container } = render(
+      <ChoiceChips label="Когда" columns={2}>
+        <ChoiceChip pressed={false} onClick={vi.fn()}>Сейчас</ChoiceChip>
+        <ChoiceChip pressed={true} onClick={vi.fn()}>Час назад</ChoiceChip>
+      </ChoiceChips>,
+    );
+    const group = container.querySelector('[role="group"][aria-label="Когда"]')!;
+    expect(group.className).toContain('choice-chips--grid');
+    expect(group.className).toContain('choice-chips--cols-2');
+    const chips = [...group.querySelectorAll('md-filter-chip')];
+    expect(chips).toHaveLength(2);
+    expect(chips.every((chip) => chip.hasAttribute('data-fill'))).toBe(true);
   });
 });

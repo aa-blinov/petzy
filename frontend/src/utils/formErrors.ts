@@ -27,7 +27,7 @@ export function onInvalidSubmit(errors: FieldErrors) {
   // The messages render on the next commit.
   requestAnimationFrame(() => {
     const first = document.querySelector('.field-error');
-    const item = first?.closest('.adm-form-item') ?? first;
+    const item = first?.closest('.md-form-item, .adm-form-item') ?? first;
     if (!item) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     item.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });

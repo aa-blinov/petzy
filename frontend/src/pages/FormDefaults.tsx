@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Input, Picker } from 'antd-mobile';
-import { MdBottomSheet, mdConfirm } from '../components/md';
+import { Picker } from 'antd-mobile';
+import { MdBottomSheet, MdInput, mdConfirm } from '../components/md';
 import { X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { petsService, type Pet } from '../services/pets.service';
@@ -277,7 +277,7 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
             <X size={18} strokeWidth={2.2} aria-hidden />
           </button>
         </div>
-        <Input
+        <MdInput
           id="default-value"
           value={text}
           onChange={setText}

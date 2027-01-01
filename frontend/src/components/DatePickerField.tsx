@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Form, Input, Picker } from 'antd-mobile';
+import { Picker } from 'antd-mobile';
+import { Keyboard, X } from 'lucide-react';
+import { MdButton, MdFormItem, MdInput } from './md';
 import './DatePickerField.css';
 import { ChoiceChip,ChoiceChips } from './ChoiceChips';
 import { FieldError } from './FieldError';
@@ -140,12 +142,13 @@ export function DatePickerField({
   };
 
   const canClear = !!clearLabel && !!value;
-  const chipRow = quick || typeable || !!chips || canClear;
+  const hasChoiceChips = quick || !!chips;
+  const hasActions = typeable || canClear;
 
   return (
     <div className="datefield-group" ref={groupRef}>
     <div className="datefield">
-    <Form.Item
+    <MdFormItem
       label={label}
       required={required}
       clickable
@@ -177,11 +180,11 @@ export function DatePickerField({
         cancelText="Отмена"
         confirmText="Готово"
       />
-    </Form.Item>
+    </MdFormItem>
     </div>
-    {chipRow && (
+    {hasChoiceChips && (
       <div className="datefield__chips">
-        <ChoiceChips label={`${label}: быстрый выбор`} flush>
+        <ChoiceChips label={`${label}: быстрый выбор`} flush columns={quick && !chips ? 2 : undefined}>
           {quick && (
             <>
               <ChoiceChip pressed={value === todayIso} onClick={() => { onChange(todayIso); onBlur?.(); stopTyping(); }}>Сегодня</ChoiceChip>
@@ -189,28 +192,45 @@ export function DatePickerField({
             </>
           )}
           {chips}
-          {/* «Убрать» is an action in the row of choices, not a button laid over the value: at 320px the value, the arrow and
-              a word on one line did not fit, and the hint beside them was squeezed into a column of a few letters. */}
-          {canClear && (
-            <button
-              type="button"
-              className="choice-chip"
-              aria-label={clearLabel}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => { onChange(''); onBlur?.(); stopTyping(); }}
-            >
-              Убрать
-            </button>
-          )}
-          {typeable && (
-            <ChoiceChip pressed={typing} onClick={() => { setTyping((on) => !on); setTyped(''); setTypedError(''); report('', false); }}>Ввести цифрами</ChoiceChip>
-          )}
         </ChoiceChips>
       </div>
     )}
+    {hasActions && (
+      <div className="datefield__actions">
+        {typeable && (
+          <MdButton
+            variant={typing ? 'tonal' : 'text'}
+            size="small"
+            neutral={!typing}
+            className="datefield__action"
+            icon={<Keyboard size={15} strokeWidth={2} />}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => { setTyping((on) => !on); setTyped(''); setTypedError(''); report('', false); }}
+          >
+            Ввести цифрами
+          </MdButton>
+        )}
+        {/* «Убрать» is a quiet action alongside «Ввести цифрами», not a button laid over the value: at 320px the value, the arrow and
+            a word on one line did not fit, and the hint beside them was squeezed into a column of a few letters. */}
+        {canClear && (
+          <MdButton
+            variant="text"
+            size="small"
+            neutral
+            className="datefield__action"
+            aria-label={clearLabel}
+            icon={<X size={15} strokeWidth={2} />}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => { onChange(''); onBlur?.(); stopTyping(); }}
+          >
+            Убрать
+          </MdButton>
+        )}
+      </div>
+    )}
     {typeable && typing && (
-      <Form.Item label="Дата цифрами" description={shownProblem ? <FieldError message={shownProblem} /> : 'День, месяц и год подряд, точки поставятся сами'}>
-        <Input
+      <MdFormItem label="Дата цифрами" description={shownProblem ? <FieldError message={shownProblem} /> : 'День, месяц и год подряд, точки поставятся сами'}>
+        <MdInput
           aria-label={`${label}, цифрами`}
           value={typed}
           onChange={typeIn}
@@ -220,7 +240,7 @@ export function DatePickerField({
           maxLength={10}
           autoFocus
         />
-      </Form.Item>
+      </MdFormItem>
     )}
     </div>
   );
