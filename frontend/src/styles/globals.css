@@ -960,7 +960,7 @@ a:active {
 
 html {
     background-color: var(--app-card-background);
-    height: 100%;
+    min-height: 100%;
     width: 100%;
     /* No spring at the ends of the page. iPhone reads this on the root only (the same rule on <body> did nothing), and in
        an app opened from the home screen the spring moved the fixed bars with the page: the top bar went up under the
@@ -1051,6 +1051,7 @@ select {
     border-bottom: 1px solid transparent;
     padding-top: var(--safe-area-top);
     box-shadow: none;
+    will-change: transform;
     transition: background-color 180ms var(--motion-ease-standard),
         border-color 180ms var(--motion-ease-standard);
 }
@@ -3361,6 +3362,7 @@ html {
    button, which can't be pressed under the keyboard, step aside. Same
    element as :root, one class more, so these win over every media query. */
 html.keyboard-open {
+    --app-vh: var(--app-stable-vh);
     --page-padding-bottom: calc(var(--keyboard-inset, 0px) + var(--spacing-xl));
     scroll-padding-bottom: var(--spacing-lg);
 }

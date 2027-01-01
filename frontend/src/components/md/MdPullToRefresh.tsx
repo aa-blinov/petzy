@@ -45,7 +45,12 @@ export function MdPullToRefresh({
     const scrollTop = () => window.scrollY || document.documentElement.scrollTop || 0;
 
     const onTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1 || refreshingRef.current || scrollTop() > 0) {
+      if (
+        event.touches.length !== 1 ||
+        refreshingRef.current ||
+        scrollTop() > 0 ||
+        document.documentElement.classList.contains('keyboard-open')
+      ) {
         armed = false;
         return;
       }

@@ -11,6 +11,10 @@ class FakeViewport extends EventTarget {
 
 const viewport = new FakeViewport()
 
+function setInnerWidth(px: number) {
+  Object.defineProperty(window, 'innerWidth', { value: px, configurable: true })
+}
+
 function setInnerHeight(px: number) {
   Object.defineProperty(window, 'innerHeight', { value: px, configurable: true })
 }
@@ -131,6 +135,67 @@ describe('клавиатура на экране', () => {
       expect(document.documentElement.classList.contains('keyboard-open')).toBe(true)
     } finally {
       vi.useRealTimers()
+    }
+  })
+
+  it('сворачивание и разворачивание панели Chrome при открытой клавиатуре не меняет отступ и стабильную высоту', () => {
+    const prevWidth = window.innerWidth
+    try {
+      setInnerWidth(393)
+      setInnerHeight(757)
+      viewport.height = 757
+      refreshViewport()
+      expect(document.documentElement.style.getPropertyValue('--app-stable-vh')).toBe('757px')
+
+      const input = document.getElementById('a') as HTMLInputElement
+      setInnerHeight(659)
+      viewport.height = 323
+      input.focus()
+      refreshViewport()
+
+      const steps = [
+        { innerHeight: 659, viewportHeight: 323 },
+        { innerHeight: 757, viewportHeight: 421 },
+        { innerHeight: 659, viewportHeight: 323 },
+      ]
+      for (const step of steps) {
+        setInnerHeight(step.innerHeight)
+        viewport.height = step.viewportHeight
+        refreshViewport()
+        expect(document.documentElement.classList.contains('keyboard-open')).toBe(true)
+        expect(document.documentElement.style.getPropertyValue('--keyboard-inset')).toBe('336px')
+        expect(document.documentElement.style.getPropertyValue('--keyboard-fixed-offset')).toBe('336px')
+        expect(document.documentElement.style.getPropertyValue('--app-stable-vh')).toBe('757px')
+      }
+    } finally {
+      setInnerWidth(prevWidth)
+      setInnerHeight(800)
+      refreshViewport()
+    }
+  })
+
+  it('scroll у visualViewport при открытой клавиатуре не трогает keyboard-open, отступы и --vv-shift', () => {
+    const input = document.getElementById('a') as HTMLInputElement
+    setInnerHeight(659)
+    viewport.height = 323
+    viewport.offsetTop = 0
+    input.focus()
+    refreshViewport()
+
+    const initialInset = document.documentElement.style.getPropertyValue('--keyboard-inset')
+    const initialFixed = document.documentElement.style.getPropertyValue('--keyboard-fixed-offset')
+    const initialShift = document.documentElement.style.getPropertyValue('--vv-shift')
+    const initialStableVh = document.documentElement.style.getPropertyValue('--app-stable-vh')
+    expect(document.documentElement.classList.contains('keyboard-open')).toBe(true)
+
+    for (const offset of [0, 80, 200, 300]) {
+      viewport.offsetTop = offset
+      viewport.dispatchEvent(new Event('scroll'))
+      expect(document.documentElement.classList.contains('keyboard-open')).toBe(true)
+      expect(document.documentElement.style.getPropertyValue('--keyboard-inset')).toBe(initialInset)
+      expect(document.documentElement.style.getPropertyValue('--keyboard-fixed-offset')).toBe(initialFixed)
+      expect(document.documentElement.style.getPropertyValue('--vv-shift')).toBe(initialShift)
+      expect(document.documentElement.style.getPropertyValue('--app-stable-vh')).toBe(initialStableVh)
     }
   })
 })

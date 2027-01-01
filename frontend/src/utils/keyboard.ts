@@ -40,6 +40,7 @@ export function installKeyboardWatch() {
   // update is not enough. Without this the next scroll reported the same pan again and the bars went
   // off once more, which is precisely the bug the person reported.
   let panLeftover = false;
+  let isOpen = false;
   // The header's own shift. Chrome on iPhone collapses its toolbar as the page is read, and that
   // moves the visual viewport once and reports it as a scroll, not as a resize: the layout viewport
   // stays where it was, so a fixed header ends up above the visible area, under the clock (Chromium
@@ -65,25 +66,42 @@ export function installKeyboardWatch() {
       // Rotated or resized: what was tall is no longer.
       width = window.innerWidth;
       tallest = window.innerHeight;
+      write('--app-stable-vh', `${tallest}px`);
+    } else if (!isOpen) {
+      tallest = Math.max(tallest, window.innerHeight);
+      write('--app-stable-vh', `${tallest}px`);
     }
-    tallest = Math.max(tallest, window.innerHeight);
-    write('--app-stable-vh', `${tallest}px`);
-    // Do not subtract visualViewport.offsetTop: on iOS, panning the viewport to reveal a focused input
-    // shrinks `tallest - (offsetTop + height)` below MIN_KEYBOARD_PX and flips keyboard-open on/off
-    // on every scroll frame, causing padding-bottom and footer height to jump up and down.
-    const keyboardHeight = Math.max(0, Math.round(tallest - viewport.height));
-    const open = isTextField(document.activeElement) && keyboardHeight >= MIN_KEYBOARD_PX;
+    const offset = Math.max(0, Math.round(viewport.offsetTop));
+    if (scrolling && isOpen) {
+      const topWanted = viewport.scale <= 1.01 && !panLeftover ? offset : 0;
+      if (topWanted !== shiftTop) {
+        window.clearTimeout(topTimer);
+        topTimer = window.setTimeout(() => {
+          shiftTop = topWanted;
+          write('--vv-shift-top', `${shiftTop}px`);
+        }, 90);
+      }
+      return;
+    }
     // Some browsers shrink the page itself instead: fixed elements are then
     // already above the keys, and only what is anchored to the page's own
     // bottom (the padding) needs the room.
     const pageShrunk = tallest - window.innerHeight >= MIN_KEYBOARD_PX;
+    // Use window.innerHeight as the base when the layout viewport was not shrunk by the keyboard,
+    // so iPhone Chrome collapsing/expanding its toolbar mid-scroll does not move keyboardHeight by ~98px.
+    const baseHeight = pageShrunk ? tallest : window.innerHeight;
+    // Do not subtract visualViewport.offsetTop: on iOS, panning the viewport to reveal a focused input
+    // shrinks `tallest - (offsetTop + height)` below MIN_KEYBOARD_PX and flips keyboard-open on/off
+    // on every scroll frame, causing padding-bottom and footer height to jump up and down.
+    const keyboardHeight = Math.max(0, Math.round(baseHeight - viewport.height));
+    const open = isTextField(document.activeElement) && keyboardHeight >= MIN_KEYBOARD_PX;
+    isOpen = open;
     // iPhone, a standalone app: after the keyboard is gone (or the app was left and returned to) the visual viewport
     // can stay panned down inside the page, and everything fixed to the bottom floats that far above the screen's
     // edge. While there is no pinch-zoom, the fixed bars are moved down by that offset; the page is also nudged once,
     // which makes the browser put the viewport back where it belongs. A field being typed in is no exception: iOS pans
     // the visual viewport to show the field, and a fixed top bar left in place floats out of the screen by that much.
     // The tab bar and the add button are hidden while the keyboard is up, so only the header follows then.
-    const offset = Math.max(0, Math.round(viewport.offsetTop));
     let panned = viewport.scale <= 1.01 ? offset : 0;
     // A pan that outlives the page that made it is a leftover, not a place. iOS keeps the visual
     // viewport where the keyboard left it when a form is closed by a navigation: the field
