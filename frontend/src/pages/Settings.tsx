@@ -230,7 +230,7 @@ export function Settings() {
             <SettingsRow
               icon={<Link2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Ссылки на медкарту"
-              description="Общие ссылки по всем питомцам: отозвать может любой, у кого есть доступ к питомцу"
+              description="Общие ссылки на медкарты по всем питомцам: отозвать может любой, у кого есть доступ к питомцу"
               chevron
               onIntent={intent('/settings/medical-links')}
               onClick={() => navigate('/settings/medical-links')}
