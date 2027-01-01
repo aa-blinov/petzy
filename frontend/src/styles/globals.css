@@ -7,6 +7,7 @@
 }
 
 :root {
+    color-scheme: light;
     /* One screen tall. 100vh on iPhone is the height with the address bar
        tucked away, so every page was taller than what is visible and
        scrolled a little even when its content was short; 100dvh follows
@@ -26,6 +27,7 @@
     --md-sys-color-on-secondary-container: #2B160C;
     --md-sys-color-surface: #FFFFFF;
     --md-sys-color-surface-container-lowest: #FFFFFF;
+    --input-autofill-bg: var(--md-sys-color-surface-container-lowest);
     --md-sys-color-surface-container-low: #FFFBF7;
     --md-sys-color-surface-container: #F7F5F2;
     --md-sys-color-surface-container-high: #F3F0EC;
@@ -559,16 +561,6 @@ html[data-prefers-color-scheme='dark'] .pill-icon--feed {
     }
 }
 
-/* Pressed, the same state layer as every control (Material 3, 12%): a record row answers the touch before
-   the screen changes, instead of the tap landing in silence until the form opens. */
-.card-soft--interactive:active {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
-}
-
-html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
-}
-
 /* Native MD3 forms (MdForm, MdFormHeader, MdFormItem). */
 .md-form {
     padding-inline: var(--layout-padding-left);
@@ -685,16 +677,8 @@ button.setting-row {
 
 @media (hover: hover) and (pointer: fine) {
     button.setting-row:hover {
-        background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent);
+        background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
     }
-}
-
-button.setting-row:active {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08));
-}
-
-html[data-prefers-color-scheme='dark'] button.setting-row:active {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08));
 }
 
 .setting-row__icon {
@@ -789,6 +773,7 @@ summary,
 
 /* Material 3 pressed state layer (12% on-surface wash) in both light and dark themes. */
 button:not(:disabled):active,
+.card-soft--interactive:active,
 .tap-feedback:active,
 .md-form-item--clickable:active,
 .app-tab-bar__item:active,
@@ -805,6 +790,7 @@ summary:active,
 }
 
 html[data-prefers-color-scheme='dark'] {
+    color-scheme: dark;
     /* Material Design 3 dark scheme (warm ginger-copper seed) */
     --md-sys-color-primary: #E8946A;
     --md-sys-color-on-primary: #1F1B16;
@@ -1698,6 +1684,7 @@ md-list-item {
 
 /* MD3 Search Bar (pill, 48px tall, surface-container-high fill) */
 .md-search-bar {
+    --input-autofill-bg: var(--md-sys-color-surface-container-high);
     display: flex;
     align-items: center;
     gap: var(--spacing-sm);
@@ -1719,10 +1706,13 @@ md-list-item {
 }
 
 .md-search-bar__input {
+    -webkit-appearance: none;
+    appearance: none;
     flex: 1;
     min-width: 0;
     height: 100%;
     border: none;
+    border-radius: 0;
     background: transparent;
     color: var(--md-sys-color-on-surface);
     font-family: inherit;
@@ -1895,6 +1885,11 @@ md-list-item {
     caret-color: var(--app-primary-fill);
 }
 
+.md-input__native:not([type="date"]) {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
 .md-input__native:focus-visible,
 .md-textarea__native:focus-visible,
 .pshare__input input:focus-visible {
@@ -1908,53 +1903,55 @@ input:-webkit-autofill:active,
 textarea:-webkit-autofill,
 textarea:-webkit-autofill:hover,
 textarea:-webkit-autofill:focus,
-textarea:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-lowest) inset !important;
-    box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-lowest) inset !important;
+textarea:-webkit-autofill:active,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus,
+select:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--input-autofill-bg) inset !important;
+    box-shadow: 0 0 0 1000px var(--input-autofill-bg) inset !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    filter: none !important;
     -webkit-text-fill-color: var(--app-text-primary) !important;
     color: var(--app-text-primary) !important;
-    caret-color: var(--app-primary-fill);
-    border-radius: 0;
+    caret-color: var(--app-primary-fill) !important;
+    border-radius: 0 !important;
     background-clip: padding-box;
-    transition: background-color 99999s ease-out 0s;
+    transition: background-color 0s 600000s, color 0s 600000s !important;
 }
 
 input:autofill,
-textarea:autofill {
-    -webkit-box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-lowest) inset !important;
-    box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-lowest) inset !important;
+input:autofill:hover,
+input:autofill:focus,
+input:autofill:active,
+textarea:autofill,
+textarea:autofill:hover,
+textarea:autofill:focus,
+textarea:autofill:active,
+select:autofill,
+select:autofill:hover,
+select:autofill:focus,
+select:autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--input-autofill-bg) inset !important;
+    box-shadow: 0 0 0 1000px var(--input-autofill-bg) inset !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    filter: none !important;
     -webkit-text-fill-color: var(--app-text-primary) !important;
     color: var(--app-text-primary) !important;
-    caret-color: var(--app-primary-fill);
-    border-radius: 0;
+    caret-color: var(--app-primary-fill) !important;
+    border-radius: 0 !important;
     background-clip: padding-box;
-    transition: background-color 99999s ease-out 0s;
+    transition: background-color 0s 600000s, color 0s 600000s !important;
 }
 
-.md-search-bar__input:-webkit-autofill,
-.md-search-bar__input:-webkit-autofill:hover,
-.md-search-bar__input:-webkit-autofill:focus,
-.md-search-bar__input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-high) inset !important;
-    box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-high) inset !important;
-}
-
-.md-search-bar__input:autofill {
-    -webkit-box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-high) inset !important;
-    box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-high) inset !important;
-}
-
-.pshare__input input:-webkit-autofill,
-.pshare__input input:-webkit-autofill:hover,
-.pshare__input input:-webkit-autofill:focus,
-.pshare__input input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-highest) inset !important;
-    box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-highest) inset !important;
-}
-
-.pshare__input input:autofill {
-    -webkit-box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-highest) inset !important;
-    box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-highest) inset !important;
+input:-webkit-autofill::first-line,
+textarea:-webkit-autofill::first-line,
+select:-webkit-autofill::first-line {
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--app-text-primary);
 }
 
 .md-input__clear {
@@ -1989,6 +1986,8 @@ textarea:autofill {
 }
 
 .md-textarea__native {
+    -webkit-appearance: none;
+    appearance: none;
     display: block;
     width: 100%;
     min-width: 0;
@@ -2691,13 +2690,6 @@ textarea:focus-visible {
     outline: none;
 }
 
-/* Buttons get a tighter outline — the default 2px offset looks too
-   airy around pill-shaped controls. */
-button:focus-visible,
-[class*="button"]:focus-visible {
-    outline-offset: 3px;
-}
-
 /* Skeleton placeholders for list/card loading states. Pulsing
    gradient on a rounded card shape — mimics the eventual card
    silhouette so the swap is invisible. */
@@ -2781,6 +2773,18 @@ button:focus-visible,
     .skeleton {
         animation: none;
     }
+
+    input:-webkit-autofill,
+    textarea:-webkit-autofill,
+    select:-webkit-autofill {
+        transition-delay: 600000s !important;
+    }
+
+    input:autofill,
+    textarea:autofill,
+    select:autofill {
+        transition-delay: 600000s !important;
+    }
 }
 
 /* M3 Floating Action Button rendered by @material/web md-fab. */
@@ -2822,7 +2826,7 @@ md-fab.app-fab--away {
    keyboard focus; show the ring on the visible picker next to it. */
 label:has(~ .file-picker-input:focus-visible),
 .file-picker-input:focus-visible ~ label {
-    outline: 2px solid var(--app-primary-color);
+    outline: 3px solid var(--md-focus-ring-color);
     outline-offset: 2px;
 }
 
@@ -3795,6 +3799,18 @@ html.keyboard-open .look-sticky {
     pointer-events: auto;
 }
 
+.md-form-item--vertical:not(.form-item--plain):has(textarea:-webkit-autofill) .md-form-item__label {
+    max-width: none;
+    transform: none;
+    pointer-events: auto;
+}
+
+.md-form-item--vertical:not(.form-item--plain):has(textarea:autofill) .md-form-item__label {
+    max-width: none;
+    transform: none;
+    pointer-events: auto;
+}
+
 /* Full-width M3 outlined section selector on PetLookSettings opening the unified ChoiceSheet. */
 .look-section-picker {
     display: flex;
@@ -3845,12 +3861,17 @@ html.keyboard-open .look-sticky {
 /* Non-input rows (switches, checkboxes, species tiles, photos, chips, action buttons, notes)
    sit cleanly on the flat transparent surface instead of looking like text inputs. */
 .md-form-item.form-item--plain {
+    --input-autofill-bg: var(--app-page-background);
     background: transparent;
     border-radius: 0;
     box-shadow: none;
     padding: var(--spacing-md) 0;
     border-top: 1px solid var(--app-divider-color);
     margin-bottom: 0;
+}
+
+.md-sheet .md-form-item.form-item--plain {
+    --input-autofill-bg: var(--md-sys-color-surface-container-low);
 }
 
 .md-form-item.form-item--plain .md-form-item__field {

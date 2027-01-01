@@ -31,7 +31,7 @@
 }
 
 .species-tile:focus-visible {
-    outline: 2px solid var(--app-accent);
+    outline: 3px solid var(--md-focus-ring-color);
     outline-offset: 2px;
 }
 

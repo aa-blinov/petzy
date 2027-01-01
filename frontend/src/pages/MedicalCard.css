@@ -581,15 +581,6 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
     cursor: pointer;
 }
 
-/* The Material 3 state layer on press (12%), like every other control. */
-.medcard__row-button:active {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
-}
-
-html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
-}
-
 .medcard__row--stack {
     flex-direction: column;
     align-items: stretch;
