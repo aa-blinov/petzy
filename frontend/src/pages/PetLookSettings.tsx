@@ -59,8 +59,13 @@ const optionBase: CSSProperties = {
   cursor: 'pointer',
 };
 const optionState = (on: boolean): CSSProperties => ({
-  border: on ? '2px solid var(--app-accent-deep)' : '2px solid transparent',
-  background: on ? 'var(--app-accent-soft)' : 'var(--md-sys-color-surface-container)',
+  border: 'none',
+  boxShadow: on
+    ? 'inset 0 0 0 2px var(--app-accent-deep)'
+    : 'inset 0 0 0 1px var(--md-sys-color-outline-variant)',
+  background: on
+    ? 'var(--app-accent-soft)'
+    : 'var(--md-sys-color-surface-container-lowest)',
 });
 
 /** «Оформление питомца»: how the pet shows in the feed, for the selected pet. It is how the family sees the pet, so everyone
@@ -190,20 +195,20 @@ function SectionPicker({ value, onChange }: { value: TabKey; onChange: (key: Tab
   const current = TABS.find((t) => t.key === value) ?? TABS[0];
   return (
     <>
-      <div className="look-section-row">
-        <span className="look-section-row__label">Раздел</span>
-        <button
-          type="button"
-          className="look-section-picker tap-feedback"
-          aria-label="Что менять"
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          onClick={() => setOpen(true)}
-        >
+      <button
+        type="button"
+        className="look-section-picker tap-feedback"
+        aria-label="Что менять"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        <span className="look-section-picker__label">Раздел</span>
+        <span className="look-section-picker__value">
           <span>{current.label}</span>
-          <ChevronDown size={16} strokeWidth={2.2} aria-hidden />
-        </button>
-      </div>
+          <ChevronDown size={18} strokeWidth={2} className="look-section-picker__chevron" aria-hidden />
+        </span>
+      </button>
       <ChoiceSheet
         visible={open}
         title="Что менять"
@@ -401,7 +406,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
             <SectionPicker value={tab} onChange={setTab} />
           </div>
 
-          <section id="look-panel" aria-label={TABS.find((t) => t.key === tab)?.label} style={{ padding: 'var(--spacing-md) 0', marginTop: 'var(--spacing-sm)', marginBottom: 'var(--spacing-md)' }}>
+          <section id="look-panel" aria-label={TABS.find((t) => t.key === tab)?.label} style={{ padding: 'var(--spacing-sm) 0 var(--spacing-md)' }}>
             {tab === 'vibes' && (
               <>
                 <p style={{ ...hint, margin: 0 }}>Цвет, шрифт, рамка и фон одним нажатием</p>
@@ -480,7 +485,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
             {tab === 'name' && (
               <>
                 <MdForm layout="vertical">
-                  <MdFormItem label="Подпись" description={`${taglineLength} из ${PET_TAGLINE_MAX}`}>
+                  <MdFormItem label="Подпись" description={`${taglineLength} из ${PET_TAGLINE_MAX}`} style={{ marginBottom: 0 }}>
                     <MdInput
                       id="pet-tagline"
                       value={tagline}
@@ -502,43 +507,48 @@ function PetLookFor({ pet }: { pet: Pet }) {
                   Шрифт имени
                 </div>
                 <div role="radiogroup" aria-labelledby="pet-font-label" onKeyDown={rovingKeyDown} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(max(9rem, 44%), 1fr))', gap: '8px' }}>
-                  {[{ key: '', label: 'Обычный', family: '', weight: 700, scale: 1 }, ...PET_FONTS].map((f, i) => {
-                    const on = font === f.key;
-                    const face = PET_FONTS.find((x) => x.key === f.key);
-                    return (
-                      <button
-                        key={f.key || 'plain'}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        tabIndex={rovingTabIndex(on, i === 0, font === '' || PET_FONTS.some((x) => x.key === font))}
-                        aria-label={`${pet.name}, ${f.label}`}
-                        className="tap-feedback"
-                        onClick={() => setFont(f.key)}
-                        style={{
-                          // One height for every face (it also scales with the text size): the name sits in the middle,
-                          // and the line of each face is tall enough for its letters (PET_FONTS line).
-                          height: '3.25rem',
-                          padding: '0 12px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          borderRadius: 'var(--radius-md)',
-                          color: 'var(--app-text-primary)',
-                          fontFamily: 'inherit',
-                          fontSize: 'var(--text-lg)',
-                          fontWeight: 700,
-                          textAlign: 'center',
-                          cursor: 'pointer',
-                          overflow: 'hidden',
-                          ...optionState(on),
-                          ...petFontStyle(face, 'var(--text-lg)'),
-                        }}
-                      >
-                        <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pet.name}</span>
-                      </button>
-                    );
-                  })}
+                  {(() => {
+                    const fonts = [{ key: '', label: 'Обычный', family: '', weight: 700, scale: 1 }, ...PET_FONTS];
+                    return fonts.map((f, i) => {
+                      const on = font === f.key;
+                      const face = PET_FONTS.find((x) => x.key === f.key);
+                      const spanFull = i === 0 && fonts.length % 2 === 1;
+                      return (
+                        <button
+                          key={f.key || 'plain'}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          tabIndex={rovingTabIndex(on, i === 0, font === '' || PET_FONTS.some((x) => x.key === font))}
+                          aria-label={`${pet.name}, ${f.label}`}
+                          className="tap-feedback"
+                          onClick={() => setFont(f.key)}
+                          style={{
+                            // One height for every face (it also scales with the text size): the name sits in the middle,
+                            // and the line of each face is tall enough for its letters (PET_FONTS line).
+                            ...(spanFull ? { gridColumn: '1 / -1' } : {}),
+                            height: '3rem',
+                            padding: '0 12px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: 'var(--radius-md)',
+                            color: 'var(--app-text-primary)',
+                            fontFamily: 'inherit',
+                            fontSize: 'var(--text-lg)',
+                            fontWeight: 700,
+                            textAlign: 'center',
+                            cursor: 'pointer',
+                            overflow: 'hidden',
+                            ...optionState(on),
+                            ...petFontStyle(face, 'var(--text-lg)'),
+                          }}
+                        >
+                          <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pet.name}</span>
+                        </button>
+                      );
+                    });
+                  })()}
                 </div>
               </>
             )}

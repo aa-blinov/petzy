@@ -555,7 +555,8 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
 }
 
 .auth-shell__card .md-form,
-.md-sheet .md-form {
+.md-sheet .md-form,
+.safe-area-padding .md-form {
     padding-inline: 0;
 }
 
@@ -3425,8 +3426,11 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
     position: sticky;
     top: calc(var(--page-padding-top) - 24px);
     z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
     margin: 0 calc(-1 * var(--spacing-md));
-    padding: 0 var(--spacing-md) var(--spacing-xs);
+    padding: 0 var(--spacing-md) var(--spacing-sm);
     /* No ground of its own: a painted band (the page colour, or the pet's scene drawn again from its own corner) reads as
        a box over the screen. The screen shows through, and what scrolls under the tabs is only softened by the blur. */
     background: none;
@@ -3599,35 +3603,51 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
     line-height: 1.3;
 }
 
-/* Right-aligned section selector on PetLookSettings opening the unified ChoiceSheet. */
-.look-section-row {
+/* Full-width M3 outlined section selector on PetLookSettings opening the unified ChoiceSheet. */
+.look-section-picker {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-md);
-    padding: var(--spacing-xs) 0;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--spacing-md);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-lowest);
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline);
+    color: var(--app-text-primary);
+    font: inherit;
+    cursor: pointer;
+    transition:
+        box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+        background-color var(--motion-duration-instant) var(--motion-ease-standard);
 }
 
-.look-section-row__label {
+.look-section-picker:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--app-primary-fill);
+}
+
+.look-section-picker__label {
     font-size: var(--text-sm);
     font-weight: 500;
     color: var(--app-text-secondary);
 }
 
-.look-section-picker {
+.look-section-picker__value {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: var(--touch-min);
-    padding: 0 var(--spacing-md);
-    border: none;
-    border-radius: var(--md-sys-shape-corner-full);
-    background: var(--md-sys-color-primary-container);
-    color: var(--app-accent-deep);
-    font: inherit;
-    font-size: var(--text-sm);
+    min-width: 0;
+    font-size: var(--text-md);
     font-weight: 600;
-    cursor: pointer;
+    color: var(--app-text-primary);
+}
+
+.look-section-picker__chevron {
+    flex-shrink: 0;
+    color: var(--app-text-secondary);
 }
 
 /* Non-input rows (switches, checkboxes, species tiles, photos, chips, action buttons, notes)
