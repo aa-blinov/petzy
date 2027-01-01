@@ -66,7 +66,7 @@ async def main():
             await settle(pg, 200)
             await pg.get_by_text("Клиника", exact=True).click()
             await settle(pg, 300)
-            clinics = await pg.locator(".adm-picker-view-column-item").all_inner_texts()
+            clinics = await pg.locator(".md-picker__item").all_inner_texts()
             check(
                 "all twelve clinics of this pet are offered, though the card shows ten records",
                 all(f"Клиника {i}" in clinics for i in range(1, 13)),
@@ -75,12 +75,9 @@ async def main():
             check("and the clinic of the other pet", "Кошачья клиника" in clinics, str(clinics))
             await pg.get_by_role("button", name="Отмена").last.click()
             await settle(pg, 300)
-            await pg.evaluate(
-                "() => document.querySelectorAll('.adm-popup').forEach(p => { if (getComputedStyle(p).display === 'none') p.remove(); })"
-            )
             await pg.get_by_text("Врач", exact=True).click()
             await settle(pg, 300)
-            doctors = await pg.locator(".adm-picker-view-column-item").all_inner_texts()
+            doctors = await pg.locator(".md-picker__item").all_inner_texts()
             check(
                 "all twelve doctors are offered too",
                 all(f"Врач {i}" in doctors for i in range(1, 13)),

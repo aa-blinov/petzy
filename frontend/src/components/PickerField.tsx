@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Picker } from 'antd-mobile';
-import { MdFormItem } from './md';
+import { MdFormItem, MdPicker } from './md';
 
 import { PickerValue } from './PickerValue';
 
@@ -34,11 +33,11 @@ export function PickerField({
         setOpen(true);
       }}>
       <PickerValue value={shown} placeholder={placeholder} />
-      <Picker
+      <MdPicker
         columns={columns}
         visible={open}
         value={draft ?? [value]}
-        onSelect={(val) => setDraft(val as string[])}
+        onSelect={(val) => setDraft(val.map((v) => v ?? ''))}
         onClose={() => setOpen(false)}
         onConfirm={(val) => {
           onChange((val[0] as string | undefined) ?? '');

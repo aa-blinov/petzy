@@ -2,8 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { drawableImage } from '../utils/drawableImage';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { DatePicker, Picker } from 'antd-mobile';
-import { MdButton, MdInput, mdConfirm } from '../components/md';
+import { MdButton, MdDatePicker, MdInput, MdPicker, mdConfirm } from '../components/md';
 import {
   Bell,
   Bird,
@@ -410,7 +409,7 @@ function OnboardingFlow({ initialReplay }: { initialReplay: boolean }) {
               </button>
             );
           })()}
-          <Picker
+          <MdPicker
             columns={[MORE_SPECIES]}
             visible={morePickerVisible}
             value={species && !TILE_SPECIES.includes(species) ? [species] : []}
@@ -480,10 +479,9 @@ function OnboardingFlow({ initialReplay }: { initialReplay: boolean }) {
             <Cake size={16} strokeWidth={2} />
             {birthDate ? `${d} ${MONTHS_GENITIVE[m - 1]} ${y}${age ? `, ${age}` : ''}` : 'Добавить день рождения'}
           </button>
-          <DatePicker
+          <MdDatePicker
             visible={datePickerVisible}
             onClose={() => setDatePickerVisible(false)}
-            precision="day"
             // The same 50 years the pet's own form offers, so the two wheels of the same date have one bound.
             min={new Date(new Date().getFullYear() - 50, 0, 1)}
             max={new Date()}

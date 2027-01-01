@@ -128,7 +128,7 @@ export function MdBottomSheet({
     .join(' ');
 
   return createPortal(
-    <div className={rootClasses}>
+    <div className={rootClasses} onClick={(event) => event.stopPropagation()}>
       <div
         className="md-sheet__scrim"
         aria-hidden="true"

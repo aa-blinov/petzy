@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Picker } from 'antd-mobile';
 import { Keyboard, X } from 'lucide-react';
-import { MdButton, MdFormItem, MdInput } from './md';
+import { MdButton, MdFormItem, MdInput, MdPicker } from './md';
 import './DatePickerField.css';
 import { ChoiceChip,ChoiceChips } from './ChoiceChips';
 import { FieldError } from './FieldError';
@@ -160,7 +159,7 @@ export function DatePickerField({
       }}
     >
       <PickerValue id={id} value={shown} placeholder={placeholder} />
-      <Picker
+      <MdPicker
         columns={columns}
         visible={visible}
         onClose={() => {
@@ -168,7 +167,7 @@ export function DatePickerField({
           onBlur?.();
         }}
         value={current}
-        onSelect={(val) => setDraft(val as string[])}
+        onSelect={(val) => setDraft(val.map((v) => v ?? ''))}
         onConfirm={(val) => {
           const [d, m, y] = val as string[];
           const last = new Date(Number(y), Number(m) + 1, 0).getDate();

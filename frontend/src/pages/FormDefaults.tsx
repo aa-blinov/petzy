@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Picker } from 'antd-mobile';
-import { MdBottomSheet, MdInput, mdConfirm } from '../components/md';
+import { MdBottomSheet, MdInput, MdPicker, mdConfirm } from '../components/md';
 import { X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { petsService, type Pet } from '../services/pets.service';
@@ -244,7 +243,7 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
 
       {/* A choice is picked from its own options; a word or a number is typed. */}
       {editing && isSelect && (
-        <Picker
+        <MdPicker
           visible
           // The wheel says nothing about what it is choosing: a field's choices came up under no heading at
           // all, so the person picked a value before knowing whose it was.

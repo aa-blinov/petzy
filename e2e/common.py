@@ -165,7 +165,7 @@ async def animations_done(pg, timeout_ms=3000):
 
 async def wheel_settled(pg, timeout_ms=4000):
     """Wait until a picker's wheel has its chosen item and that item has stopped moving: the wheel has put itself in place."""
-    chosen = pg.locator(".adm-picker-view-column-item-active").first
+    chosen = pg.locator(".md-picker__item--active").first
     await chosen.wait_for(timeout=timeout_ms)
     last = None
     for _ in range(40):
@@ -187,32 +187,24 @@ def summary(title):
 
 
 async def swipe_wheel(pg, ctx, column, items, up=True):
-    """Turn a wheel of antd Picker by touch, as a finger does: `items` items up (or down).
-
-    The finger lands in the middle of the picker's visible band, in the column asked for — not in
-    the middle of the wheel element. The wheel is translated so that the chosen item sits in the
-    middle, so its own box reaches up above the band; its centre then lands on the sheet's header
-    instead of on a row, and the swipe does nothing at all without an error. That is why it worked
-    for a chosen item high in the list and quietly failed from the middle down: a time of ten
-    o'clock in the evening, a date late in the month. The item's height comes from the chosen item,
-    which is the one guaranteed to be in view.
-    """
+    """Turn a wheel of MdPicker by touch, as a finger does: `items` items up (or down)."""
     cdp = await ctx.new_cdp_session(pg)
-    view = pg.locator(".adm-picker-view").first
+    view = pg.locator(".md-picker__view").first
     band = await view.bounding_box()
-    column_box = await pg.locator(".adm-picker-view-column").nth(column).bounding_box()
-    chosen = pg.locator(".adm-picker-view-column").nth(column).locator(".adm-picker-view-column-item-active").first
+    column_box = await pg.locator(".md-picker__column").nth(column).bounding_box()
+    chosen = pg.locator(".md-picker__column").nth(column).locator(".md-picker__item--active").first
     h = (await chosen.bounding_box())["height"]
     x, y = column_box["x"] + column_box["width"] / 2, band["y"] + band["height"] / 2
     sign = -1 if up else 1
+    drag = items * h + 10
     await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
     steps = 10
     for i in range(1, steps + 1):
         await cdp.send(
             "Input.dispatchTouchEvent",
-            {"type": "touchMove", "touchPoints": [{"x": x, "y": y + sign * i * items * h / steps}]},
+            {"type": "touchMove", "touchPoints": [{"x": x, "y": y + sign * i * drag / steps}]},
         )
         await pg.wait_for_timeout(16)
     await pg.wait_for_timeout(250)
     await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
-    await pg.wait_for_timeout(900)
+    await pg.wait_for_timeout(500)

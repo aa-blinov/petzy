@@ -148,9 +148,9 @@ async def main():
             # не просто появиться, а встать на место: лист с ним подъезжает снизу.
             await wheel_settled(pg)
             await swipe_wheel(pg, ctx, 0, 1)
-            await pg.locator(".adm-picker-header-button", has_text="Готово").last.click()
+            await pg.locator(".md-picker__action--confirm", has_text="Готово").last.click()
             # Колесо должно закрыться и отдать выбор форме, иначе «Добавить» уходит раньше.
-            await pg.locator(".adm-picker-view-column-wheel").first.wait_for(state="hidden", timeout=8000)
+            await pg.locator(".md-picker__column").first.wait_for(state="hidden", timeout=8000)
             await pg.get_by_role("button", name="Добавить", exact=True).click()
             await saved(pg)
             rows = (await api(pg, "GET", f"/medical-records?pet_id={pid}"))["json"]["records"]
@@ -202,7 +202,7 @@ async def main():
             await nav(pg, "/medications/new", "Название")
             body = await pg.inner_text("body")
             check("the medicine form has no separate «частые лекарства» button", "частых лекарств" not in body)
-            await pg.get_by_text("Название", exact=True).first.click()
+            await pg.get_by_text("Выберите или впишите").first.click()
             await pg.locator(".prodpick__group").nth(3).wait_for(timeout=8000)
             check(
                 "the medicine list opens with a search and groups by purpose",

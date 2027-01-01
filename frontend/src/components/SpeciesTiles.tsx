@@ -1,6 +1,6 @@
 import { createElement, useState } from 'react';
-import { Picker } from 'antd-mobile';
 import { PawPrint } from 'lucide-react';
+import { MdPicker } from './md';
 
 import { MORE_SPECIES, TILE_SPECIES, getSpecies, type SpeciesKey } from '../utils/species';
 import './SpeciesTiles.css';
@@ -34,7 +34,7 @@ export function SpeciesTiles({ value, onChange }: { value?: string | null; onCha
         </span>
         {picked ? picked.label : 'Другой'}
       </button>
-      <Picker
+      <MdPicker
         columns={[MORE_SPECIES]}
         visible={moreOpen}
         value={picked ? [picked.key] : []}

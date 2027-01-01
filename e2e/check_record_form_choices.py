@@ -99,7 +99,7 @@ async def main():
             await settle(pg)
             await pg.get_by_text("Врач", exact=True).click()
             await settle(pg, 150)
-            items = await pg.locator(".adm-picker-view-column-item").all_inner_texts()
+            items = await pg.locator(".md-picker__item").all_inner_texts()
             check("the doctor wheel ends with «Другой…»", items and items[-1] == "Другой…", str(items))
             await swipe_wheel(pg, ctx, 0, 2)
             await pg.get_by_role("button", name="Готово").last.click()
@@ -110,13 +110,9 @@ async def main():
                 "Лапка" in body and "поставлена по врачу" in body,
                 body[-300:].replace("\n", " | "),
             )
-            # The closed doctor wheel stays in the page, hidden: the clinic wheel is the only one left to turn.
-            await pg.evaluate(
-                "() => document.querySelectorAll('.adm-popup').forEach(p => { if (getComputedStyle(p).display === 'none') p.remove(); })"
-            )
             await pg.get_by_text("Клиника", exact=True).click()
             await settle(pg, 150)
-            items = await pg.locator(".adm-picker-view-column-item").all_inner_texts()
+            items = await pg.locator(".md-picker__item").all_inner_texts()
             check("the clinic wheel ends with «Другая…»", items and items[-1] == "Другая…", str(items))
             await swipe_wheel(pg, ctx, 0, len(items) - 1 - items.index("Лапка"), up=True)
             await pg.get_by_role("button", name="Готово").last.click()

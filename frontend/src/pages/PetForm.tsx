@@ -7,8 +7,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
 import { usePet } from '../hooks/usePet';
 import { useSessionDraft } from '../hooks/useSessionDraft';
-import { Picker, ImageViewer } from 'antd-mobile';
-import { MdButton, MdForm, MdFormHeader, MdFormItem, MdInput, MdTextArea, type MdInputRef, type MdTextAreaRef } from '../components/md';
+import { ImageViewer } from 'antd-mobile';
+import { MdButton, MdForm, MdFormHeader, MdFormItem, MdInput, MdPicker, MdTextArea, type MdInputRef, type MdTextAreaRef } from '../components/md';
 import { Camera } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch, Controller } from 'react-hook-form';
@@ -529,7 +529,7 @@ export function PetForm() {
                     <span style={{ color: field.value ? 'var(--app-text-primary)' : 'var(--app-text-tertiary)' }}>
                       {field.value ? selectedLabel : 'Выберите'}
                     </span>
-                    <Picker
+                    <MdPicker
                       columns={[GENDER_OPTIONS]}
                       visible={genderPickerVisible}
                       value={field.value ? [field.value] : ['']}
@@ -566,7 +566,7 @@ export function PetForm() {
                     <span style={{ color: value !== undefined ? 'var(--app-text-primary)' : 'var(--app-text-tertiary)' }}>
                       {(value !== undefined && selectedLabel) || 'Выберите'}
                     </span>
-                    <Picker
+                    <MdPicker
                       columns={[NEUTERED_OPTIONS]}
                       visible={neuteredPickerVisible}
                       value={[displayValue]}

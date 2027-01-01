@@ -2043,6 +2043,142 @@ md-dialog.md-dialog {
     padding-top: var(--spacing-xs);
 }
 
+/* MD3 wheel picker (MdPicker / MdDatePicker). */
+.md-picker-sheet .md-sheet__body--surface {
+    padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + var(--spacing-sm));
+}
+
+.md-picker__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.md-picker__action {
+    min-height: var(--touch-min);
+    padding: 0 var(--spacing-md);
+    border: none;
+    background: transparent;
+    border-radius: var(--md-sys-shape-corner-full);
+    font: inherit;
+    font-size: var(--text-md);
+    cursor: pointer;
+}
+
+.md-picker__action--cancel {
+    color: var(--app-text-secondary);
+    font-weight: 500;
+}
+
+.md-picker__action--confirm {
+    color: var(--app-primary-text);
+    font-weight: 600;
+}
+
+.md-picker__title {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: 500;
+    color: var(--app-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0 var(--spacing-xs);
+}
+
+.md-picker__view {
+    position: relative;
+    height: 220px;
+    overflow: hidden;
+}
+
+.md-picker__indicator {
+    position: absolute;
+    top: 88px;
+    left: var(--spacing-md);
+    right: var(--spacing-md);
+    height: 44px;
+    border-radius: var(--md-sys-shape-corner-small);
+    background: var(--md-sys-color-surface-container-highest);
+    pointer-events: none;
+}
+
+.md-picker__columns {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    height: 220px;
+    padding-inline: var(--spacing-md);
+}
+
+.md-picker__column {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 220px;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    outline: none;
+}
+
+.md-picker__column::-webkit-scrollbar {
+    display: none;
+}
+
+.md-picker__spacer {
+    height: 88px;
+    flex-shrink: 0;
+}
+
+.md-picker__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    padding: 0 var(--spacing-xs);
+    border: none;
+    background: transparent;
+    scroll-snap-align: center;
+    font: inherit;
+    font-size: var(--text-md);
+    color: var(--app-text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.md-picker__item--active {
+    color: var(--app-text-primary);
+    font-weight: 600;
+}
+
+.md-picker__mask {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+        to bottom,
+        var(--md-sys-color-surface-container-low) 0%,
+        color-mix(in srgb, var(--md-sys-color-surface-container-low) 75%, transparent) 24%,
+        transparent 38%,
+        transparent 62%,
+        color-mix(in srgb, var(--md-sys-color-surface-container-low) 75%, transparent) 76%,
+        var(--md-sys-color-surface-container-low) 100%
+    );
+}
+
 /* Error Boundary Styles */
 .error-boundary-container {
     display: flex;

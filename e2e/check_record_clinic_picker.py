@@ -64,7 +64,7 @@ async def main():
             )
             await pg.get_by_text("Врач", exact=True).click()
             await settle(pg, 150)
-            items = await pg.locator(".adm-picker-view-column-item").all_inner_texts()
+            items = await pg.locator(".md-picker__item").all_inner_texts()
             check(
                 "the doctors of the profile are in the list",
                 "Иванова И.И." in items and "Петров П.П." in items,

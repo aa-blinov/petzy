@@ -1,8 +1,7 @@
 import { useState, useRef, type Ref } from 'react';
 import { showToast } from '../utils/toast';
 import { useFormContext, Controller } from 'react-hook-form';
-import { Picker } from 'antd-mobile';
-import { MdFormItem, MdInput, MdTextArea, type MdInputRef, type MdTextAreaRef } from './md';
+import { MdFormItem, MdInput, MdPicker, MdTextArea, type MdInputRef, type MdTextAreaRef } from './md';
 import type { FormField as FormFieldType } from '../utils/formsConfig';
 import { getCurrentDate, getCurrentTime, parseDateTime } from '../utils/dateUtils';
 import { fieldNote } from './FieldNote';
@@ -108,7 +107,7 @@ export function FormField({ field, defaultValue, autoFocus, onTypedProblem, refu
               return (
                 <>
                   <PickerValue id={field.name} value={displayTime} placeholder="Выберите" />
-                  <Picker
+                  <MdPicker
                     columns={getTimeColumns(currentDateForTime, currentTimeSelection)}
                     visible={pickerVisible}
                     onClose={() => {
@@ -116,7 +115,7 @@ export function FormField({ field, defaultValue, autoFocus, onTypedProblem, refu
                       setInternalPickerDate([]);
                     }}
                     value={currentTimeSelection}
-                    onSelect={(val) => setInternalPickerDate(val as string[])}
+                    onSelect={(val) => setInternalPickerDate(val.map((v) => v ?? ''))}
                     onConfirm={(val) => {
                       const formattedTime = `${String(val[0] || '00')}:${String(val[1] || '00')}`;
 
@@ -147,7 +146,7 @@ export function FormField({ field, defaultValue, autoFocus, onTypedProblem, refu
             case 'select': {
               const options = field.options?.map(opt => ({
                 label: opt.text,
-                value: opt.value,
+                value: String(opt.value),
               })) || [];
               // Only what is really chosen. Drawing the first option when the
               // value is empty made the row look filled while the form kept an
@@ -164,7 +163,7 @@ export function FormField({ field, defaultValue, autoFocus, onTypedProblem, refu
                       Значение по умолчанию
                     </div>
                   )}
-                  <Picker
+                  <MdPicker
                     columns={[options]}
                     visible={pickerVisible}
                     onClose={() => setPickerVisible(false)}

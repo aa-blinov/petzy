@@ -6,8 +6,7 @@ import { fieldNote } from '../components/FieldNote';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useNavigate, useParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
-import { Picker } from 'antd-mobile';
-import { MdButton, MdForm, MdFormHeader, MdFormItem, MdIconButton, MdInput, MdSelector, MdSwitch } from '../components/md';
+import { MdButton, MdForm, MdFormHeader, MdFormItem, MdIconButton, MdInput, MdPicker, MdSelector, MdSwitch } from '../components/md';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -683,7 +682,7 @@ export function MedicationForm() {
                                                 )}
                                             />
                                         </div>
-                                        <Picker
+                                        <MdPicker
                                             columns={[['таб', 'капс', 'мл', 'кап', 'мг', 'шт', 'ед'].map(u => ({ label: u, value: u }))]}
                                             visible={unitPickerVisible}
                                             onClose={() => setUnitPickerVisible(false)}
@@ -811,7 +810,7 @@ export function MedicationForm() {
                                 <FieldError message={errors.schedule?.times?.message || errors.schedule?.times?.root?.message} />
                             )}
 
-                            <Picker
+                            <MdPicker
                                 columns={[hours, minutes]}
                                 visible={timePickerVisible}
                                 onClose={() => {

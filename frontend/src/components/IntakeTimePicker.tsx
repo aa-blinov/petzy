@@ -1,4 +1,4 @@
-import { Picker } from 'antd-mobile';
+import { MdPicker } from './md';
 import { dayColumn, type IntakeWhen } from '../utils/intakeWhen';
 import { showToast } from '../utils/toast';
 
@@ -20,7 +20,7 @@ interface IntakeTimePickerProps {
 export function IntakeTimePicker({ visible, value, title = 'Когда дали', onClose, onConfirm }: IntakeTimePickerProps) {
   const [hh, mm] = value.time.split(':');
   return (
-    <Picker
+    <MdPicker
       title={title}
       columns={[dayColumn(value.date), HOURS, MINUTES]}
       visible={visible}

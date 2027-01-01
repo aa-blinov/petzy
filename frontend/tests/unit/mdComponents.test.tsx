@@ -7,6 +7,7 @@ import {
   MdButton,
   MdCheckboxField,
   MdCircularProgress,
+  MdDatePicker,
   MdDialog,
   mdConfirm,
   MdFabElement,
@@ -20,6 +21,7 @@ import {
   MdLinearProgress,
   MdList,
   MdListItem,
+  MdPicker,
   MdSearchBar,
   type MdSearchBarRef,
   MdSelector,
@@ -451,5 +453,94 @@ describe('@material/web React wrappers', () => {
     const chips = [...group.querySelectorAll('md-filter-chip')];
     expect(chips).toHaveLength(2);
     expect(chips.every((chip) => chip.hasAttribute('data-fill'))).toBe(true);
+  });
+
+  it('handles MdPicker selection, keyboard navigation, confirm, cancel, and stopPropagation', () => {
+    const onSelect = vi.fn();
+    const onConfirm = vi.fn();
+    const onClose = vi.fn();
+    const onParentClick = vi.fn();
+    const columns = [[
+      { label: 'Утро', value: 'morning' },
+      { label: 'День', value: 'day' },
+      { label: 'Вечер', value: 'evening' },
+    ]];
+
+    const { rerender } = render(
+      <div onClick={onParentClick}>
+        <MdPicker
+          visible
+          title="Когда"
+          columns={columns}
+          value={['day']}
+          onSelect={onSelect}
+          onConfirm={onConfirm}
+          onClose={onClose}
+        />
+      </div>,
+    );
+
+    const options = [...document.querySelectorAll<HTMLButtonElement>('.md-picker__item')];
+    expect(options[1].getAttribute('aria-selected')).toBe('true');
+
+    fireEvent.click(options[2]);
+    expect(onSelect).toHaveBeenCalledWith(['evening']);
+    expect(onParentClick).not.toHaveBeenCalled();
+
+    const column = document.querySelector<HTMLElement>('.md-picker__column')!;
+    fireEvent.keyDown(column, { key: 'ArrowUp' });
+    expect(onSelect).toHaveBeenLastCalledWith(['day']);
+
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.md-picker__action--confirm')!);
+    expect(onConfirm).toHaveBeenCalledWith(['day']);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onParentClick).not.toHaveBeenCalled();
+
+    rerender(
+      <div onClick={onParentClick}>
+        <MdPicker
+          visible
+          title="Когда"
+          columns={columns}
+          value={['morning']}
+          onSelect={onSelect}
+          onConfirm={onConfirm}
+          onClose={onClose}
+        />
+      </div>,
+    );
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.md-picker__action--cancel')!);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(onParentClick).not.toHaveBeenCalled();
+  });
+
+  it('clamps MdDatePicker within min/max bounds and confirms a Date', () => {
+    const onConfirm = vi.fn();
+    const onClose = vi.fn();
+    render(
+      <MdDatePicker
+        visible
+        title="День рождения"
+        min={new Date(2025, 0, 10)}
+        max={new Date(2025, 0, 20)}
+        value={new Date(2024, 5, 1)}
+        onConfirm={onConfirm}
+        onClose={onClose}
+      />,
+    );
+    const cols = [...document.querySelectorAll('.md-picker__column')];
+    expect(cols).toHaveLength(3);
+    const days = [...cols[0].querySelectorAll('.md-picker__item')].map((el) => el.textContent);
+    expect(days[0]).toBe('10');
+    expect(days[days.length - 1]).toBe('20');
+
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.md-picker__action--confirm')!);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    const confirmed = onConfirm.mock.calls[0][0] as Date;
+    expect(confirmed.getFullYear()).toBe(2025);
+    expect(confirmed.getMonth()).toBe(0);
+    expect(confirmed.getDate()).toBe(10);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
