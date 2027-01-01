@@ -78,7 +78,7 @@ async def main():
 
             # ending the course from the menu, and the bar takes it back
             await kebab.click()
-            await pg.get_by_role("button", name="Завершить курс", exact=True).click()
+            await pg.locator(".md-action-sheet__item", has_text="Завершить курс").click()
             await settle(pg, 400)
             check("the course is ended from the menu", (await stored()).get("is_active") is False)
             await pg.get_by_role("button", name="Отменить").first.click()
