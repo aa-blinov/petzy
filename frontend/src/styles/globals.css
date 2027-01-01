@@ -1,4 +1,4 @@
-/* Global styles - only minimal custom styles, using Ant Design Mobile for everything else */
+/* Global styles and Material Design 3 tokens */
 
 @supports (height: 100dvh) {
     :root {
@@ -14,7 +14,7 @@
     --app-vh: 100vh;
 
     /* ── Material Design 3 system tokens (warm ginger-copper seed) ─────
-       Light scheme. Existing --app-* and --adm-* tokens bridge onto these
+       Light scheme. Existing --app-* tokens bridge onto these
        so every component in the app shares one cohesive M3 palette. */
     --md-sys-color-primary: #AD5830;
     --md-sys-color-on-primary: #FFFFFF;
@@ -62,10 +62,7 @@
     --md-sys-elevation-2: 0 1px 4px rgba(60, 40, 20, 0.08);
     --md-sys-elevation-3: 0 2px 8px rgba(60, 40, 20, 0.12);
 
-    /* Brand & Primary Colors (warm copper, Pawza-inspired)
-       Override antd-mobile's internal --adm-color-primary too, so its
-       components (FAB, SpinLoading, etc.) pick up the warm accent. */
-    --adm-color-primary: #C46A3F;
+    /* Brand & Primary Colors (warm copper, Pawza-inspired) */
     --app-primary-color: #C46A3F;
     --app-danger-color: #FF453A;
     --app-success-color: #34C759;
@@ -552,15 +549,6 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
     background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
 }
 
-/* CapsuleTabs (the History chart's date-range switcher) hardcodes a
-   20px pill radius in its own CSS, not a CSS variable — the app's
-   other segmented controls (view-mode toggle, category filter) use
-   the shared radius scale instead of a full pill, so this one stood
-   out. */
-.adm-capsule-tabs-tab {
-    border-radius: var(--radius-md);
-}
-
 /* Native MD3 forms (MdForm, MdFormHeader, MdFormItem). */
 .md-form {
     padding-inline: var(--layout-padding-left);
@@ -766,7 +754,7 @@ html[data-prefers-color-scheme='dark'] button.setting-row:active {
 .tap-feedback,
 .md-form-item--clickable,
 .app-tab-bar__item,
-.adm-picker-header-button,
+.md-picker__action,
 [role="button"] {
     transition: background-color var(--motion-duration-instant) var(--motion-ease-standard),
         background-image var(--motion-duration-instant) var(--motion-ease-standard) !important;
@@ -780,7 +768,7 @@ html[data-prefers-color-scheme='dark'] button.setting-row:active {
 .tap-feedback:active,
 .md-form-item--clickable:active,
 .app-tab-bar__item:active,
-.adm-picker-header-button:active,
+.md-picker__action:active,
 [role="button"]:active {
     background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
 }
@@ -788,7 +776,7 @@ html[data-prefers-color-scheme='dark'] button.setting-row:active {
 html[data-prefers-color-scheme='dark'] .tap-feedback:active,
 html[data-prefers-color-scheme='dark'] .md-form-item--clickable:active,
 html[data-prefers-color-scheme='dark'] .app-tab-bar__item:active,
-html[data-prefers-color-scheme='dark'] .adm-picker-header-button:active,
+html[data-prefers-color-scheme='dark'] .md-picker__action:active,
 html[data-prefers-color-scheme='dark'] [role="button"]:active {
     background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
 }
@@ -867,68 +855,6 @@ html[data-prefers-color-scheme='dark'] {
     --app-violet-soft: rgba(191, 90, 242, 0.2);
 }
 
-/* ── antd-mobile token bridge ────────────────────────────────────────
-   antd-mobile paints its components from its own --adm-* tokens, which
-   default to its blue palette. `--adm-color-primary` was already
-   overridden on :root, but antd ALSO redeclares the whole set under
-   `html[data-prefers-color-scheme='dark']` — a higher-specificity
-   selector than `:root` — so in dark mode its blue won anyway. That is
-   why buttons like "Шаблоны" on the medication form came out blue while
-   everything hand-styled was copper, and why antd's own red/green and
-   near-black fills showed up next to the app's warm palette.
-
-   Point the tokens at the app's own, once per theme. The values come
-   through `var(--app-*)`, so they follow whatever the theme block sets.
-   Both blocks are needed: the :root copy covers light mode, and the
-   dark copy has to match antd's selector to outrank it. */
-:root,
-html[data-prefers-color-scheme='dark'] {
-    /* antd paints text, outlines and checked states with these, so
-       they take the text-strength values; solid buttons get the fill
-       token separately below. */
-    --adm-color-primary: var(--app-primary-text);
-    --adm-color-success: var(--app-success-text);
-    --adm-color-warning: var(--app-warning-text);
-    --adm-color-danger: var(--app-danger-text);
-    --adm-color-text: var(--app-text-primary);
-    --adm-color-text-secondary: var(--app-text-secondary);
-    --adm-color-weak: var(--app-text-tertiary);
-    --adm-color-border: var(--app-border-color);
-    --adm-color-box: var(--app-page-background);
-    --adm-color-fill-content: var(--app-page-background);
-    /* "wathet" is antd's selected/tinted surface — a blue wash
-       (#e7f1ff light, #0d2543 dark). It is what painted the weekday
-       chips on the medication form navy while the rest of the screen
-       was copper. */
-    --adm-color-wathet: var(--app-accent-soft);
-    /* Neutral gray used for disabled checkbox/radio outlines. */
-    --adm-color-light: var(--app-border-color);
-    --adm-color-yellow: var(--app-warning-color);
-    --adm-color-orange: var(--app-accent);
-    /* --adm-color-highlight already resolves to --adm-color-danger,
-       which is mapped above, so it follows along. */
-}
-
-/* Solid primary buttons: copper fill under white text. */
-.adm-button-primary:not(.adm-button-fill-outline):not(.adm-button-fill-none) {
-    --background-color: var(--app-primary-fill);
-    --border-color: var(--app-primary-fill);
-    --text-color: var(--app-on-primary-fill);
-}
-
-/* A solid red button («Удалить аккаунт»). In the dark theme the red is
-   the light #FF7A70, and white on it read at 2.5:1: dark text instead,
-   as the dark theme's other light fills carry (6.7:1). */
-html[data-prefers-color-scheme='dark'] .adm-button-danger:not(.adm-button-fill-outline):not(.adm-button-fill-none) {
-    --text-color: var(--app-on-accent);
-}
-
-/* A chosen Selector chip wrote copper text on the soft copper tint at
-   4.4:1; the deeper copper reads at 5.1:1 (9:1 in the dark theme). */
-.adm-selector {
-    --checked-text-color: var(--app-accent-deep);
-}
-
 /* Placeholder ink keeps WCAG contrast against surface-container-highest. */
 .md-input__native::placeholder,
 .md-textarea__native::placeholder,
@@ -938,14 +864,18 @@ textarea::placeholder {
     opacity: 1;
 }
 
-/* iOS Safe Area Overrides for antd-mobile components */
-:root {
-    --adm-safe-area-top: env(safe-area-inset-top);
-    --adm-safe-area-bottom: env(safe-area-inset-bottom);
-    --adm-safe-area-left: env(safe-area-inset-left);
-    --adm-safe-area-right: env(safe-area-inset-right);
-    --adm-radius-m: var(--app-border-radius);
-    --adm-radius-l: var(--app-border-radius);
+a,
+button {
+    cursor: pointer;
+}
+
+a {
+    color: var(--app-primary-text);
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+a:active {
+    opacity: 0.8;
 }
 
 html {
@@ -1006,8 +936,7 @@ img {
     -webkit-touch-callout: none;
 }
 
-/* Outfit is a clean display font — apply it to all text nodes by default.
-   Components opt out via .adm-* classes (antd-mobile brings its own metrics). */
+/* Outfit is a clean display font — apply it to all text nodes by default. */
 button,
 input,
 textarea,
@@ -1028,18 +957,6 @@ select {
     #root {
         overflow-y: clip;
     }
-}
-
-/* Fix Dropdown title styling in dark mode and mobile */
-.adm-dropdown-item-title {
-    padding: 0 !important;
-    background: transparent !important;
-    font-size: var(--text-sm) !important;
-}
-
-.adm-dropdown-nav {
-    border-bottom: none !important;
-    background-color: transparent !important;
 }
 
 /* M3 Top App Bar (Navbar.tsx): flat tonal surface at rest, gently
@@ -1409,42 +1326,99 @@ a,
     -webkit-tap-highlight-color: transparent;
 }
 
-/* antd-mobile's PickerView column wheel uses @use-gesture for the
-   vertical drag gesture. It needs touch-action: none on the wheel
-   element so the gesture library owns the pointer and the browser
-   doesn't scroll the page underneath. The library warns loudly in the
-   console when this is missing. */
-.adm-picker-view-column-wheel {
-    touch-action: none;
-}
-
-/* PullToRefresh wraps the whole feed, history and pet list. It used
-   to carry `touch-action: none` to silence @use-gesture's advisory
-   console warning, which also switched off native finger scrolling
-   and pinch-zoom for everything inside it: in Chromium on Android the
-   feed would not scroll. The pull gesture only needs the vertical
-   touch events, which it still gets with pan-y. */
-.adm-pull-to-refresh {
+/* Pull-to-refresh (MdPullToRefresh): keep pan-y and pinch-zoom active so native scrolling always works. */
+.md-pull-to-refresh {
     touch-action: pan-y pinch-zoom;
 }
 
-/* Theme the pull-to-refresh head: copper accent, warm typography, the
-   spinner inside the head picks up --app-primary-color so it matches
-   the rest of the loading vocabulary (FAB, SpinnerButton). */
-.adm-pull-to-refresh-head {
+.md-pull-to-refresh__head {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: height var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.md-pull-to-refresh__head--dragging {
+    transition: none;
+}
+
+.md-pull-to-refresh__inner {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
     color: var(--app-accent-deep);
     font-family: var(--font-display);
+    font-size: var(--text-sm);
     font-weight: 500;
 }
 
-.adm-pull-to-refresh-head .adm-pull-to-refresh-circle {
-    border-color: var(--app-accent) !important;
-    background: var(--app-card-background) !important;
+.md-pull-to-refresh__spinner {
+    --md-circular-progress-size: 24px;
+    --md-circular-progress-active-indicator-color: var(--app-primary-fill);
 }
 
-.adm-pull-to-refresh-head-icon {
-    color: var(--app-primary-color) !important;
-    fill: var(--app-primary-color) !important;
+/* Full-screen image viewer (MdImageViewer). */
+.md-image-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    background: rgba(0, 0, 0, 0.92);
+    display: flex;
+    flex-direction: column;
+    touch-action: manipulation;
+}
+
+.md-image-viewer__bar {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + var(--spacing-md));
+    left: var(--spacing-md);
+    right: var(--spacing-md);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.md-image-viewer__slot,
+.md-image-viewer__close {
+    pointer-events: auto;
+}
+
+.md-image-viewer__close {
+    background: var(--app-scrim);
+    color: var(--app-text-on-dark);
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.md-image-viewer__stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-lg);
+    overflow: hidden;
+}
+
+.md-image-viewer__img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform var(--motion-duration-fast) var(--motion-ease-standard);
+    cursor: zoom-in;
+}
+
+.md-image-viewer__img[data-zoomed="true"] {
+    transform: scale(2);
+    cursor: zoom-out;
 }
 
 /* @material/web checkbox keeps WCAG 1.4.11 contrast (4.5:1+) on cream and dark surfaces. */
@@ -2477,23 +2451,7 @@ textarea:focus-visible {
     border-radius: var(--radius-sm);
 }
 
-/* antd-mobile fields drop that ring: they match :focus-visible on every
-   tap, so each tap boxed the value in copper. In a form row the caret
-   and the row's accent label (above) show where the typing goes; a field
-   with its own border (the dose and restock dialogs) turns that border
-   the accent instead of getting a second ring inside it. */
-.adm-input-element:focus-visible,
-.adm-text-area-element:focus-visible {
-    outline: none;
-}
-
-.adm-input:focus-within,
-.adm-text-area:focus-within {
-    border-color: var(--app-accent) !important;
-}
-
-/* A bare Input outside a Form.Item (the event type form): a row of the same height and hairline as the rows of every other form,
-   so that it reads as a field and not as a grey line of text; the accent line under it takes the focus. */
+/* A bare Input outside MdFormItem (the event type form): M3 filled text field. */
 /* M3 filled text field outside a Form.Item: 4px top corners, square bottom,
    surface-container-highest fill and 1px outline indicator line (2px primary on focus). */
 .md-input.input-row {
@@ -2616,10 +2574,9 @@ button:focus-visible,
        more specific selectors than `*`, so the override above never
        reached it. The state layer itself stays: it is colour, not motion. */
     .tap-feedback,
-    .adm-list-item-clickable,
-    .adm-list-item-active-allow,
+    .md-form-item--clickable,
     .app-tab-bar__item,
-    .adm-picker-header-button,
+    .md-picker__action,
     [role="button"] {
         transition-duration: 0.01ms !important;
     }
@@ -2685,8 +2642,8 @@ label:has(~ .file-picker-input:focus-visible),
     width: 120px;
     height: 120px;
     border-radius: var(--radius-md);
-    border: 2px dashed var(--adm-color-border);
-    background: var(--adm-color-fill-light);
+    border: 2px dashed var(--app-border-color);
+    background: var(--md-sys-color-surface-container-low);
     cursor: pointer;
     transition: border-color var(--motion-duration-fast) var(--motion-ease-standard),
         background-color var(--motion-duration-fast) var(--motion-ease-standard);
@@ -2694,8 +2651,8 @@ label:has(~ .file-picker-input:focus-visible),
 
 @media (hover: hover) and (pointer: fine) {
     .photo-upload-zone:hover {
-        border-color: var(--adm-color-primary);
-        background: var(--adm-color-fill-secondary);
+        border-color: var(--app-accent);
+        background: var(--md-sys-color-surface-container);
     }
 }
 
@@ -2703,16 +2660,12 @@ label:has(~ .file-picker-input:focus-visible),
    export icons, colour swatches) keep their visible size but get an
    invisible hit area of at least 44×44, the Apple HIG / WCAG 2.5.5
    size. Inline position (fixed, absolute) still wins over this. */
-/* Small controls keep their look and get a 44px area to touch: antd's mini and small buttons, its switch, and the
-   chips in the pets list. */
 .touch-target,
-.adm-input-clear,
 button.chip {
     position: relative;
 }
 
 .touch-target::after,
-.adm-input-clear::after,
 button.chip::after {
     content: '';
     position: absolute;
@@ -2856,9 +2809,9 @@ md-switch {
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    font-size: var(--adm-font-size-9);
+    font-size: var(--text-md);
     line-height: 1.5;
-    color: var(--adm-color-text);
+    color: var(--app-text-primary);
     text-align: left;
     white-space: nowrap;
     overflow: hidden;
@@ -3426,15 +3379,7 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
 }
 
 
-/* A date, its choices and the date typed in are one block: the lines between them go, and the block has one edge. Two such blocks that
-   belong together (a date and the repeat date, the start and the end of a course) sit in one `.datepair`. */
-.datefield-group > .adm-list-item,
-.datefield-group > .datefield + .adm-list-item {
-    border-top: none !important;
-}
-.datefield-group > .datefield > .adm-list-item {
-    border-top: none !important;
-}
+/* Two date blocks that belong together (a date and the repeat date, the start and the end of a course) sit in one `.datepair`. */
 .datepair {
     margin: var(--spacing-sm) 0;
     border: 1px solid var(--app-divider-color);

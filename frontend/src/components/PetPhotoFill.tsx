@@ -30,7 +30,7 @@ export function PetPhotoFill({
   if (crop && failed) {
     const FallbackIcon = getSpecies(species).icon;
     return (
-      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--adm-color-border)', color: 'var(--app-text-tertiary)', ...style }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--app-border-color)', color: 'var(--app-text-tertiary)', ...style }}>
         {createElement(FallbackIcon, { size: Math.round(size * 0.55), strokeWidth: 1.6, 'aria-hidden': true })}
       </div>
     );

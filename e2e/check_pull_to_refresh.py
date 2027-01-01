@@ -26,8 +26,8 @@ TABS = [
 
 
 async def pull(pg) -> bool:
-    """Протянуть вниз по обёртке настоящим касанием: antd-mobile слушает только touch-указатели."""
-    box = await pg.locator(".adm-pull-to-refresh").first.bounding_box()
+    """Протянуть вниз по обёртке настоящим касанием: MdPullToRefresh слушает touch-указатели."""
+    box = await pg.locator(".md-pull-to-refresh").first.bounding_box()
     if not box:
         return False
     x = box["x"] + box["width"] / 2
@@ -56,7 +56,7 @@ async def main():
                 await pg.goto(BASE + path)
                 await settle(pg)
                 await pg.wait_for_timeout(700)
-                have.append((name, await pg.locator(".adm-pull-to-refresh").count()))
+                have.append((name, await pg.locator(".md-pull-to-refresh").count()))
             check(
                 "каждая вкладка отвечает на протяжку вниз одним и тем же жестом",
                 all(count >= 1 for _, count in have),

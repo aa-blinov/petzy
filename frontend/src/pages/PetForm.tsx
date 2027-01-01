@@ -7,8 +7,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
 import { usePet } from '../hooks/usePet';
 import { useSessionDraft } from '../hooks/useSessionDraft';
-import { ImageViewer } from 'antd-mobile';
-import { MdButton, MdForm, MdFormHeader, MdFormItem, MdInput, MdPicker, MdTextArea, type MdInputRef, type MdTextAreaRef } from '../components/md';
+import { MdButton, MdForm, MdFormHeader, MdFormItem, MdImageViewer, MdInput, MdPicker, MdTextArea, type MdInputRef, type MdTextAreaRef } from '../components/md';
 import { Camera } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch, Controller } from 'react-hook-form';
@@ -449,7 +448,7 @@ export function PetForm() {
                   <Camera size={32} strokeWidth={1.5} style={{ display: 'block', opacity: 0.6 }} />
                   <span style={{
                     fontSize: 'var(--text-xs)',
-                    color: 'var(--adm-color-text-secondary)',
+                    color: 'var(--app-text-secondary)',
                     textAlign: 'center'
                   }}>
                     Выбрать фото
@@ -702,7 +701,7 @@ export function PetForm() {
             )}
           </div>
       </div>
-      <ImageViewer
+      <MdImageViewer
         image={imageViewer.image || ''}
         visible={imageViewer.visible}
         onClose={() => setImageViewer(prev => ({ ...prev, visible: false }))}

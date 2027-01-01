@@ -3,8 +3,7 @@ import { markSeen, wasSeen } from '../utils/seenImages';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ImageViewer } from 'antd-mobile';
-import { MdDialog, MdSearchBar } from '../components/md';
+import { MdDialog, MdImageViewer, MdSearchBar } from '../components/md';
 import { FileText, Pencil, Trash2, X } from 'lucide-react';
 
 /**
@@ -578,89 +577,44 @@ export function DocumentsList() {
         )}
       </div>
 
-      <ImageViewer
+      <MdImageViewer
         image={imageViewer.image || ''}
         visible={imageViewer.visible}
         onClose={() => setImageViewer((prev) => ({ ...prev, visible: false }))}
         afterClose={() => setImageViewer({ visible: false, image: null, id: null })}
+        topLeft={
+          imageViewer.id ? (
+            <button
+              type="button"
+              onClick={() => {
+                hapticFeedback('light');
+                const docId = imageViewer.id;
+                setImageViewer({ visible: false, image: null, id: null });
+                navigate(`/documents/${docId}/edit`);
+              }}
+              className="touch-target"
+              style={{
+                background: 'var(--app-scrim)',
+                color: 'var(--app-text-on-dark)',
+                border: 'none',
+                borderRadius: 999,
+                minHeight: 36,
+                padding: '0 var(--spacing-md)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 'var(--spacing-sm)',
+                fontFamily: 'inherit',
+                fontSize: 'var(--text-sm)',
+                fontWeight: 500,
+                cursor: 'pointer',
+              }}
+            >
+              <Pencil size={16} strokeWidth={2.4} aria-hidden />
+              Изменить
+            </button>
+          ) : undefined
+        }
       />
-
-      {/* ImageViewer ships no close button of its own — dismissing relies
-          on tapping the image, which is exactly what doesn't work for a
-          format the browser can't decode (HEIC, outside Safari): nothing
-          ever renders, so there's no tap target and the viewer is stuck
-          open. A explicit close button doesn't depend on the image
-          having loaded. Portalled to <body> at a higher z-index than
-          antd's own mask (1000) for the same reason as the file viewer
-          below — RouteTransition's stacking context would otherwise
-          bury it under the Navbar. */}
-      {imageViewer.visible && imageViewer.id && createPortal(
-        // The same «Изменить» the file viewer has: a tap on a row opens the file, and the way to its form is on the file.
-        <button
-          type="button"
-          onClick={() => {
-            hapticFeedback('light');
-            const docId = imageViewer.id;
-            setImageViewer({ visible: false, image: null, id: null });
-            navigate(`/documents/${docId}/edit`);
-          }}
-          className="touch-target"
-          style={{
-            position: 'fixed',
-            top: 'calc(env(safe-area-inset-top) + var(--spacing-md))',
-            left: 'var(--spacing-md)',
-            zIndex: 1001,
-            background: 'var(--app-scrim)',
-            color: 'var(--app-text-on-dark)',
-            border: 'none',
-            borderRadius: 999,
-            minHeight: 36,
-            padding: '0 var(--spacing-md)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 'var(--spacing-sm)',
-            fontFamily: 'inherit',
-            fontSize: 'var(--text-sm)',
-            fontWeight: 500,
-            cursor: 'pointer',
-          }}
-        >
-          <Pencil size={16} strokeWidth={2.4} aria-hidden />
-          Изменить
-        </button>,
-        document.body,
-      )}
-
-      {imageViewer.visible && createPortal(
-        <button
-          type="button"
-          onClick={() => {
-            hapticFeedback('light');
-            setImageViewer((prev) => ({ ...prev, visible: false }));
-          }}
-          className="touch-target"
-          aria-label="Закрыть"
-          style={{
-            position: 'fixed',
-            top: 'calc(env(safe-area-inset-top) + var(--spacing-md))',
-            right: 'var(--spacing-md)',
-            zIndex: 1001,
-            background: 'var(--app-scrim)',
-            color: 'var(--app-text-on-dark)',
-            border: 'none',
-            borderRadius: '50%',
-            width: 36,
-            height: 36,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-          }}
-        >
-          <X size={20} strokeWidth={2.4} />
-        </button>,
-        document.body,
-      )}
 
       {fileViewer.visible && createPortal(
         <div

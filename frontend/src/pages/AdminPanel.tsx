@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { PullToRefresh } from 'antd-mobile';
 import { MdButton, MdDialog, MdSearchBar } from '../components/md';
+import { AppPullToRefresh } from '../components/AppPullToRefresh';
 import { Pencil, ShieldAlert, UserX, UserCheck, Users } from 'lucide-react';
 import { useAdmin } from '../hooks/useAdmin';
 import { usersService, type User } from '../services/users.service';
@@ -218,12 +218,10 @@ export function AdminPanel() {
         ) : (
           /* Pull-to-refresh, same as the other lists — this was the
              only one a user couldn't pull to reload. */
-          <PullToRefresh
+          <AppPullToRefresh
             onRefresh={async () => {
-              hapticFeedback('medium');
               await refetch();
             }}
-            headHeight={48}
           >
             <div className="safe-area-padding">
               <div className="flat-list">
@@ -353,7 +351,7 @@ export function AdminPanel() {
                 </div>
               )}
             </div>
-          </PullToRefresh>
+          </AppPullToRefresh>
         )}
       </div>
 

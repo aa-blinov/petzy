@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ImageViewer, PullToRefresh } from 'antd-mobile';
-import { MdDialog } from '../components/md';
+import { MdDialog, MdImageViewer } from '../components/md';
+import { AppPullToRefresh } from '../components/AppPullToRefresh';
 import { Pencil, Trash2, Cat, LogOut, Share2 } from 'lucide-react';
 import { type Pet } from '../services/pets.service';
 import { petWeightSummaryQuery, type EventListResponse, type TimelinePage } from '../services/healthRecords.service';
@@ -13,7 +13,6 @@ import { useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-que
 import { computePetAge } from '../utils/relativeTime';
 import { genderLabel } from '../utils/constants';
 import { getSpecies, speciesLabel } from '../utils/species';
-import { hapticFeedback } from '../utils/haptic';
 import { PetPhotoFill } from '../components/PetPhotoFill';
 import { petAccentAttr, petCropOf, petFrameStyle, petLookOf } from '../utils/petLook';
 import { PetCardSkeleton } from '../components/Skeletons';
@@ -103,13 +102,11 @@ export function Pets() {
             onAction={handleAddPet}
           />
         ) : (
-          <PullToRefresh
+          <AppPullToRefresh
             onRefresh={async () => {
-              hapticFeedback('medium');
               await queryClient.invalidateQueries({ queryKey: ['pets'] });
               await queryClient.refetchQueries({ queryKey: ['pets'] });
             }}
-            headHeight={48}
           >
             <div className="safe-area-padding flat-list">
               {pets.map((pet) => (
@@ -123,7 +120,7 @@ export function Pets() {
                 />
               ))}
             </div>
-          </PullToRefresh>
+          </AppPullToRefresh>
         )}
       </div>
 
@@ -164,7 +161,7 @@ export function Pets() {
 
       <PetShareSheet visible={shareFor !== null} petId={shareFor} onClose={() => setShareFor(null)} />
 
-      <ImageViewer
+      <MdImageViewer
         image={imageViewer.image || ''}
         visible={imageViewer.visible}
         onClose={() => setImageViewer(prev => ({ ...prev, visible: false }))}

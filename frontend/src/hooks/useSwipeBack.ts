@@ -33,9 +33,7 @@ const OWN_DRAG = [
   '[role="dialog"]',
   'md-dialog',
   '.md-sheet',
-  '.adm-popup',
-  '.adm-modal',
-  '.adm-center-popup',
+  '.app-modal',
 ].join(',');
 
 function scrollsSideways(el: Element | null): boolean {
@@ -74,7 +72,7 @@ export function useSwipeBack() {
     function onTouchEnd(e: TouchEvent) {
       if (!tracking) return;
       tracking = false;
-      if (document.querySelector('[role="dialog"], md-dialog[open], .md-sheet, .adm-popup')) return;
+      if (document.querySelector('[role="dialog"], md-dialog[open], .md-sheet, .app-modal')) return;
       const t = e.changedTouches[0];
       const dx = t.clientX - startX;
       const dy = t.clientY - startY;

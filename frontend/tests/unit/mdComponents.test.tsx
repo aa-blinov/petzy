@@ -16,12 +16,14 @@ import {
   MdFormHeader,
   MdFormItem,
   MdIconButton,
+  MdImageViewer,
   MdInput,
   type MdInputRef,
   MdLinearProgress,
   MdList,
   MdListItem,
   MdPicker,
+  MdPullToRefresh,
   MdSearchBar,
   type MdSearchBarRef,
   MdSelector,
@@ -542,5 +544,56 @@ describe('@material/web React wrappers', () => {
     expect(confirmed.getMonth()).toBe(0);
     expect(confirmed.getDate()).toBe(10);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders MdImageViewer portal with topLeft slot, Escape close, and afterClose', () => {
+    const onClose = vi.fn();
+    const afterClose = vi.fn();
+    const onEdit = vi.fn();
+    const { rerender } = render(
+      <MdImageViewer
+        visible
+        image="https://example.com/photo.webp"
+        onClose={onClose}
+        afterClose={afterClose}
+        topLeft={<button type="button" onClick={onEdit}>Изменить</button>}
+      />,
+    );
+
+    const dialog = document.querySelector<HTMLElement>('.md-image-viewer')!;
+    expect(dialog).not.toBeNull();
+    fireEvent.click(dialog.querySelector('button:not(.md-image-viewer__close)')!);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <MdImageViewer
+        visible={false}
+        image=""
+        onClose={onClose}
+        afterClose={afterClose}
+      />,
+    );
+    expect(document.querySelector('.md-image-viewer')).toBeNull();
+    expect(afterClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('triggers MdPullToRefresh onRefresh after pulling down past threshold', async () => {
+    const onRefresh = vi.fn().mockResolvedValue(undefined);
+    const { container } = render(
+      <MdPullToRefresh onRefresh={onRefresh}>
+        <div>Контент</div>
+      </MdPullToRefresh>,
+    );
+    const root = container.querySelector<HTMLElement>('.md-pull-to-refresh')!;
+    fireEvent.touchStart(root, { touches: [{ clientX: 100, clientY: 100 }] });
+    fireEvent.touchMove(root, { touches: [{ clientX: 100, clientY: 260 }] });
+    await act(async () => {
+      fireEvent.touchEnd(root, { changedTouches: [{ clientX: 100, clientY: 260 }] });
+    });
+    expect(onRefresh).toHaveBeenCalledTimes(1);
   });
 });

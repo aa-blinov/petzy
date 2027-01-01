@@ -119,7 +119,7 @@ export function PetImage({ src, alt, size = 48, className, style, species, objec
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundColor: 'var(--adm-color-border)',
+                    backgroundColor: 'var(--app-border-color)',
                     color: 'var(--app-text-tertiary)',
                 }}>
                     {createElement(FallbackIcon, { size: size ? Math.round(size * 0.55) : 24, strokeWidth: 1.6, 'aria-hidden': true })}

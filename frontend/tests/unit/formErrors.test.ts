@@ -88,7 +88,7 @@ describe('onInvalidSubmit', () => {
 
   it('поле с первой ошибкой получает фокус', async () => {
     formItem(
-      '<div class="adm-form-item"><input name="name" /><div class="field-error">Укажите имя</div></div>',
+      '<div class="md-form-item"><input name="name" /><div class="field-error">Укажите имя</div></div>',
     )
     onInvalidSubmit({ name: { message: 'Укажите имя' } })
     await frame()
@@ -96,14 +96,14 @@ describe('onInvalidSubmit', () => {
   })
 
   it('поле-элемент со своей ролью получает фокус сам', async () => {
-    formItem('<div class="adm-form-item" role="button" tabindex="0"><div class="field-error">Укажите дату</div></div>')
+    formItem('<div class="md-form-item" role="button" tabindex="0"><div class="field-error">Укажите дату</div></div>')
     onInvalidSubmit({ date: { message: 'Укажите дату' } })
     await frame()
     expect(document.activeElement).toBe(document.querySelector('[role="button"]'))
   })
 
   it('страница прокручивается к ошибке', async () => {
-    formItem('<div class="adm-form-item"><input name="name" /><div class="field-error">Укажите имя</div></div>')
+    formItem('<div class="md-form-item"><input name="name" /><div class="field-error">Укажите имя</div></div>')
     onInvalidSubmit({ name: { message: 'Укажите имя' } })
     await frame()
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: 'center', behavior: 'smooth' })
@@ -114,7 +114,7 @@ describe('onInvalidSubmit', () => {
       'matchMedia',
       vi.fn().mockImplementation((query: string) => ({ matches: true, media: query, addEventListener: () => {}, removeEventListener: () => {} })),
     )
-    formItem('<div class="adm-form-item"><input name="name" /><div class="field-error">Укажите имя</div></div>')
+    formItem('<div class="md-form-item"><input name="name" /><div class="field-error">Укажите имя</div></div>')
     onInvalidSubmit({ name: { message: 'Укажите имя' } })
     await frame()
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: 'center', behavior: 'auto' })
