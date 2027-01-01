@@ -98,6 +98,7 @@ export function OAuthAuthorize() {
   return (
     <AuthShell
       title="Доступ для ассистента"
+      align="top"
       footer={
         <>
           <SpinnerButton

@@ -36,6 +36,48 @@ class TestPetManagement:
         assert data["pets"][0]["name"] == test_pet["name"]
         assert "_id" in data["pets"][0]
 
+    def test_get_pets_includes_latest_weight(self, client, mock_db, regular_user_token, test_pet):
+        """GET /api/pets exposes latest non-deleted numeric weight for each pet."""
+        pet_id = str(test_pet["_id"])
+        response = client.get("/api/pets", headers={"Authorization": f"Bearer {regular_user_token}"})
+        assert response.status_code == 200
+        assert response.get_json()["pets"][0]["latest_weight"] is None
+
+        mock_db["events"].insert_many(
+            [
+                {
+                    "pet_id": pet_id,
+                    "type": "weight",
+                    "date_time": "2026-01-01 10:00",
+                    "fields": {"weight": 4.2},
+                },
+                {
+                    "pet_id": pet_id,
+                    "type": "weight",
+                    "date_time": "2026-02-01 10:00",
+                    "fields": {"weight": 4.8},
+                },
+                {
+                    "pet_id": pet_id,
+                    "type": "weight",
+                    "date_time": "2026-03-01 10:00",
+                    "fields": {"weight": 9.9},
+                    "is_deleted": True,
+                    "deleted_at": datetime.now(timezone.utc),
+                },
+                {
+                    "pet_id": pet_id,
+                    "type": "weight",
+                    "date_time": "2026-04-01 10:00",
+                    "fields": {"weight": True},
+                },
+            ]
+        )
+
+        response = client.get("/api/pets", headers={"Authorization": f"Bearer {regular_user_token}"})
+        assert response.status_code == 200
+        assert response.get_json()["pets"][0]["latest_weight"] == 4.8
+
     def test_get_pets_only_accessible_pets(self, client, mock_db, regular_user_token, test_pet, admin_pet):
         """Test that users only see their own pets and shared pets."""
         response = client.get("/api/pets", headers={"Authorization": f"Bearer {regular_user_token}"})

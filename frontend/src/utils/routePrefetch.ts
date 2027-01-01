@@ -1,7 +1,9 @@
 import type { QueryClient } from '@tanstack/react-query';
+import { ACCOUNT_QUERY_KEY, accountService } from '../services/account.service';
 import { serverVersionQuery } from '../services/api';
 import { documentsListQuery } from '../services/documents.service';
-import { petWeightSummaryQuery, timelineInfiniteQuery } from '../services/healthRecords.service';
+import { eventTypesService } from '../services/eventTypes.service';
+import { healthRecordsService, petWeightSummaryQuery, timelineInfiniteQuery } from '../services/healthRecords.service';
 import { medicalCardQuery } from '../services/medicalCard.service';
 import { medicationsListQuery, upcomingDosesQuery } from '../services/medications.service';
 import type { Pet } from '../services/pets.service';
@@ -143,12 +145,32 @@ export function prefetchRoute(path: string, queryClient: QueryClient, petId?: st
     void queryClient.prefetchQuery(medicalCardQuery(petId));
   } else if (p === '/settings') {
     void queryClient.prefetchQuery(serverVersionQuery());
+    void queryClient.prefetchQuery({ queryKey: ACCOUNT_QUERY_KEY, queryFn: () => accountService.get() });
+  } else if (p === '/settings/email') {
+    void queryClient.prefetchQuery({ queryKey: ACCOUNT_QUERY_KEY, queryFn: () => accountService.get() });
   } else if (p === '/pets') {
     const cachedPets = queryClient.getQueryData<Pet[]>(['pets']) ?? [];
     for (const pet of cachedPets) {
       void queryClient.prefetchQuery(petWeightSummaryQuery(pet._id));
     }
   } else {
+    const formMatch = /^\/form\/([^/]+)$/.exec(p);
+    if (formMatch) {
+      void queryClient.prefetchQuery({
+        queryKey: ['event-types'],
+        queryFn: () => eventTypesService.list(),
+        staleTime: 5 * 60 * 1000,
+      });
+      if (petId) {
+        const recordType = formMatch[1];
+        void queryClient.prefetchQuery({
+          queryKey: ['recent-values', petId, recordType],
+          queryFn: () => healthRecordsService.getList(recordType, petId, 1, 12),
+          staleTime: 60_000,
+        });
+      }
+      return;
+    }
     const medicalMatch = MEDICAL_PET_ROUTE.exec(p);
     const targetPetId = medicalMatch?.[1] ?? null;
     if (targetPetId) {

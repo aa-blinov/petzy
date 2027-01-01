@@ -5,6 +5,7 @@ import { MdButton, MdForm, MdFormItem, MdInput, mdConfirm } from '../components/
 import { isAxiosError } from 'axios';
 import { FieldError } from '../components/FieldError';
 import { fieldNote } from '../components/FieldNote';
+import { SkeletonList } from '../components/Skeletons';
 import { accountService, ACCOUNT_QUERY_KEY } from '../services/account.service';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
@@ -102,27 +103,20 @@ export function AccountEmail() {
           </div>
         </div>
 
-        {/* Three states, not one: while the state of the address is still
-            coming, saying «Отправка писем пока не настроена» was a claim
-            nobody had made yet. */}
-        {isLoading && (
-          <p role="status" style={noteStyle}>Смотрим, какая почта указана</p>
-        )}
-
-        {isError && (
-          <p style={noteStyle}>Не удалось узнать, какая почта указана. Проверьте соединение</p>
-        )}
-        {isError && (
-          <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-md)' }}>
-            <MdButton variant="outlined" block onClick={() => {
-              void refetch();
-            }}>
-              Повторить
-            </MdButton>
-          </div>
-        )}
-
-        {account && !isError && !account.mail_enabled ? (
+        {isLoading && !account ? (
+          <SkeletonList count={2} />
+        ) : isError && !account ? (
+          <>
+            <p style={noteStyle}>Не удалось узнать, какая почта указана. Проверьте соединение</p>
+            <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-md)' }}>
+              <MdButton variant="outlined" block onClick={() => {
+                void refetch();
+              }}>
+                Повторить
+              </MdButton>
+            </div>
+          </>
+        ) : account && !account.mail_enabled ? (
           <p style={noteStyle}>Отправка писем пока не настроена. Пока её нет, забытый пароль сбрасывает администратор Petzy</p>
         ) : (
           <>

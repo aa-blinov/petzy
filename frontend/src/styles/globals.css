@@ -13,6 +13,7 @@
        scrolled a little even when its content was short; 100dvh follows
        the bar. (Browsers without dvh keep 100vh.) */
     --app-vh: 100vh;
+    --app-stable-vh: 100vh;
 
     /* ── Material Design 3 system tokens (warm ginger-copper seed) ─────
        Light scheme. Existing --app-* tokens bridge onto these
@@ -326,6 +327,12 @@
 
     /* Compatibility with old variable names */
     --app-text-color: var(--app-text-primary);
+}
+
+@supports (height: 100svh) {
+    :root {
+        --app-stable-vh: 100svh;
+    }
 }
 
 /* Utility classes for layouts */
@@ -1957,8 +1964,8 @@ select:-webkit-autofill::first-line {
 .md-input__clear {
     position: relative;
     flex-shrink: 0;
-    width: 28px;
-    height: 28px;
+    width: 22px;
+    height: 22px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3496,6 +3503,7 @@ html.keyboard-open .form-sticky-action {
 
 @media (max-width: 1023px) {
     .auth-shell--bottom {
+        min-height: var(--app-stable-vh, var(--app-vh));
         align-items: stretch;
         justify-content: flex-start;
     }
@@ -3514,17 +3522,17 @@ html.keyboard-open .form-sticky-action {
     }
 
     .auth-shell--bottom .auth-shell__body {
-        margin-block: auto;
+        margin-top: clamp(0px, calc(0.2 * var(--app-stable-vh, var(--app-vh)) - 64px), 120px);
         padding-block: var(--spacing-md);
     }
 
-    .auth-shell--bottom .auth-shell__footer {
+    .auth-shell--bottom.auth-shell--top .auth-shell__body {
         margin-top: 0;
-        padding-top: var(--spacing-lg);
     }
 
-    html.keyboard-open .auth-shell--bottom .auth-shell__body {
-        margin-block: 0;
+    .auth-shell--bottom .auth-shell__footer {
+        margin-top: auto;
+        padding-top: var(--spacing-lg);
     }
 }
 
@@ -3785,6 +3793,20 @@ html.keyboard-open .look-sticky {
 .md-form-item:not(.form-item--plain) .md-form-item__description {
     margin-top: 4px;
     padding: 0 var(--spacing-md);
+}
+
+.md-form-item--reserved-error:not(.form-item--plain) {
+    margin-bottom: var(--spacing-xs);
+}
+
+.md-form-item--reserved-error .md-form-item__description {
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    min-height: 1.4em;
+}
+
+.md-form-item--reserved-error .field-error {
+    margin-top: 0;
 }
 
 .md-form-item--vertical:not(.form-item--plain) .md-form-item__label {

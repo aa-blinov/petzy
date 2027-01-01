@@ -94,4 +94,11 @@ describe('клавиатура на экране', () => {
     expect(document.documentElement.style.getPropertyValue('--keyboard-inset')).toBe('200px')
     expect(document.documentElement.style.getPropertyValue('--keyboard-fixed-offset')).toBe('0px')
   })
+
+  it('стабильная высота экрана не уменьшается при открытии клавиатуры', () => {
+    expect(document.documentElement.style.getPropertyValue('--app-stable-vh')).toBe('800px')
+    setInnerHeight(500)
+    refreshViewport()
+    expect(document.documentElement.style.getPropertyValue('--app-stable-vh')).toBe('800px')
+  })
 })

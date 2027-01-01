@@ -131,7 +131,7 @@ export function Navbar() {
 
   const rightContent = !showPetSwitcher ? null : (
     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'flex-end', height: '100%', minWidth: 0, maxWidth: '100%' }}>
-      {selectedPetName && (canSwitchPet || PET_SCOPED_PATH.test(location.pathname)) && (
+      {selectedPetName && isFetched && (canSwitchPet || PET_SCOPED_PATH.test(location.pathname)) && (
         <>
           <button
             type="button"

@@ -18,10 +18,82 @@ async def main():
         b = await p.chromium.launch(channel="chrome")
         ctx, pg = await new_page(b, width=390, height=844, sw=False)
 
-        # An empty field is said under the field, and stays there: a toast is
-        # gone before the eye gets back to the form.
+        # An empty field is said under the field after submit, and stays there: a toast is
+        # gone before the eye gets back to the form. While switching focus or typing, the
+        # fields themselves must stay completely static (no vertical jump).
         await pg.goto(BASE + "/login")
         await settle(pg)
+
+        measure_login = """() => {
+            const fields = [...document.querySelectorAll('.md-form-item__field')].map((el) => {
+                const r = el.getBoundingClientRect();
+                return { top: r.top, height: r.height };
+            });
+            const forgot = document.querySelector('a[href="/forgot-password"]');
+            return {
+                fields,
+                forgotTop: forgot ? forgot.getBoundingClientRect().top : null,
+            };
+        }"""
+        base_pos = await pg.evaluate(measure_login)
+        username_input = pg.locator("input[autocomplete='username']")
+        password_input = pg.locator("input[autocomplete='current-password']")
+
+        def check_static(label: str, pos: dict) -> None:
+            deltas = [abs(a["top"] - b["top"]) for a, b in zip(pos["fields"], base_pos["fields"])]
+            h_deltas = [abs(a["height"] - b["height"]) for a, b in zip(pos["fields"], base_pos["fields"])]
+            f_delta = (
+                abs(pos["forgotTop"] - base_pos["forgotTop"])
+                if pos["forgotTop"] is not None and base_pos["forgotTop"] is not None
+                else 0
+            )
+            max_top = max(deltas + [f_delta]) if deltas else f_delta
+            max_h = max(h_deltas) if h_deltas else 0
+            check(
+                f"sign-in fields stay static ({label})",
+                max_top <= 0.5 and max_h <= 0.5,
+                f"max dTop={max_top:.2f}px, max dH={max_h:.2f}px",
+            )
+
+        await username_input.click()
+        await settle(pg, 150)
+        await password_input.click()
+        await settle(pg, 150)
+        await username_input.click()
+        await settle(pg, 150)
+        switch_text = await pg.inner_text("body")
+        check(
+            "switching between empty sign-in fields does not flash errors",
+            "Введите логин" not in switch_text and "Введите пароль" not in switch_text,
+            switch_text[:200].replace("\n", " | "),
+        )
+        check_static("after focus switch", await pg.evaluate(measure_login))
+
+        # Simulate mobile keyboard opening and closing via visualViewport height.
+        await pg.evaluate(
+            """() => {
+                if (window.__realVvHeight === undefined) window.__realVvHeight = window.visualViewport.height;
+                Object.defineProperty(VisualViewport.prototype, 'height', {
+                    get: () => window.__realVvHeight - 300,
+                    configurable: true,
+                });
+                window.visualViewport.dispatchEvent(new Event('resize'));
+            }"""
+        )
+        await settle(pg, 150)
+        check_static("with keyboard open", await pg.evaluate(measure_login))
+        await pg.evaluate(
+            """() => {
+                Object.defineProperty(VisualViewport.prototype, 'height', {
+                    get: () => window.__realVvHeight,
+                    configurable: true,
+                });
+                window.visualViewport.dispatchEvent(new Event('resize'));
+            }"""
+        )
+        await settle(pg, 150)
+        check_static("with keyboard closed", await pg.evaluate(measure_login))
+
         await pg.get_by_role("button", name="Войти").click()
         await settle(pg, 150)
         text = await pg.inner_text("body")
@@ -34,6 +106,7 @@ async def main():
             "and the field itself is marked for a screen reader",
             await pg.get_by_label("Логин").first.get_attribute("aria-invalid") == "true",
         )
+        check_static("after empty submit", await pg.evaluate(measure_login))
         # The message survives what comes next on the page, which a toast did not.
         # By the label, not by the placeholder: an empty submit shows the field's error, and the error
         # says the same words the placeholder did, so the placeholder is gone while it stands.
@@ -43,6 +116,7 @@ async def main():
             "and it is still there after the next change",
             "Введите пароль" in await pg.inner_text("body"),
         )
+        check_static("after typing username", await pg.evaluate(measure_login))
 
         # The same on the recovery screen, plus a way to sign up for someone
         # who has no account yet.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BellOff } from 'lucide-react';
 import { MdButton } from './md';
-import { getPushSubscriptionState, needsHomeScreenForPush, rememberPushState, rememberedPushState, subscribeToPush, type PushSupportState } from '../utils/pushNotifications';
+import { getPushSubscriptionState, initialPushState, needsHomeScreenForPush, rememberPushState, subscribeToPush, type PushSupportState } from '../utils/pushNotifications';
 import { showToast } from '../utils/toast';
 
 /**
@@ -13,7 +13,7 @@ export function PushOffNotice() {
   // What this browser answered last time, so the notice is on screen with the list instead of
   // arriving under it: the answer costs `await navigator.serviceWorker.ready`, which is seconds
   // while the worker installs or activates, and every card below would move down at once.
-  const [state, setState] = useState<PushSupportState | null>(rememberedPushState);
+  const [state, setState] = useState<PushSupportState | null>(initialPushState);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true;

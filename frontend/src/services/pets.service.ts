@@ -41,6 +41,7 @@ export interface Pet {
   share_invites?: string[];
   created_at?: string;
   current_user_is_owner?: boolean;
+  latest_weight?: number | null;
 }
 
 export interface PetCreate {

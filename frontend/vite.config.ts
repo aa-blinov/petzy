@@ -28,6 +28,30 @@ export default defineConfig(() => {
   },
   plugins: [
     react(),
+    {
+      name: 'preload-core-fonts',
+      transformIndexHtml: {
+        order: 'post',
+        handler(_html, ctx) {
+          if (!ctx.bundle) return [];
+          const coreFontPattern = /^assets\/(?:dynapuff-latin-700-normal|outfit-latin-(?:400|500)-normal)-.+\.woff2$/;
+          return Object.keys(ctx.bundle)
+            .filter((file) => coreFontPattern.test(file))
+            .sort()
+            .map((file) => ({
+              tag: 'link',
+              attrs: {
+                rel: 'preload',
+                as: 'font',
+                type: 'font/woff2',
+                href: `${basePath}${file}`,
+                crossorigin: '',
+              },
+              injectTo: 'head' as const,
+            }));
+        },
+      },
+    },
     VitePWA({
       registerType: 'autoUpdate',
       // generateSW (the default) has Workbox author the whole service

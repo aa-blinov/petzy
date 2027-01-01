@@ -10,7 +10,17 @@ import { Link } from 'react-router-dom';
  * title the wordmark stays the `h1`, the way a screen with no heading of its
  * own has to keep one.
  */
-export function AuthShell({ title, footer, children }: { title?: string; footer?: ReactNode; children: ReactNode }) {
+export function AuthShell({
+  title,
+  footer,
+  align = 'center',
+  children,
+}: {
+  title?: string;
+  footer?: ReactNode;
+  align?: 'center' | 'top';
+  children: ReactNode;
+}) {
   const wordmark = (
     <div
       className="auth-shell__wordmark"
@@ -20,8 +30,12 @@ export function AuthShell({ title, footer, children }: { title?: string; footer?
     </div>
   );
 
+  const shellClass = ['auth-shell', footer ? 'auth-shell--bottom' : '', align === 'top' ? 'auth-shell--top' : '']
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div className={footer ? 'auth-shell auth-shell--bottom' : 'auth-shell'}>
+    <div className={shellClass}>
       <div className="auth-shell__inner" style={{ width: '100%', maxWidth: '400px' }}>
         <div
           className="auth-shell__card"

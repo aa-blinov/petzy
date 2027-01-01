@@ -116,6 +116,7 @@ export function Register() {
   return (
     <AuthShell
       title="Новый аккаунт"
+      align="top"
       footer={
         <>
           <MdButton
@@ -152,11 +153,6 @@ export function Register() {
         </>
       }
     >
-      {!statusKnown && !status.isError && (
-        <p style={{ margin: '0 0 var(--spacing-md)', fontSize: 'var(--text-sm)', lineHeight: 1.5, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
-          Проверяем, можно ли сейчас создать аккаунт…
-        </p>
-      )}
       {status.isError && (
         <p style={{ margin: '0 0 var(--spacing-md)', fontSize: 'var(--text-sm)', lineHeight: 1.5, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
           Не удалось узнать, можно ли создать аккаунт. Проверьте соединение и попробуйте ещё раз

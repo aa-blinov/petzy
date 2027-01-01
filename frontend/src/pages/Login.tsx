@@ -9,7 +9,6 @@ import { MdButton, MdForm, MdFormItem, MdInput } from '../components/md';
 import { isAxiosError } from 'axios';
 import { AuthShell } from '../components/AuthShell';
 import { FieldError } from '../components/FieldError';
-import { useTouched } from '../hooks/useTouched';
 import { retryNote, useRetryLock } from '../utils/authForms';
 
 export function Login() {
@@ -17,7 +16,6 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const { touch, shows } = useTouched(submitted);
   // useSession() forces isAuthenticated to false on this page (the login
   // screen must not fire the authenticated session probe), so it can't
   // tell us whether the visitor is actually already signed in. `username`
@@ -139,13 +137,14 @@ export function Login() {
             onFinish={handleSubmit}
           >
             <MdFormItem
+              className="md-form-item--reserved-error"
               label={
                 <span style={{ color: 'var(--app-text-primary)', fontWeight: 500 }}>
                   Логин
                 </span>
               }
               name="username"
-              description={shows('username') && usernameError ? <FieldError message={usernameError} /> : undefined}
+              description={submitted && usernameError ? <FieldError message={usernameError} /> : <span aria-hidden="true" />}
             >
               {/* An example, not an instruction: the error under the field already says «Введите логин», and
                   the two together read as the same sentence twice. The example also leaves the line a height,
@@ -154,20 +153,20 @@ export function Login() {
                 placeholder="например, demo"
                 value={username}
                 onChange={(val) => setUsername(val)}
-                onBlur={touch('username')}
                 disabled={isLoading}
                 clearable
                 autoComplete="username"
               />
             </MdFormItem>
             <MdFormItem
+              className="md-form-item--reserved-error"
               label={
                 <span style={{ color: 'var(--app-text-primary)', fontWeight: 500 }}>
                   Пароль
                 </span>
               }
               name="password"
-              description={shows('password') && passwordError ? <FieldError message={passwordError} /> : undefined}
+              description={submitted && passwordError ? <FieldError message={passwordError} /> : <span aria-hidden="true" />}
             >
               {/* No placeholder here: the label says «Пароль», and the error under the field says what to do. */}
               <MdInput
@@ -175,7 +174,6 @@ export function Login() {
                 placeholder={undefined}
                 value={password}
                 onChange={(val) => setPassword(val)}
-                onBlur={touch('password')}
                 disabled={isLoading}
                 clearable
                 autoComplete="current-password"

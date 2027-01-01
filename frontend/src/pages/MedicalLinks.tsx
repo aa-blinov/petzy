@@ -79,9 +79,9 @@ export function MedicalLinks() {
           <p className="medlinks__lead">
             Общие ссылки на медкарты открываются без входа в приложение, отозвать любую может любой, у кого есть доступ к питомцу
           </p>
-          {(loading || total > 0) && (
+          {!loading && total > 0 && (
             <p className="medlinks__note" data-testid="medlinks-count">
-              {loading ? 'Считаем действующие ссылки' : `Действующих ссылок: ${total}`}
+              {`Действующих ссылок: ${total}`}
             </p>
           )}
         </div>

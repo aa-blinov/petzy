@@ -23,6 +23,7 @@ import { Snackbar } from './components/Snackbar';
 import { UpdateBanner } from './components/UpdateBanner';
 import { usePet } from './hooks/usePet';
 import { useSession } from './hooks/useSession';
+import { eventTypesService } from './services/eventTypes.service';
 import { flushPendingIntakes, usePendingIntakes } from './utils/offlineIntakes';
 import { isPublicPage } from './utils/publicPages';
 import { returnState } from './utils/returnTo';
@@ -65,6 +66,8 @@ import {
   loadUserProfile,
   loadVerifyEmail,
   loadVisitPrepForm,
+  prefetchRoute,
+  prefetchRouteCode,
   prefetchTabBundle,
   shouldPrefetchTabs,
 } from './utils/routePrefetch';
@@ -81,9 +84,8 @@ const AccountPassword = lazy(() => loadAccountPassword().then(m => ({ default: m
 const PrivacyPolicy = lazy(() => loadPrivacy().then(m => ({ default: m.PrivacyPolicy })));
 const PrivacyConsent = lazy(() => loadPrivacy().then(m => ({ default: m.PrivacyConsent })));
 const AccountDelete = lazy(() => loadAccountDelete().then(m => ({ default: m.AccountDelete })));
-// The feed is where nearly every visit lands: its code is asked for while this file is evaluated, in step with the app's
-// own startup, and not only once the router has rendered the route.
-if (typeof window !== 'undefined' && window.location.pathname === '/') void loadDashboard().catch(() => undefined);
+// Start downloading the active route chunk during module evaluation instead of waiting for router render.
+if (typeof window !== 'undefined') prefetchRouteCode(window.location.pathname);
 const Dashboard = lazy(() => loadDashboard().then(m => ({ default: m.Dashboard })));
 const Onboarding = lazy(() => loadOnboarding().then(m => ({ default: m.Onboarding })));
 const HealthRecordForm = lazy(() => loadHealthRecordForm().then(m => ({ default: m.HealthRecordForm })));
@@ -206,6 +208,27 @@ function SendPendingIntakes() {
   return null;
 }
 
+function PrefetchActiveRoute() {
+  const { pathname } = useLocation();
+  const { selectedPetId } = usePet();
+  const { isAuthenticated, isLoginPage } = useSession();
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (isLoginPage || isAuthenticated === false) return;
+    prefetchRoute(pathname, queryClient, selectedPetId);
+    if (pathname === '/') {
+      void queryClient.prefetchQuery({
+        queryKey: ['event-types'],
+        queryFn: () => eventTypesService.list(),
+        staleTime: 5 * 60 * 1000,
+      });
+    }
+  }, [pathname, selectedPetId, isAuthenticated, isLoginPage, queryClient]);
+
+  return null;
+}
+
 function PrefetchTabs() {
   const { selectedPetId } = usePet();
   const { isAuthenticated, isLoginPage } = useSession();
@@ -273,6 +296,7 @@ function AppRoutes() {
   return (
     <>
       <SessionExpiryBridge />
+      <PrefetchActiveRoute />
       <PrefetchTabs />
       <SendPendingIntakes />
       <SentryUser />

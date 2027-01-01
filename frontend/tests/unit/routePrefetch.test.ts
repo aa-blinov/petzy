@@ -11,6 +11,9 @@ vi.mock('../../src/pages/Pets', () => ({ Pets: () => null }));
 
 vi.mock('../../src/services/healthRecords.service', () => ({
   TIMELINE_PAGE_SIZE: 20,
+  healthRecordsService: {
+    getList: vi.fn(() => Promise.resolve({ items: [], page: 1, page_size: 12, total: 0 })),
+  },
   timelineInfiniteQuery: (petId: string) => ({
     queryKey: ['timeline', petId] as const,
     queryFn: vi.fn(() => Promise.resolve({ items: [], page: 1, total: 0, hasMore: false })),
@@ -60,6 +63,19 @@ vi.mock('../../src/services/api', () => ({
   }),
 }));
 
+vi.mock('../../src/services/account.service', () => ({
+  ACCOUNT_QUERY_KEY: ['account'] as const,
+  accountService: {
+    get: vi.fn(() => Promise.resolve({ username: 'demo' })),
+  },
+}));
+
+vi.mock('../../src/services/eventTypes.service', () => ({
+  eventTypesService: {
+    list: vi.fn(() => Promise.resolve([])),
+  },
+}));
+
 beforeEach(() => {
   _resetRouteLoaderCache();
 });
@@ -92,6 +108,16 @@ describe('routePrefetch', () => {
     prefetchQuery.mockClear();
     prefetchRoute('/settings', client, 'p1');
     expect(prefetchQuery).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['server-version'] }));
+    expect(prefetchQuery).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['account'] }));
+
+    prefetchQuery.mockClear();
+    prefetchRoute('/settings/email', client, 'p1');
+    expect(prefetchQuery).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['account'] }));
+
+    prefetchQuery.mockClear();
+    prefetchRoute('/form/weight', client, 'p1');
+    expect(prefetchQuery).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['event-types'] }));
+    expect(prefetchQuery).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['recent-values', 'p1', 'weight'] }));
 
     // Also verify prefetchRouteCode tolerates unknown paths without throwing.
     expect(() => prefetchRouteCode('/does-not-exist')).not.toThrow();

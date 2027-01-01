@@ -86,6 +86,7 @@ async function activeRegistration(waitMs: number): Promise<ServiceWorkerRegistra
 async function readPushState(): Promise<PushSupportState> {
   if (!isPushSupported()) return 'unsupported';
   if (Notification.permission === 'denied') return 'denied';
+  if (Notification.permission !== 'granted') return 'off';
 
   const registration = await activeRegistration(1500);
   if (!registration) return 'off';
@@ -104,6 +105,16 @@ export function rememberedPushState(): PushSupportState | null {
   } catch {
     return null; // private mode: nothing is remembered, the check still runs
   }
+}
+
+/** Synchronous initial push state using browser permissions before falling back to stored state. */
+export function initialPushState(): PushSupportState | null {
+  if (!isPushSupported()) return 'unsupported';
+  if (typeof Notification !== 'undefined') {
+    if (Notification.permission === 'denied') return 'denied';
+    if (Notification.permission === 'default') return 'off';
+  }
+  return rememberedPushState();
 }
 
 /** Keep it for the next screen and the next time the app is opened. */

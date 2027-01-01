@@ -220,13 +220,33 @@ function PetCard({
         const hit = page.items.find((item) => item.record_type === 'weight' || item.type === 'weight');
         if (hit) return { items: [hit], page: 1, page_size: 1, total: 1 };
       }
+      if (pet.latest_weight !== undefined) {
+        return pet.latest_weight !== null
+          ? {
+              items: [
+                {
+                  _id: `pet-weight-${pet._id}`,
+                  pet_id: pet._id,
+                  type: 'weight',
+                  date_time: '',
+                  fields: { weight: pet.latest_weight },
+                },
+              ],
+              page: 1,
+              page_size: 1,
+              total: 1,
+            }
+          : { items: [], page: 1, page_size: 1, total: 0 };
+      }
       return undefined;
     },
     initialDataUpdatedAt: () => {
       const cardState = queryClient.getQueryState(['medical-card', pet._id]);
       if (cardState?.data) return cardState.dataUpdatedAt;
       const timelineState = queryClient.getQueryState(['timeline', pet._id]);
-      return timelineState?.dataUpdatedAt;
+      if (timelineState?.data) return timelineState.dataUpdatedAt;
+      if (pet.latest_weight !== undefined) return queryClient.getQueryState(['pets'])?.dataUpdatedAt;
+      return undefined;
     },
   });
   const lastWeight = weights.data?.items?.[0];

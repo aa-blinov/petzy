@@ -5,7 +5,7 @@ import { MdButton, MdDialog, MdForm, MdFormItem, MdInput } from '../components/m
 import { isAxiosError } from 'axios';
 import { accountService, type DeletionPet } from '../services/account.service';
 import { useAuth } from '../hooks/useAuth';
-import { LoadingSpinner } from '../components/LoadingSpinner';
+import { SkeletonList } from '../components/Skeletons';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
 import { hapticFeedback } from '../utils/haptic';
@@ -127,7 +127,7 @@ export function AccountDelete() {
             </h1>
           </div>
 
-          {isLoading && <LoadingSpinner />}
+          {isLoading && <SkeletonList count={2} flush />}
           {isError && (
             <>
               <p style={{ color: 'var(--app-text-secondary)' }}>
@@ -222,18 +222,20 @@ export function AccountDelete() {
           </MdForm>
         )}
 
-        <div
-          className="safe-area-padding form-actions page-bottom-action"
-        >
-          {preview?.can_delete && (
-            <MdButton block danger size="large" loading={busy} disabled={busy} onClick={ask}>
-              Удалить аккаунт
+        {!isLoading && (
+          <div
+            className="safe-area-padding form-actions page-bottom-action"
+          >
+            {preview?.can_delete && (
+              <MdButton block danger size="large" loading={busy} disabled={busy} onClick={ask}>
+                Удалить аккаунт
+              </MdButton>
+            )}
+            <MdButton block variant="text" neutral onClick={() => goBack(navigate, '/settings')}>
+              {preview?.can_delete ? 'Отмена' : 'Назад'}
             </MdButton>
-          )}
-          <MdButton block variant="text" neutral onClick={() => goBack(navigate, '/settings')}>
-            {preview?.can_delete ? 'Отмена' : 'Назад'}
-          </MdButton>
-        </div>
+          </div>
+        )}
       </div>
 
       <MdDialog

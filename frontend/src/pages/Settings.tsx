@@ -20,8 +20,8 @@ import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
 import {
   getPushSubscriptionState,
+  initialPushState,
   needsHomeScreenForPush,
-  rememberedPushState,
   subscribeToPush,
   unsubscribeFromPush,
   type PushSupportState,
@@ -80,7 +80,7 @@ export function Settings() {
         : { chevron: true, onClick: () => navigate('/pets'), onIntent: intent('/pets') };
 
   // Start from the browser's remembered state so the switch and description don't jump after mount.
-  const [pushState, setPushState] = useState<PushSupportState | null>(rememberedPushState);
+  const [pushState, setPushState] = useState<PushSupportState | null>(initialPushState);
   const [pushBusy, setPushBusy] = useState(false);
 
   useEffect(() => {

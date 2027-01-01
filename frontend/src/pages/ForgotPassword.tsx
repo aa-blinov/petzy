@@ -110,11 +110,6 @@ export function ForgotPassword() {
           <MdButton block size="large" type="button" data-enter-submit loading={isLoading} disabled={isLoading || !canAsk} onClick={() => void submit()}>
             Отправить ссылку
           </MdButton>
-          {!status.isSuccess && !status.isError && (
-            <p role="status" style={{ margin: 0, fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
-              Проверяем, работает ли восстановление по почте…
-            </p>
-          )}
           {(locked || status.isError) && (
             <p role="status" style={{ margin: 0, fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
               {locked

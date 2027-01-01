@@ -1454,6 +1454,7 @@ class PetResponse(BaseModel):
     visit_prep: Optional[Dict[str, Any]] = Field(
         None, description="Заметка к приёму, как её задаёт PUT /api/pets/{pet_id}/visit-prep"
     )
+    latest_weight: Optional[float] = Field(None, description="Последний записанный вес питомца в килограммах")
 
     model_config = ConfigDict(
         populate_by_name=True,

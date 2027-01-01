@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFieldArray, useForm, Controller, useWatch, type Control, type UseFormGetValues } from 'react-hook-form';
@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { isAxiosError } from 'axios';
 import { FileHeart, Trash2 } from 'lucide-react';
 import { MdButton, MdForm, MdFormHeader, MdFormItem, MdInput, MdSwitch, mdConfirm } from '../components/md';
-import { medicalCardService, type MedicalProfile } from '../services/medicalCard.service';
+import { medicalCardService, type MedicalCard, type MedicalProfile } from '../services/medicalCard.service';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
 import { LoadingSpinner } from '../components/LoadingSpinner';
@@ -217,8 +217,6 @@ const PROFILE_SECTIONS: Record<string, { anchor: string; focus?: string }> = {
 export function MedicalProfileForm() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const cardPath = `/pets/${id}/medical-card`;
   const { pets, selectedPetId, selectPet } = usePet();
   // The same as the card: the address of another pet makes that pet the chosen one, so the switcher at the top is not lying.
   useEffect(() => {
@@ -234,11 +232,38 @@ export function MedicalProfileForm() {
     refetchOnMount: 'always',
   });
 
+  if (query.isError) {
+    // A pet that is gone and a screen that did not load are different: one asks the person to go back to the list,
+    // the other to try once more.
+    const gone = isPetGone(query.error);
+    return (
+      <div className="page-container">
+        <div className="max-width-container safe-area-padding">
+          {gone ? (
+            <EmptyState icon={FileHeart} title="Питомец не найден" description="Возможно, его удалили или закрыли вам доступ" actionLabel="К питомцам" onAction={() => navigate('/pets', { replace: true })} />
+          ) : (
+            <LoadError what="данные для врача" onRetry={() => query.refetch()} />
+          )}
+        </div>
+      </div>
+    );
+  }
+  if (!query.data || !id) return <LoadingSpinner />;
+
+  return <MedicalProfileEditor key={id} id={id} card={query.data} />;
+}
+
+function MedicalProfileEditor({ id, card }: { id: string; card: MedicalCard }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const cardPath = `/pets/${id}/medical-card`;
+  const [initialValues] = useState(() => profileToForm(card.profile));
+
   const { control, handleSubmit, reset, getValues, formState: { isDirty, isSubmitting } } = useForm<ProfileForm>({
     mode: 'onTouched',
     shouldFocusError: false,
     resolver: zodResolver(profileSchema),
-    defaultValues: EMPTY,
+    defaultValues: initialValues,
   });
   const allergies = useFieldArray({ control, name: 'allergies' });
   const conditions = useFieldArray({ control, name: 'conditions' });
@@ -247,39 +272,35 @@ export function MedicalProfileForm() {
   const { dialog: leaveDialog, release } = useUnsavedChangesGuard(isDirty);
 
   // The version the form was made from: the server refuses a save from an older one (someone else saved since).
-  const baseVersion = useRef<string | null>(null);
-  // The saved profile goes into the form once, when it arrives, and updates if a fresher copy arrives while nothing is edited.
-  const loaded = useRef(false);
+  const baseVersion = useRef<string | null>(card.profile.version ?? null);
+  const sectionHandled = useRef(false);
   const section = useSearchParams()[0].get('section');
   useEffect(() => {
-    const profile = query.data?.profile;
-    if (!profile) return;
-    if (!loaded.current) {
-      loaded.current = true;
-      // Opened from a link that names a part of the form («Указать клинику», «Аллергия» in «Записать»): the form starts there,
-      // with the cursor in the first field, and with an empty row ready where the part is a list that has none yet.
-      const target = section ? PROFILE_SECTIONS[section] : undefined;
-      if (target) {
-        window.setTimeout(() => {
-          if (section === 'allergies' && !profile.allergies_none_known && profile.allergies.length === 0) allergies.append({ substance: '', reaction: '' });
-          if (section === 'conditions' && profile.conditions.length === 0) conditions.append({ name: '', since_year: '', note: '' });
-          window.setTimeout(() => {
-            document.getElementById(target.anchor)?.scrollIntoView({ block: 'start' });
-            if (target.focus) document.querySelector<HTMLInputElement>(target.focus)?.focus({ preventScroll: true });
-          }, 60);
-        }, 80);
-      }
-      baseVersion.current = profile.version ?? null;
-      reset(profileToForm(profile));
-      return;
-    }
-    const nextVersion = profile.version ?? null;
+    if (sectionHandled.current) return;
+    sectionHandled.current = true;
+    const profile = card.profile;
+    // Opened from a link that names a part of the form («Указать клинику», «Аллергия» in «Записать»): the form starts there,
+    // with the cursor in the first field, and with an empty row ready where the part is a list that has none yet.
+    const target = section ? PROFILE_SECTIONS[section] : undefined;
+    if (!target) return;
+    window.setTimeout(() => {
+      if (section === 'allergies' && !profile.allergies_none_known && profile.allergies.length === 0) allergies.append({ substance: '', reaction: '' });
+      if (section === 'conditions' && profile.conditions.length === 0) conditions.append({ name: '', since_year: '', note: '' });
+      window.setTimeout(() => {
+        document.getElementById(target.anchor)?.scrollIntoView({ block: 'start' });
+        if (target.focus) document.querySelector<HTMLInputElement>(target.focus)?.focus({ preventScroll: true });
+      }, 60);
+    }, 80);
+  }, [card.profile, section, allergies, conditions]);
+
+  useEffect(() => {
+    const nextVersion = card.profile.version ?? null;
     if (!isDirty && nextVersion !== baseVersion.current) {
       baseVersion.current = nextVersion;
-      reset(profileToForm(profile));
+      reset(profileToForm(card.profile));
     }
-  }, [query.data, isDirty, reset, section, allergies, conditions]);
-  useSessionDraft({ dirty: isDirty, petId: id ?? null, getValues, reset, ready: !!query.data?.profile, release });
+  }, [card.profile, isDirty, reset]);
+  useSessionDraft({ dirty: isDirty, petId: id, getValues, reset, ready: true, release });
 
   const save = useMutation({
     mutationFn: (data: ProfileForm) =>
@@ -359,24 +380,6 @@ export function MedicalProfileForm() {
     if (changed) clinics.replace(kept.length ? kept : EMPTY.clinics);
   };
 
-  if (query.isError) {
-    // A pet that is gone and a screen that did not load are different: one asks the person to go back to the list,
-    // the other to try once more.
-    const gone = isPetGone(query.error);
-    return (
-      <div className="page-container">
-        <div className="max-width-container safe-area-padding">
-          {gone ? (
-            <EmptyState icon={FileHeart} title="Питомец не найден" description="Возможно, его удалили или закрыли вам доступ" actionLabel="К питомцам" onAction={() => navigate('/pets', { replace: true })} />
-          ) : (
-            <LoadError what="данные для врача" onRetry={() => query.refetch()} />
-          )}
-        </div>
-      </div>
-    );
-  }
-  if (!query.data) return <LoadingSpinner />;
-
   const onSubmit = (data: ProfileForm) => save.mutate(data);
 
   return (
@@ -387,7 +390,7 @@ export function MedicalProfileForm() {
             <h1 className="screen-title">Данные для врача</h1>
           </div>
           <p className="medrec__pet">
-            Питомец: <strong className="pet-name" style={{ color: 'var(--app-text-primary)' }}>{query.data.pet.name}</strong>
+            Питомец: <strong className="pet-name" style={{ color: 'var(--app-text-primary)' }}>{card.pet.name}</strong>
           </p>
           <p style={{ margin: '4px 0 0', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
             Это видят все, у кого есть доступ к питомцу, и врач в PDF

@@ -2,6 +2,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   getPushSubscriptionState,
+  initialPushState,
   needsHomeScreenForPush,
   rememberedPushState,
   subscribeToPush,
@@ -124,6 +125,37 @@ describe('состояние push', () => {
   it('непонятное значение в хранилище не считается состоянием', () => {
     localStorage.setItem('petzy:push-state', 'что-то не то')
     expect(rememberedPushState()).toBeNull()
+  })
+
+  it('initialPushState учитывает неподдерживаемый браузер, отказ, default и remembered state', () => {
+    expect(initialPushState()).toBe('unsupported')
+
+    enablePush()
+    permission = 'denied'
+    expect(initialPushState()).toBe('denied')
+
+    permission = 'default'
+    localStorage.setItem('petzy:push-state', 'on')
+    expect(initialPushState()).toBe('off')
+
+    permission = 'granted'
+    expect(initialPushState()).toBe('on')
+  })
+
+  it('getPushSubscriptionState при permission default сразу возвращает off без ожидания serviceWorker.ready', async () => {
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: {
+        getRegistration: vi.fn(() => new Promise(() => {})),
+        ready: new Promise(() => {}),
+      },
+      configurable: true,
+    })
+    Object.defineProperty(window, 'PushManager', { value: class {}, configurable: true })
+    globalThis.Notification = { permission: 'default' } as unknown as typeof Notification
+
+    const started = Date.now()
+    expect(await getPushSubscriptionState()).toBe('off')
+    expect(Date.now() - started).toBeLessThan(100)
   })
 })
 

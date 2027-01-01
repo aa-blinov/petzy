@@ -146,6 +146,25 @@ def convert_objectid_to_str(obj):
     return obj
 
 
+def _latest_weights_by_pet(pet_ids: list[str]) -> dict[str, float]:
+    """Return the latest non-deleted numeric weight (kg) for each pet ID."""
+    weights: dict[str, float] = {}
+    for pet_id in pet_ids:
+        cursor = (
+            app.db["events"]
+            .find({"pet_id": pet_id, "type": "weight", **LIVE_EVENT_FILTER}, {"fields.weight": 1})
+            .sort("date_time", -1)
+            .limit(3)
+        )
+        for record in cursor:
+            value = (record.get("fields") or {}).get("weight")
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                continue
+            weights[pet_id] = float(value)
+            break
+    return weights
+
+
 @pets_bp.route("/api/pets", methods=["GET"])
 @login_required
 @pat_allowed("pets:read")
@@ -162,6 +181,7 @@ def get_pets():
     username, _ = get_current_user()
 
     pets = list(app.db["pets"].find({"$or": [{"owner": username}, {"shared_with": username}]}).sort("created_at", -1))
+    latest_weights = _latest_weights_by_pet([str(p["_id"]) for p in pets])
 
     processed_pets = []
     for pet in pets:
@@ -194,6 +214,8 @@ def get_pets():
         # Convert any ObjectId in shared_with to string (if present)
         if pet.get("shared_with"):
             pet["shared_with"] = [str(uid) if isinstance(uid, ObjectId) else uid for uid in pet["shared_with"]]
+
+        pet["latest_weight"] = latest_weights.get(pet["_id"])
 
         # Final pass: convert any remaining ObjectId instances
         pet = convert_objectid_to_str(pet)

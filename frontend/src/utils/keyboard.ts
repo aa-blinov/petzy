@@ -66,6 +66,7 @@ export function installKeyboardWatch() {
       tallest = window.innerHeight;
     }
     tallest = Math.max(tallest, window.innerHeight);
+    write('--app-stable-vh', `${tallest}px`);
     const covered = Math.round(tallest - (viewport.offsetTop + viewport.height));
     const open = isTextField(document.activeElement) && covered >= MIN_KEYBOARD_PX;
     // Some browsers shrink the page itself instead: fixed elements are then

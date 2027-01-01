@@ -118,11 +118,12 @@ export function HealthRecordForm() {
 
   const eventType = type ? eventTypesByKey[type] : undefined;
   const fields = useMemo(() => (eventType ? buildFields(eventType) : []), [eventType]);
+  const hasNumberField = useMemo(() => fields.some((f) => f.type === 'number'), [fields]);
   // The last few values of each number field for this pet: «195, 200» for a portion is one tap.
   const lastRecords = useQuery({
     queryKey: ['recent-values', selectedPetId, type],
     queryFn: () => healthRecordsService.getList(type!, selectedPetId!, 1, 12),
-    enabled: !!selectedPetId && !!type && !id,
+    enabled: !!selectedPetId && !!type && !id && (!eventType || hasNumberField),
     staleTime: 60_000,
   });
   const recentValues = useMemo(() => {
@@ -543,7 +544,9 @@ export function HealthRecordForm() {
     return <NoPetState what="Записи" />;
   }
 
-  if (eventTypesLoading || isLoading) {
+  const waitingRecent = !isEditing && !!selectedPetId && hasNumberField && lastRecords.isPending;
+
+  if (eventTypesLoading || isLoading || waitingRecent) {
     return <LoadingSpinner />;
   }
 
