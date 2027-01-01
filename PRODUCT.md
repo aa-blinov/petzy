@@ -43,8 +43,8 @@ Confirmed by the code:
 - Documents: photos and PDFs up to 10 MB, scans and archives up to 500 MB, sent straight to object storage. The quota is 2048 MB per pet owner.
 - A medical card built from the records, and a PDF for the vet: what is needed at the appointment on the first page, the history after it (`fpdf2`, the DejaVu Sans font in `web/fonts`).
 - A read-only link for a vet, for 1, 7 or 30 days, revocable at once. Only the hash of the secret is in the database.
-- Personal access tokens for scripts and assistants: four scopes (`pets:read`, `events:write`, `history:read`, `medical:read`), from 1 to 365 days, 90 by default, at most 10 active ones, 120 requests a minute for each.
-- An MCP server with five tools: `list_pets`, `list_event_types`, `add_event`, `get_history`, `get_medical_card`.
+- Personal access tokens (`ptz_...`) and OAuth 2.1 authorization (`ptz_oa_...`, PKCE S256, RFC 9728/8414/7591/8707/9207/7009, rotating refresh tokens) for scripts and assistants: ten scopes (`pets:read`, `pets:write`, `history:read`, `events:write`, `medications:read`, `medications:write`, `medical:read`, `medical:write`, `documents:read`, `documents:write`), 1 to 365 days (90 by default) for personal tokens, at most 10 active personal tokens and 20 active OAuth grants, 120 requests a minute per token or grant.
+- An MCP server with 44 tools covering pets, family access, custom event types, events, history, statistics, medications, intakes, medical card, medical records, profile, visit prep, vet share links, and documents.
 - Web Push reminders in steps, to everyone with access to the pet: "soon" at 14 and at 3 days for a vaccination, at 7 and at 3 for a parasite treatment, "today", "overdue", and "still overdue" a week later.
 - A record removed by a swipe disappears at once and stays undoable for six seconds.
 - A person with no pet yet can look around before adding one: on the step «Кто живёт у вас?» «Посмотреть сначала» opens the feed, which says it is empty and offers to add a pet. The step also offers «Со мной поделятся питомцем» for a pet shared by a family.
@@ -53,7 +53,6 @@ Confirmed by the code:
 Deliberately not true, and worth knowing before a change:
 
 - Everything is in Russian. There is no second language.
-- The MCP server can add a record but cannot delete or change one.
 - The link for a vet is read only. It cannot write anything.
 - The medical card and the PDF invent nothing and write "not stated" where the record is silent.
 - One fact is entered in one place: weight, the medicines and the documents in their own sections, the vaccinations, the treatments, the visits, the operations and the profile for the vet in the medical card.

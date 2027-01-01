@@ -13,7 +13,52 @@ from petzy_mcp.server import INSTRUCTIONS, build_server, token_for_call
 from petzy_mcp.tools import BAD_DATE
 from tests.mcp.fake_petzy import BASE_URL, PET_ID, TOKEN, FakePetzy
 
-TOOL_NAMES = {"list_pets", "list_event_types", "add_event", "get_history", "get_medical_card"}
+TOOL_NAMES = {
+    "list_pets",
+    "get_pet",
+    "create_pet",
+    "update_pet",
+    "delete_pet",
+    "update_pet_form_defaults",
+    "update_pet_look",
+    "list_pet_invites",
+    "manage_pet_access",
+    "list_event_types",
+    "create_event_type",
+    "update_event_type",
+    "delete_event_type",
+    "get_history",
+    "get_health_stats",
+    "add_event",
+    "update_event",
+    "delete_event",
+    "list_medications",
+    "get_upcoming_doses",
+    "list_medication_intakes",
+    "create_medication",
+    "update_medication",
+    "delete_medication",
+    "log_medication_intake",
+    "update_medication_intake",
+    "delete_medication_intake",
+    "restock_medication",
+    "get_medical_card",
+    "get_medical_alerts",
+    "list_medical_records",
+    "list_vaccine_catalog",
+    "add_medical_record",
+    "update_medical_record",
+    "delete_medical_record",
+    "update_medical_profile",
+    "update_visit_prep",
+    "list_medical_shares",
+    "create_medical_share",
+    "revoke_medical_share",
+    "list_documents",
+    "get_document",
+    "update_document",
+    "delete_document",
+}
 CYRILLIC = re.compile("[А-Яа-яЁё]")
 
 
@@ -26,12 +71,14 @@ def _text(result):
     return block.text
 
 
-def test_the_server_offers_exactly_the_five_tools_with_russian_descriptions():
+def test_the_server_offers_all_44_tools_with_russian_descriptions_and_annotations():
     offered = asyncio.run(build_server(BASE_URL).list_tools())
 
     assert {tool.name for tool in offered} == TOOL_NAMES
     for tool in offered:
         assert CYRILLIC.search(tool.description), tool.name
+        assert tool.annotations is not None, tool.name
+        assert tool.annotations.open_world_hint is False, tool.name
 
 
 def test_add_event_declares_the_fields_a_record_cannot_do_without():
@@ -128,7 +175,7 @@ def test_a_call_without_a_request_uses_the_stdio_token():
             },
             "POST",
             "/api/events",
-            "Добавлять записи",
+            "Управлять записями в ленте",
         ),
         ("get_history", {"pet_id": PET_ID}, "GET", "/api/history/timeline", "Читать ленту и историю"),
         ("get_medical_card", {"pet_id": PET_ID}, "GET", f"/api/pets/{PET_ID}/medical-card", "Читать медкарту"),

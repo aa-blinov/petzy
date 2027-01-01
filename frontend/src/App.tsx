@@ -50,6 +50,7 @@ import {
   loadMedicalRecordForm,
   loadMedicationForm,
   loadMedicationsList,
+  loadOAuthAuthorize,
   loadOnboarding,
   loadPetEvents,
   loadPetForm,
@@ -100,6 +101,7 @@ const MedicalCard = lazy(() => loadMedicalCard().then(m => ({ default: m.Medical
 const MedicalLinks = lazy(() => loadMedicalLinks().then(m => ({ default: m.MedicalLinks })));
 const AssistantAccess = lazy(() => loadAssistantAccess().then(m => ({ default: m.AssistantAccess })));
 const AssistantAccessForm = lazy(() => loadAssistantAccessForm().then(m => ({ default: m.AssistantAccessForm })));
+const OAuthAuthorize = lazy(() => loadOAuthAuthorize().then(m => ({ default: m.OAuthAuthorize })));
 const SharedMedicalCard = lazy(() => loadSharedMedicalCard().then(m => ({ default: m.SharedMedicalCard })));
 const MedicalProfileForm = lazy(() => loadMedicalProfileForm().then(m => ({ default: m.MedicalProfileForm })));
 const VisitPrepForm = lazy(() => loadVisitPrepForm().then(m => ({ default: m.VisitPrepForm })));
@@ -527,6 +529,14 @@ function AppRoutes() {
                 element={
                   <ProtectedRoute>
                     <AssistantAccessForm />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/oauth/authorize"
+                element={
+                  <ProtectedRoute>
+                    <OAuthAuthorize />
                   </ProtectedRoute>
                 }
               />

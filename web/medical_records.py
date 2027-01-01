@@ -25,7 +25,7 @@ from flask_pydantic_spec import Request, Response
 import web.app as app
 from web.security import login_required
 from web.app import api
-from web.decorators import require_pet_access, require_record_access
+from web.decorators import pat_allowed, require_pet_access, require_record_access
 from web.errors import error_response
 from web.helpers import valid_tz
 from web.vaccines import GROUP_LABELS, effective_protects
@@ -249,6 +249,7 @@ def _answer_for_record_name(existing: Optional[dict], pet_id: str, kind: str, lo
 
 @medical_records_bp.route("/api/medical-records", methods=["POST"])
 @login_required
+@pat_allowed("medical:write")
 @api.validate(
     body=Request(MedicalRecordCreate),
     resp=Response(HTTP_201=SuccessResponse, HTTP_404=ErrorResponse, HTTP_409=ErrorResponse, HTTP_422=ErrorResponse),
@@ -297,6 +298,7 @@ def create_medical_record():
 
 @medical_records_bp.route("/api/medical-records", methods=["GET"])
 @login_required
+@pat_allowed("medical:read")
 @api.validate(
     query=MedicalRecordListQuery,
     resp=Response(HTTP_404=ErrorResponse, HTTP_200=MedicalRecordListResponse, HTTP_422=ErrorResponse),
@@ -331,6 +333,7 @@ def _distinct(names: list[Optional[str]]) -> list[str]:
 
 @medical_records_bp.route("/api/medical-records/places", methods=["GET"])
 @login_required
+@pat_allowed("medical:read")
 def known_places():
     """The clinics and the doctors a person already named for the pets they can reach, to choose from in a record's form.
 
@@ -365,6 +368,8 @@ def known_places():
 
 
 @medical_records_bp.route("/api/medical-records/<id>", methods=["GET"])
+@login_required
+@pat_allowed("medical:read")
 @api.validate(
     resp=Response(HTTP_200=MedicalRecordResponse, HTTP_404=ErrorResponse),
     tags=["medical-records"],
@@ -381,6 +386,7 @@ def get_medical_record(id):
 
 @medical_records_bp.route("/api/medical-records/<id>", methods=["PUT"])
 @login_required
+@pat_allowed("medical:write")
 @api.validate(
     body=Request(MedicalRecordUpdate),
     resp=Response(HTTP_200=SuccessResponse, HTTP_404=ErrorResponse, HTTP_409=ErrorResponse, HTTP_422=ErrorResponse),
@@ -446,6 +452,8 @@ def _update_record(record: dict):
 
 
 @medical_records_bp.route("/api/medical-records/<id>", methods=["DELETE"])
+@login_required
+@pat_allowed("medical:write")
 @api.validate(
     resp=Response(HTTP_200=SuccessResponse, HTTP_404=ErrorResponse),
     tags=["medical-records"],

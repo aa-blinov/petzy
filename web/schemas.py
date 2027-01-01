@@ -4284,8 +4284,8 @@ class PersonalTokenCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=60, description="Название, по которому доступ узнают в списке")
     scopes: List[str] = Field(
         ...,
-        description="Области доступа, хотя бы одна: pets:read (питомцы), events:write (записи), "
-        "history:read (лента и история), medical:read (медкарта)",
+        description="Области доступа, хотя бы одна: pets:read, pets:write, history:read, events:write, "
+        "medications:read, medications:write, medical:read, medical:write, documents:read, documents:write",
     )
     expires_in_days: Annotated[int, BeforeValidator(_not_a_flag)] = Field(
         90, description="Срок в днях: от 1 до 365, по умолчанию 90"
@@ -4385,6 +4385,52 @@ class PersonalTokenRevoked(BaseModel):
         False, description="Запись удалена из базы: так отвечает повторный вызов по уже отозванному доступу"
     )
     model_config = ConfigDict(json_schema_extra={"example": {"revoked": True, "deleted": False}})
+
+
+class OAuthGrantItem(BaseModel):
+    """A connected OAuth 2.1 assistant as shown in settings."""
+
+    id: str = Field(description="Идентификатор подключения: по нему его отзывают")
+    client_id: str = Field(description="Идентификатор OAuth-клиента")
+    client_name: str = Field(description="Название подключённого ассистента")
+    scopes: List[str] = Field(description="Выданные области доступа")
+    created_at: str = Field(description="Когда подключён, UTC, ISO 8601")
+    last_used_at: Optional[str] = Field(None, description="Последний запрос или обновление токена, UTC")
+    revoked_at: Optional[str] = Field(None, description="Когда отозван, UTC; пусто, если активно")
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "id": "507f1f77bcf86cd799439062",
+                "client_id": "ptz_cid_example",
+                "client_name": "Claude Code",
+                "scopes": ["pets:read", "medical:read"],
+                "created_at": "2026-10-03T07:52:00Z",
+                "last_used_at": "2026-10-04T09:15:00Z",
+                "revoked_at": None,
+            }
+        }
+    )
+
+
+class OAuthGrantList(BaseModel):
+    grants: List[OAuthGrantItem]
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "grants": [
+                    {
+                        "id": "507f1f77bcf86cd799439062",
+                        "client_id": "ptz_cid_example",
+                        "client_name": "Claude Code",
+                        "scopes": ["pets:read", "medical:read"],
+                        "created_at": "2026-10-03T07:52:00Z",
+                        "last_used_at": None,
+                        "revoked_at": None,
+                    }
+                ]
+            }
+        }
+    )
 
 
 class SharedMedicalCardResponse(BaseModel):

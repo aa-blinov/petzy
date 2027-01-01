@@ -412,6 +412,7 @@ def get_medical_card(pet_id):
 
 @medical_card_bp.route("/api/pets/<pet_id>/medical-card/alerts", methods=["GET"])
 @login_required
+@pat_allowed("medical:read")
 @api.validate(
     query=MedicalCardQuery,
     resp=Response(HTTP_200=MedicalAlertsResponse, HTTP_404=ErrorResponse, HTTP_422=ErrorResponse),
@@ -475,6 +476,7 @@ def get_medical_card_pdf(pet_id):
 
 @medical_card_bp.route("/api/pets/<pet_id>/medical-profile", methods=["PUT"])
 @login_required
+@pat_allowed("medical:write")
 @api.validate(
     body=Request(MedicalProfile),
     resp=Response(
@@ -541,6 +543,7 @@ def _visit_prep_conflict(pet: dict):
 
 @medical_card_bp.route("/api/pets/<pet_id>/visit-prep", methods=["PUT"])
 @login_required
+@pat_allowed("medical:write")
 @api.validate(
     body=Request(VisitPrep),
     resp=Response(HTTP_200=VisitPrepResponse, HTTP_404=ErrorResponse, HTTP_409=ErrorResponse, HTTP_422=ErrorResponse),

@@ -26,7 +26,7 @@ export function BottomTabBar() {
   const { pathname } = useLocation();
   const { selectedPetId } = usePet();
   const queryClient = useQueryClient();
-  const hidden = isPublicPage(pathname) || pathname === '/welcome';
+  const hidden = isPublicPage(pathname) || pathname === '/welcome' || pathname === '/oauth/authorize';
   // Something overdue on the chosen pet's card: a dot on the tab, so that it is seen without opening the card. Under the
   // card's key, so that everything that changes the card (a record, the profile, a document) refreshes it too.
   const alerts = useQuery({

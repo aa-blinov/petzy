@@ -231,17 +231,19 @@ def end_session(family) -> None:
 
 
 def revoke_personal_tokens(username) -> None:
-    """End every personal access token of a user (web/personal_tokens.py): on a password change or reset, and when an
-    administrator deactivates the account.
+    """End every personal access token (web/personal_tokens.py) and OAuth 2.1 grant/token (web/oauth.py) of a user:
+    on a password change or reset, and when an administrator deactivates the account.
 
     A new password ends them as it ends sessions: a leaked password must not leave a token working. Signing out does
     not call this, since it ends sessions only. A token already revoked keeps the time it was revoked, and a
     reactivated account gets none back.
     """
-    db["api_tokens"].update_many(
-        {"username": username, "revoked_at": None},
-        {"$set": {"revoked_at": datetime.now(timezone.utc).replace(tzinfo=None)}},
-    )
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    db["api_tokens"].update_many({"username": username, "revoked_at": None}, {"$set": {"revoked_at": now}})
+    db["oauth_grants"].update_many({"username": username, "revoked_at": None}, {"$set": {"revoked_at": now}})
+    db["oauth_tokens"].update_many({"username": username, "revoked_at": None}, {"$set": {"revoked_at": now}})
+    db["oauth_refresh_tokens"].update_many({"username": username, "revoked_at": None}, {"$set": {"revoked_at": now}})
+    db["oauth_codes"].delete_many({"username": username})
 
 
 def verify_token(token, token_type="access"):
@@ -381,10 +383,36 @@ def try_refresh_access_token():
     return create_access_token(username, family=session_family(refresh_token)), refresh_token
 
 
-# Personal access tokens (web/personal_tokens.py): a long-lived secret for a script or an assistant, sent as
-# `Authorization: Bearer ptz_...`. Only its SHA-256 is stored; it reaches only the routes that name it (pat_allowed).
+# Personal access tokens (web/personal_tokens.py) and OAuth 2.1 tokens (web/oauth.py):
+# sent as `Authorization: Bearer ptz_...` (or `ptz_oa_...`). Only the SHA-256 is stored;
+# a token reaches only the routes that name it (pat_allowed).
 PERSONAL_TOKEN_PREFIX = "ptz_"
-PERSONAL_TOKEN_SCOPES = ("pets:read", "events:write", "history:read", "medical:read")
+OAUTH_ACCESS_TOKEN_PREFIX = "ptz_oa_"
+OAUTH_REFRESH_TOKEN_PREFIX = "ptz_or_"
+OAUTH_CODE_PREFIX = "ptz_code_"
+OAUTH_CLIENT_ID_PREFIX = "ptz_cid_"
+OAUTH_CLIENT_SECRET_PREFIX = "ptz_cs_"
+OAUTH_RESERVED_PREFIXES = (
+    OAUTH_ACCESS_TOKEN_PREFIX,
+    OAUTH_REFRESH_TOKEN_PREFIX,
+    OAUTH_CODE_PREFIX,
+    OAUTH_CLIENT_ID_PREFIX,
+    OAUTH_CLIENT_SECRET_PREFIX,
+)
+PERSONAL_TOKEN_SCOPES = (
+    "pets:read",
+    "pets:write",
+    "history:read",
+    "events:write",
+    "medications:read",
+    "medications:write",
+    "medical:read",
+    "medical:write",
+    "documents:read",
+    "documents:write",
+)
+OAUTH_SCOPES = (*PERSONAL_TOKEN_SCOPES, "offline_access")
+OAUTH_VERIFY_ENDPOINT = "oauth.verify_oauth_token"
 # Set on each route a personal token may call, to the scope that route needs (web/decorators.py: pat_allowed).
 PAT_SCOPE_ATTR = "personal_token_scope"
 # A token's last use is written at most this often: a write on every request would be needless load.
@@ -403,30 +431,53 @@ def _personal_token_usable(record: dict, now: datetime) -> bool:
     return is_active_user(record.get("username"))
 
 
-def _note_personal_token_use(record: dict, now: datetime) -> None:
+def _note_personal_token_use(record: dict, now: datetime, *, is_oauth: bool = False) -> None:
     last = record.get("last_used_at")
     if last is None or now - _aware(last) >= PERSONAL_TOKEN_TOUCH_EVERY:
-        db["api_tokens"].update_one({"_id": record["_id"]}, {"$set": {"last_used_at": now.replace(tzinfo=None)}})
+        stamped = now.replace(tzinfo=None)
+        if is_oauth:
+            db["oauth_tokens"].update_one({"_id": record["_id"]}, {"$set": {"last_used_at": stamped}})
+            family = record.get("family")
+            if family:
+                from bson import ObjectId
+                from bson.errors import InvalidId
+
+                try:
+                    db["oauth_grants"].update_one({"_id": ObjectId(family)}, {"$set": {"last_used_at": stamped}})
+                except (InvalidId, TypeError):
+                    pass
+        else:
+            db["api_tokens"].update_one({"_id": record["_id"]}, {"$set": {"last_used_at": stamped}})
 
 
 def check_personal_token():
-    """Run before every request sent with a personal token (``ptz_...``): the route must name it, the token must be
-    usable and must hold the scope the route asks for. Returns the answer to send instead of running the view, or None.
+    """Run before every request sent with a personal token (``ptz_...``) or OAuth 2.1 access token (``ptz_oa_...``):
+    the route must name it, the token must be usable and must hold the scope the route asks for. Returns the answer
+    to send instead of running the view, or None.
 
     A request that gets through runs as the token's owner, as ``login_required`` runs a session. Every other route
     answers 403 ``token_not_allowed`` whatever the token is: the account settings, the admin pages, and the token
     management itself name no token, so a token cannot reach them.
     """
     header = request.headers.get("Authorization", "")
-    if not header.startswith("Bearer "):
+    if header[:7].lower() != "bearer ":
         return None
     token = header[7:]
     if not token.startswith(PERSONAL_TOKEN_PREFIX) or request.endpoint is None:
         return None
+    if request.endpoint == OAUTH_VERIFY_ENDPOINT:
+        return None
 
-    record = db["api_tokens"].find_one({"token_hash": hash_personal_token(token)})
-    if record is not None:
-        setattr(request, "pat_id", str(record["_id"]))  # the request log names the token by its id (web/app.py)
+    is_oauth = token.startswith(OAUTH_ACCESS_TOKEN_PREFIX)
+    token_hash = hash_personal_token(token)
+    if is_oauth:
+        record = db["oauth_tokens"].find_one({"token_hash": token_hash})
+        if record is not None:
+            setattr(request, "pat_id", f"oauth:{record.get('family', '')}")
+    else:
+        record = db["api_tokens"].find_one({"token_hash": token_hash})
+        if record is not None:
+            setattr(request, "pat_id", str(record["_id"]))  # the request log names the token by its id (web/app.py)
     scope = getattr(current_app.view_functions.get(request.endpoint), PAT_SCOPE_ATTR, None)
     if scope is None:
         return error_response("token_not_allowed")
@@ -436,7 +487,7 @@ def check_personal_token():
     if scope not in record.get("scopes", []):
         return error_response("token_scope_missing")
 
-    _note_personal_token_use(record, now)
+    _note_personal_token_use(record, now, is_oauth=is_oauth)
     username = record["username"]
     set_sentry_user(username)
     setattr(request, "current_user", username)

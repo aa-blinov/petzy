@@ -383,6 +383,29 @@ def ensure_indexes() -> None:
         (db.api_tokens, [("token_hash", ASCENDING)], "api_tokens_token_hash_unique", {"unique": True}),
         # A person's tokens, newest first: their list, and the count of working ones.
         (db.api_tokens, [("username", ASCENDING), ("created_at", DESCENDING)], "api_tokens_user_created"),
+        # OAuth 2.1 MCP authorization (web/oauth.py): clients, short-lived codes, grants, access and refresh tokens.
+        (db.oauth_clients, [("client_id", ASCENDING)], "oauth_clients_client_id_unique", {"unique": True}),
+        (db.oauth_codes, [("code_hash", ASCENDING)], "oauth_codes_hash_unique", {"unique": True}),
+        (db.oauth_codes, [("purge_at", ASCENDING)], "oauth_codes_purge_ttl", {"expireAfterSeconds": 0}),
+        (db.oauth_codes, [("username", ASCENDING)], "oauth_codes_username"),
+        (db.oauth_grants, [("username", ASCENDING), ("created_at", DESCENDING)], "oauth_grants_user_created"),
+        (db.oauth_tokens, [("token_hash", ASCENDING)], "oauth_tokens_hash_unique", {"unique": True}),
+        (db.oauth_tokens, [("username", ASCENDING), ("created_at", DESCENDING)], "oauth_tokens_user_created"),
+        (db.oauth_tokens, [("family", ASCENDING)], "oauth_tokens_family"),
+        (db.oauth_tokens, [("purge_at", ASCENDING)], "oauth_tokens_purge_ttl", {"expireAfterSeconds": 0}),
+        (db.oauth_refresh_tokens, [("token_hash", ASCENDING)], "oauth_refresh_tokens_hash_unique", {"unique": True}),
+        (
+            db.oauth_refresh_tokens,
+            [("username", ASCENDING), ("created_at", DESCENDING)],
+            "oauth_refresh_tokens_user_created",
+        ),
+        (db.oauth_refresh_tokens, [("family", ASCENDING)], "oauth_refresh_tokens_family"),
+        (
+            db.oauth_refresh_tokens,
+            [("purge_at", ASCENDING)],
+            "oauth_refresh_tokens_purge_ttl",
+            {"expireAfterSeconds": 0},
+        ),
         # Wrong-password count per login (web/login_lockout.py): the row goes when its window or its lock ends.
         (db.login_failures, [("expires_at", ASCENDING)], "login_failures_ttl", {"expireAfterSeconds": 0}),
         # Confirmation letters counted per address for a day (web/account.py): keyed by an HMAC, not the address.

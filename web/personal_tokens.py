@@ -30,6 +30,7 @@ from web.schemas import (
     PersonalTokenRevoked,
 )
 from web.security import (
+    OAUTH_RESERVED_PREFIXES,
     PERSONAL_TOKEN_PREFIX,
     PERSONAL_TOKEN_SCOPES,
     get_current_user,
@@ -102,6 +103,8 @@ def create_personal_token():
         return error_response("personal_token_limit")
 
     token = PERSONAL_TOKEN_PREFIX + secrets.token_urlsafe(32)
+    while token.startswith(OAUTH_RESERVED_PREFIXES):
+        token = PERSONAL_TOKEN_PREFIX + secrets.token_urlsafe(32)
     record = {
         "username": username,
         "name": body.name,

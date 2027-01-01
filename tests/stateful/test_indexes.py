@@ -64,6 +64,21 @@ def test_ensure_indexes_creates_expected_indexes():
         "login_failures": ["login_failures_ttl"],
         "verification_mail_log": ["verification_mail_log_address", "verification_mail_log_ttl"],
         "api_tokens": ["api_tokens_token_hash_unique", "api_tokens_user_created"],
+        "oauth_clients": ["oauth_clients_client_id_unique"],
+        "oauth_codes": ["oauth_codes_hash_unique", "oauth_codes_purge_ttl", "oauth_codes_username"],
+        "oauth_grants": ["oauth_grants_user_created"],
+        "oauth_tokens": [
+            "oauth_tokens_hash_unique",
+            "oauth_tokens_user_created",
+            "oauth_tokens_family",
+            "oauth_tokens_purge_ttl",
+        ],
+        "oauth_refresh_tokens": [
+            "oauth_refresh_tokens_hash_unique",
+            "oauth_refresh_tokens_user_created",
+            "oauth_refresh_tokens_family",
+            "oauth_refresh_tokens_purge_ttl",
+        ],
     }
     for coll_name, idx_names in expected.items():
         info = mock_db[coll_name].index_information()

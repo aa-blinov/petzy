@@ -215,9 +215,15 @@ def test_an_address_that_would_send_the_token_in_the_clear_is_refused(value):
     "scope, label",
     [
         ("pets:read", "Читать питомцев"),
-        ("events:write", "Добавлять записи"),
+        ("pets:write", "Управлять питомцами и типами записей"),
+        ("events:write", "Управлять записями в ленте"),
         ("history:read", "Читать ленту и историю"),
+        ("medications:read", "Читать лекарства и расписание"),
+        ("medications:write", "Управлять лекарствами и приёмами"),
         ("medical:read", "Читать медкарту"),
+        ("medical:write", "Управлять медкартой и ссылками"),
+        ("documents:read", "Читать документы"),
+        ("documents:write", "Управлять документами"),
     ],
 )
 def test_a_missing_scope_names_its_checkbox_as_the_settings_write_it(scope, label):

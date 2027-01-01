@@ -239,6 +239,7 @@ def _answer_for_pet_name(existing: dict | None, username: str, local_id: str):
 
 @pets_bp.route("/api/pets", methods=["POST"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(
     body=Request(PetCreate),
     resp=Response(
@@ -412,6 +413,7 @@ def get_pet(pet_id):
 
 @pets_bp.route("/api/pets/<pet_id>", methods=["PUT"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(
     body=Request(PetUpdate),
     resp=Response(
@@ -614,6 +616,7 @@ def _update_pet(pet: dict, username: str):
 
 @pets_bp.route("/api/pets/<pet_id>/share", methods=["POST"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(
     body=Request(PetShareRequest),
     resp=Response(
@@ -679,6 +682,7 @@ def share_pet(pet_id):
 
 @pets_bp.route("/api/pets/<pet_id>/share/<share_username>", methods=["DELETE"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(
     resp=Response(
         HTTP_404=ErrorResponse,
@@ -726,6 +730,7 @@ def unshare_pet(pet_id, share_username):
 
 @pets_bp.route("/api/pets/invites", methods=["GET"])
 @login_required
+@pat_allowed("pets:read")
 @api.validate(resp=Response(HTTP_200=PetInviteListResponse), tags=["pets"])
 def list_pet_invites():
     """Pets someone has invited the signed-in user to.
@@ -764,6 +769,7 @@ def _answer_invite(pet_id, accept: bool):
 
 @pets_bp.route("/api/pets/<pet_id>/invite/accept", methods=["POST"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(resp=Response(HTTP_200=SuccessResponse, HTTP_404=ErrorResponse), tags=["pets"])
 def accept_pet_invite(pet_id):
     """Accept an invitation: the pet appears in the user's list.
@@ -778,6 +784,7 @@ def accept_pet_invite(pet_id):
 
 @pets_bp.route("/api/pets/<pet_id>/invite/decline", methods=["POST"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(resp=Response(HTTP_200=SuccessResponse, HTTP_404=ErrorResponse), tags=["pets"])
 def decline_pet_invite(pet_id):
     """Decline an invitation.
@@ -790,6 +797,7 @@ def decline_pet_invite(pet_id):
 
 @pets_bp.route("/api/pets/<pet_id>/form-defaults", methods=["PUT"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(
     body=Request(PetFormDefaults),
     resp=Response(HTTP_200=PetFormDefaultsResponse, HTTP_404=ErrorResponse, HTTP_422=ErrorResponse),
@@ -823,6 +831,7 @@ def _look_conflict(pet: dict):
 
 @pets_bp.route("/api/pets/<pet_id>/look", methods=["PUT"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(
     body=Request(PetLook),
     resp=Response(
@@ -882,6 +891,7 @@ def put_pet_look(pet_id):
 
 @pets_bp.route("/api/pets/<pet_id>/leave", methods=["POST"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(resp=Response(HTTP_200=SuccessResponse, HTTP_404=ErrorResponse), tags=["pets"])
 def leave_pet(pet_id):
     """Stop seeing a pet someone shared: only its owner could end a share before.
@@ -908,6 +918,7 @@ def leave_pet(pet_id):
 
 @pets_bp.route("/api/pets/<pet_id>", methods=["DELETE"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(
     resp=Response(
         HTTP_200=SuccessResponse,
@@ -982,6 +993,7 @@ def _delete_pet(pet: dict, username: str):
 
 @pets_bp.route("/api/pets/<pet_id>/deletion-impact", methods=["GET"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(
     resp=Response(HTTP_200=PetDeletionImpactResponse, HTTP_403=ErrorResponse, HTTP_404=ErrorResponse), tags=["pets"]
 )

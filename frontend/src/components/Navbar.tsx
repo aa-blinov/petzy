@@ -55,7 +55,7 @@ export function Navbar() {
     rest.delete('pet');
     setSearchParams(rest, { replace: true });
   }, [searchParams, setSearchParams, isFetched, pets, selectedPetId, selectPet]);
-  const hiddenPage = isPublicPage(location.pathname) || location.pathname === '/welcome';
+  const hiddenPage = isPublicPage(location.pathname) || location.pathname === '/welcome' || location.pathname === '/oauth/authorize';
   // With one pet there is no switcher to mark; with several, something overdue on a pet that is not chosen is
   // shown on the switcher (a dot) and, once it is open, on that pet (in words).
   const alerts = usePetAlerts(pets, pets.length >= 2 && !hiddenPage);
@@ -82,8 +82,8 @@ export function Navbar() {
   // Back to the earlier page of the app, or the logical parent when this screen was opened straight from a link.
   const handleBack = () => goBack(navigate, parent?.path ?? '/');
 
-  // Login and onboarding own the whole viewport
-  if (isPublicPage(location.pathname) || location.pathname === '/welcome') {
+  // Login, onboarding and OAuth consent own the whole viewport
+  if (isPublicPage(location.pathname) || location.pathname === '/welcome' || location.pathname === '/oauth/authorize') {
     return null;
   }
 

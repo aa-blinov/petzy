@@ -192,6 +192,7 @@ def _registry_order(doc: dict) -> tuple:
 
 @events_bp.route("/api/event-types", methods=["POST"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(
     body=Request(EventTypeCreate),
     resp=Response(HTTP_201=EventTypeItem, HTTP_422=ErrorResponse),
@@ -228,6 +229,7 @@ def create_event_type():
 
 @events_bp.route("/api/event-types/<key>", methods=["PUT"])
 @login_required
+@pat_allowed("pets:write")
 @api.validate(
     body=Request(EventTypeUpdate),
     resp=Response(HTTP_403=ErrorResponse, HTTP_200=EventTypeItem, HTTP_404=ErrorResponse, HTTP_422=ErrorResponse),
@@ -298,6 +300,8 @@ def _flag(name: str) -> bool:
 
 
 @events_bp.route("/api/event-types/<key>", methods=["DELETE"])
+@login_required
+@pat_allowed("pets:write")
 @api.validate(
     resp=Response(HTTP_403=ErrorResponse, HTTP_200=SuccessResponse, HTTP_404=ErrorResponse, HTTP_422=ErrorResponse),
     tags=["events"],
@@ -733,6 +737,7 @@ def create_event():
 
 @events_bp.route("/api/events", methods=["GET"])
 @login_required
+@pat_allowed("history:read")
 @api.validate(
     query=EventListQuery,
     resp=Response(HTTP_404=ErrorResponse, HTTP_200=EventListResponse, HTTP_422=ErrorResponse),
@@ -778,6 +783,8 @@ def list_events():
 
 
 @events_bp.route("/api/events/<record_id>", methods=["GET"])
+@login_required
+@pat_allowed("history:read")
 @api.validate(
     resp=Response(HTTP_200=EventItem, HTTP_404=ErrorResponse),
     tags=["events"],
@@ -822,6 +829,7 @@ def require_local_event_access(view):
 
 @events_bp.route("/api/events/<record_id>", methods=["PUT"])
 @login_required
+@pat_allowed("events:write")
 @api.validate(
     body=Request(EventUpdate),
     resp=Response(
@@ -934,6 +942,8 @@ def _update_event_record(record: dict):
 
 
 @events_bp.route("/api/events/<record_id>", methods=["DELETE"])
+@login_required
+@pat_allowed("events:write")
 @api.validate(
     resp=Response(HTTP_200=SuccessResponse, HTTP_422=ErrorResponse, HTTP_404=ErrorResponse, HTTP_500=ErrorResponse),
     tags=["events"],
@@ -987,6 +997,7 @@ def _delete_event_record(record: dict):
 
 @events_bp.route("/api/events/used-types", methods=["GET"])
 @login_required
+@pat_allowed("history:read")
 @api.validate(query=PetIdQuery, resp=Response(HTTP_404=ErrorResponse, HTTP_200=UsedEventTypesResponse), tags=["events"])
 @require_pet_access
 def used_event_types():
@@ -1000,6 +1011,7 @@ def used_event_types():
 
 @events_bp.route("/api/stats/health", methods=["GET"])
 @login_required
+@pat_allowed("history:read")
 @api.validate(
     query=HealthStatsQuery,
     resp=Response(HTTP_404=ErrorResponse, HTTP_200=HealthStatsResponse, HTTP_422=ErrorResponse),

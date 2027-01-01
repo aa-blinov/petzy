@@ -54,6 +54,7 @@ export const loadMedicalCard = memoLoader('MedicalCard', () => import('../pages/
 export const loadMedicalLinks = memoLoader('MedicalLinks', () => import('../pages/MedicalLinks'));
 export const loadAssistantAccess = memoLoader('AssistantAccess', () => import('../pages/AssistantAccess'));
 export const loadAssistantAccessForm = memoLoader('AssistantAccessForm', () => import('../pages/AssistantAccessForm'));
+export const loadOAuthAuthorize = memoLoader('OAuthAuthorize', () => import('../pages/OAuthAuthorize'));
 export const loadSharedMedicalCard = memoLoader('SharedMedicalCard', () => import('../pages/SharedMedicalCard'));
 export const loadMedicalProfileForm = memoLoader('MedicalProfileForm', () => import('../pages/MedicalProfileForm'));
 export const loadVisitPrepForm = memoLoader('VisitPrepForm', () => import('../pages/VisitPrepForm'));
@@ -101,6 +102,7 @@ export function prefetchRouteCode(path: string): void {
   else if (p === '/settings/medical-links') loader = loadMedicalLinks;
   else if (p === '/settings/assistants') loader = loadAssistantAccess;
   else if (p === '/settings/assistants/new') loader = loadAssistantAccessForm;
+  else if (p === '/oauth/authorize') loader = loadOAuthAuthorize;
   else if (p === '/settings/email') loader = loadAccountEmail;
   else if (p === '/settings/password') loader = loadAccountPassword;
   else if (p === '/settings/delete-account') loader = loadAccountDelete;

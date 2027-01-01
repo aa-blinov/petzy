@@ -34,6 +34,10 @@ PERSONAL_COLLECTIONS = (
     "push_subscriptions",
     "document_uploads",
     "api_tokens",
+    "oauth_grants",
+    "oauth_tokens",
+    "oauth_refresh_tokens",
+    "oauth_codes",
     "idempotency_keys",
 )
 

@@ -1,15 +1,34 @@
 import api from './api';
 
-/** The areas a personal access token can hold: the ones web/security.py accepts. */
-export const TOKEN_SCOPES = ['pets:read', 'events:write', 'history:read', 'medical:read'] as const;
+/** The areas a personal access token or OAuth 2.1 connection can hold: the ones web/security.py accepts. */
+export const TOKEN_SCOPES = [
+  'pets:read',
+  'pets:write',
+  'history:read',
+  'events:write',
+  'medications:read',
+  'medications:write',
+  'medical:read',
+  'medical:write',
+  'documents:read',
+  'documents:write',
+] as const;
 export type TokenScope = (typeof TOKEN_SCOPES)[number];
 
-/** What each area lets a token do, as the form and the list say it. */
+export const READ_ONLY_SCOPES: TokenScope[] = TOKEN_SCOPES.filter((scope) => scope.endsWith(':read'));
+
+/** What each area lets a token do, as the form, consent screen, list, and MCP errors say it. */
 export const SCOPE_LABELS: Record<TokenScope, string> = {
   'pets:read': 'Читать питомцев',
-  'events:write': 'Добавлять записи',
+  'pets:write': 'Управлять питомцами и типами записей',
   'history:read': 'Читать ленту и историю',
+  'events:write': 'Управлять записями в ленте',
+  'medications:read': 'Читать лекарства и расписание',
+  'medications:write': 'Управлять лекарствами и приёмами',
   'medical:read': 'Читать медкарту',
+  'medical:write': 'Управлять медкартой и ссылками',
+  'documents:read': 'Читать документы',
+  'documents:write': 'Управлять документами',
 };
 
 /** The lengths a token can be made for, in days (web/personal_tokens.py takes 1 to 365). */

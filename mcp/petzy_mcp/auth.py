@@ -1,18 +1,20 @@
-"""Личный доступ Petzy (ptz_...): как он приходит в заголовке и какой вид должен иметь.
+"""Доступ к MCP Petzy: личный токен (ptz_...) или OAuth 2.1 токен (ptz_oa_...) в заголовке Authorization.
 
 Токен только проходит через сервер: его не хранят, не пишут в журнал и не возвращают в ответе.
 """
 
 import re
 
+OAUTH_TOKEN_PREFIX = "ptz_oa_"
 TOKEN_PATTERN = re.compile(r"ptz_[A-Za-z0-9_-]+")
 
 MISSING_TOKEN_TEXT = (
-    "Нужен личный доступ Petzy. Создайте его в настройках Petzy, раздел «Доступ для ассистентов», "
-    "и передайте в заголовке Authorization"
+    "Нужен доступ Petzy: подключите ассистента через OAuth 2.1 или передайте личный токен ptz_ "
+    "из раздела «Доступ для ассистентов» в заголовке Authorization"
 )
 MALFORMED_TOKEN_TEXT = (
-    "Личный доступ Petzy начинается с ptz_. Скопируйте его из раздела «Доступ для ассистентов» целиком"
+    "Токен доступа Petzy начинается с ptz_ (или ptz_oa_ для OAuth 2.1). "
+    "Переподключите ассистента или скопируйте токен из раздела «Доступ для ассистентов» целиком"
 )
 
 
@@ -26,8 +28,13 @@ class TokenError(ValueError):
 
 
 def is_token(value: str) -> bool:
-    """Похоже ли значение на личный доступ Petzy: префикс ptz_ и только символы, которые можно передать в заголовке."""
+    """Похоже ли значение на токен Petzy (личный или OAuth 2.1)."""
     return TOKEN_PATTERN.fullmatch(value) is not None
+
+
+def is_oauth_token(value: str) -> bool:
+    """Похоже ли значение на OAuth 2.1 access token Petzy (ptz_oa_...)."""
+    return value.startswith(OAUTH_TOKEN_PREFIX) and len(value) > len(OAUTH_TOKEN_PREFIX) and is_token(value)
 
 
 def bearer_value(authorization: str | None) -> str | None:
@@ -44,7 +51,7 @@ def bearer_value(authorization: str | None) -> str | None:
 
 
 def personal_token(authorization: str | None) -> str:
-    """Личный доступ из заголовка Authorization. Для любого другого заголовка бросает TokenError."""
+    """Токен доступа (личный или OAuth 2.1) из заголовка Authorization. Иначе бросает TokenError."""
     value = bearer_value(authorization)
     if value is None:
         raise TokenError("token_missing", MISSING_TOKEN_TEXT)

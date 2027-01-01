@@ -108,7 +108,7 @@ def test_a_flag_is_not_a_number_of_days(client, regular_user_token):
 
 def test_an_unknown_scope_is_refused(client, regular_user_token):
     response = client.post(
-        "/api/me/tokens", json={"name": "Всё", "scopes": ["pets:write"]}, headers=_bearer(regular_user_token)
+        "/api/me/tokens", json={"name": "Всё", "scopes": ["admin:all"]}, headers=_bearer(regular_user_token)
     )
     _refused(response, 422, "personal_token_scope_unknown")
 
@@ -293,7 +293,7 @@ def test_a_token_reaches_no_more_pets_than_its_owner(client, regular_user_token,
         ("delete", "/api/me/account", {"password": "user123"}),
         ("get", "/api/users", None),
         ("delete", "/api/users/testuser", None),
-        ("post", "/api/pets", {"name": "Новый"}),
+        ("get", "/api/me/oauth/grants", None),
         ("get", "/api/users/search?q=te", None),
     ],
 )

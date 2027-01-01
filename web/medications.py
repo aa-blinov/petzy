@@ -20,7 +20,7 @@ from web.dose_slots import (
     slot_closers,
 )
 from web.medication_rules import UPCOMING_LOOKAHEAD_DAYS, is_as_needed, load_day_intakes
-from web.decorators import require_pet_access, require_record_access
+from web.decorators import pat_allowed, require_pet_access, require_record_access
 from web.helpers import (
     parse_event_datetime_safe,
     apply_pagination,
@@ -165,6 +165,7 @@ def _answer_for_course_name(existing: Optional[dict], pet_id: str, local_id: str
 
 @medications_bp.route("/api/medications", methods=["POST"])
 @login_required
+@pat_allowed("medications:write")
 @api.validate(
     body=Request(MedicationCreate),
     resp=Response(HTTP_404=ErrorResponse, HTTP_201=SuccessResponse, HTTP_409=ErrorResponse, HTTP_422=ErrorResponse),
@@ -218,6 +219,7 @@ def add_medication():
 
 @medications_bp.route("/api/medications", methods=["GET"])
 @login_required
+@pat_allowed("medications:read")
 @api.validate(
     query=MedicationListQuery,
     resp=Response(HTTP_404=ErrorResponse, HTTP_200=MedicationListResponse),
@@ -334,6 +336,8 @@ def get_medications():
 
 
 @medications_bp.route("/api/medications/<id>", methods=["GET"])
+@login_required
+@pat_allowed("medications:read")
 @api.validate(
     query=MedicationDetailQuery,
     resp=Response(HTTP_200=MedicationDetailResponse, HTTP_404=ErrorResponse),
@@ -393,6 +397,7 @@ def _medication_detail(record: dict, tz) -> dict:
 
 @medications_bp.route("/api/medications/<id>", methods=["PUT"])
 @login_required
+@pat_allowed("medications:write")
 @api.validate(
     body=Request(MedicationUpdate),
     resp=Response(HTTP_200=SuccessResponse, HTTP_404=ErrorResponse, HTTP_409=ErrorResponse),
@@ -470,6 +475,8 @@ def _update_course(medication: dict, data):
 
 
 @medications_bp.route("/api/medications/<id>", methods=["DELETE"])
+@login_required
+@pat_allowed("medications:write")
 @api.validate(
     resp=Response(HTTP_200=SuccessResponse, HTTP_404=ErrorResponse),
     tags=["medications"],
@@ -697,6 +704,7 @@ def _answer_for_intake_name(existing: dict, medication_id: str, username: str):
 
 @medications_bp.route("/api/medications/<id>/log", methods=["POST"])
 @login_required
+@pat_allowed("medications:write")
 @api.validate(
     body=Request(MedicationIntakeCreate),
     resp=Response(HTTP_200=SuccessResponse, HTTP_201=SuccessResponse, HTTP_404=ErrorResponse, HTTP_409=ErrorResponse),
@@ -906,6 +914,7 @@ def log_intake(id):
 
 @medications_bp.route("/api/medications/<id>/restock", methods=["POST"])
 @login_required
+@pat_allowed("medications:write")
 @api.validate(
     body=Request(MedicationRestock),
     # 409 is what the three attempts below end in, and the client is told to try again.
@@ -969,6 +978,7 @@ def restock_medication(id):
 
 @medications_bp.route("/api/medications/intakes", methods=["GET"])
 @login_required
+@pat_allowed("medications:read")
 @api.validate(
     query=PetIdPaginationQuery,
     resp=Response(HTTP_404=ErrorResponse, HTTP_200=MedicationIntakeListResponse),
@@ -1017,6 +1027,7 @@ def get_medication_intakes():
 
 @medications_bp.route("/api/medications/intakes/<id>", methods=["PUT"])
 @login_required
+@pat_allowed("medications:write")
 @api.validate(
     body=Request(MedicationIntakeUpdate),
     resp=Response(HTTP_200=SuccessResponse, HTTP_404=ErrorResponse),
@@ -1061,6 +1072,8 @@ def update_intake(id):
 
 
 @medications_bp.route("/api/medications/intakes/<id>", methods=["DELETE"])
+@login_required
+@pat_allowed("medications:write")
 @api.validate(
     resp=Response(HTTP_200=SuccessResponse, HTTP_404=ErrorResponse),
     tags=["medications"],
@@ -1102,6 +1115,7 @@ def delete_intake(id):
 
 @medications_bp.route("/api/medications/upcoming", methods=["GET"])
 @login_required
+@pat_allowed("medications:read")
 @api.validate(
     query=UpcomingDosesQuery,
     resp=Response(HTTP_404=ErrorResponse, HTTP_200=UpcomingDosesResponse),

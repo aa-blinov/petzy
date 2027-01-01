@@ -223,6 +223,8 @@ ERRORS: Dict[str, ErrorDef] = {
     ),
     "personal_token_scope_unknown": ErrorDef("personal_token_scope_unknown", "Неизвестная область доступа", 422),
     "personal_token_expiry_invalid": ErrorDef("personal_token_expiry_invalid", "Срок доступа: от 1 до 365 дней", 422),
+    "oauth_grant_not_found": ErrorDef("oauth_grant_not_found", "Подключение не найдено", 404),
+    "oauth_grant_limit": ErrorDef("oauth_grant_limit", "Слишком много активных подключений. Отзовите ненужные", 422),
     # Other
     "no_data_for_export": ErrorDef("no_data_for_export", "У этого питомца пока нет записей для выгрузки", 404),
     "upload_error": ErrorDef("upload_error", "Не удалось загрузить файл", 404),

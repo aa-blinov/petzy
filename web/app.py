@@ -245,6 +245,7 @@ from web.pets import pets_bp  # noqa: E402
 from web.users import users_bp  # noqa: E402
 from web.account import account_bp  # noqa: E402
 from web.personal_tokens import personal_tokens_bp  # noqa: E402
+from web.oauth import oauth_bp  # noqa: E402
 from web.legal import legal_bp  # noqa: E402
 from web.version import version_bp  # noqa: E402
 from web.openapi_doc import docs_bp  # noqa: E402
@@ -266,6 +267,7 @@ app.register_blueprint(pets_bp)
 app.register_blueprint(users_bp)
 app.register_blueprint(account_bp)
 app.register_blueprint(personal_tokens_bp)
+app.register_blueprint(oauth_bp)
 app.register_blueprint(legal_bp)
 app.register_blueprint(version_bp)
 app.register_blueprint(events_bp)

@@ -2,8 +2,24 @@
 
 import pytest
 
-from petzy_mcp.auth import MALFORMED_TOKEN_TEXT, MISSING_TOKEN_TEXT, TokenError, bearer_value, is_token, personal_token
+from petzy_mcp.auth import (
+    MALFORMED_TOKEN_TEXT,
+    MISSING_TOKEN_TEXT,
+    TokenError,
+    bearer_value,
+    is_oauth_token,
+    is_token,
+    personal_token,
+)
 from tests.mcp.fake_petzy import TOKEN
+
+
+def test_an_oauth_token_is_distinguished_from_a_personal_token():
+    oauth_token = "ptz_oa_" + "a" * 43
+    assert is_token(oauth_token)
+    assert is_oauth_token(oauth_token)
+    assert not is_oauth_token(TOKEN)
+    assert not is_oauth_token("ptz_oa_")
 
 
 @pytest.mark.parametrize("value", [TOKEN, "ptz_" + "a" * 43, "ptz_abc-DEF_123"])

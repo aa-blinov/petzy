@@ -14,6 +14,7 @@ from flask_pydantic_spec import Response
 
 from web.app import api
 from web.schemas import ErrorResponse, VaccineCatalogResponse
+from web.decorators import pat_allowed
 from web.security import login_required
 from web.vaccine_catalog import (
     GROUP_KEYS,
@@ -43,6 +44,7 @@ __all__ = [
 
 @vaccines_bp.route("/api/vaccines/catalog", methods=["GET"])
 @login_required
+@pat_allowed("pets:read")
 @api.validate(resp=Response(HTTP_200=VaccineCatalogResponse, HTTP_401=ErrorResponse), tags=["medical-records"])
 def get_catalog():
     """The vaccines the form offers to search, each with what it protects against.

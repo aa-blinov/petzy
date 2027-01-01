@@ -1,4 +1,4 @@
-"""Запросы к API Petzy от имени одного личного доступа и перевод ошибок API в понятный текст.
+"""Запросы к API Petzy от имени одного токена (OAuth 2.1 или личного) и перевод ошибок API в понятный текст.
 
 Токен уходит в заголовке Authorization и только туда. Текст ошибки складывается из фиксированных фраз. Ответ сервера
 попадает в него, только когда сервер сам говорит, что не так (422, 409, 404 для типа записи), и то без токена.
@@ -8,18 +8,25 @@ from typing import Any
 
 import httpx
 
-DEFAULT_API_URL = "https://petzy.duckdns.org"
+DEFAULT_API_URL = "https://petzy.blinov.monster"
 REQUEST_TIMEOUT_SECONDS = 15.0
 
 AUTH_FAILED = (
-    "Доступ не найден, отозван или его срок истёк. Создайте новый в настройках Petzy, раздел «Доступ для ассистентов»"
+    "Доступ не найден, отозван или его срок истёк. Переподключите ассистента через OAuth 2.1 "
+    "или создайте новый токен в настройках Petzy, раздел «Доступ для ассистентов»"
 )
 # Галочки под теми же подписями, что в настройках («Доступ для ассистентов»): по тексту ошибки их легко найти.
 SCOPE_LABELS = {
     "pets:read": "Читать питомцев",
-    "events:write": "Добавлять записи",
+    "pets:write": "Управлять питомцами и типами записей",
     "history:read": "Читать ленту и историю",
+    "events:write": "Управлять записями в ленте",
+    "medications:read": "Читать лекарства и расписание",
+    "medications:write": "Управлять лекарствами и приёмами",
     "medical:read": "Читать медкарту",
+    "medical:write": "Управлять медкартой и ссылками",
+    "documents:read": "Читать документы",
+    "documents:write": "Управлять документами",
 }
 NOT_ALLOWED = "Этот доступ не работает для такого действия"
 NOT_FOUND = "Питомец или запись не найдены"
@@ -105,8 +112,14 @@ class PetzyClient:
     async def get(self, path: str, params: dict[str, Any] | None = None) -> Any:
         return await self._send("GET", path, params=params)
 
-    async def post(self, path: str, body: dict[str, Any]) -> Any:
-        return await self._send("POST", path, json=body)
+    async def post(self, path: str, body: dict[str, Any] | None = None) -> Any:
+        return await self._send("POST", path, json=body if body is not None else {})
+
+    async def put(self, path: str, body: dict[str, Any]) -> Any:
+        return await self._send("PUT", path, json=body)
+
+    async def delete(self, path: str, params: dict[str, Any] | None = None) -> Any:
+        return await self._send("DELETE", path, params=params)
 
     async def _send(self, method: str, path: str, **kwargs: Any) -> Any:
         try:

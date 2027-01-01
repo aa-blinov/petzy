@@ -47,6 +47,7 @@ HELD_ELSEWHERE = {
     "verification_mail_log": "letters counted per address for a day, keyed by an HMAC of the address and not by the "
     "account: deleting an account must not reset the count, or a sign-up could be repeated at will; the TTL on "
     "`expires_at` drops each row a day after its letter",
+    "oauth_clients": "global RFC 7591 OAuth client registry (no user or pet data; holds redirect URIs and hashed client secrets)",
 }
 
 

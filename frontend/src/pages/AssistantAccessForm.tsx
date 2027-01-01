@@ -14,6 +14,7 @@ import {
   formatTokenTime,
   PERSONAL_TOKENS_KEY,
   personalTokenService,
+  READ_ONLY_SCOPES,
   SCOPE_LABELS,
   TOKEN_DAYS,
   TOKEN_SCOPES,
@@ -123,6 +124,24 @@ export function AssistantAccessForm() {
                     label="Что может делать"
                     description={errors.scopes ? <FieldError message={errors.scopes.message} /> : undefined}
                   >
+                    <div className="assist__quick">
+                      <MdButton
+                        variant="outlined"
+                        size="small"
+                        onClick={() => field.onChange([...TOKEN_SCOPES])}
+                        style={{ minHeight: 'var(--touch-min)' }}
+                      >
+                        Выбрать все
+                      </MdButton>
+                      <MdButton
+                        variant="outlined"
+                        size="small"
+                        onClick={() => field.onChange([...READ_ONLY_SCOPES])}
+                        style={{ minHeight: 'var(--touch-min)' }}
+                      >
+                        Только чтение
+                      </MdButton>
+                    </div>
                     <div role="group" aria-label="Что может делать" className="assist__scopes-choice">
                       {TOKEN_SCOPES.map((scope) => (
                         <MdCheckboxField

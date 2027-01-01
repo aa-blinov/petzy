@@ -50,7 +50,10 @@ def test_a_request_without_a_token_is_refused_in_russian_and_reaches_nothing():
     response = _session(petzy, lambda client: _post(client, LIST_TOOLS, None))
 
     assert response.status_code == 401
-    assert response.headers["www-authenticate"] == "Bearer"
+    assert response.headers["www-authenticate"] == (
+        'Bearer resource_metadata="http://petzy-mcp.example/.well-known/oauth-protected-resource/mcp", '
+        'error="invalid_token"'
+    )
     assert response.json() == {"success": False, "error": MISSING_TOKEN_TEXT, "code": "token_missing"}
     assert petzy.requests == []
 
@@ -88,11 +91,69 @@ def test_the_token_reaches_petzy_only_in_the_header_and_never_comes_back_in_the_
     assert TOKEN not in response.text
 
 
-def test_the_server_offers_the_five_tools_over_mcp():
+def test_the_server_offers_all_44_tools_over_mcp():
     response = _session(FakePetzy(), lambda client: _post(client, LIST_TOOLS, f"Bearer {TOKEN}"))
 
     names = {tool["name"] for tool in response.json()["result"]["tools"]}
-    assert names == {"list_pets", "list_event_types", "add_event", "get_history", "get_medical_card"}
+    assert len(names) == 44
+    assert {"list_pets", "list_event_types", "add_event", "get_history", "get_medical_card"} <= names
+
+
+def test_options_preflight_is_allowed_and_exposes_www_authenticate():
+    async def check(client):
+        preflight = await client.options(
+            "/mcp",
+            headers={
+                "Origin": "https://claude.ai",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+        unauthorized = await client.post(
+            "/mcp",
+            headers={
+                "Origin": "https://claude.ai",
+                "Accept": "application/json, text/event-stream",
+                "Content-Type": "application/json",
+            },
+            json=LIST_TOOLS,
+        )
+        return preflight, unauthorized
+
+    preflight, unauthorized = _session(FakePetzy(), check)
+
+    assert preflight.status_code == 200
+    assert preflight.headers["access-control-allow-origin"] == "*"
+    assert "authorization" in preflight.headers["access-control-allow-headers"].lower()
+    assert unauthorized.status_code == 401
+    assert "WWW-Authenticate" in unauthorized.headers["access-control-expose-headers"]
+
+
+def test_oauth_token_is_verified_before_mcp_and_401_carries_resource_metadata():
+    oauth_token = "ptz_oa_" + "z" * 43
+    petzy = FakePetzy()
+    petzy.answer("GET", "/api/oauth/verify", status=401, body={"code": "token_invalid"})
+
+    refused = _session(petzy, lambda client: _post(client, LIST_TOOLS, f"Bearer {oauth_token}"))
+    assert refused.status_code == 401
+    assert "resource_metadata=" in refused.headers["www-authenticate"]
+    assert refused.json()["code"] == "token_invalid"
+
+    petzy_ok = FakePetzy()
+    petzy_ok.answer("GET", "/api/oauth/verify", status=200, body={"active": True, "scopes": ["pets:read"]})
+    petzy_ok.answer("GET", "/api/pets", body={"pets": [{"_id": PET_ID, "name": "Рекс", "species": "dog"}]})
+
+    ok = _session(petzy_ok, lambda client: _post(client, CALL_LIST_PETS, f"Bearer {oauth_token}"))
+    assert ok.status_code == 200
+    assert "Рекс" in ok.json()["result"]["content"][0]["text"]
+    assert [r.url.path for r in petzy_ok.requests] == ["/api/oauth/verify", "/api/pets"]
+
+    petzy_down = FakePetzy()
+    petzy_down.answer("GET", "/api/oauth/verify", body=httpx.ConnectError("down"))
+
+    down = _session(petzy_down, lambda client: _post(client, LIST_TOOLS, f"Bearer {oauth_token}"))
+    assert down.status_code == 503
+    assert down.json()["code"] == "service_unavailable"
 
 
 def test_a_refused_scope_comes_back_to_the_model_as_the_plain_text():

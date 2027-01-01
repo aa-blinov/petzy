@@ -33,6 +33,7 @@ from web.schemas import (
     MedicalSharesResponse,
     SharedMedicalCardResponse,
 )
+from web.decorators import pat_allowed
 from web.security import get_current_user, get_token_from_request, is_active_user, login_required, verify_token
 
 medical_share_bp = Blueprint("medical_share", __name__)
@@ -68,6 +69,7 @@ def _active(now: datetime) -> dict:
 
 @medical_share_bp.route("/api/pets/<pet_id>/medical-card/shares", methods=["POST"])
 @login_required
+@pat_allowed("medical:write")
 @api.validate(
     body=Request(MedicalShareCreate),
     resp=Response(HTTP_201=MedicalShareCreated, HTTP_403=ErrorResponse, HTTP_404=ErrorResponse, HTTP_422=ErrorResponse),
@@ -109,6 +111,7 @@ def create_share(pet_id):
 
 @medical_share_bp.route("/api/pets/<pet_id>/medical-card/shares", methods=["GET"])
 @login_required
+@pat_allowed("medical:read")
 @api.validate(
     resp=Response(HTTP_200=MedicalSharesResponse, HTTP_404=ErrorResponse),
     tags=["pets"],
@@ -134,6 +137,7 @@ def list_shares(pet_id):
 
 @medical_share_bp.route("/api/pets/<pet_id>/medical-card/shares/<share_id>", methods=["DELETE"])
 @login_required
+@pat_allowed("medical:write")
 @api.validate(
     resp=Response(HTTP_200=MedicalShareRevoked, HTTP_404=ErrorResponse),
     tags=["pets"],

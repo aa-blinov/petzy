@@ -515,3 +515,77 @@ def test_a_card_longer_than_the_limit_keeps_whole_sections_and_names_the_rest():
 @pytest.mark.parametrize("pet_id", ["../records", "507f1f77bcf86cd79943901", "", None])
 def test_the_medical_card_refuses_a_pet_id_that_is_not_an_object_id(pet_id):
     _refused(FakePetzy(), tools.get_medical_card, tools.BAD_PET_ID, pet_id=pet_id)
+
+
+# Extended management tools --------------------------------------------------------------------------------------------
+
+
+def test_delete_pet_requires_explicit_confirm():
+    petzy = FakePetzy()
+    petzy.answer("GET", f"/api/pets/{PET_ID}/deletion-impact", body={"events": 5, "documents": 2})
+
+    preview = _call(petzy, tools.delete_pet, pet_id=PET_ID, confirm=False)
+    assert preview["confirmed"] is False
+    assert preview["impact"] == {"events": 5, "documents": 2}
+    assert [(r.method, r.url.path) for r in petzy.requests] == [("GET", f"/api/pets/{PET_ID}/deletion-impact")]
+
+    petzy_del = FakePetzy()
+    petzy_del.answer("DELETE", f"/api/pets/{PET_ID}", body={"success": True})
+    done = _call(petzy_del, tools.delete_pet, pet_id=PET_ID, confirm=True)
+    assert done["confirmed"] is True
+    assert [(r.method, r.url.path) for r in petzy_del.requests] == [("DELETE", f"/api/pets/{PET_ID}")]
+
+
+def test_manage_pet_access_routes_all_five_actions():
+    cases = [
+        ("invite", "POST", f"/api/pets/{PET_ID}/share", {"username": "vera"}),
+        ("remove", "DELETE", f"/api/pets/{PET_ID}/share/vera", {"username": "vera"}),
+        ("accept_invite", "POST", f"/api/pets/{PET_ID}/invite/accept", None),
+        ("decline_invite", "POST", f"/api/pets/{PET_ID}/invite/decline", None),
+        ("leave", "POST", f"/api/pets/{PET_ID}/leave", None),
+    ]
+    for action, method, path, extra in cases:
+        petzy = FakePetzy()
+        petzy.answer(method, path, body={"success": True})
+        kwargs = {"pet_id": PET_ID, "action": action}
+        if extra:
+            kwargs.update(extra)
+        _call(petzy, tools.manage_pet_access, **kwargs)
+        assert [(r.method, r.url.path) for r in petzy.requests] == [(method, path)]
+
+
+def test_medication_schedule_and_restock_validation():
+    _refused(
+        FakePetzy(),
+        tools.create_medication,
+        tools.BAD_SCHEDULE,
+        pet_id=PET_ID,
+        name="Апоквел",
+        type="tablet",
+        schedule={"days": [7], "times": ["08:00"]},
+    )
+    _refused(
+        FakePetzy(),
+        tools.restock_medication,
+        tools.BAD_AMOUNT,
+        medication_id=RECORD_ID,
+        amount=0,
+    )
+
+
+def test_get_document_fetches_metadata_and_download_link():
+    petzy = FakePetzy()
+    petzy.answer("GET", f"/api/documents/{RECORD_ID}", body={"document": {"_id": RECORD_ID, "title": "Анализ"}})
+    petzy.answer("GET", f"/api/documents/{RECORD_ID}/download", body={"url": f"/api/documents/{RECORD_ID}/file"})
+
+    result = _call(petzy, tools.get_document, document_id=RECORD_ID)
+    assert result["document"]["title"] == "Анализ"
+    assert result["download"]["url"] == f"/api/documents/{RECORD_ID}/file"
+
+
+def test_medical_share_validates_allowed_days():
+    _refused(FakePetzy(), tools.create_medical_share, tools.BAD_SHARE_DAYS, pet_id=PET_ID, days=14)
+    petzy = FakePetzy()
+    petzy.answer("POST", f"/api/pets/{PET_ID}/medical-card/shares", status=201, body={"id": RECORD_ID, "token": "t"})
+    result = _call(petzy, tools.create_medical_share, pet_id=PET_ID, days=7)
+    assert result["id"] == RECORD_ID

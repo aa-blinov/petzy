@@ -38,6 +38,7 @@ def test_the_service_is_reached_by_name_per_request_so_nginx_starts_without_it()
     assert "set $mcp http://mcp:8000;" in body
     assert "proxy_pass $mcp;" in body
     assert "proxy_set_header Host $host;" in body
+    assert "proxy_set_header X-Forwarded-Host $http_host;" in body
     assert "proxy_set_header X-Forwarded-Proto $forwarded_proto;" in body
 
 
@@ -58,3 +59,16 @@ def test_the_access_log_is_the_api_one_and_writes_no_request_header():
 
 def test_the_stand_has_the_same_route():
     assert route(LOCAL) == route(PROD)
+
+
+def test_oauth_discovery_routes_proxy_to_web_with_forwarded_host():
+    for path_header in ("location ^~ /.well-known/oauth- {", "location = /.well-known/openid-configuration {"):
+        assert path_header in PROD
+        assert path_header in LOCAL
+        assert PROD.index(path_header) < PROD.index("    location / {")
+        found = re.search(rf"^    {re.escape(path_header)}\n(.*?)^    \}}$", PROD, re.S | re.M)
+        assert found is not None
+        block = found.group(1)
+        assert "set $backend http://web:5000;" in block
+        assert "proxy_set_header X-Forwarded-Host $http_host;" in block
+        assert "proxy_set_header X-Forwarded-Proto $forwarded_proto;" in block

@@ -78,6 +78,28 @@
     padding: var(--spacing-xs) 0;
 }
 
+.assist__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.assist__section-title {
+    margin: 0;
+    color: var(--app-text-secondary);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.assist__quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    margin-bottom: var(--spacing-xs);
+}
+
 .assist__token {
     margin: 0;
     padding: var(--spacing-md);

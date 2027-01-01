@@ -72,6 +72,9 @@ def load_config() -> Dict[str, Any]:
             "user_search_limit": os.getenv("RATE_LIMIT_USER_SEARCH", "30 per minute"),
             # Requests a minute with one personal access token (web/personal_tokens.py), counted per token.
             "personal_token_limit": os.getenv("RATE_LIMIT_PERSONAL_TOKEN", "120 per minute"),
+            # OAuth 2.1 dynamic client registration and token endpoint limits (web/oauth.py).
+            "oauth_register_limit": os.getenv("RATE_LIMIT_OAUTH_REGISTER", "20 per hour"),
+            "oauth_token_limit": os.getenv("RATE_LIMIT_OAUTH_TOKEN", "60 per minute"),
         },
         # Logging settings
         "logging": {

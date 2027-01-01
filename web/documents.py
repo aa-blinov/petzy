@@ -19,7 +19,7 @@ from flask_pydantic_spec import Request, Response
 import web.app as app  # to access patched app.db/app.fs in tests
 from web import storage
 from web.app import api
-from web.decorators import require_pet_access, require_record_access
+from web.decorators import pat_allowed, require_pet_access, require_record_access
 from web.errors import error_response
 from web.medical_records import document_links, document_records, repeating_document_ids
 from web.helpers import (
@@ -481,6 +481,7 @@ def complete_scan_upload(upload_id):
 
 @documents_bp.route("/api/documents", methods=["GET"])
 @login_required
+@pat_allowed("documents:read")
 @api.validate(
     query=DocumentListQuery,
     resp=Response(HTTP_404=ErrorResponse, HTTP_200=DocumentListResponse, HTTP_422=ErrorResponse),
@@ -517,6 +518,8 @@ def get_documents():
 
 
 @documents_bp.route("/api/documents/<id>", methods=["GET"])
+@login_required
+@pat_allowed("documents:read")
 @api.validate(
     resp=Response(HTTP_200=DocumentDetailResponse, HTTP_404=ErrorResponse),
     tags=["documents"],
@@ -542,6 +545,7 @@ def get_document(id):
 
 @documents_bp.route("/api/documents/<id>", methods=["PUT"])
 @login_required
+@pat_allowed("documents:write")
 @api.validate(
     body=Request(DocumentUpdate),
     resp=Response(HTTP_200=SuccessResponse, HTTP_404=ErrorResponse, HTTP_422=ErrorResponse),
@@ -700,6 +704,8 @@ def cancel_document_upload(upload_id):
 
 
 @documents_bp.route("/api/documents/<id>", methods=["DELETE"])
+@login_required
+@pat_allowed("documents:write")
 @api.validate(
     resp=Response(HTTP_200=SuccessResponse, HTTP_404=ErrorResponse),
     tags=["documents"],
@@ -765,6 +771,8 @@ def _scan_download_url(document: dict) -> str:
 
 
 @documents_bp.route("/api/documents/<id>/download", methods=["GET"])
+@login_required
+@pat_allowed("documents:read")
 @api.validate(
     resp=Response(HTTP_200=DownloadLink, HTTP_404=ErrorResponse, HTTP_503=ErrorResponse),
     tags=["documents"],
