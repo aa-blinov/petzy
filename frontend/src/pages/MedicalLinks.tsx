@@ -73,7 +73,7 @@ export function MedicalLinks() {
       <div className="max-width-container">
         <div className="safe-area-padding medlinks__head">
           <div className="screen-head">
-            <h1 className="screen-title display-headline" style={{ fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>Ссылки на медкарту</h1>
+            <h1 className="screen-title display-headline">Ссылки на медкарту</h1>
           </div>
           <p className="medlinks__lead">
             Общие ссылки на медкарты открываются без входа в приложение, отозвать любую может любой, у кого есть доступ к питомцу

@@ -404,7 +404,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
-            <h1 className="screen-title" style={{ color: 'var(--app-text-color)', fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>Оформление питомца</h1>
+            <h1 className="screen-title">Оформление питомца</h1>
           </div>
           <p className="pet-subline">
             Питомец: <strong className="pet-name">{pet.name}</strong>

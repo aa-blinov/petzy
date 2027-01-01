@@ -77,7 +77,7 @@ export function EventTypesSettings() {
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
-            <h1 className="screen-title" style={{ color: 'var(--app-text-color)', fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>
+            <h1 className="screen-title">
               Типы записей
             </h1>
           </div>

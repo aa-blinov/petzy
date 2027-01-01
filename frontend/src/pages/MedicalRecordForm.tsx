@@ -779,7 +779,7 @@ export function MedicalRecordForm() {
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
           <div className="screen-head">
-            <h1 className="screen-title" style={{ color: 'var(--app-text-color)', fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>
+            <h1 className="screen-title">
               {isEditing ? `Изменить запись: ${labels!.one.toLowerCase()}` : fromId ? (kind === 'parasite' ? 'Повторная обработка' : 'Повторная прививка') : `Новая запись: ${labels!.one.toLowerCase()}`}
             </h1>
           </div>

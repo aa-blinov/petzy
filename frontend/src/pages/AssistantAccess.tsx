@@ -100,7 +100,7 @@ export function AssistantAccess() {
       <div className="max-width-container">
         <div className="safe-area-padding assist__head">
           <div className="screen-head">
-            <h1 className="screen-title display-headline" style={{ fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>Доступ для ассистентов</h1>
+            <h1 className="screen-title display-headline">Доступ для ассистентов</h1>
           </div>
           <p className="assist__lead">
             Личный доступ нужен скрипту или ассистенту, который читает дневник или пишет в него от вашего имени. Он открывает только отмеченные области и истекает через срок

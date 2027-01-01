@@ -99,7 +99,7 @@ export function SharedMedicalCard() {
           <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--app-accent-deep)', marginBottom: 'var(--spacing-xs)' }}>
             Медкарта
           </div>
-          <h1 className="screen-title display-headline" style={{ fontSize: 'var(--text-display)', fontWeight: 700, margin: 0 }}>{card.pet.name}</h1>
+          <h1 className="screen-title screen-title--display display-headline">{card.pet.name}</h1>
         </div>
         <CardDocument
           card={card}

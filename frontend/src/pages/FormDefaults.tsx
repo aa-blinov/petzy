@@ -166,7 +166,7 @@ function FormDefaultsFor({ pet }: { pet: Pet }) {
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
-            <h1 className="screen-title display-headline" style={{ fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>Значения по умолчанию</h1>
+            <h1 className="screen-title display-headline">Значения по умолчанию</h1>
           </div>
           <p className="pet-subline">
             Питомец: <strong className="pet-name">{pet.name}</strong>

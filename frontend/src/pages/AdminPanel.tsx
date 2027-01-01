@@ -156,7 +156,7 @@ export function AdminPanel() {
           alignItems: 'center',
         }}>
           <div className="screen-head">
-            <h1 className="screen-title" style={{ color: 'var(--app-text-color)', fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>Админ-панель</h1>
+            <h1 className="screen-title">Админ-панель</h1>
           </div>
         </div>
 

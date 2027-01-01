@@ -9,8 +9,7 @@
 }
 
 /* The pet's pattern runs behind the whole screen: an outlined button is filled with the page's own colour, or the dots show through it. */
-.medrec__add-files .adm-button,
-.medrec__link {
+.medrec__add-files .adm-button {
     background-color: var(--app-page-background);
 }
 
@@ -18,13 +17,6 @@
     margin: var(--spacing-sm) 0 var(--spacing-md);
     font-size: var(--text-xs);
     line-height: 1.4;
-    color: var(--app-text-secondary);
-}
-
-.medrec__subhead {
-    margin: var(--spacing-md) 0 var(--spacing-xs);
-    font-size: var(--text-sm);
-    font-weight: 700;
     color: var(--app-text-secondary);
 }
 

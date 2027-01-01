@@ -618,7 +618,7 @@ export function HealthRecordForm() {
           alignItems: 'center',
         }}>
           <div className="screen-head">
-            <h1 className="screen-title" style={{ color: 'var(--app-text-color)', fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>
+            <h1 className="screen-title">
               {`${id ? 'Изменить запись' : 'Новая запись'}: ${eventType.label.toLowerCase()}`}
             </h1>
           </div>

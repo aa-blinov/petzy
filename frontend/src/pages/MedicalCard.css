@@ -783,30 +783,6 @@ html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
     white-space: nowrap;
 }
 
-/* The row of a sheet that asks which of two things to write about. */
-.medcard__todo-row {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-height: 48px;
-    padding: 0 var(--spacing-md);
-    border: none;
-    background: none;
-    font: inherit;
-    font-size: var(--text-md);
-    font-weight: 500;
-    color: var(--app-accent-deep);
-    text-align: left;
-    cursor: pointer;
-}
-
-/* The file on the copy opened by a link: what the visitor takes away with them. */
-.medcard__topactions {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-}
-
 /* The wait is shown where the icon was: the button keeps its place and its words. */
 .medcard__spin {
     animation: spin 700ms linear infinite;
@@ -834,42 +810,6 @@ html[data-prefers-color-scheme='dark'] .medcard__row-button:active {
 .medcard__pdf-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-}
-
-/* The two ways to hand the card over stay in the document itself, under the passport: a bar pinned
-   over it cost a tenth of the screen and made a document read like a tool. Side by side they take
-   one row, and each keeps a 48px target of its own. */
-.medcard__handover {
-    display: flex;
-    gap: var(--spacing-sm);
-}
-
-.medcard__handover .medcard__pdf-button {
-    width: auto;
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0 var(--spacing-sm);
-    /* Two doors side by side: one line each, at the size the card's own doors speak in, so that
-       «Ссылка для врача» does not wrap into a taller button than its neighbour. */
-    font-size: var(--text-sm);
-    white-space: nowrap;
-}
-
-/* A narrow phone (under 340px) and a page zoomed to 200%: two doors side by side leave each 130px or less, and
-   «Ссылка для врача» touched the border of its button. They stand one under the other, at 12px, and may wrap. */
-@media (max-width: 339px) {
-    .medcard__handover {
-        flex-direction: column;
-        gap: var(--spacing-md);
-    }
-
-    .medcard__handover .medcard__pdf-button {
-        flex: none;
-        width: 100%;
-        padding: var(--spacing-sm) var(--spacing-md);
-        white-space: normal;
-        text-align: center;
-    }
 }
 
 /* The copy opened by a link says what it is and how fresh it is. */

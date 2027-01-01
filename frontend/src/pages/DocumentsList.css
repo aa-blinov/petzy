@@ -28,11 +28,6 @@
     object-position: top;
 }
 
-/* The row of chips that narrows the sections to one kind of file, shown when there are many. */
-.docs__chips {
-    margin-bottom: var(--spacing-md);
-}
-
 /* The line under the list when the server holds more documents than the list shows: the newest ones are the ones on it. */
 .docs__more {
     margin: 0;

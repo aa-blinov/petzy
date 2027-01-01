@@ -102,9 +102,6 @@
     color: var(--md-sys-color-on-surface);
     font: inherit;
     font-size: var(--text-md);
-}
-
-.help-search {
     /* The browser's own search field also brings its own clear button, blue. */
     -webkit-appearance: none;
     appearance: none;

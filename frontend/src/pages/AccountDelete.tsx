@@ -122,7 +122,7 @@ export function AccountDelete() {
       <div className="max-width-container">
         <div className="safe-area-padding">
           <div className="screen-head">
-            <h1 className="screen-title" style={{ color: 'var(--app-text-color)', fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>
+            <h1 className="screen-title">
               Удаление аккаунта
             </h1>
           </div>

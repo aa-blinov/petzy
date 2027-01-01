@@ -88,7 +88,7 @@ export function AssistantAccessForm() {
       <div className="max-width-container">
         <div className="safe-area-padding assist__head">
           <div className="screen-head">
-            <h1 className="screen-title display-headline" style={{ fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>
+            <h1 className="screen-title display-headline">
               {created ? 'Доступ создан' : 'Новый доступ'}
             </h1>
           </div>

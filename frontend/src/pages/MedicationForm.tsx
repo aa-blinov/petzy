@@ -507,7 +507,7 @@ export function MedicationForm() {
                     alignItems: 'center',
                 }}>
                     <div className="screen-head">
-                      <h1 className="screen-title" style={{ margin: 0, fontSize: 'var(--text-xxl)', fontWeight: 600 }}>
+                      <h1 className="screen-title">
                           {isEditing ? 'Изменить лекарство' : 'Новое лекарство'}
                       </h1>
                     </div>

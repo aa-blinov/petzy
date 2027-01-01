@@ -139,10 +139,7 @@ export function Settings() {
         <AppPullToRefresh onRefresh={() => refetchAccount()}>
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
-            <h1
-              className="screen-title display-headline"
-              style={{ fontSize: 'var(--text-display)', margin: 0 }}
-            >
+            <h1 className="screen-title screen-title--display display-headline">
               Настройки
             </h1>
           </div>

@@ -283,7 +283,7 @@ export function PetForm() {
           alignItems: 'center',
         }}>
           <div className="screen-head">
-            <h1 className="screen-title" style={{ fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>
+            <h1 className="screen-title">
               {isEditing ? 'Изменить питомца' : 'Новый питомец'}
             </h1>
           </div>

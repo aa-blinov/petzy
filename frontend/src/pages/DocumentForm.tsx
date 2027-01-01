@@ -465,7 +465,7 @@ export function DocumentForm() {
   const pageHead = (
     <div style={{ marginBottom: '16px', padding: '0 max(16px, env(safe-area-inset-left))' }}>
       <div className="screen-head">
-        <h1 className="screen-title" style={{ fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>
+        <h1 className="screen-title">
           {isEditing ? 'Изменить документ' : 'Новый документ'}
         </h1>
       </div>

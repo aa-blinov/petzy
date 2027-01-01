@@ -625,7 +625,6 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
    off-white so forms sit naturally in the system. */
 .adm-form-card,
 .adm-list-card,
-.adm-form .adm-list-card,
 .adm-form-card .adm-list-inner {
     background-color: var(--app-card-background) !important;
 }
@@ -646,8 +645,7 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
    the entire form blends into the card — applies to Login, PetForm,
    HealthForm, MedicationForm and any future Form-based screen. */
 .adm-list-body,
-.adm-list-item,
-.adm-form .adm-list-item {
+.adm-list-item {
     background-color: transparent !important;
     --adm-color-background: transparent !important;
     --border-inner: solid 1px var(--app-divider-color) !important;
@@ -674,6 +672,8 @@ html[data-prefers-color-scheme='dark'] .card-soft--interactive:active {
     margin-right: 0 !important;
 }
 .adm-form .adm-list-item {
+    background-color: transparent !important;
+    --adm-color-background: transparent !important;
     /* The card stays flat (no box, no outer lines), but rows get a
        hairline between them. Without one, a label and its value, 90px
        apart in the two-column layout, had nothing tying them together,
@@ -926,7 +926,15 @@ html[data-prefers-color-scheme='dark'] button.setting-row:active {
 
 .screen-title {
     margin: 0;
+    font-size: var(--text-xxl);
+    font-weight: 600;
     line-height: 2rem;
+    color: var(--app-text-color);
+}
+
+.screen-title--display {
+    font-size: var(--text-display);
+    font-weight: 700;
 }
 
 .tap-feedback,
@@ -1142,11 +1150,10 @@ html {
     /* Performance optimizations for high refresh rate displays */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* Smooth theme transition when dark mode flips — only animates
-       the colour-related properties to keep the perf cost minimal. */
-    transition: background-color var(--motion-duration-base) var(--motion-ease-standard);
 }
 
+/* Smooth theme transition when dark mode flips — only animates
+   the colour-related properties to keep the perf cost minimal. */
 html, body, #root {
     transition: background-color var(--motion-duration-base) var(--motion-ease-standard),
         color var(--motion-duration-base) var(--motion-ease-standard);
@@ -1192,7 +1199,6 @@ img {
 
 /* Outfit is a clean display font — apply it to all text nodes by default.
    Components opt out via .adm-* classes (antd-mobile brings its own metrics). */
-body,
 button,
 input,
 textarea,
@@ -1422,6 +1428,7 @@ select {
 
 .app-tab-bar__item {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1447,30 +1454,18 @@ select {
     font-weight: 600;
 }
 
+/* Material 3 navigation bar: the current item sits on an active indicator, a pill of primary-container behind its icon.
+   The icon wrapper is its own stacking context, so the pill paints behind the icon and under the unread dot. */
 .app-tab-bar__icon {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     height: 24px;
     align-items: center;
     margin-bottom: var(--spacing-xs);
 }
 
-/* On the pet switcher: another pet has something overdue. The picker says which, in words. */
-.app-switcher-dot {
-    position: absolute;
-    top: -3px;
-    right: -3px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--app-danger-color);
-    box-shadow: 0 0 0 2px var(--md-sys-color-surface);
-}
-
 /* Something overdue on this tab: a dot on the icon, ringed in the bar's own ground so it reads on the icon. */
-.app-tab-bar__icon {
-    position: relative;
-}
-
 .app-tab-bar__dot {
     position: absolute;
     top: -2px;
@@ -1480,12 +1475,6 @@ select {
     border-radius: 50%;
     background: var(--app-danger-color);
     box-shadow: 0 0 0 2px var(--md-sys-color-surface);
-}
-
-/* Material 3 navigation bar: the current item sits on an active indicator, a pill of primary-container behind its icon.
-   The icon wrapper is its own stacking context, so the pill paints behind the icon and under the unread dot. */
-.app-tab-bar__icon {
-    isolation: isolate;
 }
 
 .app-tab-bar__icon::before {
@@ -1526,10 +1515,6 @@ html[data-prefers-color-scheme='dark'] .app-tab-bar__item--active .app-tab-bar__
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.app-tab-bar__item {
-    min-width: 0;
 }
 
 @media (max-width: 239px) {
@@ -1653,13 +1638,6 @@ a,
     fill: var(--app-primary-color) !important;
 }
 
-/* Hide admin username on mobile */
-@media (max-width: 767px) {
-    .admin-username {
-        display: none !important;
-    }
-}
-
 /* An empty checkbox's frame is the hairline oat colour (1.1:1 on cream), so an unticked consent
    box looked like nothing was asked. Its frame takes the secondary text colour: 4.5:1 or more on
    the page in both themes (WCAG 1.4.11 asks 3:1 for a control's visible boundary). The doubled class
@@ -1717,8 +1695,18 @@ a,
     display: flex !important;
     align-items: center;
     justify-content: center;
+    font-size: var(--text-sm) !important;
     line-height: var(--line-height-tight) !important;
     text-align: center;
+}
+
+/* antd-mobile's Selector draws a CSS-triangle checkmark in the
+   bottom-right corner of every selected chip. On small / single-
+   letter chips (the "Частота" weekday row) the triangle reads as a
+   stray chevron rather than as confirmation. The chip background
+   colour already signals selection, so we hide the triangle. */
+.adm-selector-item .adm-selector-check-mark-wrapper {
+    display: none !important;
 }
 
 /* Mobile form text size adjustments */
@@ -1755,15 +1743,6 @@ a,
    row's label taking the accent while its field has focus. */
 .adm-form-item:focus-within .adm-form-item-label {
     color: var(--app-accent-deep);
-}
-
-/* Material 3 state layer: a pressed button takes a 12% wash of its own content colour, not a lift. */
-.adm-button:active {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
-}
-
-html[data-prefers-color-scheme='dark'] .adm-button:active {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
 }
 
 /* M3 button hierarchy: stadium pill (full radius). Filled buttons have no
@@ -1833,27 +1812,15 @@ html[data-prefers-color-scheme='dark'] .adm-button:active {
     font-size: var(--text-xs) !important;
 }
 
-
+/* Fix input alignment in forms */
 .adm-input {
     text-align: left !important;
     --text-align: left;
+    justify-content: flex-start !important;
 }
 
 .adm-text-area {
     text-align: left !important;
-}
-
-.adm-selector-item {
-    font-size: var(--text-sm) !important;
-}
-
-/* antd-mobile's Selector draws a CSS-triangle checkmark in the
-   bottom-right corner of every selected chip. On small / single-
-   letter chips (the "Частота" weekday row) the triangle reads as a
-   stray chevron rather than as confirmation. The chip background
-   colour already signals selection, so we hide the triangle. */
-.adm-selector-item .adm-selector-check-mark-wrapper {
-    display: none !important;
 }
 
 /* Picker triggers can hold long values (e.g. "Royal Canin Fibre
@@ -1873,6 +1840,11 @@ html[data-prefers-color-scheme='dark'] .adm-button:active {
     overflow: hidden !important;
 }
 
+.adm-form-item-child-inner {
+    justify-content: flex-start !important;
+    align-items: center !important;
+}
+
 .adm-form-item-child > span:not([class]),
 .adm-form-item-child > div:not([class]),
 .adm-form-item-child > input,
@@ -1890,11 +1862,6 @@ html[data-prefers-color-scheme='dark'] .adm-button:active {
     font-size: 15px !important;
     /* Keeping 15px if it's specific, or use 0.9375rem */
     font-weight: 500 !important;
-}
-
-/* Fix input alignment in forms */
-.adm-input {
-    justify-content: flex-start !important;
 }
 
 .adm-input-element {
@@ -1918,12 +1885,8 @@ input.adm-input-element[type="date"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
 }
 
-.adm-form-item-child-inner {
-    justify-content: flex-start !important;
-    align-items: center !important;
-}
-
-/* M3 Dialogs: 28px extra-large corners, tonal surface-container-high, level 3 elevation. */
+/* M3 Dialogs: 28px extra-large corners, tonal surface-container-high, level 3 elevation.
+   Large text: a dialog taller than the screen scrolls inside itself, its buttons stay in reach. */
 .adm-dialog {
     --border-radius: var(--md-sys-shape-corner-extra-large) !important;
     --background-color: var(--md-sys-color-surface-container-high);
@@ -1932,31 +1895,23 @@ input.adm-input-element[type="date"]::-webkit-calendar-picker-indicator {
 .adm-dialog-body {
     background: var(--md-sys-color-surface-container-high);
     box-shadow: var(--md-sys-elevation-3);
-}
-
-/* Dialog content text size */
-.adm-dialog-content {
-    font-size: var(--text-sm) !important;
-}
-
-.adm-dialog-title {
-    font-size: var(--text-lg) !important;
-    /* Large text: a title of three lines must not sit on itself. */
-    line-height: 1.3 !important;
-    overflow-wrap: anywhere;
-}
-
-/* Large text: a dialog taller than the screen scrolls inside itself, its buttons stay in reach. */
-.adm-dialog-body {
     max-height: 92vh;
     display: flex;
     flex-direction: column;
 }
 
 .adm-dialog-content {
+    font-size: var(--text-sm) !important;
     overflow-y: auto;
     min-height: 0;
     /* A pet's name typed as one long word must wrap inside the dialog, not run out of it. */
+    overflow-wrap: anywhere;
+}
+
+.adm-dialog-title {
+    font-size: var(--text-lg) !important;
+    /* Large text: a title of three lines must not sit on itself. */
+    line-height: 1.3 !important;
     overflow-wrap: anywhere;
 }
 
@@ -2221,9 +2176,7 @@ input.adm-input-element[type="date"]::-webkit-calendar-picker-indicator {
    edge of whichever field had focus. Inset, the ring is fully visible
    and keyboard users still get a clear indicator. */
 input:focus-visible,
-textarea:focus-visible,
-.adm-input-element:focus-visible,
-.adm-text-area-element:focus-visible {
+textarea:focus-visible {
     outline-offset: -2px;
     /* Safe to set here, unlike on the global rule: these fields are
        transparent and borderless, so the radius only shapes the ring
@@ -2291,7 +2244,6 @@ textarea:focus-visible,
 /* Buttons get a tighter outline — the default 2px offset looks too
    airy around pill-shaped controls. */
 button:focus-visible,
-.adm-button:focus-visible,
 [class*="button"]:focus-visible {
     outline-offset: 3px;
 }
@@ -2389,68 +2341,6 @@ button:focus-visible,
         animation: none;
     }
 }
-/* History tabs: enable horizontal scroll when there are more tabs than fit.
-   antd-mobile wraps each tab in a "stretch" wrapper that pins width — we
-   undo that and let the tab-list overflow horizontally. */
-.history-tabs-scrollable .adm-tabs-tab-list {
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 0;
-}
-.history-tabs-scrollable .adm-tabs-tab-list::-webkit-scrollbar {
-    display: none;
-}
-.history-tabs-scrollable .adm-tabs-tab-wrapper-stretch {
-    flex: 0 0 auto;
-}
-.history-tabs-scrollable .adm-tabs-tab {
-    flex-shrink: 0;
-    padding-left: 8px;
-    padding-right: 8px;
-}
-
-/* History filter trigger — a single pill that opens HistoryFilterSheet
-   (a bottom sheet, same grid-of-tiles pattern as the dashboard's "+"
-   button). Replaces a horizontally-scrolling chip rail that gave no
-   visual hint it scrolled once there were more than a handful of
-   event types. */
-.history-filter-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-    /* Tap target, not a status badge — matches the old chip's size. */
-    padding: 8px 14px;
-    /* Sits in .max-width-container (no padding of its own), so the
-       left margin does what .safe-area-padding does for block
-       containers — lines the trigger up with the heading above it. */
-    margin: 0 0 var(--spacing-md) var(--layout-padding-left);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--app-border-color);
-    background: var(--app-card-background);
-    color: var(--app-text-secondary);
-    font-family: var(--font-display);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.history-filter-trigger {
-    transition: background-color var(--motion-duration-instant) var(--motion-ease-standard),
-        background-image var(--motion-duration-instant) var(--motion-ease-standard);
-}
-
-.history-filter-trigger:active {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
-}
-
-html[data-prefers-color-scheme='dark'] .history-filter-trigger:active {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
-}
 
 /* M3 Floating Action Button (56x56, 16px rounded square, level 3 elevation). */
 .app-fab {
@@ -2539,7 +2429,6 @@ label:has(~ .file-picker-input:focus-visible),
 /* Small controls keep their look and get a 44px area to touch: antd's mini and small buttons, its switch, and the
    chips in the pets list. */
 .touch-target,
-.history-filter-trigger,
 .adm-button-mini,
 .adm-button-small,
 .adm-switch,
@@ -2549,7 +2438,6 @@ button.chip {
 }
 
 .touch-target::after,
-.history-filter-trigger::after,
 .adm-button-mini::after,
 .adm-button-small::after,
 .adm-switch::after,
@@ -3526,7 +3414,6 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
 /* M3 Text / Pill actions (replacing boxy bordered text links). */
 .medcard__link,
 .medcard__row-action,
-.medsum__quick,
 .medrec__link,
 .prodpick__link,
 .onb__text-btn,
@@ -3547,7 +3434,6 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
 @media (hover: hover) and (pointer: fine) {
     .medcard__link:hover,
     .medcard__row-action:hover,
-    .medsum__quick:hover,
     .medrec__link:hover,
     .prodpick__link:hover,
     .onb__text-btn:hover,
@@ -3557,11 +3443,6 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
     }
 }
 
-.medcard__link--quiet,
-.medcard__row-action--quiet {
-    color: var(--app-text-secondary);
-}
-
 /* The buttons of a dialog («Выйти», «Остаться»): hairlines of the oat divider between them, no square accent frame. Keyboard focus
    shows as a soft tint inside the button rather than a square outline on the rounded dialog. */
 .adm-dialog-button-group,
@@ -3569,12 +3450,12 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
     border-color: var(--app-divider-color) !important;
 }
 
-.adm-dialog-button:focus,
-.adm-dialog-button:focus-visible {
+.adm-dialog-button:focus {
     outline: none !important;
 }
 
 .adm-dialog-button:focus-visible {
+    outline: none !important;
     background: var(--app-black-05) !important;
 }
 

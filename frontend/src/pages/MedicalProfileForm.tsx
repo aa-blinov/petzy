@@ -385,7 +385,7 @@ export function MedicalProfileForm() {
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
           <div className="screen-head">
-            <h1 className="screen-title" style={{ color: 'var(--app-text-color)', fontSize: 'var(--text-xxl)', fontWeight: 600, margin: 0 }}>Данные для врача</h1>
+            <h1 className="screen-title">Данные для врача</h1>
           </div>
           <p className="medrec__pet">
             Питомец: <strong className="pet-name" style={{ color: 'var(--app-text-primary)' }}>{query.data.pet.name}</strong>
