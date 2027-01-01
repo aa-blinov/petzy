@@ -50,9 +50,8 @@ import { weightOfDay } from '../utils/visitWeight';
 import { isMissing, isPetGone } from '../utils/notFound';
 import { confirmWithProgress, readinessChecks } from '../utils/medicalReadiness';
 import { formatFileSize } from '../utils/fileSize';
-import { Camera, FileUp, FileHeart, FileText, X, Bug, Scissors, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
+import { Camera, ChevronDown, ChevronUp, FileUp, FileHeart, FileText, X, Bug, Scissors, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
 import { AddTile, AddTiles } from '../components/AddSheet';
-import { DownOutline, UpOutline } from 'antd-mobile-icons';
 import './MedicalRecordForm.css';
 // The rows of the card itself: the kind picker and the «От чего» fallback read like the card they belong to.
 import './MedicalCard.css';
@@ -1027,7 +1026,7 @@ export function MedicalRecordForm() {
           <Form.Item
             label={kind === 'vaccination' ? 'Серия, клиника, врач и заметка' : 'Клиника, врач и заметка'}
             clickable
-            arrow={moreOpen ? <UpOutline /> : <DownOutline />}
+            arrow={moreOpen ? <ChevronUp size={18} strokeWidth={2} aria-hidden /> : <ChevronDown size={18} strokeWidth={2} aria-hidden />}
             onClick={() => setMoreChosen(!moreOpen)}
             description={moreOpen ? undefined : [clinicValue, vetValue].filter((x) => x && x.trim()).join(', ') || 'Необязательно'}
           />

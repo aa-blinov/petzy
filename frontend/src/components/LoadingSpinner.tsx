@@ -1,4 +1,5 @@
-import { SpinLoading } from 'antd-mobile';
+import type { CSSProperties } from 'react';
+import { MdCircularProgress } from './md';
 
 interface LoadingSpinnerProps {
   fullscreen?: boolean;
@@ -7,7 +8,7 @@ interface LoadingSpinnerProps {
 }
 
 export function LoadingSpinner({ fullscreen = true, immediate = false }: LoadingSpinnerProps) {
-  const containerStyle: React.CSSProperties = fullscreen ? {
+  const containerStyle: CSSProperties = fullscreen ? {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
@@ -36,7 +37,14 @@ export function LoadingSpinner({ fullscreen = true, immediate = false }: Loading
 
   return (
     <div className={delayed ? 'loading-spinner--delayed' : undefined} style={containerStyle} role="status">
-      <SpinLoading aria-hidden style={{ '--size': '40px', '--color': 'var(--adm-color-primary)' }} />
+      <MdCircularProgress
+        indeterminate
+        aria-hidden="true"
+        style={{
+          '--md-circular-progress-size': '40px',
+          '--md-circular-progress-active-indicator-color': 'var(--app-primary-fill)',
+        } as CSSProperties}
+      />
       <p style={{ fontSize: 'var(--text-md)', color: 'var(--app-text-secondary)' }}>Загружаем…</p>
     </div>
   );

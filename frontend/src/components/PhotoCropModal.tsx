@@ -9,11 +9,11 @@
  * the user actually chose.
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import Cropper, { type Area, type Point } from 'react-easy-crop';
-import { Slider } from 'antd-mobile';
 import { Check, X, ZoomIn } from 'lucide-react';
+import { MdSlider } from './md';
 
 import { getCroppedImageFile } from '../utils/cropImage';
 import { showToast } from '../utils/toast';
@@ -93,13 +93,19 @@ export function PhotoCropModal({ imageSrc, filename, onCancel, onCropped }: Phot
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <ZoomIn size={18} strokeWidth={2} style={{ color: 'var(--app-text-on-dark)', flexShrink: 0 }} />
           <div style={{ flex: 1 }}>
-            <Slider
+            <MdSlider
               aria-label="Масштаб"
               min={1}
               max={3}
               step={0.01}
               value={zoom}
-              onChange={(val) => setZoom(Array.isArray(val) ? val[0] : val)}
+              onChange={setZoom}
+              style={{
+                width: '100%',
+                '--md-slider-active-track-color': 'var(--app-primary-fill)',
+                '--md-slider-handle-color': 'var(--app-primary-fill)',
+                '--md-slider-inactive-track-color': 'rgba(255, 255, 255, 0.28)',
+              } as CSSProperties}
             />
           </div>
         </div>

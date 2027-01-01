@@ -6,11 +6,11 @@
  * written to the photo, only which part of it the frame shows.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import Cropper, { type Area } from 'react-easy-crop';
-import { Slider } from 'antd-mobile';
 import { Check, X, ZoomIn } from 'lucide-react';
+import { MdSlider } from './md';
 
 import { PetPhotoFill } from './PetPhotoFill';
 import { PET_FRAMES, ROUND_FRAMES, frameWindowShape, petFrameAspect, petFrameStyle, type PetCrop } from '../utils/petLook';
@@ -79,7 +79,7 @@ export function FrameCropModal({ src, species, frame, initial, onCancel, onDone 
       return;
     }
     if (e.key !== 'Tab') return;
-    const focusable = [...(dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), [role="slider"], [tabindex="0"]') ?? [])];
+    const focusable = [...(dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), md-slider:not([disabled]), [role="slider"], [tabindex="0"]') ?? [])];
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -167,13 +167,19 @@ export function FrameCropModal({ src, species, frame, initial, onCancel, onDone 
           </div>
           <ZoomIn size={18} strokeWidth={2} style={{ color: 'var(--app-text-on-dark)', flexShrink: 0 }} />
           <div style={{ flex: 1 }}>
-            <Slider
+            <MdSlider
               aria-label="Масштаб"
               min={1}
               max={3}
               step={0.01}
               value={zoom}
-              onChange={(val) => setZoom(Array.isArray(val) ? val[0] : val)}
+              onChange={setZoom}
+              style={{
+                width: '100%',
+                '--md-slider-active-track-color': 'var(--app-primary-fill)',
+                '--md-slider-handle-color': 'var(--app-primary-fill)',
+                '--md-slider-inactive-track-color': 'rgba(255, 255, 255, 0.28)',
+              } as CSSProperties}
             />
           </div>
         </div>

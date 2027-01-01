@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { Result, Button } from 'antd-mobile';
-import { FrownOutline } from 'antd-mobile-icons';
+import { Frown } from 'lucide-react';
+import { MdButton } from './md';
 import { reportError } from '../utils/observability';
 
 interface Props {
@@ -78,20 +78,13 @@ export class ErrorBoundary extends Component<Props, State> {
         if (this.state.hasError) {
             return (
                 <div className="page-container safe-area-padding error-boundary-container">
-                    <Result
-                        status="error"
-                        icon={<FrownOutline className="error-boundary-icon" />}
-                        title="Что-то пошло не так"
-                        description="Произошла непредвиденная ошибка. Попробуйте обновить страницу"
-                    />
+                    <Frown className="error-boundary-icon" strokeWidth={1.6} aria-hidden />
+                    <h1 className="error-boundary-title">Что-то пошло не так</h1>
+                    <p className="error-boundary-description">Произошла непредвиденная ошибка. Попробуйте обновить страницу</p>
                     <div className="error-boundary-content">
-                        <Button
-                            block
-                            color="primary"
-                            onClick={this.handleReset}
-                        >
+                        <MdButton block size="large" onClick={this.handleReset}>
                             К ленте
-                        </Button>
+                        </MdButton>
 
                         {import.meta.env.DEV && this.state.error && (
                             <div className="error-boundary-details">

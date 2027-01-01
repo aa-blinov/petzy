@@ -11,7 +11,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
-import { Button, Input, Switch, Selector, TextArea } from 'antd-mobile';
+import { Button, Input, Selector, TextArea } from 'antd-mobile';
+import { MdSwitch } from '../components/md';
 import { Trash2, Plus } from 'lucide-react';
 
 import { showToast } from '../utils/toast';
@@ -537,7 +538,7 @@ export function EventTypeForm() {
                   })()}
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Switch
+                  <MdSwitch
                     aria-label={`Обязательное, поле ${index + 1}`}
                     checked={field.required}
                     onChange={(checked) => updateField(field.key, { required: checked })}

@@ -6,12 +6,12 @@ import { fieldNote } from '../components/FieldNote';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useNavigate, useParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
-import { Button, Form, Input, Switch, Selector, Picker } from 'antd-mobile';
+import { Button, Form, Input, Selector, Picker } from 'antd-mobile';
+import { MdSwitch } from '../components/md';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { DeleteOutline } from 'antd-mobile-icons';
 import { medicationsService, type Medication, type MedicationCreate, COMMON_MEDICATIONS } from '../services/medications.service';
 import { usePet } from '../hooks/usePet';
 import { Segmented } from '../components/Segmented';
@@ -19,7 +19,7 @@ import { LoadingSpinner } from '../components/LoadingSpinner';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
 import { isMissing } from '../utils/notFound';
-import { Pill } from 'lucide-react';
+import { Pill, Trash2 } from 'lucide-react';
 import { newFormKey } from '../utils/idempotency';
 import { SpinnerButton } from '../components/SpinnerButton';
 import { FieldError } from '../components/FieldError';
@@ -807,7 +807,7 @@ export function MedicationForm() {
                                             onClick={() => removeTime(index)}
                                             aria-label="Удалить это время"
                                         >
-                                            <DeleteOutline fontSize={20} aria-hidden />
+                                            <Trash2 size={20} strokeWidth={2} aria-hidden />
                                         </Button>
                                     )}
                                 </div>
@@ -862,7 +862,7 @@ export function MedicationForm() {
                                     onClick={() => field.onChange(!field.value)}
                                     extra={
                                         <span onClick={(event) => event.stopPropagation()}>
-                                            <Switch aria-label="Следить за остатком" checked={field.value} onChange={field.onChange} />
+                                            <MdSwitch aria-label="Следить за остатком" checked={field.value} onChange={field.onChange} />
                                         </span>
                                     }
                                     description={field.value ? `Будем списывать по ${formatAmount(parseAmount(String(watchedDefaultDose)) || 1)} ${doseUnit} за приём` : undefined}

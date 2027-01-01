@@ -11,8 +11,8 @@
  * vocabulary used elsewhere (auth login, admin-panel FAB, etc).
  */
 
-import type { ReactNode, MouseEventHandler } from 'react';
-import { Loader2 } from 'lucide-react';
+import type { CSSProperties, MouseEventHandler, ReactNode } from 'react';
+import { MdButton } from './md';
 
 interface SpinnerButtonProps {
   /** Submitting state — shows spinner + disables the button. */
@@ -20,15 +20,15 @@ interface SpinnerButtonProps {
   /** Text rendered when not loading. */
   children: ReactNode;
   /** Click handler (form submit handler in most cases). */
-  onClick?: MouseEventHandler<HTMLButtonElement>;
+  onClick?: MouseEventHandler<HTMLElement>;
   /** Submit button type — defaults to "submit" for forms. */
   type?: 'button' | 'submit' | 'reset';
   /** Disabled when not loading too — e.g. invalid form. */
   disabled?: boolean;
-  /** Optional variant — primary (copper) by default, secondary (ghost) when false. */
+  /** Optional variant — primary (copper) by default, secondary (outlined) when false. */
   variant?: 'primary' | 'secondary';
   /** Optional extra style passthrough. */
-  style?: React.CSSProperties;
+  style?: CSSProperties;
   /** Full-width block button. */
   block?: boolean;
 }
@@ -43,55 +43,18 @@ export function SpinnerButton({
   style,
   block = true,
 }: SpinnerButtonProps) {
-  const isPrimary = variant === 'primary';
-  const isDisabled = disabled || loading;
-
   return (
-    <button
+    <MdButton
+      variant={variant === 'primary' ? 'filled' : 'outlined'}
+      size="large"
+      block={block}
       type={type}
+      loading={loading}
+      disabled={disabled}
       onClick={onClick}
-      disabled={isDisabled}
-      aria-busy={loading}
-      style={{
-        position: 'relative',
-        display: block ? 'flex' : 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 8,
-        minHeight: 'var(--btn-height)',
-        padding: '0 20px',
-        background: isPrimary ? 'var(--app-primary-fill)' : 'transparent',
-        color: isPrimary ? 'var(--app-on-primary-fill)' : 'var(--app-primary-text)',
-        border: isPrimary ? 'none' : '1px solid var(--md-sys-color-outline)',
-        borderRadius: 'var(--md-sys-shape-corner-full)',
-        fontSize: 'var(--text-md)',
-        fontWeight: 500,
-        cursor: isDisabled ? 'not-allowed' : 'pointer',
-        opacity: isDisabled && !loading ? 0.5 : 1,
-        width: block ? '100%' : 'auto',
-        transition: `opacity var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard)`,
-        ...style,
-      }}
+      style={style}
     >
-      {loading && (
-        <Loader2
-          size={18}
-          strokeWidth={2.4}
-          style={{
-            /* Loop, not a state change — outside the motion scale on purpose. */
-        animation: 'spin 700ms linear infinite',
-          }}
-          aria-hidden
-        />
-      )}
-      <span
-        style={{
-          opacity: loading ? 0.6 : 1,
-          transition: `opacity var(--motion-duration-fast) var(--motion-ease-standard)`,
-        }}
-      >
-        {children}
-      </span>
-    </button>
+      {children}
+    </MdButton>
   );
 }

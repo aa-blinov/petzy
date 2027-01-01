@@ -45,7 +45,7 @@ async def main():
         await pg.goto(BASE + "/register")
         await settle(pg)
         border = await pg.evaluate(
-            "(() => { const e = document.querySelector('.adm-checkbox-icon'); return e ? getComputedStyle(e).borderTopColor : ''; })()"
+            "(() => { const el = document.querySelector('md-checkbox'); const o = el?.shadowRoot?.querySelector('.outline'); return o ? getComputedStyle(o).borderTopColor : ''; })()"
         )
         check("the empty consent box is drawn in the secondary text colour", border == "rgb(106, 98, 88)", border)
         top = await pg.evaluate(

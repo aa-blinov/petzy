@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { Button, Checkbox, Form, Input } from 'antd-mobile';
+import { Button, Form, Input } from 'antd-mobile';
+import { MdCheckboxField } from '../components/md';
 import { z } from 'zod';
 
 import { FieldError } from '../components/FieldError';
@@ -124,7 +125,7 @@ export function AssistantAccessForm() {
                   >
                     <div role="group" aria-label="Что может делать" className="assist__scopes-choice">
                       {TOKEN_SCOPES.map((scope) => (
-                        <Checkbox
+                        <MdCheckboxField
                           key={scope}
                           checked={field.value.includes(scope)}
                           onChange={(checked) =>
@@ -132,7 +133,7 @@ export function AssistantAccessForm() {
                           }
                         >
                           {SCOPE_LABELS[scope]}
-                        </Checkbox>
+                        </MdCheckboxField>
                       ))}
                     </div>
                   </Form.Item>

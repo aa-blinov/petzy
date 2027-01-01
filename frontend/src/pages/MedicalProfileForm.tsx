@@ -5,9 +5,9 @@ import { useFieldArray, useForm, Controller, useWatch, type Control, type UseFor
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { isAxiosError } from 'axios';
-import { Button, Dialog, Form, Input, Switch } from 'antd-mobile';
-import { DeleteOutline } from 'antd-mobile-icons';
-import { FileHeart } from 'lucide-react';
+import { Button, Dialog, Form, Input } from 'antd-mobile';
+import { FileHeart, Trash2 } from 'lucide-react';
+import { MdSwitch } from '../components/md';
 import { medicalCardService, type MedicalProfile } from '../services/medicalCard.service';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
@@ -165,7 +165,7 @@ function ClinicBlock({ control, index, only, onRemove, getValues }: { control: C
           />
           <Form.Item className="form-item--plain">
             <Button size="small" fill="none" color="danger" style={REMOVE_STYLE} onClick={() => removeWithUndo(doctors, j, getValues().clinics[index].doctors[j], 'Врач убран')} aria-label={`Убрать врача ${j + 1} клиники ${index + 1}`}>
-              <DeleteOutline aria-hidden /> Убрать врача
+              <Trash2 size={16} strokeWidth={2} aria-hidden /> Убрать врача
             </Button>
           </Form.Item>
         </div>
@@ -180,7 +180,7 @@ function ClinicBlock({ control, index, only, onRemove, getValues }: { control: C
       {!only && (
         <Form.Item className="form-item--plain">
           <Button size="small" fill="none" color="danger" style={REMOVE_STYLE} onClick={onRemove} aria-label={`Убрать клинику ${index + 1}`}>
-            <DeleteOutline aria-hidden /> Убрать клинику
+            <Trash2 size={16} strokeWidth={2} aria-hidden /> Убрать клинику
           </Button>
         </Form.Item>
       )}
@@ -408,7 +408,7 @@ export function MedicalProfileForm() {
                 label="Аллергий нет"
                 description="Включите, если аллергий нет: врач увидит «не выявлено», а не «не указаны»"
                 extra={
-                  <Switch
+                  <MdSwitch
                     aria-label="Аллергий нет"
                     checked={field.value}
                     onChange={(on) => {
@@ -450,7 +450,7 @@ export function MedicalProfileForm() {
                 />
                 <Form.Item className="form-item--plain">
                   <Button size="small" fill="none" color="danger" style={REMOVE_STYLE} onClick={() => removeWithUndo(allergies, index, getValues().allergies[index], 'Аллерген убран')} aria-label={`Убрать аллергию ${index + 1}`}>
-                    <DeleteOutline aria-hidden /> Убрать
+                    <Trash2 size={16} strokeWidth={2} aria-hidden /> Убрать
                   </Button>
                 </Form.Item>
               </div>
@@ -503,7 +503,7 @@ export function MedicalProfileForm() {
               />
               <Form.Item className="form-item--plain">
                 <Button size="small" fill="none" color="danger" style={REMOVE_STYLE} onClick={() => removeWithUndo(conditions, index, getValues().conditions[index], 'Состояние убрано')} aria-label={`Убрать состояние ${index + 1}`}>
-                  <DeleteOutline aria-hidden /> Убрать
+                  <Trash2 size={16} strokeWidth={2} aria-hidden /> Убрать
                 </Button>
               </Form.Item>
             </div>

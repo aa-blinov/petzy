@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 import { ActionSheet } from 'antd-mobile';
-import { MoreOutline } from 'antd-mobile-icons';
+import { MoreHorizontal } from 'lucide-react';
 import { useSwipeableRow } from '../hooks/useSwipeableRow';
 import { hapticFeedback } from '../utils/haptic';
 import './SwipeableRow.css';
@@ -177,7 +177,7 @@ export function SwipeableRow({ leftAction, rightAction, children, disabled, item
           disabled={disabled}
           onClick={openMenu}
         >
-          <MoreOutline aria-hidden />
+          <MoreHorizontal size={20} strokeWidth={2} aria-hidden />
         </button>
       )}
     </div>

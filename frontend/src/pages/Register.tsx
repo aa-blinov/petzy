@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Checkbox, Form, Input } from 'antd-mobile';
+import { Button, Form, Input } from 'antd-mobile';
+import { MdCheckboxField } from '../components/md';
 import { useAuth } from '../hooks/useAuth';
 import { authService } from '../services/auth.service';
 import { AuthShell } from '../components/AuthShell';
@@ -253,11 +254,10 @@ export function Register() {
           {/* The texts open in a new tab: following them here would lose the form.
               Said out loud as well as shown, so a screen reader hears where the
               link goes before it is followed. */}
-          <Checkbox
+          <MdCheckboxField
             checked={consent}
             onChange={setConsent}
             disabled={isLoading}
-            style={{ '--icon-size': '20px', '--gap': '10px', '--font-size': 'var(--text-sm)', alignItems: 'flex-start', lineHeight: 1.45 }}
           >
             <span style={{ color: 'var(--app-text-primary)' }}>
               Даю{' '}
@@ -286,7 +286,7 @@ export function Register() {
                 Тексты откроются в новой вкладке
               </span>
             </span>
-          </Checkbox>
+          </MdCheckboxField>
         </Form.Item>
       </Form>
       {leaveDialog}

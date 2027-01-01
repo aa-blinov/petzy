@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Button, SpinLoading } from 'antd-mobile';
 import { isAxiosError } from 'axios';
 import { authService } from '../services/auth.service';
 import { AuthShell } from '../components/AuthShell';
+import { MdButton, MdCircularProgress } from '../components/md';
 
 type State = 'checking' | 'done' | 'dead' | 'spent' | 'taken' | 'failed' | 'refused';
 
@@ -97,14 +97,25 @@ const ask = useCallback(
   return (
     <AuthShell title="Подтверждение почты">
       <div style={{ textAlign: 'center' }}>
-        {state === 'checking' && <SpinLoading style={{ margin: '0 auto var(--spacing-md)' }} />}
+        {state === 'checking' && (
+          <MdCircularProgress
+            indeterminate
+            aria-hidden="true"
+            style={{
+              margin: '0 auto var(--spacing-md)',
+              display: 'block',
+              '--md-circular-progress-size': '32px',
+              '--md-circular-progress-active-indicator-color': 'var(--app-primary-fill)',
+            } as CSSProperties}
+          />
+        )}
         <p style={{ margin: 0, lineHeight: 1.5, color: 'var(--app-text-primary)' }} role="status">
           {text[state]}
         </p>
         {state === 'failed' && (
-          <Button block color="primary" fill="outline" style={{ marginTop: 'var(--spacing-lg)' }} onClick={retry}>
+          <MdButton variant="outlined" block size="large" style={{ marginTop: 'var(--spacing-lg)' }} onClick={retry}>
             Повторить
-          </Button>
+          </MdButton>
         )}
         {state !== 'checking' && links[state].length > 0 && (
           <div style={{ margin: 'var(--spacing-lg) 0 0', display: 'grid', gap: 'var(--spacing-sm)' }}>

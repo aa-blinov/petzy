@@ -15,7 +15,7 @@
  * spinner that blocks nothing until the caller closes it.
  */
 
-import { Toast } from 'antd-mobile';
+import '@material/web/progress/circular-progress.js';
 import { showSnackbar, type SnackbarHandle } from './snackbar';
 
 export interface ToastOptions {
@@ -23,6 +23,41 @@ export interface ToastOptions {
   duration?: number;
   /** Runs once the message has ended, however it ended. */
   afterClose?: () => void;
+}
+
+let activeLoadingEl: HTMLDivElement | null = null;
+
+function openLoadingOverlay(message: string) {
+  if (activeLoadingEl?.isConnected) {
+    activeLoadingEl.remove();
+  }
+  const overlay = document.createElement('div');
+  overlay.className = 'md-loading-overlay';
+  overlay.setAttribute('role', 'status');
+  overlay.setAttribute('aria-live', 'polite');
+
+  const card = document.createElement('div');
+  card.className = 'md-loading-overlay__card';
+
+  const spinner = document.createElement('md-circular-progress');
+  spinner.setAttribute('indeterminate', '');
+  spinner.setAttribute('aria-hidden', 'true');
+
+  const text = document.createElement('span');
+  text.className = 'md-loading-overlay__text';
+  text.textContent = message;
+
+  card.append(spinner, text);
+  overlay.append(card);
+  document.body.append(overlay);
+  activeLoadingEl = overlay;
+
+  return {
+    close() {
+      if (overlay.isConnected) overlay.remove();
+      if (activeLoadingEl === overlay) activeLoadingEl = null;
+    },
+  };
 }
 
 function show(tone: 'success' | 'error' | 'info', message: string, options?: ToastOptions): SnackbarHandle {
@@ -49,6 +84,6 @@ export const showToast = {
   },
   /** Indeterminate progress; the caller closes the returned handler. */
   loading(message: string) {
-    return Toast.show({ maskClassName: 'app-toast-mask', icon: 'loading', content: message, duration: 0 });
+    return openLoadingOverlay(message);
   },
 };

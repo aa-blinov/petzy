@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isAxiosError } from 'axios';
-import { Dialog, Switch } from 'antd-mobile';
+import { Dialog } from 'antd-mobile';
+import { MdSwitch } from '../components/md';
 import { Bell, Bot, CircleHelp, HeartPulse, Link2, Compass, Download, History as KeyRound, Mail, SlidersHorizontal, LayoutGrid, Palette, LogOut, PawPrint, ShieldCheck, Sparkles, Tag, Trash2, UserRound, Users } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { serverVersionQuery } from '../services/api';
@@ -299,7 +300,7 @@ export function Settings() {
                       : 'Лекарства, прививки, документы и показатели'
               }
               control={
-                <Switch
+                <MdSwitch
                   aria-label="Напоминания"
                   checked={pushState === 'on'}
                   disabled={pushState === null || pushState === 'unsupported' || pushState === 'denied' || pushBusy}

@@ -14,7 +14,8 @@ import { useForm, FormProvider, useWatch } from 'react-hook-form';
 import { useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Button, Form, Switch } from 'antd-mobile';
+import { Button, Form } from 'antd-mobile';
+import { MdSwitch } from '../components/md';
 import { usePet } from '../hooks/usePet';
 import { useEventTypes } from '../hooks/useEventTypes';
 import type { EventType } from '../services/eventTypes.service';
@@ -709,7 +710,7 @@ export function HealthRecordForm() {
                           {/* The same reason as on ChoiceChip: the form opens with the first field holding the focus,
                               and leaving it puts a message about that field under it, which pushes this row down
                               before the finger is up. The tap would land on the row that used to be there. */}
-                          <Switch
+                          <MdSwitch
                             aria-label="Запоминать значения"
                             checked={isPinned(field.name)}
                             onChange={() => setPinChanged((prev) => ({ ...prev, [field.name]: !isPinned(field.name) }))}

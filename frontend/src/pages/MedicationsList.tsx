@@ -10,9 +10,8 @@ import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, Dialog, Input, Popup, SearchBar } from 'antd-mobile';
-import { ClockCircleOutline } from 'antd-mobile-icons';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Pill, Droplets, Syringe, Pencil, Trash2 } from 'lucide-react';
+import { Clock, Pill, Droplets, Syringe, Pencil, Trash2 } from 'lucide-react';
 import { medicationsListQuery, medicationsService, type IntakeInput, type Medication } from '../services/medications.service';
 import { IntakeDeclined, logIntakeAsking } from '../utils/duplicateIntake';
 import { AppPullToRefresh } from '../components/AppPullToRefresh';
@@ -570,7 +569,7 @@ export function MedicationsList() {
 
                                     <div style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', lineHeight: 'var(--line-height-normal)' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: 'var(--spacing-xs)' }}>
-                                            <ClockCircleOutline />
+                                            <Clock size={14} strokeWidth={2} aria-hidden />
                                             <span>
                                                 {isAsNeeded(med)
                                                     ? 'По необходимости'
