@@ -30,6 +30,7 @@ import { healthRecordsService, type HealthRecord, type TimelinePage } from '../s
 import { FormField } from '../components/FormField';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { EmptyState } from '../components/EmptyState';
+import { LoadError } from '../components/LoadError';
 import { NoPetState } from '../components/NoPetState';
 import { PawPrint } from 'lucide-react';
 import { onInvalidSubmit } from '../utils/formErrors';
@@ -112,7 +113,7 @@ export function HealthRecordForm() {
   const { type, id } = useParams<{ type: string; id?: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { pets, selectedPetId, selectedPetName, getSelectedPet } = usePet();
+  const { pets, selectedPetId, selectedPetName, getSelectedPet, isFetched: petsFetched, isError: petsError, refetchPets } = usePet();
   const queryClient = useQueryClient();
   const { eventTypesByKey, isLoading: eventTypesLoading } = useEventTypes();
 
@@ -345,16 +346,6 @@ export function HealthRecordForm() {
   // field names — the mirror image of onSubmit's payload building below.
   const normalizeData = useCallback((data: HealthRecord) => normalizeRecordData(data, fields), [fields]);
 
-  // A new record needs the selected pet (the create route also guards this
-  // with RequirePet). An edit is saved to the record's own pet (recordPetId
-  // below), so it must not be bounced home just because this device has no
-  // pet selected: a direct link to a record works on the record's pet.
-  useEffect(() => {
-    if (!selectedPetId && !isEditing) {
-      navigate('/');
-    }
-  }, [selectedPetId, isEditing, navigate]);
-
   useEffect(() => {
     if (!eventType) return;
 
@@ -541,6 +532,16 @@ export function HealthRecordForm() {
   };
 
   if (!selectedPetId && !isEditing) {
+    if (petsError) {
+      return (
+        <div className="page-container">
+          <div className="max-width-container safe-area-padding">
+            <LoadError what="запись" onRetry={refetchPets} />
+          </div>
+        </div>
+      );
+    }
+    if (!petsFetched || pets.length > 0) return <LoadingSpinner />;
     return <NoPetState what="Записи" />;
   }
 

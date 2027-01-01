@@ -154,7 +154,7 @@ function describeExpiry(expiresAt: string): { text: string; color: string; bg: s
 }
 
 export function DocumentsList() {
-  const { selectedPetId } = usePet();
+  const { selectedPetId, pets, isFetched: petsFetched, isError: petsError, refetchPets } = usePet();
   const { username: currentUsername } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -321,6 +321,39 @@ export function DocumentsList() {
   }, [openId, documents]);
 
   if (!selectedPetId) {
+    if (petsError) {
+      return (
+        <div className="page-container">
+          <div className="max-width-container safe-area-padding">
+            <LoadError what="документы" onRetry={refetchPets} />
+          </div>
+        </div>
+      );
+    }
+    if (!petsFetched || pets.length > 0) {
+      return (
+        <div className="page-container fab-page">
+          <div className="max-width-container">
+            <div
+              className="safe-area-padding"
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                marginBottom: 'var(--space-screen-head)',
+              }}
+            >
+              <div className="screen-head">
+                <h1 className="screen-title screen-title--display display-headline">
+                  Документы
+                </h1>
+              </div>
+            </div>
+            <SkeletonList count={3} render={() => <MedicationCardSkeleton />} />
+          </div>
+        </div>
+      );
+    }
     return <NoPetState what="Документы" />;
   }
 

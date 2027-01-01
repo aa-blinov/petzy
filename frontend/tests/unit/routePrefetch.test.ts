@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
-import { _resetRouteLoaderCache, loadDashboard, prefetchPetData, prefetchRoute, prefetchRouteCode, shouldPrefetchTabs } from '../../src/utils/routePrefetch';
+import { _resetRouteLoaderCache, loadDashboard, loadWithRetry, prefetchPetData, prefetchRoute, prefetchRouteCode, shouldPrefetchTabs } from '../../src/utils/routePrefetch';
+import { isChunkLoadError } from '../../src/components/ErrorBoundary';
 
 vi.mock('../../src/pages/Dashboard', () => ({ Dashboard: () => null }));
 vi.mock('../../src/pages/MedicationsList', () => ({ MedicationsList: () => null }));
@@ -151,5 +152,24 @@ describe('routePrefetch', () => {
     expect(shouldPrefetchTabs('p1', undefined, false)).toBe(false);
     expect(shouldPrefetchTabs('p1', false, false)).toBe(false);
     expect(shouldPrefetchTabs('p1', true, true)).toBe(false);
+  });
+
+  it('retries failed lazy imports and resolves on a later success', async () => {
+    const loader = vi
+      .fn<() => Promise<{ ok: boolean }>>()
+      .mockRejectedValueOnce(new TypeError('Load failed'))
+      .mockResolvedValueOnce({ ok: true });
+
+    await expect(loadWithRetry(loader, 3, 1)).resolves.toEqual({ ok: true });
+    expect(loader).toHaveBeenCalledTimes(2);
+  });
+
+  it('marks the error as a chunk load error after all retries fail', async () => {
+    const loader = vi.fn<() => Promise<unknown>>().mockRejectedValue(new TypeError('Load failed'));
+
+    await expect(loadWithRetry(loader, 2, 1)).rejects.toSatisfy(
+      (err: unknown) => err instanceof Error && isChunkLoadError(err),
+    );
+    expect(loader).toHaveBeenCalledTimes(2);
   });
 });

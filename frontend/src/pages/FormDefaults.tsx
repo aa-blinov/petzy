@@ -35,10 +35,19 @@ function shown(row: Row): string {
  *  itself is done where it is natural: under a field of a new record. The values are the pet's, not the person's: its food
  *  or drops are the same for everyone who feeds it. */
 export function FormDefaults() {
-  const { getSelectedPet } = usePet();
-  if (!getSelectedPet) return <NoPetState what="Значения по умолчанию" />;
-  // Keyed by the pet: choosing another pet in the switcher opens that pet's own values.
-  return <FormDefaultsFor key={getSelectedPet._id} pet={getSelectedPet} />;
+  const { getSelectedPet, pets, isFetched, isError, refetchPets } = usePet();
+  if (getSelectedPet) return <FormDefaultsFor key={getSelectedPet._id} pet={getSelectedPet} />;
+  if (isError) {
+    return (
+      <div className="page-container">
+        <div className="max-width-container safe-area-padding">
+          <LoadError what="значения по умолчанию" onRetry={refetchPets} />
+        </div>
+      </div>
+    );
+  }
+  if (!isFetched || pets.length > 0) return <LoadingSpinner />;
+  return <NoPetState what="Значения по умолчанию" />;
 }
 
 function FormDefaultsFor({ pet }: { pet: Pet }) {

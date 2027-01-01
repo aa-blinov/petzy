@@ -25,6 +25,29 @@ function memoLoader<T>(key: string, loader: () => Promise<T>): () => Promise<T> 
   };
 }
 
+/** Marks an error from a lazy route import so ErrorBoundary recognizes it even on Safari's "TypeError: Load failed". */
+export function markChunkLoadError(err: unknown): Error {
+  const error = err instanceof Error ? err : new Error(String(err));
+  (error as Error & { isChunkLoadError?: boolean }).isChunkLoadError = true;
+  return error;
+}
+
+/** Retries a lazy route loader (memoLoader clears failed promises on rejection) before failing as a chunk load error. */
+export async function loadWithRetry<T>(loader: () => Promise<T>, attempts = 3, delayMs = 250): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      return await loader();
+    } catch (err) {
+      lastError = err;
+      if (attempt < attempts - 1) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs * (attempt + 1)));
+      }
+    }
+  }
+  throw markChunkLoadError(lastError);
+}
+
 /** Clears cached dynamic import promises (intended for tests). */
 export function _resetRouteLoaderCache(): void {
   loaderCache.clear();

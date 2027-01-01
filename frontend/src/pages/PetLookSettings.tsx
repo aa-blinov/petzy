@@ -8,6 +8,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { petsService, type Pet } from '../services/pets.service';
 import { usePet } from '../hooks/usePet';
 import { NoPetState } from '../components/NoPetState';
+import { LoadingSpinner } from '../components/LoadingSpinner';
+import { LoadError } from '../components/LoadError';
 import { PetPhotoFill } from '../components/PetPhotoFill';
 import { FrameCropModal } from '../components/FrameCropModal';
 import { PetSummaryCard } from '../components/PetSummaryCard';
@@ -71,10 +73,19 @@ const optionState = (on: boolean): CSSProperties => ({
 /** «Оформление питомца»: how the pet shows in the feed, for the selected pet. It is how the family sees the pet, so everyone
  *  with access to it sees (and may change) the same. */
 export function PetLookSettings() {
-  const { getSelectedPet } = usePet();
-  if (!getSelectedPet) return <NoPetState what="Оформление питомца" />;
-  // Keyed by the pet: choosing another pet in the switcher opens that pet's own card.
-  return <PetLookFor key={getSelectedPet._id} pet={getSelectedPet} />;
+  const { getSelectedPet, pets, isFetched, isError, refetchPets } = usePet();
+  if (getSelectedPet) return <PetLookFor key={getSelectedPet._id} pet={getSelectedPet} />;
+  if (isError) {
+    return (
+      <div className="page-container">
+        <div className="max-width-container safe-area-padding">
+          <LoadError what="оформление питомца" onRetry={refetchPets} />
+        </div>
+      </div>
+    );
+  }
+  if (!isFetched || pets.length > 0) return <LoadingSpinner />;
+  return <NoPetState what="Оформление питомца" />;
 }
 
 /** A row of round colour buttons: one radio group, `none` first (the pet's own colour, or the brand's). */

@@ -112,7 +112,7 @@ function FormFactorIcon({ factor }: { factor?: string }) {
 }
 
 export function MedicationsList() {
-    const { selectedPetId, selectedPetName, selectPet, pets } = usePet();
+    const { selectedPetId, selectedPetName, selectPet, pets, isFetched: petsFetched, isError: petsError, refetchPets } = usePet();
     const { username: currentUsername } = useAuth();
     // A dose marked with no connection is kept under the login the server says is signed in.
     const { username: owner } = useSession();
@@ -418,6 +418,40 @@ export function MedicationsList() {
     // so, instead of the empty «Здесь будут лекарства питомца», which reads as
     // if the pet already had none.
     if (!selectedPetId) {
+        if (petsError) {
+            return (
+                <div className="page-container">
+                    <div className="max-width-container safe-area-padding">
+                        <LoadError what="лекарства" onRetry={refetchPets} />
+                    </div>
+                </div>
+            );
+        }
+        if (!petsFetched || pets.length > 0) {
+            return (
+                <div className="page-container fab-page">
+                    <div className="max-width-container">
+                        <div className="safe-area-padding" style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            marginBottom: 'var(--space-screen-head)',
+                        }}>
+                            <div className="screen-head">
+                                <h1 className="screen-title screen-title--display display-headline">
+                                    Лекарства
+                                </h1>
+                            </div>
+                        </div>
+                        <SkeletonList
+                            count={3}
+                            gap={undefined}
+                            render={() => <MedicationCardSkeleton />}
+                        />
+                    </div>
+                </div>
+            );
+        }
         return <NoPetState what="Лекарства" />;
     }
 

@@ -2646,14 +2646,15 @@ html.keyboard-open .md-sheet__content {
     left: 0;
     right: 0;
     width: 100%;
-    z-index: 999;
+    z-index: 1001;
+    translate: 0 var(--vv-shift-top, 0px);
     pointer-events: none;
     opacity: 0;
     --md-linear-progress-track-height: 2.5px;
     --md-linear-progress-active-indicator-height: 2.5px;
     --md-linear-progress-track-color: transparent;
     --md-linear-progress-active-indicator-color: var(--app-primary-fill);
-    animation: skeleton-list-in var(--motion-duration-fast) var(--motion-ease-standard) 200ms forwards;
+    animation: skeleton-list-in var(--motion-duration-fast) var(--motion-ease-standard) 120ms forwards;
 }
 
 /* ============================================================
@@ -3503,6 +3504,10 @@ html.keyboard-open .form-sticky-action {
         margin-top: var(--spacing-lg);
     }
 
+    html.keyboard-open .page-container--bottom-cta {
+        min-height: auto;
+    }
+
     html.keyboard-open .page-bottom-action {
         margin-top: var(--spacing-xl);
     }
@@ -3597,6 +3602,14 @@ html.keyboard-open .form-sticky-action {
     .auth-shell--bottom .auth-shell__footer {
         margin-top: auto;
         padding-top: var(--spacing-lg);
+    }
+
+    html.keyboard-open .auth-shell--bottom {
+        min-height: auto;
+    }
+
+    html.keyboard-open .auth-shell--bottom .auth-shell__footer {
+        margin-top: var(--spacing-xl);
     }
 }
 

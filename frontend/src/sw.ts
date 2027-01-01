@@ -3,7 +3,7 @@ export {}
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<{ url: string; revision: string | null }> }
 
-import { precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching'
+import { cleanupOutdatedCaches, precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching'
 import { registerRoute, NavigationRoute } from 'workbox-routing'
 import { CacheFirst, NetworkOnly } from 'workbox-strategies'
 import { clientsClaim } from 'workbox-core'
@@ -14,6 +14,7 @@ import { ExpirationPlugin } from 'workbox-expiration'
 self.skipWaiting()
 clientsClaim()
 
+cleanupOutdatedCaches()
 precacheAndRoute(self.__WB_MANIFEST)
 
 // Vite emits <link rel="modulepreload" crossorigin> for every vendor

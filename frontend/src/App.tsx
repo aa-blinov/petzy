@@ -1,4 +1,4 @@
-import { lazy, Suspense, useDeferredValue, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useSyncExternalStore, type ComponentType } from 'react';
 import { createBrowserRouter, RouterProvider, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { NotFound } from './components/NotFound';
 import { setSentryUser } from './utils/observability';
@@ -25,7 +25,6 @@ import { usePet } from './hooks/usePet';
 import { useSession } from './hooks/useSession';
 import { eventTypesService } from './services/eventTypes.service';
 import { flushPendingIntakes, usePendingIntakes } from './utils/offlineIntakes';
-import { isPublicPage } from './utils/publicPages';
 import { returnState } from './utils/returnTo';
 import { MedicalCardEntry, RequirePet } from './components/RequirePet';
 import {
@@ -66,54 +65,59 @@ import {
   loadUserProfile,
   loadVerifyEmail,
   loadVisitPrepForm,
+  loadWithRetry,
   prefetchRoute,
   prefetchRouteCode,
   prefetchTabBundle,
   shouldPrefetchTabs,
 } from './utils/routePrefetch';
 
+function lazyPage<M>(loader: () => Promise<M>, pick: (m: M) => ComponentType) {
+  return lazy(() => loadWithRetry(loader).then((m) => ({ default: pick(m) })));
+}
+
 // Lazy load pages for code splitting. Loaders live in utils/routePrefetch.ts so
 // links, pickers and sheets share the same memoized dynamic import promises.
-const Login = lazy(() => loadLogin().then(m => ({ default: m.Login })));
-const Register = lazy(() => loadRegister().then(m => ({ default: m.Register })));
-const ForgotPassword = lazy(() => loadForgotPassword().then(m => ({ default: m.ForgotPassword })));
-const ResetPassword = lazy(() => loadResetPassword().then(m => ({ default: m.ResetPassword })));
-const VerifyEmail = lazy(() => loadVerifyEmail().then(m => ({ default: m.VerifyEmail })));
-const AccountEmail = lazy(() => loadAccountEmail().then(m => ({ default: m.AccountEmail })));
-const AccountPassword = lazy(() => loadAccountPassword().then(m => ({ default: m.AccountPassword })));
-const PrivacyPolicy = lazy(() => loadPrivacy().then(m => ({ default: m.PrivacyPolicy })));
-const PrivacyConsent = lazy(() => loadPrivacy().then(m => ({ default: m.PrivacyConsent })));
-const AccountDelete = lazy(() => loadAccountDelete().then(m => ({ default: m.AccountDelete })));
+const Login = lazyPage(loadLogin, m => m.Login);
+const Register = lazyPage(loadRegister, m => m.Register);
+const ForgotPassword = lazyPage(loadForgotPassword, m => m.ForgotPassword);
+const ResetPassword = lazyPage(loadResetPassword, m => m.ResetPassword);
+const VerifyEmail = lazyPage(loadVerifyEmail, m => m.VerifyEmail);
+const AccountEmail = lazyPage(loadAccountEmail, m => m.AccountEmail);
+const AccountPassword = lazyPage(loadAccountPassword, m => m.AccountPassword);
+const PrivacyPolicy = lazyPage(loadPrivacy, m => m.PrivacyPolicy);
+const PrivacyConsent = lazyPage(loadPrivacy, m => m.PrivacyConsent);
+const AccountDelete = lazyPage(loadAccountDelete, m => m.AccountDelete);
 // Start downloading the active route chunk during module evaluation instead of waiting for router render.
 if (typeof window !== 'undefined') prefetchRouteCode(window.location.pathname);
-const Dashboard = lazy(() => loadDashboard().then(m => ({ default: m.Dashboard })));
-const Onboarding = lazy(() => loadOnboarding().then(m => ({ default: m.Onboarding })));
-const HealthRecordForm = lazy(() => loadHealthRecordForm().then(m => ({ default: m.HealthRecordForm })));
-const AdminPanel = lazy(() => loadAdminPanel().then(m => ({ default: m.AdminPanel })));
-const UserForm = lazy(() => loadUserForm().then(m => ({ default: m.UserForm })));
-const Settings = lazy(() => loadSettings().then(m => ({ default: m.Settings })));
-const Pets = lazy(() => loadPets().then(m => ({ default: m.Pets })));
-const UserProfile = lazy(() => loadUserProfile().then(m => ({ default: m.UserProfile })));
-const PetForm = lazy(() => loadPetForm().then(m => ({ default: m.PetForm })));
-const PetLookSettings = lazy(() => loadPetLookSettings().then(m => ({ default: m.PetLookSettings })));
-const FormDefaults = lazy(() => loadFormDefaults().then(m => ({ default: m.FormDefaults })));
-const PetEvents = lazy(() => loadPetEvents().then(m => ({ default: m.PetEvents })));
-const EventTypesSettings = lazy(() => loadEventTypesSettings().then(m => ({ default: m.EventTypesSettings })));
-const MedicalCard = lazy(() => loadMedicalCard().then(m => ({ default: m.MedicalCard })));
-const MedicalLinks = lazy(() => loadMedicalLinks().then(m => ({ default: m.MedicalLinks })));
-const AssistantAccess = lazy(() => loadAssistantAccess().then(m => ({ default: m.AssistantAccess })));
-const AssistantAccessForm = lazy(() => loadAssistantAccessForm().then(m => ({ default: m.AssistantAccessForm })));
-const OAuthAuthorize = lazy(() => loadOAuthAuthorize().then(m => ({ default: m.OAuthAuthorize })));
-const SharedMedicalCard = lazy(() => loadSharedMedicalCard().then(m => ({ default: m.SharedMedicalCard })));
-const MedicalProfileForm = lazy(() => loadMedicalProfileForm().then(m => ({ default: m.MedicalProfileForm })));
-const VisitPrepForm = lazy(() => loadVisitPrepForm().then(m => ({ default: m.VisitPrepForm })));
-const MedicalRecordForm = lazy(() => loadMedicalRecordForm().then(m => ({ default: m.MedicalRecordForm })));
-const EventTypeForm = lazy(() => loadEventTypeForm().then(m => ({ default: m.EventTypeForm })));
-const MedicationsList = lazy(() => loadMedicationsList().then(m => ({ default: m.MedicationsList })));
-const MedicationForm = lazy(() => loadMedicationForm().then(m => ({ default: m.MedicationForm })));
-const DocumentsList = lazy(() => loadDocumentsList().then(m => ({ default: m.DocumentsList })));
-const DocumentForm = lazy(() => loadDocumentForm().then(m => ({ default: m.DocumentForm })));
-const Help = lazy(() => loadHelp().then(m => ({ default: m.Help })));
+const Dashboard = lazyPage(loadDashboard, m => m.Dashboard);
+const Onboarding = lazyPage(loadOnboarding, m => m.Onboarding);
+const HealthRecordForm = lazyPage(loadHealthRecordForm, m => m.HealthRecordForm);
+const AdminPanel = lazyPage(loadAdminPanel, m => m.AdminPanel);
+const UserForm = lazyPage(loadUserForm, m => m.UserForm);
+const Settings = lazyPage(loadSettings, m => m.Settings);
+const Pets = lazyPage(loadPets, m => m.Pets);
+const UserProfile = lazyPage(loadUserProfile, m => m.UserProfile);
+const PetForm = lazyPage(loadPetForm, m => m.PetForm);
+const PetLookSettings = lazyPage(loadPetLookSettings, m => m.PetLookSettings);
+const FormDefaults = lazyPage(loadFormDefaults, m => m.FormDefaults);
+const PetEvents = lazyPage(loadPetEvents, m => m.PetEvents);
+const EventTypesSettings = lazyPage(loadEventTypesSettings, m => m.EventTypesSettings);
+const MedicalCard = lazyPage(loadMedicalCard, m => m.MedicalCard);
+const MedicalLinks = lazyPage(loadMedicalLinks, m => m.MedicalLinks);
+const AssistantAccess = lazyPage(loadAssistantAccess, m => m.AssistantAccess);
+const AssistantAccessForm = lazyPage(loadAssistantAccessForm, m => m.AssistantAccessForm);
+const OAuthAuthorize = lazyPage(loadOAuthAuthorize, m => m.OAuthAuthorize);
+const SharedMedicalCard = lazyPage(loadSharedMedicalCard, m => m.SharedMedicalCard);
+const MedicalProfileForm = lazyPage(loadMedicalProfileForm, m => m.MedicalProfileForm);
+const VisitPrepForm = lazyPage(loadVisitPrepForm, m => m.VisitPrepForm);
+const MedicalRecordForm = lazyPage(loadMedicalRecordForm, m => m.MedicalRecordForm);
+const EventTypeForm = lazyPage(loadEventTypeForm, m => m.EventTypeForm);
+const MedicationsList = lazyPage(loadMedicationsList, m => m.MedicationsList);
+const MedicationForm = lazyPage(loadMedicationForm, m => m.MedicationForm);
+const DocumentsList = lazyPage(loadDocumentsList, m => m.DocumentsList);
+const DocumentForm = lazyPage(loadDocumentForm, m => m.DocumentForm);
+const Help = lazyPage(loadHelp, m => m.Help);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -288,10 +292,12 @@ function SentryUser() {
 
 function AppRoutes() {
   const location = useLocation();
-  const deferredLocation = useDeferredValue(location);
-  const bypassDefer = isPublicPage(location.pathname) || isPublicPage(deferredLocation.pathname);
-  const displayLocation = bypassDefer ? location : deferredLocation;
-  const isTransitioning = displayLocation.key !== location.key;
+  const pendingLocationKey = useSyncExternalStore(
+    subscribeRouterLocation,
+    getRouterLocationKey,
+    getRouterLocationKey,
+  );
+  const isTransitioning = pendingLocationKey !== location.key;
 
   return (
     <>
@@ -306,13 +312,13 @@ function AppRoutes() {
       <PetLookTheme />
       <Navbar />
       <RouteProgressBar active={isTransitioning} />
-      <RouteFocus pathname={displayLocation.pathname} />
+      <RouteFocus pathname={location.pathname} />
       <DiagOverlay />
-      <ScrollManager location={displayLocation} />
+      <ScrollManager location={location} />
       <main id="main-content">
         <Suspense fallback={<LoadingSpinner />}>
-          <RouteTransition pathname={displayLocation.pathname}>
-            <Routes location={displayLocation}>
+          <RouteTransition pathname={location.pathname}>
+            <Routes location={location}>
               <Route path="/login" element={<Login />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/share/medical/:token" element={<SharedMedicalCard />} />
@@ -672,6 +678,8 @@ function Shell() {
 // every path to the <Routes> inside AppRoutes, so the route table itself
 // stays where it was. Root path everywhere: no basename needed.
 const router = createBrowserRouter([{ path: '*', element: <Shell /> }]);
+const subscribeRouterLocation = (onChange: () => void) => router.subscribe(() => onChange());
+const getRouterLocationKey = () => router.state.location.key;
 
 function App() {
   return (

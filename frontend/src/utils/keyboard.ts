@@ -48,6 +48,7 @@ export function installKeyboardWatch() {
   // header jump. 90ms is longer than a spring-back and shorter than a finger's pause.
   let shiftTop = 0;
   let topTimer = 0;
+  let focusOutTimer = 0;
   const written = new Map<string, string>();
   const write = (name: string, value: string) => {
     if (written.get(name) === value) return;
@@ -67,8 +68,11 @@ export function installKeyboardWatch() {
     }
     tallest = Math.max(tallest, window.innerHeight);
     write('--app-stable-vh', `${tallest}px`);
-    const covered = Math.round(tallest - (viewport.offsetTop + viewport.height));
-    const open = isTextField(document.activeElement) && covered >= MIN_KEYBOARD_PX;
+    // Do not subtract visualViewport.offsetTop: on iOS, panning the viewport to reveal a focused input
+    // shrinks `tallest - (offsetTop + height)` below MIN_KEYBOARD_PX and flips keyboard-open on/off
+    // on every scroll frame, causing padding-bottom and footer height to jump up and down.
+    const keyboardHeight = Math.max(0, Math.round(tallest - viewport.height));
+    const open = isTextField(document.activeElement) && keyboardHeight >= MIN_KEYBOARD_PX;
     // Some browsers shrink the page itself instead: fixed elements are then
     // already above the keys, and only what is anchored to the page's own
     // bottom (the padding) needs the room.
@@ -122,7 +126,7 @@ export function installKeyboardWatch() {
         write('--vv-shift-top', `${shiftTop}px`);
       }, 90);
     }
-    if (panned > 0 && !scrolling && !isTextField(document.activeElement)) {
+    if (!open && keyboardHeight < MIN_KEYBOARD_PX && panned > 0 && !scrolling && !isTextField(document.activeElement)) {
       window.requestAnimationFrame(() => window.scrollTo(window.scrollX, window.scrollY));
     }
     // Same coordinates do nothing on iOS, so the page moves by a pixel and back: that is the nudge
@@ -136,18 +140,24 @@ export function installKeyboardWatch() {
       });
     }
     if (root.classList.contains('keyboard-open') !== open) root.classList.toggle('keyboard-open', open);
-    write('--keyboard-inset', open ? `${covered}px` : '0px');
+    write('--keyboard-inset', open ? `${keyboardHeight}px` : '0px');
     // How far up a bar fixed to the bottom must sit to clear the keyboard.
-    write('--keyboard-fixed-offset', open && !pageShrunk ? `${covered}px` : '0px');
+    write('--keyboard-fixed-offset', open && !pageShrunk ? `${keyboardHeight}px` : '0px');
   };
 
   const full = () => update(false);
   viewport.addEventListener('resize', full);
   viewport.addEventListener('scroll', () => update(true));
   window.addEventListener('resize', full);
-  document.addEventListener('focusin', full);
+  document.addEventListener('focusin', () => {
+    window.clearTimeout(focusOutTimer);
+    full();
+  });
   // Focus moving from one field to the next passes through «nothing».
-  document.addEventListener('focusout', () => setTimeout(full, 60));
+  document.addEventListener('focusout', () => {
+    window.clearTimeout(focusOutTimer);
+    focusOutTimer = window.setTimeout(full, 120);
+  });
   // Back from another app: this is when the viewport is left panned without any resize.
   window.addEventListener('pageshow', full);
   // A route change can take the field away without a focusout (a form closed by navigation), so

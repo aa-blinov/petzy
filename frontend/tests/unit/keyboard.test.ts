@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installKeyboardWatch } from '../../src/utils/keyboard'
 
 /** То, что браузер сообщает о видимой части страницы. */
@@ -100,5 +100,37 @@ describe('клавиатура на экране', () => {
     setInnerHeight(500)
     refreshViewport()
     expect(document.documentElement.style.getPropertyValue('--app-stable-vh')).toBe('800px')
+  })
+
+  it('панорама visualViewport.offsetTop на iPhone не выключает keyboard-open и не меняет отступ', () => {
+    const input = document.getElementById('a') as HTMLInputElement
+    input.focus()
+    viewport.height = 500
+    for (const offset of [0, 120, 240, 300]) {
+      viewport.offsetTop = offset
+      refreshViewport()
+      expect(document.documentElement.classList.contains('keyboard-open')).toBe(true)
+      expect(document.documentElement.style.getPropertyValue('--keyboard-inset')).toBe('300px')
+      expect(document.documentElement.style.getPropertyValue('--keyboard-fixed-offset')).toBe('300px')
+    }
+  })
+
+  it('переход фокуса между полями за 90 мс не снимает keyboard-open', () => {
+    vi.useFakeTimers()
+    try {
+      document.body.innerHTML = '<main><input id="a" /><input id="b" /></main>'
+      const a = document.getElementById('a') as HTMLInputElement
+      const b = document.getElementById('b') as HTMLInputElement
+      a.focus()
+      refreshViewport()
+      expect(document.documentElement.classList.contains('keyboard-open')).toBe(true)
+      a.blur()
+      vi.advanceTimersByTime(90)
+      b.focus()
+      vi.advanceTimersByTime(150)
+      expect(document.documentElement.classList.contains('keyboard-open')).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

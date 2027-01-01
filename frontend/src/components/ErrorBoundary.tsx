@@ -16,7 +16,10 @@ interface State {
  *  (or its assets were cleaned), while this page still runs the previous release in memory. The cure is
  *  the new release, not the fallback screen. */
 export function isChunkLoadError(error: Error): boolean {
-    return /dynamically imported module|module script failed|Loading chunk|mini-css/i.test(error.message);
+    return (
+        Boolean((error as Error & { isChunkLoadError?: boolean }).isChunkLoadError) ||
+        /dynamically imported module|module script failed|Loading chunk|mini-css/i.test(error.message)
+    );
 }
 
 const CHUNK_RELOAD_KEY = 'petzy:chunk-reload-at';

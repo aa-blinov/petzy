@@ -241,7 +241,7 @@ export function Dashboard() {
             {/* The feed's request waits for a chosen pet, so it is not loading while the list of pets is still
                 arriving and there is nothing chosen yet. That is not an empty feed, and «лента пока пуста»
                 said so to people whose pet was a second away. */}
-            {isLoading || !petsFetched ? (
+            {isLoading || !petsFetched || (pets.length > 0 && !selectedPetId) ? (
               getSelectedPet ? <FeedListSkeleton /> : <DashboardSkeleton />
             ) : error ? (
               <LoadError what="ленту" onRetry={refetch} />

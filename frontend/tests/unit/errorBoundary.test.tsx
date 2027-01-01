@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ErrorBoundary, chunkReloadDue, isChunkLoadError } from '../../src/components/ErrorBoundary'
+import { markChunkLoadError } from '../../src/utils/routePrefetch'
 
 const reload = vi.fn()
 const originalLocation = window.location
@@ -26,6 +27,11 @@ describe('isChunkLoadError', () => {
 
   it('an ordinary crash is not a chunk error', () => {
     expect(isChunkLoadError(new Error("Cannot read properties of undefined (reading 'name')"))).toBe(false)
+  })
+
+  it('recognises Safari Load failed only when marked as a chunk load error', () => {
+    expect(isChunkLoadError(new TypeError('Load failed'))).toBe(false)
+    expect(isChunkLoadError(markChunkLoadError(new TypeError('Load failed')))).toBe(true)
   })
 })
 

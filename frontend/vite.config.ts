@@ -10,9 +10,9 @@ const LAZY_SCREEN_CHUNKS = [
   'AccountDelete', 'AdminPanel', 'chevron-down', 'DocumentForm', 'DocumentsList', 'download', 'EventTypeForm',
   'EventTypesSettings', 'file-up', 'FormDefaults', 'HealthRecordForm', 'Help', 'History', 'HistoryChart', 'layout-grid',
   'link-2', 'log-out', 'MedicalCard', 'MedicalCardSection', 'MedicalLinks', 'MedicalProfileForm', 'MedicalRecordForm',
-  'MedicalShareSheet', 'medicationDelete', 'MedicationForm', 'MedicationsList', 'Onboarding', 'palette',
+  'MedicalShareSheet', 'MedicationForm', 'MedicationsList', 'Onboarding', 'palette',
   'pendingDocumentFile', 'PetEvents', 'PetForm', 'PetLookSettings', 'Pets', 'PhotoCropModal', 'plus', 'Privacy',
-  'ProductPickerSheet', 'Register', 'Segmented', 'Settings', 'SharedMedicalCard', 'shield-alert', 'sparkles',
+  'ProductPickerSheet', 'Register', 'Settings', 'SharedMedicalCard', 'shield-alert', 'sparkles',
   'SpinnerButton', 'UserForm', 'UserProfile', 'users', 'vendor-dnd', 'vendor-sentry', 'VisitPrepForm',
 ]
 
