@@ -73,14 +73,7 @@ function scanErrorMessage(err: unknown): string {
   return getApiErrorMessage(err, 'Не удалось загрузить снимки');
 }
 
-// The frame of the screen: the same whether the form is shown or its document did not load.
-const PAGE_STYLE = {
-  minHeight: 'var(--app-vh)',
-  paddingTop: 'calc(env(safe-area-inset-top) + 88px)',
-  paddingBottom: 'calc(env(safe-area-inset-bottom) + 80px)',
-  backgroundColor: 'var(--app-page-background)',
-  color: 'var(--app-text-color)',
-};
+// Error state and form both use standard `.page-container` so `--pet-scene-bg` and thumb-zone padding stay uniform.
 
 export function DocumentForm() {
   const { id } = useParams<{ id: string }>();
@@ -477,8 +470,8 @@ export function DocumentForm() {
   if (isEditing && !document) {
     const gone = isMissing(documentError);
     return (
-      <div style={PAGE_STYLE}>
-        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+      <div className="page-container">
+        <div className="max-width-container">
           {pageHead}
           {gone ? (
             <EmptyState
@@ -503,11 +496,11 @@ export function DocumentForm() {
   const isLoading = isSubmitting || createMutation.isPending || updateMutation.isPending || scanMutation.isPending;
 
   return (
-    <div style={PAGE_STYLE}>
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+    <div className="page-container page-container--bottom-cta">
+      <div className="max-width-container">
         {pageHead}
 
-        <div>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           <MdForm layout="horizontal" mode="card" style={{ '--prefix-width': '7em' } as React.CSSProperties}>
             <MdFormItem
               className="form-item--plain"
@@ -753,7 +746,7 @@ export function DocumentForm() {
               name="note"
               control={control}
               render={({ field }) => (
-                <MdFormItem label="Заметка" description={fieldNote({ value: field.value, max: 500, always: true })}>
+                <MdFormItem label="Заметка" layout="vertical" description={fieldNote({ value: field.value, max: 500, always: true })}>
                   <MdTextArea {...field} placeholder="Необязательно" rows={3} maxLength={500} />
                 </MdFormItem>
               )}

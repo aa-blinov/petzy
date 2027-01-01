@@ -94,8 +94,32 @@ const ask = useCallback(
 
   const linkStyle = { color: 'var(--app-accent-deep)', fontWeight: 500 };
 
+  const hasFooter = state !== 'checking' && (state === 'failed' || links[state].length > 0);
+
   return (
-    <AuthShell title="Подтверждение почты">
+    <AuthShell
+      title="Подтверждение почты"
+      footer={
+        hasFooter ? (
+          <>
+            {state === 'failed' && (
+              <MdButton variant="outlined" block size="large" onClick={retry}>
+                Повторить
+              </MdButton>
+            )}
+            {links[state].length > 0 && (
+              <div style={{ display: 'grid', gap: 'var(--spacing-sm)', textAlign: 'center' }}>
+                {links[state].map(({ to, label }) => (
+                  <Link key={to} to={to} className="tap-link" style={linkStyle}>
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </>
+        ) : undefined
+      }
+    >
       <div style={{ textAlign: 'center' }}>
         {state === 'checking' && (
           <MdCircularProgress
@@ -112,20 +136,6 @@ const ask = useCallback(
         <p style={{ margin: 0, lineHeight: 1.5, color: 'var(--app-text-primary)' }} role="status">
           {text[state]}
         </p>
-        {state === 'failed' && (
-          <MdButton variant="outlined" block size="large" style={{ marginTop: 'var(--spacing-lg)' }} onClick={retry}>
-            Повторить
-          </MdButton>
-        )}
-        {state !== 'checking' && links[state].length > 0 && (
-          <div style={{ margin: 'var(--spacing-lg) 0 0', display: 'grid', gap: 'var(--spacing-sm)' }}>
-            {links[state].map(({ to, label }) => (
-              <Link key={to} to={to} className="tap-link" style={linkStyle}>
-                {label}
-              </Link>
-            ))}
-          </div>
-        )}
       </div>
     </AuthShell>
   );

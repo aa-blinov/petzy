@@ -74,7 +74,14 @@ export function ResetPassword() {
 
   if (linkDead) {
     return (
-      <AuthShell title="Новый пароль">
+      <AuthShell
+        title="Новый пароль"
+        footer={
+          <p style={{ margin: 0, textAlign: 'center' }}>
+            <Link to="/forgot-password" className="tap-link" style={linkStyle}>Отправить новое письмо</Link>
+          </p>
+        }
+      >
         {/* role="status": the screen changes without a page load, and a screen
             reader is otherwise left with the word it was on. */}
         <p role="status" style={{ margin: 0, textAlign: 'center', lineHeight: 1.5, color: 'var(--app-text-primary)' }}>
@@ -82,9 +89,6 @@ export function ResetPassword() {
         </p>
         <p style={{ margin: 'var(--spacing-md) 0 0', textAlign: 'center', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
           Пришлём новую на ту же почту, что и в прошлый раз
-        </p>
-        <p style={{ margin: 'var(--spacing-lg) 0 0', textAlign: 'center' }}>
-          <Link to="/forgot-password" className="tap-link" style={linkStyle}>Отправить новое письмо</Link>
         </p>
       </AuthShell>
     );
@@ -104,24 +108,23 @@ export function ResetPassword() {
   }
 
   return (
-    <AuthShell title="Новый пароль">
+    <AuthShell
+      title="Новый пароль"
+      footer={
+        <>
+          <MdButton block size="large" type="button" data-enter-submit loading={isLoading} disabled={isLoading} onClick={() => void submit()}>
+            Сохранить и войти
+          </MdButton>
+          <p style={{ margin: 0, textAlign: 'center', fontSize: 'var(--text-sm)' }}>
+            <Link to="/login" className="tap-link" style={linkStyle}>Вернуться ко входу</Link>
+          </p>
+        </>
+      }
+    >
       <p style={{ margin: '0 0 var(--spacing-md)', textAlign: 'center', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
         После смены пароля на других устройствах придётся войти заново
       </p>
-      <MdForm
-        layout="vertical"
-        onFinish={submit}
-        footer={
-          <>
-            <MdButton block size="large" type="submit" data-enter-submit loading={isLoading} disabled={isLoading}>
-              Сохранить и войти
-            </MdButton>
-            <p style={{ margin: 'var(--spacing-md) 0 0', textAlign: 'center', fontSize: 'var(--text-sm)' }}>
-              <Link to="/login" className="tap-link" style={linkStyle}>Вернуться ко входу</Link>
-            </p>
-          </>
-        }
-      >
+      <MdForm layout="vertical" onFinish={submit}>
         <MdFormItem
           label={<span style={{ fontWeight: 500 }}>Новый пароль</span>}
           description={shows('password') && passwordError

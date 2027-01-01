@@ -167,7 +167,15 @@ export function MdFormItem({
         onClick={disabled ? undefined : onClick}
         onKeyDown={handleKeyDown}
       >
-        <div className="md-form-item__field">
+        <div
+          className="md-form-item__field"
+          onClick={(event) => {
+            if (disabled || onClick) return;
+            const target = event.target as HTMLElement;
+            if (target.closest('input, textarea, select, button, a, label')) return;
+            itemRef.current?.querySelector<HTMLElement>(EDITABLE_SELECTOR)?.focus();
+          }}
+        >
           <div className="md-form-item__row">
             {resolvedLayout === 'vertical' ? (
               <div className="md-form-item__main">

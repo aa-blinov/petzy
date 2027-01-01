@@ -273,7 +273,7 @@ export function PetForm() {
   }
 
   return (
-    <div className="page-container">
+    <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
         <div className="safe-area-padding" style={{
           marginBottom: readOnly ? 0 : 'var(--spacing-lg)',

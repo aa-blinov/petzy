@@ -50,12 +50,16 @@ export function ForgotPassword() {
 
   if (mailOff) {
     return (
-      <AuthShell title="Новый пароль">
+      <AuthShell
+        title="Новый пароль"
+        footer={
+          <p style={{ margin: 0, textAlign: 'center' }}>
+            <Link to="/login" className="tap-link" style={linkStyle}>Вернуться ко входу</Link>
+          </p>
+        }
+      >
         <p style={{ margin: 0, textAlign: 'center', lineHeight: 1.5, color: 'var(--app-text-primary)' }}>
           Восстановление по почте пока не работает. Напишите администратору Petzy, он задаст новый пароль
-        </p>
-        <p style={{ margin: 'var(--spacing-lg) 0 0', textAlign: 'center' }}>
-          <Link to="/login" className="tap-link" style={linkStyle}>Вернуться ко входу</Link>
         </p>
       </AuthShell>
     );
@@ -63,76 +67,79 @@ export function ForgotPassword() {
 
   if (sent) {
     return (
-      <AuthShell title="Проверьте почту">
+      <AuthShell
+        title="Проверьте почту"
+        footer={
+          <>
+            <MdButton
+              block
+              size="large"
+              variant="outlined"
+              disabled={isLoading || !canAsk}
+              loading={isLoading}
+              onClick={submit}
+            >
+              Отправить ещё раз
+            </MdButton>
+            {locked && (
+              <p role="status" style={{ margin: 0, fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
+                {retryNote(retryLeft)}
+              </p>
+            )}
+            <p style={{ margin: 0, textAlign: 'center' }}>
+              <Link to="/login" className="tap-link" style={linkStyle}>Вернуться ко входу</Link>
+            </p>
+          </>
+        }
+      >
         <p style={{ margin: 0, textAlign: 'center', lineHeight: 1.5, color: 'var(--app-text-primary)' }}>
           {sent.message}
         </p>
         <p style={{ margin: 'var(--spacing-md) 0 0', textAlign: 'center', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
           Ссылка работает один час. Письма нет? Загляните в «Спам». Если почту к аккаунту не привязывали, напишите администратору Petzy
         </p>
-        <div style={{ marginTop: 'var(--spacing-lg)' }}>
-          <MdButton
-            block
-            size="large"
-            variant="outlined"
-            disabled={isLoading || !canAsk}
-            loading={isLoading}
-            onClick={submit}
-          >
-            Отправить ещё раз
-          </MdButton>
-          {locked && (
-            <p role="status" style={{ margin: 'var(--spacing-sm) 0 0', fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
-              {retryNote(retryLeft)}
-            </p>
-          )}
-        </div>
-        <p style={{ margin: 'var(--spacing-md) 0 0', textAlign: 'center' }}>
-          <Link to="/login" className="tap-link" style={linkStyle}>Вернуться ко входу</Link>
-        </p>
       </AuthShell>
     );
   }
 
   return (
-    <AuthShell title="Новый пароль">
+    <AuthShell
+      title="Новый пароль"
+      footer={
+        <>
+          <MdButton block size="large" type="button" data-enter-submit loading={isLoading} disabled={isLoading || !canAsk} onClick={() => void submit()}>
+            Отправить ссылку
+          </MdButton>
+          {!status.isSuccess && !status.isError && (
+            <p role="status" style={{ margin: 0, fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
+              Проверяем, работает ли восстановление по почте…
+            </p>
+          )}
+          {(locked || status.isError) && (
+            <p role="status" style={{ margin: 0, fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
+              {locked
+                ? retryNote(retryLeft)
+                : 'Не удалось узнать, работает ли восстановление по почте. Проверьте соединение и попробуйте ещё раз'}
+            </p>
+          )}
+          <p style={{ margin: 0, textAlign: 'center', fontSize: 'var(--text-sm)' }}>
+            <Link to="/login" className="tap-link" style={linkStyle}>Вернуться ко входу</Link>
+          </p>
+          {/* Someone who never had an account can arrive here from the sign-in
+              screen; the way to one is a word, not a hunt. Only while the
+              server says the sign-up is open. */}
+          {status.data?.open !== false && (
+            <p style={{ margin: 0, textAlign: 'center', fontSize: 'var(--text-sm)' }}>
+              <Link to="/register" className="tap-link" style={linkStyle}>Создать аккаунт</Link>
+            </p>
+          )}
+        </>
+      }
+    >
       <p style={{ margin: '0 0 var(--spacing-md)', textAlign: 'center', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
         Пришлём ссылку на почту, которую вы подтвердили в аккаунте
       </p>
-      <MdForm
-        layout="vertical"
-        onFinish={submit}
-        footer={
-          <>
-            <MdButton block size="large" type="submit" data-enter-submit loading={isLoading} disabled={isLoading || !canAsk}>
-              Отправить ссылку
-            </MdButton>
-            {!status.isSuccess && !status.isError && (
-              <p role="status" style={{ margin: 'var(--spacing-sm) 0 0', fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
-                Проверяем, работает ли восстановление по почте…
-              </p>
-            )}
-            {(locked || status.isError) && (
-              <p role="status" style={{ margin: 'var(--spacing-sm) 0 0', fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
-                {locked
-                  ? retryNote(retryLeft)
-                  : 'Не удалось узнать, работает ли восстановление по почте. Проверьте соединение и попробуйте ещё раз'}
-              </p>
-            )}
-            <p style={{ margin: 'var(--spacing-md) 0 0', textAlign: 'center', fontSize: 'var(--text-sm)' }}>
-              <Link to="/login" className="tap-link" style={linkStyle}>Вернуться ко входу</Link>
-            </p>
-            {/* Someone who never had an account can arrive here from the sign-in
-                screen; the way to one is a word, not a hunt. Only while the
-                server says the sign-up is open. */}
-            {status.data?.open !== false && (
-              <p style={{ margin: 'var(--spacing-sm) 0 0', textAlign: 'center', fontSize: 'var(--text-sm)' }}>
-                <Link to="/register" className="tap-link" style={linkStyle}>Создать аккаунт</Link>
-              </p>
-            )}
-          </>
-        }
-      >
+      <MdForm layout="vertical" onFinish={submit}>
         <MdFormItem
           label={<span style={{ fontWeight: 500 }}>Логин или почта</span>}
           description={shows('login') && loginError

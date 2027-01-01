@@ -385,7 +385,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
@@ -399,7 +399,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
           </p>
         </div>
 
-        <div className="safe-area-padding">
+        <div className="safe-area-padding" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           {/* The card and the switch of what to change stay in view while the options scroll beneath them. */}
           <div className="look-sticky" ref={pinRef}>
             <PetSummaryCard pet={pet} look={draft} compact />
@@ -429,7 +429,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'flex-start',
+                        justifyContent: 'center',
                         gap: '6px',
                         minHeight: 'var(--touch-min)',
                         minWidth: 0,

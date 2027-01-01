@@ -609,7 +609,7 @@ export function HealthRecordForm() {
     value === undefined || value === null ? undefined : String(value);
 
   return (
-    <div className="page-container">
+    <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
         <div className="safe-area-padding" style={{
           marginBottom: hasByline ? 0 : 'var(--spacing-lg)',
@@ -644,7 +644,7 @@ export function HealthRecordForm() {
           </div>
         )}
 
-        <div>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           <FormProvider {...methods}>
             <MdForm
               layout="horizontal"

@@ -114,7 +114,44 @@ export function Register() {
     shows(name) && error ? <FieldError message={error} /> : hint ? <span style={hintStyle}>{hint}</span> : undefined;
 
   return (
-    <AuthShell title="Новый аккаунт">
+    <AuthShell
+      title="Новый аккаунт"
+      footer={
+        <>
+          <MdButton
+            block
+            size="large"
+            loading={isLoading}
+            disabled={isLoading || !statusKnown || status.isError}
+            type="button"
+            data-enter-submit
+            onClick={() => void handleSubmit()}
+          >
+            Создать аккаунт
+          </MdButton>
+          {status.isError && (
+            <MdButton
+              block
+              size="large"
+              variant="outlined"
+              type="button"
+              disabled={isLoading}
+              onClick={() => {
+                void status.refetch();
+              }}
+            >
+              Повторить
+            </MdButton>
+          )}
+          <p style={{ margin: 0, fontSize: 'var(--text-sm)', textAlign: 'center', color: 'var(--app-text-secondary)' }}>
+            Уже есть аккаунт?{' '}
+            <Link to="/login" className="tap-link" style={{ color: 'var(--app-accent-deep)', fontWeight: 500 }}>
+              Войти
+            </Link>
+          </p>
+        </>
+      }
+    >
       {!statusKnown && !status.isError && (
         <p style={{ margin: '0 0 var(--spacing-md)', fontSize: 'var(--text-sm)', lineHeight: 1.5, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
           Проверяем, можно ли сейчас создать аккаунт…
@@ -125,46 +162,7 @@ export function Register() {
           Не удалось узнать, можно ли создать аккаунт. Проверьте соединение и попробуйте ещё раз
         </p>
       )}
-      <MdForm
-        layout="vertical"
-        onFinish={handleSubmit}
-        footer={
-          <>
-            <MdButton
-              block
-              size="large"
-              loading={isLoading}
-              disabled={isLoading || !statusKnown || status.isError}
-              type="submit"
-              data-enter-submit
-              style={{ marginTop: 8 }}
-            >
-              Создать аккаунт
-            </MdButton>
-            {status.isError && (
-              <MdButton
-                block
-                size="large"
-                variant="outlined"
-                type="button"
-                disabled={isLoading}
-                onClick={() => {
-                  void status.refetch();
-                }}
-                style={{ marginTop: 'var(--spacing-md)' }}
-              >
-                Повторить
-              </MdButton>
-            )}
-            <p style={{ margin: 'var(--spacing-md) 0 0', fontSize: 'var(--text-sm)', textAlign: 'center', color: 'var(--app-text-secondary)' }}>
-              Уже есть аккаунт?{' '}
-              <Link to="/login" className="tap-link" style={{ color: 'var(--app-accent-deep)', fontWeight: 500 }}>
-                Войти
-              </Link>
-            </p>
-          </>
-        }
-      >
+      <MdForm layout="vertical" onFinish={handleSubmit}>
         <MdFormItem
           label={<span style={labelStyle}>Логин</span>}
           description={below('username', usernameError, 'По нему вас найдут для общего доступа')}

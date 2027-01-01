@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle, useRef, type CSSProperties } from 'react';
+import React, { forwardRef, useImperativeHandle, useRef, useState, type CSSProperties } from 'react';
 import { X } from 'lucide-react';
 import { useMdFormItem } from './mdFormContext';
 
@@ -79,6 +79,7 @@ export const MdInput = forwardRef<MdInputRef, MdInputProps>(function MdInput(
   const nativeRef = useRef<HTMLInputElement>(null);
   const ctx = useMdFormItem();
   const resolvedId = id ?? ctx?.inputId;
+  const [uncontrolledEmpty, setUncontrolledEmpty] = useState(!defaultValue);
 
   useImperativeHandle(ref, () => ({
     focus() {
@@ -92,10 +93,13 @@ export const MdInput = forwardRef<MdInputRef, MdInputProps>(function MdInput(
     },
   }));
 
+  const isEmpty = value !== undefined ? value === '' : uncontrolledEmpty;
+  const isBlank = !placeholder && isEmpty;
   const showClear = Boolean(clearable && !disabled && !readOnly && value);
+  const rootClass = ['md-input', isBlank ? 'md-input--blank' : '', className ?? ''].filter(Boolean).join(' ');
 
   return (
-    <div className={className ? `md-input ${className}` : 'md-input'} style={style}>
+    <div className={rootClass} style={style}>
       <input
         ref={nativeRef}
         id={resolvedId}
@@ -121,7 +125,10 @@ export const MdInput = forwardRef<MdInputRef, MdInputProps>(function MdInput(
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         aria-required={ariaRequired}
-        onChange={(event) => onChange?.(event.target.value)}
+        onChange={(event) => {
+          if (value === undefined) setUncontrolledEmpty(event.target.value === '');
+          onChange?.(event.target.value);
+        }}
         onBlur={onBlur}
         onFocus={onFocus}
         onKeyDown={(event) => {

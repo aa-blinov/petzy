@@ -356,7 +356,7 @@ export function EventTypeForm() {
   }
 
   return (
-    <div className="page-container" ref={pageRef}>
+    <div className="page-container page-container--bottom-cta" ref={pageRef}>
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
           <div className="screen-head">
@@ -614,35 +614,31 @@ export function EventTypeForm() {
 
         </fieldset>
 
-        <div className="safe-area-padding" style={{
-          paddingTop: 'var(--spacing-xl)',
-          paddingBottom: 'var(--spacing-xl)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--spacing-md)',
-        }}>
-          {/* No «Сохранить» on a type that isn't this person's: a button that always refuses is worse than
-              no button, and the notice at the top already says who does change it. */}
-          {canEdit ? (
-            <MdButton
-              block
-              size="large"
-              loading={isSaving}
-              onClick={handleSave}
-            >
-              {isEditing ? 'Сохранить' : 'Добавить'}
-            </MdButton>
-          ) : (
+        {canEdit ? (
+          <>
+            <div className="form-sticky-action safe-area-padding">
+              <MdButton
+                block
+                size="large"
+                loading={isSaving}
+                onClick={handleSave}
+              >
+                {isEditing ? 'Сохранить' : 'Добавить'}
+              </MdButton>
+            </div>
+            <div className="safe-area-padding form-actions" style={{ paddingBottom: 'var(--spacing-xl)' }}>
+              <MdButton block variant="outlined" neutral size="large" onClick={() => goBack(navigate, '/event-types')}>
+                Отмена
+              </MdButton>
+            </div>
+          </>
+        ) : (
+          <div className="safe-area-padding form-actions page-bottom-action">
             <MdButton block variant="outlined" neutral size="large" onClick={() => navigate('/event-types')}>
               Назад
             </MdButton>
-          )}
-          {canEdit && (
-            <MdButton block variant="outlined" neutral size="large" onClick={() => goBack(navigate, '/event-types')}>
-              Отмена
-            </MdButton>
-          )}
-        </div>
+          </div>
+        )}
       </div>
       {leaveDialog}
     </div>

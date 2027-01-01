@@ -153,7 +153,7 @@ export function VisitPrepForm() {
   if (!query.data) return <LoadingSpinner />;
 
   return (
-    <div className="page-container">
+    <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
           <div className="screen-head">
