@@ -92,7 +92,45 @@ export function Login() {
   };
 
   return (
-    <AuthShell title="Вход">
+    <AuthShell
+      title="Вход"
+      footer={
+        <>
+          <Button
+            color="primary"
+            block
+            size="large"
+            loading={isLoading}
+            disabled={isLoading || locked}
+            type="button"
+            data-enter-submit
+            onClick={() => void handleSubmit()}
+          >
+            {isLoading ? 'Входим…' : locked ? `Ещё ${retryLeft} с` : 'Войти'}
+          </Button>
+          {retryText && (
+            <p role="status" style={{ margin: 0, fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
+              {retryText}
+            </p>
+          )}
+          {/* Someone who has never used Petzy lands here first: the way
+              in for them is a button, not small print under the form.
+              Sign-up may be closed: /register says so itself, better
+              than a button that silently isn't there. */}
+          <Button
+            block
+            size="large"
+            fill="outline"
+            color="primary"
+            type="button"
+            disabled={isLoading}
+            onClick={() => navigate('/register')}
+          >
+            Создать аккаунт
+          </Button>
+        </>
+      }
+    >
           {target !== '/' && (
             <p role="status" style={{ margin: '0 0 var(--spacing-md)', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
               Войдите, и вы вернётесь на тот же экран, где были
@@ -101,48 +139,6 @@ export function Login() {
           <Form
             layout="vertical"
             onFinish={handleSubmit}
-            footer={
-              <>
-              <Button
-                color="primary"
-                block
-                size="large"
-                loading={isLoading}
-                disabled={isLoading || locked}
-                type="submit"
-                data-enter-submit
-                style={{ marginTop: 8 }}
-              >
-                {isLoading ? 'Входим…' : locked ? `Ещё ${retryLeft} с` : 'Войти'}
-              </Button>
-              {retryText && (
-                <p role="status" style={{ margin: 'var(--spacing-sm) 0 0', fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
-                  {retryText}
-                </p>
-              )}
-              {/* Someone who has never used Petzy lands here first: the way
-                  in for them is a button, not small print under the form.
-                  Sign-up may be closed — /register says so itself, better
-                  than a button that silently isn't there. */}
-              <Button
-                block
-                size="large"
-                fill="outline"
-                color="primary"
-                type="button"
-                disabled={isLoading}
-                onClick={() => navigate('/register')}
-                style={{ marginTop: 'var(--spacing-md)' }}
-              >
-                Создать аккаунт
-              </Button>
-              <p style={{ margin: 'var(--spacing-md) 0 0', fontSize: 'var(--text-sm)', textAlign: 'center' }}>
-                <Link to="/forgot-password" className="tap-link" style={{ color: 'var(--app-accent-deep)', fontWeight: 500 }}>
-                  Забыли пароль?
-                </Link>
-              </p>
-              </>
-            }
           >
             <Form.Item
               label={
@@ -188,6 +184,11 @@ export function Login() {
               />
             </Form.Item>
           </Form>
+          <p style={{ margin: 'var(--spacing-sm) 0 0', fontSize: 'var(--text-sm)', textAlign: 'right' }}>
+            <Link to="/forgot-password" className="tap-link" style={{ color: 'var(--app-accent-deep)', fontWeight: 500, textDecoration: 'none' }}>
+              Забыли пароль?
+            </Link>
+          </p>
     </AuthShell>
   );
 }

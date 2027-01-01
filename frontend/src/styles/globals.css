@@ -3198,6 +3198,74 @@ html.keyboard-open .form-sticky-action {
     }
 }
 
+/* Auth shell layout; screens with footer actions anchor them in the thumb zone on mobile. */
+.auth-shell {
+    min-height: var(--app-vh);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    background-color: var(--app-page-background);
+}
+
+.auth-shell__wordmark {
+    text-align: center;
+    margin: 0 0 var(--spacing-xxl);
+    font-family: var(--app-font-bubble);
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    background: var(--app-brand-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--app-accent);
+}
+
+.auth-shell__card {
+    padding: var(--spacing-xl);
+}
+
+.auth-shell__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-xl);
+}
+
+@media (max-width: 1023px) {
+    .auth-shell--bottom {
+        align-items: stretch;
+        justify-content: flex-start;
+    }
+
+    .auth-shell--bottom .auth-shell__inner {
+        margin: 0 auto;
+        flex: 1 0 auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .auth-shell--bottom .auth-shell__wordmark {
+        margin: var(--spacing-xl) 0 var(--spacing-xl);
+    }
+
+    .auth-shell--bottom .auth-shell__card {
+        flex: 1 0 auto;
+        display: flex;
+        flex-direction: column;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+    }
+
+    .auth-shell--bottom .auth-shell__footer {
+        margin-top: auto;
+        padding-top: var(--spacing-xl);
+    }
+}
+
 /* A pet's own colour (utils/petLook.ts): re-tints the soft and deep accent inside whatever carries data-pet-accent,
    the pet card and its chip in the switcher. Light and dark are separate sets, each deep tone 5:1 on its soft one. */
 [data-pet-accent='sage'] {
