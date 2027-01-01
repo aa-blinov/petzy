@@ -45,4 +45,11 @@ describe('uniform autofill, color-scheme, and focus/state styles', () => {
     expect(speciesTiles).toContain('outline: 3px solid var(--md-focus-ring-color);')
     expect(onboarding).toContain('outline: 3px solid var(--md-focus-ring-color);')
   })
+
+  it('overrides md-fab.app-fab specificity in wide-screen and landscape media queries', () => {
+    expect(globals).not.toMatch(/^\s+\.app-fab\s*\{/m)
+    const desktopIdx = globals.indexOf('come down to the corner, clear of the centered 800px column')
+    expect(desktopIdx).toBeGreaterThan(-1)
+    expect(globals.slice(desktopIdx, desktopIdx + 240)).toContain('right: var(--spacing-xl);')
+  })
 })

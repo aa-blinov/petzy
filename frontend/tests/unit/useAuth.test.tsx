@@ -131,6 +131,29 @@ describe('useAuth', () => {
     expect(result.current.path).toBe('/login')
   })
 
+  it('выход откладывает очистку кэша до следующего макротаска, чтобы защищённые экраны не делали лишние 401-запросы', async () => {
+    vi.useFakeTimers()
+    try {
+      const qc = client()
+      qc.setQueryData(['account', 'deletion'], { can_delete: true })
+      const clearSpy = vi.spyOn(qc, 'clear')
+      const { result } = renderHook(() => ({ auth: useAuth(), path: useLocation().pathname }), { wrapper: wrapper(qc, '/') })
+      await act(async () => {
+        await result.current.auth.logout()
+      })
+      expect(result.current.path).toBe('/login')
+      expect(clearSpy).not.toHaveBeenCalled()
+      expect(qc.getQueryData(['account', 'deletion'])).toEqual({ can_delete: true })
+      await act(async () => {
+        vi.runAllTimers()
+      })
+      expect(clearSpy).toHaveBeenCalledTimes(1)
+      expect(qc.getQueryData(['account', 'deletion'])).toBeUndefined()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('выход забывает имя и выбранного питомца', async () => {
     window.localStorage.setItem(USERNAME_KEY, 'demo')
     window.localStorage.setItem('selectedPetId', JSON.stringify('p1'))

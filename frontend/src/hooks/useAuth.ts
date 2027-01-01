@@ -12,6 +12,17 @@ import type { LoginRequest, RegisterRequest } from '../services/auth.service';
 
 const USERNAME_STORAGE_KEY = 'petzy:auth:username';
 
+// Defer cache clearing until after React Router finishes unmounting protected pages,
+// otherwise still-mounted observers immediately refetch and trigger a 401 burst on /login.
+let pendingCacheClear: ReturnType<typeof setTimeout> | null = null;
+
+function cancelPendingCacheClear() {
+  if (pendingCacheClear !== null) {
+    clearTimeout(pendingCacheClear);
+    pendingCacheClear = null;
+  }
+}
+
 function readStoredUsername(): string | null {
   try {
     return localStorage.getItem(USERNAME_STORAGE_KEY);
@@ -77,6 +88,7 @@ export function useAuth() {
     // Drop everything the previous user cached, including the 401
     // that the session probe may be holding, so the protected pages
     // mount against an empty cache instead of a stale error.
+    cancelPendingCacheClear();
     queryClient.clear();
     // Resolve the session probe here, while the submit button still
     // shows its own "Вход..." state, rather than after navigating.
@@ -138,14 +150,15 @@ export function useAuth() {
       // holds one per /api/* response too.
       clearApiCaches();
       // Replace, not push, so the back button doesn't return to the
-      // protected page after logout. Navigate BEFORE clearing so the
-      // protected pages unmount first — clearing the cache while their
-      // queries are still mounted makes every one of them refetch.
+      // protected page after logout. Defer cache clearing to the next
+      // macrotask (matching SessionExpiryBridge) so React unmounts
+      // protected pages before their queries lose cached data.
       navigate('/login', { replace: true });
-      // Drop every cached query — pets, history, medications, session,
-      // dashboard widgets. They belong to the user we just signed out
-      // and could leak data if reused after a re-login as someone else.
-      queryClient.clear();
+      cancelPendingCacheClear();
+      pendingCacheClear = setTimeout(() => {
+        pendingCacheClear = null;
+        queryClient.clear();
+      }, 0);
     } finally {
       logoutInFlightRef.current = false;
     }

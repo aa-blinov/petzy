@@ -3151,9 +3151,10 @@ md-switch {
     }
 
     /* Nothing sits at the bottom now: the add button and the undo bar
-       come down to the corner. */
-    .app-fab {
+       come down to the corner, clear of the centered 800px column. */
+    md-fab.app-fab {
         bottom: calc(var(--spacing-xl) + var(--safe-area-bottom));
+        right: var(--spacing-xl);
     }
 
     .snackbar,
@@ -3212,6 +3213,7 @@ md-switch {
     .app-tab-bar__item {
         flex-direction: row;
         gap: var(--spacing-sm);
+        border-radius: var(--md-sys-shape-corner-full);
     }
 
     .app-tab-bar__icon {
@@ -3219,11 +3221,26 @@ md-switch {
         margin-bottom: 0;
     }
 
+    .app-tab-bar__icon::before {
+        display: none;
+    }
+
+    .app-tab-bar__item--active {
+        height: 32px;
+        align-self: center;
+        margin-inline: var(--spacing-xs);
+        background: color-mix(in srgb, var(--app-primary-fill) 18%, var(--md-sys-color-surface));
+    }
+
+    html[data-prefers-color-scheme='dark'] .app-tab-bar__item--active {
+        background: color-mix(in srgb, var(--app-primary-fill) 22%, var(--md-sys-color-surface));
+    }
+
     .app-tab-bar__title {
         font-size: 12px;
     }
 
-    .app-fab {
+    md-fab.app-fab {
         --md-fab-container-width: 48px;
         --md-fab-container-height: 48px;
         bottom: calc(52px + var(--safe-area-bottom));
