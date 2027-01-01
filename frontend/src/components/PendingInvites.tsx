@@ -70,7 +70,7 @@ function InviteCard({ invite }: { invite: PetInvite }) {
           style={{
             width: 44,
             height: 44,
-            borderRadius: 12,
+            borderRadius: 'var(--radius-md)',
             flexShrink: 0,
             display: 'flex',
             alignItems: 'center',

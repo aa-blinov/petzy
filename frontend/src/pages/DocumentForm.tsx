@@ -534,7 +534,7 @@ export function DocumentForm() {
                     <img
                       src={previewUrl}
                       alt=""
-                      style={{ width: 44, height: 44, borderRadius: 'var(--radius-sm)', objectFit: 'cover', flexShrink: 0 }}
+                      style={{ width: 44, height: 44, borderRadius: 'var(--radius-md)', objectFit: 'cover', flexShrink: 0 }}
                     />
                   ) : isEditingScan && !file ? (
                     <Archive size={18} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} />
@@ -681,7 +681,7 @@ export function DocumentForm() {
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(uploadProgress! * 100)}
-                  style={{ height: 6, borderRadius: 3, background: 'var(--app-accent-soft)', overflow: 'hidden' }}
+                  style={{ height: 6, borderRadius: 'var(--radius-pill)', background: 'var(--app-accent-soft)', overflow: 'hidden' }}
                 >
                   <div
                     // Scaled, not resized: a width transition re-laid the

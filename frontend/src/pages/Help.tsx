@@ -79,7 +79,7 @@ function Highlighted({ text, words }: { text: string; words: string[] }) {
             style={{
               backgroundColor: 'var(--app-accent-soft)',
               color: 'inherit',
-              borderRadius: 2,
+              borderRadius: 'var(--radius-xs)',
               padding: '0 2px',
             }}
           >

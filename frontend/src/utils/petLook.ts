@@ -592,47 +592,97 @@ const HEART = `<path d='M0 6 C-8 0 -7 -6 -3.4 -6 C-1.6 -6 -0.4 -5 0 -3.6 C0.4 -5
  */
 /**
  * `card` (the default) reads the accent tokens of the element it sits in: the card carries its pet's `data-pet-accent`.
- * `screen` reads `--pet-soft` and `--pet-deep`, which PetLookTheme's body carries for the selected pet (globals.css,
- * `body[data-pet-scene-accent]`): the screen behind the records and the samples in the settings, where the element has no
- * accent of its own. Without a pet's colour both fall back to the brand copper.
+ * `screen` and `swatch` read `--pet-soft` and `--pet-deep`, which PetLookTheme's body carries for the selected pet
+ * (globals.css, `body[data-pet-scene-accent]`): `screen` renders a quiet watermark behind flat lists, while `swatch`
+ * renders bold, clearly distinguishable 40px preview tiles in settings. Without a pet's colour both fall back to copper.
  */
-export function petBackdropStyle(key: string, hex: string, tone: 'card' | 'screen' = 'card'): CSSProperties {
-  const soft = tone === 'screen' ? 'var(--pet-soft, var(--app-accent-soft))' : 'var(--app-accent-soft)';
-  const deep = tone === 'screen' ? 'var(--pet-deep, var(--app-accent-deep))' : 'var(--app-accent-deep)';
-  const base = 'var(--app-card-background)';
-  const wash = `color-mix(in srgb, ${soft} 38%, ${base})`;
-  const faint = (a: number) => `${hex}${Math.round(a * 255).toString(16).padStart(2, '0')}`;
+export function petBackdropStyle(key: string, hex: string, tone: 'card' | 'screen' | 'swatch' = 'card'): CSSProperties {
+  const soft = tone === 'card' ? 'var(--app-accent-soft)' : 'var(--pet-soft, var(--app-accent-soft))';
+  const deep = tone === 'card' ? 'var(--app-accent-deep)' : 'var(--pet-deep, var(--app-accent-deep))';
+  const base = tone === 'screen' ? 'var(--app-page-background)' : 'var(--app-card-background)';
+  const washPct = tone === 'screen' ? 32 : tone === 'swatch' ? 50 : 42;
+  const wash = `color-mix(in srgb, ${soft} ${washPct}%, ${base})`;
+  const ink = (pct: number) => `color-mix(in srgb, ${deep} ${pct}%, transparent)`;
   switch (key) {
-    case 'fill':
-      return { background: `color-mix(in srgb, ${soft} 60%, ${base})` };
-    case 'gradient':
-      return { background: `linear-gradient(135deg, color-mix(in srgb, ${soft} 90%, ${base}), color-mix(in srgb, ${deep} 14%, ${base}))` };
-    case 'aurora':
-      return {
-        background: `radial-gradient(60% 90% at 6% 0%, color-mix(in srgb, ${deep} 38%, transparent), transparent), radial-gradient(60% 90% at 100% 8%, rgba(122, 162, 255, 0.3), transparent), radial-gradient(70% 100% at 70% 115%, rgba(255, 122, 182, 0.28), transparent), ${base}`,
-      };
-    case 'dots':
-      return { background: `radial-gradient(circle, ${faint(0.34)} 1.6px, transparent 1.8px) 0 0 / 14px 14px, ${wash}` };
-    case 'stripes':
-      return { background: `repeating-linear-gradient(135deg, ${faint(0.16)} 0 6px, transparent 6px 14px), ${wash}` };
-    case 'grid':
-      return { background: `linear-gradient(${faint(0.2)} 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, ${faint(0.2)} 1px, transparent 1px) 0 0 / 16px 16px, ${wash}` };
-    case 'waves': {
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='14'><path d='M0 7 Q12 -1 24 7 T48 7' fill='none' stroke='${hex}' stroke-opacity='0.28' stroke-width='1.6'/></svg>`;
-      return { background: `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0 / 48px 14px, ${wash}` };
+    case 'fill': {
+      const pct = tone === 'screen' ? 44 : tone === 'swatch' ? 68 : 62;
+      return { background: `color-mix(in srgb, ${soft} ${pct}%, ${base})` };
     }
-    case 'paws':
-      return { background: `${tile(hex, 0.2, PAW)}, ${wash}` };
-    case 'stars':
-      return { background: `${tile(hex, 0.24, STAR)}, ${wash}` };
-    case 'hearts':
-      return { background: `${tile(hex, 0.22, HEART)}, ${wash}` };
-    case 'paper':
-      return { background: `${grain(0.8, 0.09)}, ${wash}` };
-    case 'linen':
+    case 'gradient': {
+      const start = tone === 'screen' ? 52 : tone === 'swatch' ? 90 : 85;
+      const end = tone === 'screen' ? 6 : tone === 'swatch' ? 16 : 12;
+      return { background: `linear-gradient(135deg, color-mix(in srgb, ${soft} ${start}%, ${base}), color-mix(in srgb, ${deep} ${end}%, ${base}))` };
+    }
+    case 'aurora': {
+      const [a, b, c, ground] =
+        tone === 'screen'
+          ? [14, 0.11, 0.1, wash]
+          : tone === 'swatch'
+            ? [36, 0.28, 0.26, base]
+            : [24, 0.18, 0.16, base];
       return {
-        background: `repeating-linear-gradient(0deg, rgba(120, 100, 70, 0.07) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(120, 100, 70, 0.07) 0 1px, transparent 1px 3px), ${grain(0.5, 0.06)}, ${wash}`,
+        background: `radial-gradient(60% 90% at 6% 0%, color-mix(in srgb, ${deep} ${a}%, transparent), transparent), radial-gradient(60% 90% at 100% 8%, rgba(122, 162, 255, ${b}), transparent), radial-gradient(70% 100% at 70% 115%, rgba(255, 122, 182, ${c}), transparent), ${ground}`,
       };
+    }
+    case 'dots': {
+      const [pct, r1, r2, step] =
+        tone === 'screen'
+          ? [12, 1.5, 1.7, 16]
+          : tone === 'swatch'
+            ? [30, 1.6, 1.8, 12]
+            : [18, 1.5, 1.7, 14];
+      return { background: `radial-gradient(circle, ${ink(pct)} ${r1}px, transparent ${r2}px) 0 0 / ${step}px ${step}px, ${wash}` };
+    }
+    case 'stripes': {
+      const [pct, w, step] =
+        tone === 'screen'
+          ? [6, 6, 16]
+          : tone === 'swatch'
+            ? [16, 5, 12]
+            : [9, 6, 14];
+      return { background: `repeating-linear-gradient(135deg, ${ink(pct)} 0 ${w}px, transparent ${w}px ${step}px), ${wash}` };
+    }
+    case 'grid': {
+      const [pct, step] = tone === 'screen' ? [7, 18] : tone === 'swatch' ? [19, 14] : [11, 16];
+      return { background: `linear-gradient(${ink(pct)} 1px, transparent 1px) 0 0 / ${step}px ${step}px, linear-gradient(90deg, ${ink(pct)} 1px, transparent 1px) 0 0 / ${step}px ${step}px, ${wash}` };
+    }
+    case 'waves': {
+      const [h, mid, qy, opacity, strokeW] =
+        tone === 'screen'
+          ? [18, 9, 1, 0.095, 1.4]
+          : tone === 'swatch'
+            ? [14, 7, -1, 0.28, 1.6]
+            : [16, 8, 0, 0.16, 1.5];
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='${h}'><path d='M0 ${mid} Q12 ${qy} 24 ${mid} T48 ${mid}' fill='none' stroke='${hex}' stroke-opacity='${opacity}' stroke-width='${strokeW}'/></svg>`;
+      return { background: `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0 / 48px ${h}px, ${wash}` };
+    }
+    case 'paws': {
+      const [alpha, size] = tone === 'screen' ? [0.08, 64] : tone === 'swatch' ? [0.22, 48] : [0.13, 56];
+      return { background: `${tile(hex, alpha, PAW, size)}, ${wash}` };
+    }
+    case 'stars': {
+      const [alpha, size] = tone === 'screen' ? [0.09, 64] : tone === 'swatch' ? [0.26, 48] : [0.15, 56];
+      return { background: `${tile(hex, alpha, STAR, size)}, ${wash}` };
+    }
+    case 'hearts': {
+      const [alpha, size] = tone === 'screen' ? [0.085, 64] : tone === 'swatch' ? [0.24, 48] : [0.14, 56];
+      return { background: `${tile(hex, alpha, HEART, size)}, ${wash}` };
+    }
+    case 'paper': {
+      const alpha = tone === 'screen' ? 0.045 : tone === 'swatch' ? 0.095 : 0.07;
+      return { background: `${grain(0.8, alpha)}, ${wash}` };
+    }
+    case 'linen': {
+      const [pct, step, grainAlpha] =
+        tone === 'screen'
+          ? [4, 4, 0.03]
+          : tone === 'swatch'
+            ? [9, 3, 0.06]
+            : [6, 3, 0.045];
+      return {
+        background: `repeating-linear-gradient(0deg, ${ink(pct)} 0 1px, transparent 1px ${step}px), repeating-linear-gradient(90deg, ${ink(pct)} 0 1px, transparent 1px ${step}px), ${grain(0.5, grainAlpha)}, ${wash}`,
+      };
+    }
     default:
       return {};
   }

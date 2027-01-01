@@ -310,7 +310,7 @@ function PetCard({
               flexShrink: 0,
               width: '72px',
               height: '72px',
-              borderRadius: 'var(--md-sys-shape-corner-large)',
+              borderRadius: 'var(--radius-md)',
               overflow: 'hidden',
               padding: 0,
               border: 'none',

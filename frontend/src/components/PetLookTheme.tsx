@@ -19,10 +19,16 @@ export function PetLookTheme() {
   // and only then took the pet's own.
   useLayoutEffect(() => {
     const body = document.body;
-    if (scene) body.style.setProperty('--pet-scene-bg', String(scene));
-    else body.style.removeProperty('--pet-scene-bg');
+    if (scene) {
+      body.style.setProperty('--pet-scene-bg', String(scene));
+      body.setAttribute('data-pet-scene', 'on');
+    } else {
+      body.style.removeProperty('--pet-scene-bg');
+      body.removeAttribute('data-pet-scene');
+    }
     return () => {
       body.style.removeProperty('--pet-scene-bg');
+      body.removeAttribute('data-pet-scene');
     };
   }, [scene]);
 

@@ -177,7 +177,7 @@ export function NextDoseWidget() {
                         style={{
                             width: 40,
                             height: 40,
-                            borderRadius: 12,
+                            borderRadius: 'var(--radius-md)',
                             background: 'var(--app-accent-soft)',
                             color: 'var(--app-accent-deep)',
                             display: 'flex',

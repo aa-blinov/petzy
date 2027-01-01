@@ -16,6 +16,7 @@ import {
   petAccentAttr,
   petAccentHex,
   petBackdropKey,
+  petBackdropStyle,
   petCropOf,
   petCropStyle,
   petFontOf,
@@ -264,6 +265,40 @@ describe('фон ленты', () => {
   it('фотографии нет среди сцен для ленты', () => {
     expect(PET_SCENES.some((s) => s.key === 'photo')).toBe(false)
     expect(PET_SCENES.length).toBe(PET_BACKDROPS.length - 1)
+  })
+
+  it('тоны screen, card и swatch различаются для узорных подложек и адаптируются к теме', () => {
+    const patterned = ['dots', 'stripes', 'grid', 'waves', 'paws', 'stars', 'hearts', 'aurora', 'linen']
+    for (const key of patterned) {
+      const screen = String(petBackdropStyle(key, '#4A8CC7', 'screen').background ?? '')
+      const card = String(petBackdropStyle(key, '#4A8CC7', 'card').background ?? '')
+      const swatch = String(petBackdropStyle(key, '#4A8CC7', 'swatch').background ?? '')
+      expect(screen).not.toBe(card)
+      expect(card).not.toBe(swatch)
+      expect(screen).not.toBe(swatch)
+    }
+
+    for (const key of ['dots', 'stripes', 'grid', 'linen']) {
+      const screen = String(petBackdropStyle(key, '#4A8CC7', 'screen').background ?? '')
+      const card = String(petBackdropStyle(key, '#4A8CC7', 'card').background ?? '')
+      expect(screen).toContain('color-mix(in srgb, var(--pet-deep, var(--app-accent-deep))')
+      expect(card).toContain('color-mix(in srgb, var(--app-accent-deep)')
+      expect(screen).not.toContain('#4A8CC7')
+      expect(card).not.toContain('#4A8CC7')
+    }
+  })
+
+  it('swatch использует --pet-soft/--pet-deep и не пуст для всех подложек кроме plain и photo', () => {
+    for (const item of PET_BACKDROPS) {
+      const bg = petBackdropStyle(item.key, '#4A8CC7', 'swatch').background
+      if (item.key === 'plain' || item.key === 'photo') {
+        expect(bg).toBeUndefined()
+      } else {
+        expect(typeof bg).toBe('string')
+        expect(String(bg).length).toBeGreaterThan(0)
+        expect(String(bg)).toMatch(/var\(--pet-(?:soft|deep),/)
+      }
+    }
   })
 })
 

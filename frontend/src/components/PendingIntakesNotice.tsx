@@ -34,7 +34,7 @@ export function PendingIntakesNotice() {
         gap: 'var(--spacing-sm)',
         padding: 'var(--spacing-sm) var(--spacing-md)',
         marginBottom: 'var(--spacing-md)',
-        borderRadius: 'var(--radius-sm)',
+        borderRadius: 'var(--radius-lg)',
         backgroundColor: 'var(--app-warning-soft, var(--app-danger-soft))',
         color: 'var(--app-warning-text, var(--app-danger-text))',
         fontSize: 'var(--text-sm)',

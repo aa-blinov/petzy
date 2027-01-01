@@ -161,7 +161,7 @@ function BackdropGrid({
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid var(--app-border-color)',
                   background: 'var(--app-card-background)',
-                  ...petBackdropStyle(b.key, hex, 'screen'),
+                  ...petBackdropStyle(b.key, hex, 'swatch'),
                 }}
               >
                 {b.key === 'photo' && photoUrl && (
@@ -602,7 +602,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
                     style={{
                       width: '100%',
                       minHeight: 'var(--touch-min)',
-                      borderRadius: 'var(--radius-md)',
+                      borderRadius: 'var(--radius-pill)',
                       border: '1px solid var(--app-text-secondary)',
                       background: 'var(--app-card-background)',
                       color: 'var(--app-text-primary)',

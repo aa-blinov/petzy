@@ -306,20 +306,20 @@ no dim, no lift. A tappable row or card takes the same layer, so every touch is 
 
 ## Shapes
 
-Material Design 3 functional shape scale (`--md-sys-shape-corner-*`):
-- `extra-small` (4px): filled text fields (top corners only), snackbars.
-- `small` (8px): filter/suggestion chips, badges, inline metadata tags.
-- `medium` (12px): record type icon tiles, avatar thumbnails inside sheets, action links.
-- `large` (16px): cards (`.card-soft`), floating action button (`.app-fab`), tonal notices, add-sheet tiles, species tiles.
-- `extra-large` (28px): modal bottom sheets (top corners) and dialogs.
-- `full` (9999px): buttons (Filled, Filled Tonal, Outlined, Text), segmented buttons, search bars, switches, nav indicator pills, top bar back pill and pet switcher pill.
-- `round` (50%): circular avatars, settings icons, block `+` buttons.
+Material Design 3 functional shape scale (`--md-sys-shape-corner-*`, bridged to `--radius-*`). Raw pixel `border-radius` values are forbidden outside `:root` token declarations in `globals.css` and decorative photo frames in `utils/petLook.ts`:
+- `extra-small` (4px, `--radius-xs`): snackbars, micro search highlights, mini icon badges, confetti.
+- `small` (8px, `--radius-sm`): filter/suggestion chips, `.chip`, inline badges, inset notices/previews inside 16px cards.
+- `medium` (12px, `--radius-md`): outlined inputs, pickers, record type icon tiles, square pet avatars, file thumbnails, menu/choice rows.
+- `large` (16px, `--radius-lg`): cards (`.card-soft`), floating action button (`.app-fab`), standalone tonal notices and alerts, add/filter-sheet tiles, species tiles, token/link boxes.
+- `extra-large` (28px, `--radius-xl`): modal bottom sheets (top corners), dialogs, onboarding hero squircles.
+- `full` (9999px, `--radius-pill`): all buttons (Filled, Filled Tonal, Outlined, Text, sheet/crop actions), segmented buttons, search bars, switches, progress tracks, sheet drag handles, nav indicator pills, top bar back pill and pet switcher pill.
+- `round` (50%, `--radius-round`): circular avatars, colour swatches, icon buttons, status dots.
 
 ## Components
 
 ### Buttons
 M3 buttons: one primary per screen.
-- **Shape:** the common 12px corner (`--radius-md`), the same as every other rectangle; the add button is round.
+- **Shape:** full pill (`--radius-pill` / `9999px`), matching all button controls across the app; the floating add button uses `--radius-lg` (`16px`).
 - **Outline:** every button has a 1px border. A filled button's border is its fill; an outlined one takes its colour; a text-only one (fill none) takes the oat hairline, copper for the primary.
 - **Label:** weight 500 (medium), not 600.
 - **Press:** the 12% state layer only, no scale or dim.

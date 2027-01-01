@@ -84,7 +84,7 @@
 .onb__progress-seg {
     flex: 1;
     height: 4px;
-    border-radius: 2px;
+    border-radius: var(--radius-pill);
     background: var(--app-border-color);
     overflow: hidden;
 }
@@ -300,7 +300,7 @@
     align-items: center;
     gap: 6px;
     padding: 6px 10px;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--app-accent-soft);
     color: var(--app-accent-deep);
     font-family: var(--font-display);
@@ -319,7 +319,7 @@
     width: 100%;
     max-width: 310px;
     padding: 12px 14px;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     background: var(--app-card-background);
     border: 1px solid var(--md-sys-color-outline-variant);
     box-shadow: none;
@@ -341,7 +341,7 @@
     /* The real app icon, as the phone would show it in a notification. */
     width: 20px;
     height: 20px;
-    border-radius: 5px;
+    border-radius: var(--radius-xs);
     border: 1px solid var(--md-sys-color-outline-variant);
 }
 
@@ -378,12 +378,12 @@
     height: 58px;
     display: grid;
     place-items: center;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     color: var(--app-text-on-dark);
     box-shadow: none;
 }
 
-.onb-bubble--sm { width: 46px; height: 46px; border-radius: 16px; }
+.onb-bubble--sm { width: 46px; height: 46px; border-radius: var(--radius-md); }
 
 /* Avatars for the family card */
 .onb-avatars { display: flex; }
@@ -418,7 +418,7 @@
     gap: 10px;
     padding: 18px 12px 16px;
     border: 2px solid var(--app-border-color);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     background: var(--app-card-background);
     color: var(--app-text-primary);
     font-family: var(--font-display);
@@ -439,7 +439,7 @@
     height: 64px;
     display: grid;
     place-items: center;
-    border-radius: 22px;
+    border-radius: var(--radius-md);
     color: var(--app-text-on-dark);
 }
 
@@ -450,7 +450,7 @@
     height: 132px;
     padding: 0;
     border: none;
-    border-radius: 42px;
+    border-radius: var(--radius-xl);
     display: grid;
     place-items: center;
     color: var(--app-text-on-dark);
@@ -515,7 +515,7 @@
     gap: 8px;
     padding: 10px 16px;
     border: 1px dashed var(--app-border-color);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--app-text-secondary);
     font-family: var(--font-display);
@@ -537,7 +537,7 @@
     height: 112px;
     display: grid;
     place-items: center;
-    border-radius: 36px;
+    border-radius: var(--radius-xl);
     background: var(--app-primary-fill);
     color: var(--app-text-on-dark);
     box-shadow: none;
@@ -561,7 +561,7 @@
     height: 132px;
     display: grid;
     place-items: center;
-    border-radius: 42px;
+    border-radius: var(--radius-xl);
     overflow: hidden;
     color: var(--app-text-on-dark);
     box-shadow: none;
@@ -573,7 +573,7 @@
 .onb-done__ring {
     position: absolute;
     inset: 0;
-    border-radius: 48px;
+    border-radius: var(--radius-xl);
     border: 2px solid var(--app-accent);
     opacity: 0;
     animation: onb-ring-out 1.8s ease-out var(--d, 0ms) 2 both;
@@ -585,7 +585,7 @@
     left: 50%;
     width: 9px;
     height: 9px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     background: var(--c, var(--app-accent));
     opacity: 0;
     animation: onb-burst 1100ms var(--motion-ease-decelerate) calc(260ms + var(--d, 0ms)) both;

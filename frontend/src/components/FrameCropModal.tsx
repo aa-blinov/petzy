@@ -226,7 +226,7 @@ function buttonStyle(background: string) {
     gap: '8px',
     padding: '12px',
     minHeight: 'var(--touch-min)',
-    borderRadius: 'var(--radius-md)',
+    borderRadius: 'var(--radius-pill)',
     border: 'none',
     background,
     color: 'var(--app-text-on-dark)',

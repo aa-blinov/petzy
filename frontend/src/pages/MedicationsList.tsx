@@ -894,7 +894,7 @@ export function MedicationsList() {
                                         width: '80px',
                                         fontSize: 'var(--text-lg)',
                                         border: restock.error ? '1px solid var(--app-danger-text)' : '1px solid var(--app-border-color)',
-                                        borderRadius: 'var(--radius-sm)',
+                                        borderRadius: 'var(--radius-md)',
                                         padding: 'var(--spacing-xs)'
                                     }}
                                 />

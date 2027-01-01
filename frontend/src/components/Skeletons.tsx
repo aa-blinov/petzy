@@ -13,7 +13,7 @@ export function HistoryItemSkeleton() {
       gap: '12px',
       padding: 'var(--spacing-lg)',
     }}>
-      <div className="skeleton" style={{ width: 44, height: 44, borderRadius: 14, flexShrink: 0 }} />
+      <div className="skeleton" style={{ width: 44, height: 44, borderRadius: 'var(--radius-md)', flexShrink: 0 }} />
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div className="skeleton" style={{ height: 14, width: '45%' }} />
         <div className="skeleton" style={{ height: 10, width: '30%' }} />
@@ -30,7 +30,7 @@ export function PetCardSkeleton() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div className="skeleton" style={{ height: 18, width: '55%' }} />
         <div className="skeleton" style={{ height: 12, width: '70%' }} />
-        <div className="skeleton" style={{ height: 20, width: 60, borderRadius: 999 }} />
+        <div className="skeleton" style={{ height: 20, width: 60, borderRadius: 'var(--radius-pill)' }} />
       </div>
     </div>
   );
@@ -40,7 +40,7 @@ export function MedicationCardSkeleton() {
   return (
     <div className="card-soft" style={{ padding: 'var(--spacing-lg)' }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 12 }}>
-        <div className="skeleton" style={{ width: 36, height: 36, borderRadius: 12 }} />
+        <div className="skeleton" style={{ width: 36, height: 36, borderRadius: 'var(--radius-md)' }} />
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div className="skeleton" style={{ height: 16, width: '45%' }} />
           <div className="skeleton" style={{ height: 12, width: '60%' }} />
@@ -64,8 +64,8 @@ export function DashboardSkeleton() {
         <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="skeleton" style={{ height: 14, width: '30%' }} />
           <div style={{ display: 'flex', gap: 8 }}>
-            <div className="skeleton" style={{ flex: 1, height: 56, borderRadius: 12 }} />
-            <div className="skeleton" style={{ flex: 1, height: 56, borderRadius: 12 }} />
+            <div className="skeleton" style={{ flex: 1, height: 56, borderRadius: 'var(--radius-md)' }} />
+            <div className="skeleton" style={{ flex: 1, height: 56, borderRadius: 'var(--radius-md)' }} />
           </div>
         </div>
       </div>

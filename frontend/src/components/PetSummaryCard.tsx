@@ -96,6 +96,7 @@ export function PetSummaryCard({ pet, look: lookOverride, compact = false, dense
         position: "relative",
         marginBottom: 0,
         padding: dense ? "8px 12px" : compact ? "12px 16px" : "16px",
+        borderColor: backdrop !== "plain" ? "color-mix(in srgb, var(--app-accent-deep) 18%, var(--md-sys-color-outline-variant))" : undefined,
         // What lies behind the card: the owner's choice, else a tint of the pet's colour, else the plain card.
         ...petBackdropStyle(backdrop, petAccentHex(look)),
       }}
@@ -118,7 +119,26 @@ export function PetSummaryCard({ pet, look: lookOverride, compact = false, dense
         />
       )}
       {backdrop === "photo" && (
-        <div aria-hidden style={{ position: "absolute", inset: 0, background: "color-mix(in srgb, var(--app-card-background) 45%, transparent)" }} />
+        <div
+          aria-hidden
+          style={{
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            background: "linear-gradient(90deg, color-mix(in srgb, var(--app-card-background) 38%, transparent) 0%, color-mix(in srgb, var(--app-card-background) 78%, transparent) 38%, color-mix(in srgb, var(--app-card-background) 84%, transparent) 100%)",
+          }}
+        />
+      )}
+      {backdrop !== "plain" && backdrop !== "fill" && backdrop !== "paper" && backdrop !== "linen" && backdrop !== "photo" && (
+        <div
+          aria-hidden
+          style={{
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            background: "linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--app-card-background) 58%, transparent) 30%, color-mix(in srgb, var(--app-card-background) 76%, transparent) 65%, color-mix(in srgb, var(--app-card-background) 68%, transparent) 100%)",
+          }}
+        />
       )}
       {/* Header row — square avatar on the left, name + meta on the right.
           The avatar slot is fixed-size (112 × 112) so text alignment stays
