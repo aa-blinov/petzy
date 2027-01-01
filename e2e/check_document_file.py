@@ -73,7 +73,7 @@ async def main():
             await pg.goto(BASE + "/documents")
             await settle(pg)
             row = pg.get_by_text("Смена файла").first
-            card = row.locator("xpath=ancestor::*[contains(@class,'adm-card')][1]")
+            card = row.locator("xpath=ancestor::*[contains(@class,'card-soft')][1]")
             line = await card.inner_text()
             # created_at в ответе это метка UTC: время документа считается из неё по его собственной зоне.
             added = (

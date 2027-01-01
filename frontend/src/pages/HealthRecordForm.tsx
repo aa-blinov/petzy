@@ -14,8 +14,8 @@ import { useForm, FormProvider, useWatch } from 'react-hook-form';
 import { useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Button, Form } from 'antd-mobile';
-import { MdSwitch } from '../components/md';
+import { Form } from 'antd-mobile';
+import { MdButton, MdSwitch } from '../components/md';
 import { usePet } from '../hooks/usePet';
 import { useEventTypes } from '../hooks/useEventTypes';
 import type { EventType } from '../services/eventTypes.service';
@@ -552,7 +552,7 @@ export function HealthRecordForm() {
     return (
       <div style={{ padding: 'var(--spacing-xl)', textAlign: 'center' }}>
         <p>Неизвестный тип записи</p>
-        <Button onClick={() => navigate('/')}>На главную</Button>
+        <MdButton variant="outlined" onClick={() => navigate('/')}>На главную</MdButton>
       </div>
     );
   }
@@ -586,9 +586,9 @@ export function HealthRecordForm() {
             actionLabel="Повторить"
             onAction={retryLoad}
           >
-            <Button block size="large" onClick={() => goBack(navigate, '/')}>
+            <MdButton block variant="outlined" neutral size="large" onClick={() => goBack(navigate, '/')}>
               Назад
-            </Button>
+            </MdButton>
           </EmptyState>
         </div>
       </div>
@@ -749,31 +749,32 @@ export function HealthRecordForm() {
               type="submit"
               onClick={(e) => { e.preventDefault(); submit(); }}
             />
-            <Button
+            <MdButton
               block
-              color="primary"
               size="large"
               onClick={submit}
               loading={isSubmitting}
             >
               {id ? 'Сохранить' : 'Добавить'}
-            </Button>
+            </MdButton>
           </div>
           <div className="safe-area-padding form-actions" style={{ paddingBottom: 'var(--spacing-xl)' }}>
-            <Button
+            <MdButton
               block
+              variant="outlined"
+              neutral
               size="large"
               onClick={() => goBack(navigate, '/')}
             >
               Отмена
-            </Button>
+            </MdButton>
             {id && (
               // Like the swipe on the timeline: no «Удалить эту запись?», the
               // record goes and «Отменить» waits at the bottom.
-              <Button
+              <MdButton
                 block
                 size="large"
-                color="danger"
+                danger
                 onClick={() => {
                   deleteWithUndo({
                     id,
@@ -791,10 +792,9 @@ export function HealthRecordForm() {
                   release();
                   navigate('/', { replace: true });
                 }}
-                style={{ borderRadius: 'var(--radius-md)', fontWeight: 500 }}
               >
                 Удалить запись
-              </Button>
+              </MdButton>
             )}
           </div>
         </div>

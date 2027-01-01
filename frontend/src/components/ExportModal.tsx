@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { eventTypesService } from '../services/eventTypes.service';
 import { getApiErrorMessage } from '../utils/apiError';
 import { showToast } from '../utils/toast';
-import { Popup, Button, Selector, Form } from 'antd-mobile';
+import { Popup, Form } from 'antd-mobile';
+import { MdButton, MdSelector } from './md';
 import { exportService, type ExportFormat } from '../services/export.service';
 import { useEventTypes } from '../hooks/useEventTypes';
 import { usePet } from '../hooks/usePet';
@@ -95,12 +96,12 @@ export function ExportModal({ visible, onClose, petId, defaultType = 'feeding' }
           marginBottom: '16px'
         }}>
           <h3 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 500 }}>Экспорт: {pets.find((p) => p._id === petId)?.name ?? 'данные питомца'}</h3>
-          <Button fill="none" size="small" onClick={onClose}>Закрыть</Button>
+          <MdButton variant="text" neutral size="small" onClick={onClose}>Закрыть</MdButton>
         </div>
 
         <Form layout="vertical">
           <Form.Item className="form-item--plain" label="Тип данных">
-            <Selector
+            <MdSelector
               className="selector-chips export-chips"
               options={typeOptions}
               value={exportType}
@@ -109,7 +110,7 @@ export function ExportModal({ visible, onClose, petId, defaultType = 'feeding' }
           </Form.Item>
 
           <Form.Item className="form-item--plain" label="Формат файла">
-            <Selector
+            <MdSelector
               className="selector-chips export-chips"
               options={formatOptions}
               value={format}
@@ -117,15 +118,15 @@ export function ExportModal({ visible, onClose, petId, defaultType = 'feeding' }
             />
           </Form.Item>
 
-          <Button
+          <MdButton
             block
-            color="primary"
+            size="large"
             onClick={handleExport}
             loading={loading}
             style={{ marginTop: '16px' }}
           >
             Скачать файл
-          </Button>
+          </MdButton>
         </Form>
       </div>
     </Popup>

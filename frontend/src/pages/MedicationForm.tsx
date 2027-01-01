@@ -6,8 +6,8 @@ import { fieldNote } from '../components/FieldNote';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useNavigate, useParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
-import { Button, Form, Input, Selector, Picker } from 'antd-mobile';
-import { MdSwitch } from '../components/md';
+import { Form, Input, Picker } from 'antd-mobile';
+import { MdButton, MdIconButton, MdSelector, MdSwitch } from '../components/md';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -115,20 +115,14 @@ function nextFreeTime(times: string[] | undefined): string {
 }
 
 /** The chip says the short name and a screen reader the whole one («Пн» alone is read as two letters). */
-const dayLabel = (short: string, full: string) => (
-    <>
-        <span aria-hidden="true">{short}</span>
-        <span className="sr-only">{full}</span>
-    </>
-);
 const DAYS_OF_WEEK = [
-    { label: dayLabel('Пн', 'Понедельник'), value: 0 },
-    { label: dayLabel('Вт', 'Вторник'), value: 1 },
-    { label: dayLabel('Ср', 'Среда'), value: 2 },
-    { label: dayLabel('Чт', 'Четверг'), value: 3 },
-    { label: dayLabel('Пт', 'Пятница'), value: 4 },
-    { label: dayLabel('Сб', 'Суббота'), value: 5 },
-    { label: dayLabel('Вс', 'Воскресенье'), value: 6 },
+    { label: 'Пн', ariaLabel: 'Понедельник', value: 0 },
+    { label: 'Вт', ariaLabel: 'Вторник', value: 1 },
+    { label: 'Ср', ariaLabel: 'Среда', value: 2 },
+    { label: 'Чт', ariaLabel: 'Четверг', value: 3 },
+    { label: 'Пт', ariaLabel: 'Пятница', value: 4 },
+    { label: 'Сб', ariaLabel: 'Суббота', value: 5 },
+    { label: 'Вс', ariaLabel: 'Воскресенье', value: 6 },
 ];
 
 const COMMON_TYPES = ['Таблетка', 'Капсула', 'Ингаляция', 'Капли', 'Укол', 'Мазь', 'Гель', 'Сироп', 'Суспензия', 'Порошок', 'Спрей', 'Паста'];
@@ -738,7 +732,7 @@ export function MedicationForm() {
                                     name="schedule.days"
                                     control={control}
                                     render={({ field }) => (
-                                        <Selector
+                                        <MdSelector
                                             className="selector-chips"
                                             aria-label="Дни недели"
                                             columns={7}
@@ -746,11 +740,6 @@ export function MedicationForm() {
                                             multiple
                                             value={field.value}
                                             onChange={(val) => field.onChange(val)}
-                                            style={{
-                                                '--border-radius': 'var(--radius-sm)',
-                                                '--padding': 'var(--spacing-xs) 0',
-                                                '--gap': 'var(--spacing-xs)'
-                                            }}
                                         />
                                     )}
                                 />
@@ -800,27 +789,24 @@ export function MedicationForm() {
                                         />
                                     </button>
                                     {timeFields.length > 1 && (
-                                        <Button
-                                            size="small"
-                                            fill="none"
-                                            color="danger"
+                                        <MdIconButton
+                                            danger
                                             onClick={() => removeTime(index)}
                                             aria-label="Удалить это время"
                                         >
                                             <Trash2 size={20} strokeWidth={2} aria-hidden />
-                                        </Button>
+                                        </MdIconButton>
                                     )}
                                 </div>
                             ))}
-                            <Button
+                            <MdButton
+                                variant="text"
                                 size="small"
-                                fill="none"
-                                color="primary"
                                 onClick={() => appendTime(nextFreeTime(watchedTimes))}
-                                style={{ marginTop: 'var(--spacing-xs)', paddingLeft: 0, minHeight: 'var(--touch-min)' }}
+                                style={{ marginTop: 'var(--spacing-xs)', minHeight: 'var(--touch-min)' }}
                             >
                                 + Время
-                            </Button>
+                            </MdButton>
                             {(errors.schedule?.times?.message || errors.schedule?.times?.root?.message) && (
                                 <FieldError message={errors.schedule?.times?.message || errors.schedule?.times?.root?.message} />
                             )}
@@ -1057,36 +1043,40 @@ export function MedicationForm() {
                         </SpinnerButton>
                     </div>
                     <div className="safe-area-padding form-actions" style={{ paddingBottom: 'var(--spacing-xl)' }}>
-                        <Button
+                        <MdButton
                             block
+                            variant="outlined"
+                            neutral
                             size="large"
                             onClick={() => goBack(navigate, '/medications')}
                         >
                             Отмена
-                        </Button>
+                        </MdButton>
                         {isEditing && id && med && (
                             med.course_status !== 'ended' ? (
-                                <Button
+                                <MdButton
                                     block
                                     size="large"
-                                    fill="outline"
+                                    variant="outlined"
+                                    neutral
                                     loading={finishCourse.isPending}
                                     disabled={finishCourse.isPending}
                                     onClick={() => finishCourse.mutate()}
                                 >
                                     Завершить курс
-                                </Button>
+                                </MdButton>
                             ) : (
-                                <Button
+                                <MdButton
                                     block
                                     size="large"
-                                    fill="outline"
+                                    variant="outlined"
+                                    neutral
                                     loading={resumeCourse.isPending}
                                     disabled={resumeCourse.isPending}
                                     onClick={() => resumeCourse.mutate()}
                                 >
                                     Возобновить курс
-                                </Button>
+                                </MdButton>
                             )
                         )}
                         {isEditing && id && med && (

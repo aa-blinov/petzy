@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { Button, Form, Input } from 'antd-mobile';
-import { MdCheckboxField } from '../components/md';
+import { Form, Input } from 'antd-mobile';
+import { MdButton, MdCheckboxField } from '../components/md';
 import { z } from 'zod';
 
 import { FieldError } from '../components/FieldError';
@@ -161,9 +161,9 @@ export function AssistantAccessForm() {
               <SpinnerButton type="button" loading={create.isPending} onClick={() => void submit()}>
                 Создать доступ
               </SpinnerButton>
-              <Button block fill="none" onClick={finish}>
+              <MdButton block variant="text" neutral onClick={finish}>
                 Отмена
-              </Button>
+              </MdButton>
             </div>
           </div>
         )}
@@ -178,12 +178,12 @@ export function AssistantAccessForm() {
             </p>
             <p className="assist__warning" role="status">Токен показывается один раз, сохраните его сейчас</p>
             <div className="form-actions page-bottom-action">
-              <Button block color="primary" size="large" onClick={() => void copy()}>
+              <MdButton block size="large" onClick={() => void copy()}>
                 Скопировать
-              </Button>
-              <Button block fill="none" onClick={finish}>
+              </MdButton>
+              <MdButton block variant="text" neutral onClick={finish}>
                 Закрыть
-              </Button>
+              </MdButton>
             </div>
           </div>
         )}

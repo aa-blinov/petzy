@@ -11,7 +11,7 @@
  * to show.
  */
 
-import { Popup, Grid } from 'antd-mobile';
+import { Popup } from 'antd-mobile';
 import { Check } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -58,13 +58,13 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
           Показать записи
         </h2>
 
-        <Grid columns={2} gap={12}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--spacing-md)' }}>
           {options.map(option => {
             const active = option.id === activeId;
             const bg = pastelColorMap[option.color] ?? 'var(--tile-blue)';
             const Icon = option.Icon;
             return (
-              <Grid.Item key={option.id}>
+              <div key={option.id}>
                 <button
                   type="button"
                   onClick={() => {
@@ -131,10 +131,10 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
                     </div>
                   )}
                 </button>
-              </Grid.Item>
+              </div>
             );
           })}
-        </Grid>
+        </div>
       </DraggableSheetBody>
     </Popup>
   );

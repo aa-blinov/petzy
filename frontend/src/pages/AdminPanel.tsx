@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Dialog, PullToRefresh, SearchBar, Button } from 'antd-mobile';
+import { Dialog, PullToRefresh } from 'antd-mobile';
+import { MdButton, MdSearchBar } from '../components/md';
 import { Pencil, ShieldAlert, UserX, UserCheck, Users } from 'lucide-react';
 import { useAdmin } from '../hooks/useAdmin';
 import { usersService, type User } from '../services/users.service';
@@ -180,7 +181,7 @@ export function AdminPanel() {
         {/* The search is admin-only by nature: it runs over every account in the app,
             by whatever is typed into it. Hence it is here and nowhere else. */}
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-section)' }}>
-          <SearchBar
+          <MdSearchBar
             placeholder="Логин или имя"
             value={search}
             onChange={setSearch}
@@ -330,27 +331,25 @@ export function AdminPanel() {
                   gap: 'var(--spacing-sm)',
                   marginTop: 'var(--spacing-md)',
                 }}>
-                  <Button
+                  <MdButton
+                    variant="text"
                     size="small"
-                    fill="none"
-                    color="primary"
                     disabled={page <= 1 || isFetching}
                     onClick={() => { hapticFeedback('light'); setPage((p) => Math.max(1, p - 1)); }}
                   >
                     Назад
-                  </Button>
+                  </MdButton>
                   <span style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
                     {appliedSearch ? 'Найдено' : 'Всего'} {total}, стр. {page} из {lastPage}
                   </span>
-                  <Button
+                  <MdButton
+                    variant="text"
                     size="small"
-                    fill="none"
-                    color="primary"
                     disabled={page >= lastPage || isFetching}
                     onClick={() => { hapticFeedback('light'); setPage((p) => p + 1); }}
                   >
                     Вперёд
-                  </Button>
+                  </MdButton>
                 </div>
               )}
             </div>

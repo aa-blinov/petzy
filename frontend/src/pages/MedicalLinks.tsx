@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
-import { Button, Dialog } from 'antd-mobile';
+import { Dialog } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { Link2 } from 'lucide-react';
 
 import { EmptyState } from '../components/EmptyState';
@@ -145,17 +146,17 @@ export function MedicalLinks() {
 
         {isFetched && pets.length === 0 && (
           <div className="safe-area-padding page-bottom-action">
-            <Button block color="primary" size="large" onClick={() => navigate('/pets/new')}>
+            <MdButton block size="large" onClick={() => navigate('/pets/new')}>
               Добавить питомца
-            </Button>
+            </MdButton>
           </div>
         )}
 
         {pets.length > 0 && !loading && total === 0 && failed.length === 0 && selectedPetId && (
           <div className="safe-area-padding page-bottom-action">
-            <Button block color="primary" size="large" onClick={() => navigate(`/pets/${selectedPetId}/medical-card`)}>
+            <MdButton block size="large" onClick={() => navigate(`/pets/${selectedPetId}/medical-card`)}>
               Открыть медкарту
-            </Button>
+            </MdButton>
           </div>
         )}
       </div>

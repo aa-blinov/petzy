@@ -11,8 +11,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
-import { Button, Input, Selector, TextArea } from 'antd-mobile';
-import { MdSwitch } from '../components/md';
+import { Input, TextArea } from 'antd-mobile';
+import { MdButton, MdSelector, MdSwitch } from '../components/md';
 import { Trash2, Plus } from 'lucide-react';
 
 import { showToast } from '../utils/toast';
@@ -326,9 +326,9 @@ export function EventTypeForm() {
       <div className="page-container">
         <div className="safe-area-padding">
           <LoadError what="типы записей" onRetry={() => refetchEventTypes()} />
-          <Button block onClick={() => goBack(navigate, '/event-types')}>
+          <MdButton block variant="outlined" neutral onClick={() => goBack(navigate, '/event-types')}>
             К списку типов
-          </Button>
+          </MdButton>
         </div>
       </div>
     );
@@ -346,7 +346,7 @@ export function EventTypeForm() {
         <p>Тип записи не найден</p>
         {/* Straight to the list, not back through history: this screen was opened from a link, so «назад»
             led wherever the person came from, which may be a screen this one has nothing to do with. */}
-        <Button onClick={() => navigate('/event-types')}>К типам записей</Button>
+        <MdButton variant="outlined" neutral onClick={() => navigate('/event-types')}>К типам записей</MdButton>
       </div>
     );
   }
@@ -503,14 +503,13 @@ export function EventTypeForm() {
                 {fieldNote({ value: field.label, max: 100 })}
 
                 <FieldLabel>Тип поля</FieldLabel>
-                <Selector
+                <MdSelector
                   className="selector-chips"
                   aria-label={`Тип поля ${index + 1}`}
                   options={FIELD_TYPE_OPTIONS}
                   value={[field.type]}
                   onChange={(v) => updateField(field.key, { type: (v[0] as FieldType) ?? 'text' })}
-                  columns={2}
-                  style={{ marginBottom: '12px', '--gap': '6px' } as React.CSSProperties}
+                  style={{ marginBottom: '12px' }}
                 />
 
                 {field.type === 'select' && (
@@ -549,21 +548,20 @@ export function EventTypeForm() {
             ))}
           </div>
 
-          <Button
+          <MdButton
             block
-            fill="outline"
-            color="primary"
+            variant="outlined"
+            icon={<Plus size={16} strokeWidth={2.4} />}
             onClick={addField}
             style={{ marginTop: 'var(--spacing-md)' }}
           >
-            <Plus size={16} strokeWidth={2.4} style={{ verticalAlign: 'middle', marginRight: 'var(--spacing-sm)' }} />
             Добавить поле
-          </Button>
+          </MdButton>
         </div>
 
         <div className="safe-area-padding form-section">
           <h2 className="section-header" style={{ marginBottom: 'var(--spacing-sm)' }}>График в истории</h2>
-          <Selector
+          <MdSelector
             className="selector-chips"
             options={[
               { label: 'Считать количество за день', value: 'count' },
@@ -582,7 +580,7 @@ export function EventTypeForm() {
                 </p>
               ) : (
                 <>
-                  <Selector
+                  <MdSelector
                     className="selector-chips"
                     options={numberFields.map((f) => ({ label: f.label || '(без подписи)', value: f.resolvedName }))}
                     value={chartValueName ? [chartValueName] : []}
@@ -626,24 +624,23 @@ export function EventTypeForm() {
           {/* No «Сохранить» on a type that isn't this person's: a button that always refuses is worse than
               no button, and the notice at the top already says who does change it. */}
           {canEdit ? (
-            <Button
+            <MdButton
               block
-              color="primary"
               size="large"
               loading={isSaving}
               onClick={handleSave}
             >
               {isEditing ? 'Сохранить' : 'Добавить'}
-            </Button>
+            </MdButton>
           ) : (
-            <Button block size="large" onClick={() => navigate('/event-types')}>
+            <MdButton block variant="outlined" neutral size="large" onClick={() => navigate('/event-types')}>
               Назад
-            </Button>
+            </MdButton>
           )}
           {canEdit && (
-            <Button block size="large" onClick={() => goBack(navigate, '/event-types')}>
+            <MdButton block variant="outlined" neutral size="large" onClick={() => goBack(navigate, '/event-types')}>
               Отмена
-            </Button>
+            </MdButton>
           )}
         </div>
       </div>

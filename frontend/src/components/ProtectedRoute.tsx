@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { returnState } from '../utils/returnTo';
-import { Button } from 'antd-mobile';
+import { MdButton } from './md';
 import { useSession } from '../hooks/useSession';
 import { LoadingSpinner } from './LoadingSpinner';
 
@@ -48,9 +48,9 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
             ? 'Нет связи с интернетом. Когда связь появится, нажмите «Повторить»'
             : 'Не удалось связаться с сервером'}
         </p>
-        <Button color="primary" fill="outline" onClick={() => { void retryProbe(); }}>
+        <MdButton variant="outlined" onClick={() => { void retryProbe(); }}>
           Повторить
-        </Button>
+        </MdButton>
       </div>
     );
   }

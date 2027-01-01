@@ -23,7 +23,7 @@ from common import BASE, async_playwright, check, login, new_page, summary, wait
 
 async def marked(group) -> list[str]:
     return await group.evaluate(
-        "g => [...g.querySelectorAll('.choice-chip')].filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.textContent.trim())"
+        "g => [...g.querySelectorAll('.choice-chip')].filter((c) => Boolean(c.selected)).map((c) => (c.label || c.textContent || '').trim())"
     )
 
 
@@ -38,14 +38,15 @@ async def check_row(pg, group, name: str, exclusive: bool = True) -> None:
     before = await marked(group)
     target = None
     for i in range(total):
-        if (await chips.nth(i).inner_text()).strip() not in before:
+        chip_label = await chips.nth(i).evaluate("c => (c.label || c.textContent || '').trim()")
+        if chip_label not in before:
             target = i
             break
     if target is None:
         check(f"{name}: есть кнопка, которую можно нажать", False, f"отмечены все: {before}")
         return
 
-    label = (await chips.nth(target).inner_text()).strip()
+    label = await chips.nth(target).evaluate("c => (c.label || c.textContent || '').trim()")
     await chips.nth(target).click()
     await settle(pg, 150)
     after = await marked(group)

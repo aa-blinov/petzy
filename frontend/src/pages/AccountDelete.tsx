@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Dialog, Form, Input } from 'antd-mobile';
+import { Dialog, Form, Input } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { isAxiosError } from 'axios';
 import { accountService, type DeletionPet } from '../services/account.service';
 import { useAuth } from '../hooks/useAuth';
@@ -135,15 +136,14 @@ export function AccountDelete() {
               </p>
               {/* Asked to leave the screen and come back, with the reason
                   already known: the question is one answer away. */}
-              <Button
+              <MdButton
                 block
-                color="primary"
-                fill="outline"
+                variant="outlined"
                 style={{ marginTop: 'var(--spacing-sm)' }}
                 onClick={() => { void refetch(); }}
               >
                 Повторить
-              </Button>
+              </MdButton>
             </>
           )}
 
@@ -153,9 +153,9 @@ export function AccountDelete() {
                 Связь оборвалась в момент удаления, так что аккаунт, возможно, уже удалён. Попробуйте войти: если не выйдет,
                 напишите администратору Petzy
               </p>
-              <Button block color="primary" size="large" onClick={() => navigate('/login')}>
+              <MdButton block size="large" onClick={() => navigate('/login')}>
                 Войти
-              </Button>
+              </MdButton>
             </div>
           )}
 
@@ -227,13 +227,13 @@ export function AccountDelete() {
           className="safe-area-padding form-actions page-bottom-action"
         >
           {preview?.can_delete && (
-            <Button block color="danger" size="large" loading={busy} disabled={busy} onClick={ask}>
+            <MdButton block danger size="large" loading={busy} disabled={busy} onClick={ask}>
               Удалить аккаунт
-            </Button>
+            </MdButton>
           )}
-          <Button block fill="none" onClick={() => goBack(navigate, '/settings')}>
+          <MdButton block variant="text" neutral onClick={() => goBack(navigate, '/settings')}>
             {preview?.can_delete ? 'Отмена' : 'Назад'}
-          </Button>
+          </MdButton>
         </div>
       </div>
 

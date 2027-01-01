@@ -5,7 +5,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { goBack } from '../utils/navigation';
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
-import { Button, Form, Input } from 'antd-mobile';
+import { Form, Input } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { ShieldAlert, UserRound } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller, useWatch } from 'react-hook-form';
@@ -412,14 +413,16 @@ export function UserForm() {
             </SpinnerButton>
           </div>
           <div className="form-actions">
-            <Button
+            <MdButton
               block
+              variant="outlined"
+              neutral
               size="large"
               type="button"
               onClick={() => goBack(navigate, '/admin')}
             >
               Отмена
-            </Button>
+            </MdButton>
           </div>
           </div>
         </form>
@@ -430,16 +433,16 @@ export function UserForm() {
         {isEditing && user && user.username !== currentUsername && (
           <div className="safe-area-padding">
             {user.is_active === false ? (
-              <Button
+              <MdButton
                 block
                 size="large"
-                fill="none"
+                variant="text"
                 loading={setActive.isPending}
                 onClick={() => setActive.mutate(true)}
-                style={{ color: 'var(--app-success-text)' }}
+                style={{ '--md-text-button-label-text-color': 'var(--app-success-text)' } as React.CSSProperties}
               >
                 Активировать
-              </Button>
+              </MdButton>
             ) : (
               <FormDangerButton
                 label="Деактивировать"

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Dialog } from 'antd-mobile';
+import { Dialog } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { Bot } from 'lucide-react';
 
 import { EmptyState } from '../components/EmptyState';
@@ -110,7 +111,7 @@ export function AssistantAccess() {
             <p className="assist__address-title">Адрес сервера для ассистента</p>
             <code className="assist__address-url">{mcpAddress}</code>
             <div className="assist__address-actions">
-              <Button size="small" fill="none" color="primary" onClick={copyAddress} style={{ paddingLeft: 0, minHeight: 'var(--touch-min)' }}>Скопировать адрес</Button>
+              <MdButton variant="text" size="small" onClick={copyAddress} style={{ minHeight: 'var(--touch-min)' }}>Скопировать адрес</MdButton>
               <a className="tap-link assist__address-link" href={MCP_GUIDE} target="_blank" rel="noreferrer">Как подключить</a>
             </div>
           </div>
@@ -144,27 +145,27 @@ export function AssistantAccess() {
                     <span className="assist__meta">{statusLine(token)}</span>
                   </div>
                   {isWorking(token) ? (
-                    <Button
+                    <MdButton
+                      variant="text"
                       size="small"
-                      fill="none"
-                      color="danger"
+                      danger
                       loading={revoke.isPending && revoke.variables === token.id}
                       onClick={() => void ask(token)}
-                      style={{ flexShrink: 0, paddingRight: 0, minHeight: 'var(--touch-min)' }}
+                      style={{ flexShrink: 0, minHeight: 'var(--touch-min)' }}
                     >
                       Отозвать
-                    </Button>
+                    </MdButton>
                   ) : (
-                    <Button
+                    <MdButton
+                      variant="text"
                       size="small"
-                      fill="none"
-                      color="danger"
+                      danger
                       loading={remove.isPending && remove.variables?.id === token.id}
                       onClick={() => void askRemove(token)}
-                      style={{ flexShrink: 0, paddingRight: 0, minHeight: 'var(--touch-min)' }}
+                      style={{ flexShrink: 0, minHeight: 'var(--touch-min)' }}
                     >
                       Убрать
-                    </Button>
+                    </MdButton>
                   )}
                 </li>
               ))}
@@ -173,9 +174,9 @@ export function AssistantAccess() {
         </div>
 
         <div className="safe-area-padding page-bottom-action page-bottom-action--sticky">
-          <Button block color="primary" size="large" onClick={() => navigate('/settings/assistants/new')}>
+          <MdButton block size="large" onClick={() => navigate('/settings/assistants/new')}>
             Создать доступ
-          </Button>
+          </MdButton>
         </div>
       </div>
     </div>

@@ -190,7 +190,7 @@ async def main():
             await pg.goto(BASE + "/documents")
             await wait_until(pg, lambda t: "Т-проверка прививка" in t)
             card = pg.get_by_text("Т-проверка прививка").first.locator(
-                "xpath=ancestor::*[contains(@class,'adm-card')][1]"
+                "xpath=ancestor::*[contains(@class,'card-soft')][1]"
             )
             line = await card.inner_text()
             check(

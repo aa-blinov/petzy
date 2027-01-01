@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Button } from 'antd-mobile';
+import { MdButton } from './md';
 import { CloudOff } from 'lucide-react';
 import { flushPendingIntakes, usePendingIntakes } from '../utils/offlineIntakes';
 import { formatRelativeDateTime } from '../utils/relativeTime';
@@ -42,9 +42,9 @@ export function PendingIntakesNotice() {
     >
       <CloudOff size={16} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} aria-hidden />
       <span style={{ flex: 1 }}>{pendingSummary(pending)}</span>
-      <Button size="mini" fill="none" onClick={() => void flushPendingIntakes(queryClient)} style={{ color: 'inherit' }}>
+      <MdButton variant="text" size="mini" onClick={() => void flushPendingIntakes(queryClient)} style={{ '--md-text-button-label-text-color': 'inherit' } as React.CSSProperties}>
         Отправить
-      </Button>
+      </MdButton>
     </div>
   );
 }

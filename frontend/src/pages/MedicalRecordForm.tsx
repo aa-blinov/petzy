@@ -6,7 +6,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Button, CheckList, Form, Input, Popup, TextArea } from 'antd-mobile';
+import { Form, Input, Popup, TextArea } from 'antd-mobile';
+import { MdButton, MdCheckbox, MdList, MdListItem } from '../components/md';
 import { medicalCardService, type MedicalCard } from '../services/medicalCard.service';
 import {
   MEDICAL_KIND_LABELS,
@@ -854,9 +855,9 @@ export function MedicalRecordForm() {
                   {catalogQuery.isError ? 'Список защит не загрузился. Можно указать защиту в названии прививки' : 'Загружаем…'}
                 </p>
                 {catalogQuery.isError && (
-                  <Button size="small" fill="outline" color="primary" onClick={() => void catalogQuery.refetch()}>
+                  <MdButton size="small" variant="outlined" onClick={() => void catalogQuery.refetch()}>
                     Повторить
-                  </Button>
+                  </MdButton>
                 )}
               </Form.Item>
             ))}
@@ -1123,18 +1124,12 @@ export function MedicalRecordForm() {
         <section className="safe-area-padding medrec__docs" aria-labelledby="medrec-docs">
           <h2 id="medrec-docs" className="section-header">Фото и документы</h2>
           <div className="medrec__add-files">
-            <Button fill="outline" color="primary" size="large" disabled={documentIds.length + staged.length >= MAX_DOCUMENTS} onClick={() => cameraInput.current?.click()}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--spacing-sm)' }}>
-                <Camera size={18} strokeWidth={2.2} aria-hidden />
-                Сфотографировать
-              </span>
-            </Button>
-            <Button fill="outline" color="primary" size="large" disabled={documentIds.length + staged.length >= MAX_DOCUMENTS} onClick={() => fileInput.current?.click()}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--spacing-sm)' }}>
-                <FileUp size={18} strokeWidth={2.2} aria-hidden />
-                Выбрать файл
-              </span>
-            </Button>
+            <MdButton variant="outlined" size="large" icon={<Camera size={18} strokeWidth={2.2} />} disabled={documentIds.length + staged.length >= MAX_DOCUMENTS} onClick={() => cameraInput.current?.click()}>
+              Сфотографировать
+            </MdButton>
+            <MdButton variant="outlined" size="large" icon={<FileUp size={18} strokeWidth={2.2} />} disabled={documentIds.length + staged.length >= MAX_DOCUMENTS} onClick={() => fileInput.current?.click()}>
+              Выбрать файл
+            </MdButton>
           </div>
           {/* Two inputs: one opens the camera, the other the gallery and files. */}
           <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden aria-label="Сфотографировать" onChange={(e) => { pickFiles(e.target.files); e.target.value = ''; }} />
@@ -1178,13 +1173,13 @@ export function MedicalRecordForm() {
         </div>
         <div className="safe-area-padding form-actions">
           {isEditing && repeating && (
-            <Button block size="large" fill="outline" color="primary" onClick={() => navigate(`/pets/${petId}/medical-records/new?kind=${kind}&from=${recordId}`, { replace: true })}>
+            <MdButton block size="large" variant="outlined" onClick={() => navigate(`/pets/${petId}/medical-records/new?kind=${kind}&from=${recordId}`, { replace: true })}>
               {kind === 'parasite' ? 'Записать повторную обработку' : 'Записать повторную прививку'}
-            </Button>
+            </MdButton>
           )}
-          <Button block size="large" onClick={() => goBack(navigate, cardPath)}>
+          <MdButton block variant="outlined" neutral size="large" onClick={() => goBack(navigate, cardPath)}>
             Отмена
-          </Button>
+          </MdButton>
           {isEditing && (
             <FormDangerButton
               label="Удалить запись"
@@ -1234,19 +1229,36 @@ export function MedicalRecordForm() {
           <h2 style={{ margin: '0 0 var(--spacing-sm)', fontSize: 'var(--text-lg)' }}>Уже загруженные документы</h2>
 
           {(documents.data ?? []).length > 0 && (
-            <>
-              <CheckList multiple value={documentIds} onChange={(v) => setValue('document_ids', v as string[], { shouldDirty: true })}>
-                {(documents.data ?? []).map((d) => (
-                  <CheckList.Item key={d._id} value={d._id} description={DOCUMENT_CATEGORY_LABELS[d.category]}>
-                    {d.title}
-                  </CheckList.Item>
-                ))}
-              </CheckList>
-            </>
+            <MdList>
+              {(documents.data ?? []).map((d) => {
+                const selected = documentIds.includes(d._id);
+                const toggleDoc = () => {
+                  const next = selected ? documentIds.filter((x) => x !== d._id) : [...documentIds, d._id];
+                  setValue('document_ids', next, { shouldDirty: true });
+                };
+                return (
+                  <MdListItem key={d._id} type="button" onClick={toggleDoc}>
+                    <span
+                      slot="start"
+                      onClick={(event) => event.stopPropagation()}
+                      style={{ display: 'inline-flex', alignItems: 'center' }}
+                    >
+                      <MdCheckbox
+                        checked={selected}
+                        aria-label={d.title}
+                        onChange={() => toggleDoc()}
+                      />
+                    </span>
+                    <span slot="headline">{d.title}</span>
+                    <span slot="supporting-text">{DOCUMENT_CATEGORY_LABELS[d.category]}</span>
+                  </MdListItem>
+                );
+              })}
+            </MdList>
           )}
-          <Button block color="primary" size="large" style={{ marginTop: 'var(--spacing-md)' }} onClick={() => setDocsOpen(false)}>
+          <MdButton block size="large" style={{ marginTop: 'var(--spacing-md)' }} onClick={() => setDocsOpen(false)}>
             Выбрать
-          </Button>
+          </MdButton>
         </DraggableSheetBody>
       </Popup>
       {leaveDialog}

@@ -1,7 +1,7 @@
 import { createElement, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { PET_INVITES_QUERY_KEY, usePetInvites } from '../hooks/usePetInvites';
-import { Button } from 'antd-mobile';
+import { MdButton } from './md';
 import { petsService, type PetInvite } from '../services/pets.service';
 import { usePet } from '../hooks/usePet';
 import { getSpecies } from '../utils/species';
@@ -94,12 +94,12 @@ function InviteCard({ invite }: { invite: PetInvite }) {
         Вы будете видеть его записи, лекарства и документы и получать напоминания
       </div>
       <div style={{ display: 'flex', gap: 'var(--spacing-sm)', marginTop: 'var(--spacing-md)' }}>
-        <Button color="primary" shape="rounded" style={{ flex: 1 }} loading={busy === 'accept'} disabled={!!busy} onClick={() => answer(true)}>
+        <MdButton style={{ flex: 1 }} loading={busy === 'accept'} disabled={!!busy} onClick={() => answer(true)}>
           Принять
-        </Button>
-        <Button fill="outline" shape="rounded" style={{ flex: 1 }} loading={busy === 'decline'} disabled={!!busy} onClick={() => answer(false)}>
+        </MdButton>
+        <MdButton variant="outlined" neutral style={{ flex: 1 }} loading={busy === 'decline'} disabled={!!busy} onClick={() => answer(false)}>
           Отклонить
-        </Button>
+        </MdButton>
       </div>
     </div>
   );

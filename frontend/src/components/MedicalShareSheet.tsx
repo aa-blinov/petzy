@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Popup } from 'antd-mobile';
+import { Popup } from 'antd-mobile';
+import { MdButton } from './md';
 
 import { getApiErrorMessage } from '../utils/apiError';
 import { formatShareEnd as formatEnd, medicalShareService, shareUrl, type CreatedShare } from '../services/medicalShare.service';
@@ -88,9 +89,9 @@ export function MedicalShareSheet({ visible, petId, petName, onClose }: { visibl
               Занято {active} из {MAX_ACTIVE_SHARES} ссылок
               {active >= MAX_ACTIVE_SHARES ? ', отзовите ненужные, чтобы создать новую' : ''}
             </p>
-            <Button block color="primary" size="large" loading={create.isPending} disabled={create.isPending || full} onClick={() => create.mutate()}>
+            <MdButton block size="large" loading={create.isPending} disabled={create.isPending || full} onClick={() => create.mutate()}>
               Создать ссылку
-            </Button>
+            </MdButton>
           </>
         )}
 
@@ -99,13 +100,13 @@ export function MedicalShareSheet({ visible, petId, petName, onClose }: { visibl
             <p className="shsheet__url" data-testid="share-url">{url}</p>
             <p className="shsheet__note">Действует до {formatEnd(made.share.expires_at)}. Адрес показан один раз: потом его не восстановить, можно только сделать новую ссылку</p>
             <div className="shsheet__actions">
-              <Button block color="primary" size="large" onClick={() => void copy()}>
+              <MdButton block size="large" onClick={() => void copy()}>
                 Скопировать
-              </Button>
+              </MdButton>
               {typeof navigator.share === 'function' && (
-                <Button block size="large" onClick={() => void send()}>
+                <MdButton block variant="outlined" neutral size="large" onClick={() => void send()}>
                   Поделиться
-                </Button>
+                </MdButton>
               )}
             </div>
           </div>
@@ -121,9 +122,9 @@ export function MedicalShareSheet({ visible, petId, petName, onClose }: { visibl
                     До {formatEnd(share.expires_at)}
                     {share.username && <span className="shsheet__by">Кто: {share.username}</span>}
                   </span>
-                  <Button size="small" color="danger" loading={revoke.isPending && revoke.variables === share.id} onClick={() => revoke.mutate(share.id)}>
+                  <MdButton size="small" danger loading={revoke.isPending && revoke.variables === share.id} onClick={() => revoke.mutate(share.id)}>
                     Отозвать
-                  </Button>
+                  </MdButton>
                 </li>
               ))}
             </ul>

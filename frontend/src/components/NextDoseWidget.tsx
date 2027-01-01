@@ -7,7 +7,7 @@ import { INTAKE_UNDO_MS } from '../utils/stock';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useNavigate } from 'react-router-dom';
-import { Button } from 'antd-mobile';
+import { MdButton } from './md';
 import './NextDoseWidget.css';
 import { Check, Pill, TriangleAlert } from 'lucide-react';
 import { medicationsListQuery, medicationsService, upcomingDosesQuery, type UpcomingDose } from '../services/medications.service';
@@ -248,12 +248,10 @@ export function NextDoseWidget() {
 
             {/* One main button, then quiet text links: the step aside, and under a hairline the decision that closes the dose. */}
             <div style={{ marginTop: 'var(--spacing-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
-                <Button
+                <MdButton
                     block
-                    className={due ? undefined : 'btn-tonal'}
-                    color="primary"
-                    // Due: M3 Filled primary pill. Later today: M3 Filled Tonal pill.
-                    fill={due ? 'solid' : undefined}
+                    variant={due ? 'filled' : 'tonal'}
+                    size="large"
                     onClick={() => intakeMutation.mutate({ dose: nextDose, kind: 'now' })}
                     loading={pendingKind === 'now'}
                     // Once the log request succeeds, the invalidated query
@@ -265,7 +263,7 @@ export function NextDoseWidget() {
                     disabled={busy}
                 >
                     Дали сейчас
-                </Button>
+                </MdButton>
                 {minutesUntil < 0 && (
                     // The slot has passed: whoever gave the dose on time and marks it only now puts it where it belongs. A quiet
                     // text link under the one main button, so the two do not read as twins.
@@ -282,16 +280,16 @@ export function NextDoseWidget() {
                     // Apart from the buttons above and quiet: a skip closes the dose and stops its reminder, and a
                     // thumb in a hurry should not land on it.
                     <div style={{ marginTop: 'var(--spacing-xs)', paddingTop: 'var(--spacing-xs)', borderTop: '1px solid var(--app-divider-color)' }}>
-                        <Button
-                            fill="none"
+                        <MdButton
+                            variant="text"
+                            neutral
                             block
-                            style={{ color: 'var(--app-text-secondary)' }}
                             onClick={() => intakeMutation.mutate({ dose: nextDose, kind: 'skip' })}
                             loading={pendingKind === 'skip'}
                             disabled={busy}
                         >
                             Пропустить приём
-                        </Button>
+                        </MdButton>
                     </div>
                 )}
             </div>

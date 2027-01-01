@@ -12,8 +12,8 @@ COURSE = "Т-проверка по необходимости"
 
 async def days_text(pg) -> int:
     return await pg.evaluate(
-        """() => [...document.querySelectorAll('.selector-chips .adm-selector-item')]
-            .filter(e => e.className.includes('multiple-active')).length"""
+        """() => [...document.querySelectorAll('.selector-chips md-filter-chip')]
+            .filter(e => Boolean(e.selected)).length"""
     )
 
 

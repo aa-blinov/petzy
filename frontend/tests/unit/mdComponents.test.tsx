@@ -1,11 +1,19 @@
+import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import {
   MdButton,
   MdCheckboxField,
   MdCircularProgress,
   MdFabElement,
+  MdFilterChip,
+  MdIconButton,
   MdLinearProgress,
+  MdList,
+  MdListItem,
+  MdSearchBar,
+  type MdSearchBarRef,
+  MdSelector,
   MdSlider,
   MdSwitch,
 } from '../../src/components/md';
@@ -13,7 +21,7 @@ import {
 afterEach(() => cleanup());
 
 describe('@material/web React wrappers', () => {
-  it('renders MdButton variants and loading state', () => {
+  it('renders MdButton variants, sizes, neutral, icon, aria-expanded, and loading state', () => {
     const { container, rerender } = render(
       <MdButton variant="filled" block size="large" data-enter-submit>
         Сохранить
@@ -37,11 +45,135 @@ describe('@material/web React wrappers', () => {
     expect(outlined?.hasAttribute('disabled')).toBe(true);
     expect(outlined?.querySelector('md-circular-progress')).not.toBeNull();
 
-    rerender(<MdButton variant="text">Отмена</MdButton>);
-    expect(container.querySelector('md-text-button')).not.toBeNull();
+    rerender(
+      <MdButton variant="outlined" neutral size="small" icon={<span data-testid="btn-icon">+</span>} aria-expanded={true}>
+        Добавить
+      </MdButton>,
+    );
+    const neutral = container.querySelector('md-outlined-button');
+    expect(neutral?.className).toContain('md-button--neutral');
+    expect(neutral?.className).toContain('md-button--small');
+    expect(neutral?.getAttribute('aria-expanded')).toBe('true');
+    expect(neutral?.querySelector('[slot="icon"] [data-testid="btn-icon"]')).not.toBeNull();
+
+    rerender(<MdButton variant="text" size="mini">Отмена</MdButton>);
+    expect(container.querySelector('md-text-button')?.className).toContain('md-button--mini');
 
     rerender(<MdButton variant="tonal">Повторить</MdButton>);
     expect(container.querySelector('md-filled-tonal-button')).not.toBeNull();
+  });
+
+  it('renders MdIconButton with danger state and aria-label', () => {
+    const onClick = vi.fn();
+    const { container } = render(
+      <MdIconButton danger aria-label="Удалить время" onClick={onClick}>
+        <span>×</span>
+      </MdIconButton>,
+    );
+    const btn = container.querySelector('md-icon-button');
+    expect(btn).not.toBeNull();
+    expect(btn?.className).toContain('md-icon-button--danger');
+    expect(btn?.getAttribute('aria-label')).toBe('Удалить время');
+    fireEvent.click(btn!);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('prevents default on MdFilterChip click so React stays in control of selected', () => {
+    const onClick = vi.fn();
+    const { container } = render(
+      <MdFilterChip label="Пн" selected compact onClick={onClick} />,
+    );
+    const chip = container.querySelector('md-filter-chip') as (HTMLElement & { selected: boolean }) | null;
+    expect(chip).not.toBeNull();
+    expect(chip?.selected).toBe(true);
+    expect(chip?.className).toContain('md-filter-chip--compact');
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+    chip!.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports single and multiple selection in MdSelector', () => {
+    const onSingle = vi.fn();
+    const { container, rerender } = render(
+      <MdSelector
+        aria-label="Тип"
+        columns={2}
+        options={[
+          { label: 'Текст', value: 'text' },
+          { label: 'Число', value: 'number' },
+        ]}
+        value={['text']}
+        onChange={onSingle}
+      />,
+    );
+    const chips = container.querySelectorAll('md-filter-chip');
+    expect(chips.length).toBe(2);
+    fireEvent.click(chips[1]);
+    expect(onSingle).toHaveBeenCalledWith(['number']);
+
+    const onMulti = vi.fn();
+    rerender(
+      <MdSelector
+        aria-label="Дни"
+        multiple
+        columns={7}
+        options={[
+          { label: 'Пн', value: 1 },
+          { label: 'Вт', value: 2 },
+        ]}
+        value={[1]}
+        onChange={onMulti}
+      />,
+    );
+    const multiChips = container.querySelectorAll('md-filter-chip');
+    expect(multiChips[0].className).toContain('md-filter-chip--compact');
+    fireEvent.click(multiChips[1]);
+    expect(onMulti).toHaveBeenCalledWith([1, 2]);
+    fireEvent.click(multiChips[0]);
+    expect(onMulti).toHaveBeenCalledWith([]);
+  });
+
+  it('supports change, clear, enter search, and ref focus in MdSearchBar', () => {
+    const onChange = vi.fn();
+    const onClear = vi.fn();
+    const onSearch = vi.fn();
+    const ref = createRef<MdSearchBarRef>();
+    const { container, getByRole } = render(
+      <MdSearchBar
+        ref={ref}
+        value="кот"
+        placeholder="Найти"
+        onChange={onChange}
+        onClear={onClear}
+        onSearch={onSearch}
+      />,
+    );
+    const input = container.querySelector('input')!;
+    ref.current?.focus();
+    expect(document.activeElement).toBe(input);
+
+    fireEvent.change(input, { target: { value: 'пёс' } });
+    expect(onChange).toHaveBeenCalledWith('пёс');
+
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onSearch).toHaveBeenCalledWith('кот');
+
+    fireEvent.click(getByRole('button', { name: 'Очистить поиск' }));
+    expect(onChange).toHaveBeenCalledWith('');
+    expect(onClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders MdList and MdListItem', () => {
+    const { container } = render(
+      <MdList>
+        <MdListItem type="button">
+          <span slot="headline">Анализ крови</span>
+        </MdListItem>
+      </MdList>,
+    );
+    expect(container.querySelector('md-list')).not.toBeNull();
+    expect(container.querySelector('md-list-item')).not.toBeNull();
   });
 
   it('forwards MdSwitch selected state and change event', () => {

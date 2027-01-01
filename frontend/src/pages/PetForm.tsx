@@ -7,7 +7,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
 import { usePet } from '../hooks/usePet';
 import { useSessionDraft } from '../hooks/useSessionDraft';
-import { Button, Form, Input, Picker, TextArea, ImageViewer } from 'antd-mobile';
+import { Form, Input, Picker, TextArea, ImageViewer } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import type { InputRef, TextAreaRef } from 'antd-mobile';
 import { Camera } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -665,13 +666,15 @@ export function PetForm() {
             </div>
           )}
           <div className="safe-area-padding form-actions" style={{ paddingBottom: 'var(--spacing-xl)' }}>
-            <Button
+            <MdButton
               block
+              variant="outlined"
+              neutral
               size="large"
               onClick={() => goBack(navigate, '/pets')}
             >
               {readOnly ? 'Назад' : 'Отмена'}
-            </Button>
+            </MdButton>
             {/* Only the owner can delete; the backend refuses anyone else. */}
             {isEditing && pet?.current_user_is_owner && (
               <FormDangerButton

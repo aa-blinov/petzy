@@ -552,63 +552,6 @@ html[data-prefers-color-scheme='dark'] .pill-icon--feed {
     box-shadow: none;
 }
 
-/* M3 Filled Tonal pill button utility. */
-.btn-tonal {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: var(--touch-min);
-    padding: 0 var(--spacing-lg);
-    border: none;
-    border-radius: var(--md-sys-shape-corner-full);
-    background: var(--md-sys-color-primary-container);
-    color: var(--app-accent-deep);
-    font-family: var(--font-display);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-image var(--motion-duration-instant) var(--motion-ease-standard),
-        background-color var(--motion-duration-instant) var(--motion-ease-standard);
-}
-
-.btn-tonal:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .btn-tonal:not(:disabled):hover {
-        background-image: linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08));
-    }
-    html[data-prefers-color-scheme='dark'] .btn-tonal:not(:disabled):hover {
-        background-image: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08));
-    }
-}
-
-.btn-tonal:not(:disabled):active {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
-}
-
-html[data-prefers-color-scheme='dark'] .btn-tonal:not(:disabled):active {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
-}
-
-/* M3 interactive button styling when adm-button adopts tonal look. */
-.adm-button.btn-tonal {
-    --background-color: var(--md-sys-color-primary-container);
-    --border-color: transparent;
-    --border-width: 0px;
-    --text-color: var(--app-accent-deep);
-    --border-radius: var(--md-sys-shape-corner-full);
-    padding: 0 var(--spacing-lg);
-}
-
-.adm-button.btn-tonal.adm-button-block {
-    width: 100%;
-    display: flex;
-}
-
 @media (hover: hover) and (pointer: fine) {
     .card-soft--interactive:hover {
         border-color: var(--md-sys-color-outline);
@@ -1119,14 +1062,12 @@ html[data-prefers-color-scheme='dark'] .adm-button-danger:not(.adm-button-fill-o
    outline-variant colour (~1.1:1 on the field fill). Force readable tertiary ink
    with higher specificity so late-loaded antd split chunks cannot override it. */
 .adm-input,
-.adm-text-area,
-.adm-search-bar {
+.adm-text-area {
     --placeholder-color: var(--app-text-placeholder) !important;
 }
 
 .adm-input .adm-input-element::placeholder,
 .adm-text-area .adm-text-area-element::placeholder,
-.adm-search-bar .adm-input-element::placeholder,
 input::placeholder,
 textarea::placeholder {
     color: var(--app-text-placeholder) !important;
@@ -1678,23 +1619,28 @@ md-checkbox {
     cursor: pointer;
 }
 
-/* @material/web buttons mapped to Petzy warm copper tokens, touch sizes, and danger state. */
+/* @material/web buttons mapped to Petzy warm copper tokens, touch sizes, and danger/neutral states. */
 .md-button {
     --md-filled-button-container-color: var(--app-primary-fill);
     --md-filled-button-label-text-color: var(--app-on-primary-fill);
     --md-filled-button-icon-color: var(--app-on-primary-fill);
+    --md-filled-button-label-text-weight: 500;
     --md-filled-button-container-height: var(--touch-min);
     --md-outlined-button-label-text-color: var(--app-primary-text);
     --md-outlined-button-icon-color: var(--app-primary-text);
     --md-outlined-button-outline-color: var(--md-sys-color-outline);
+    --md-outlined-button-label-text-weight: 500;
     --md-outlined-button-container-height: var(--touch-min);
     --md-text-button-label-text-color: var(--app-primary-text);
     --md-text-button-icon-color: var(--app-primary-text);
+    --md-text-button-label-text-weight: 500;
     --md-text-button-container-height: var(--touch-min);
     --md-filled-tonal-button-container-color: var(--md-sys-color-primary-container);
     --md-filled-tonal-button-label-text-color: var(--md-sys-color-on-primary-container);
     --md-filled-tonal-button-icon-color: var(--md-sys-color-on-primary-container);
+    --md-filled-tonal-button-label-text-weight: 500;
     --md-filled-tonal-button-container-height: var(--touch-min);
+    text-align: center;
 }
 
 .md-button--block {
@@ -1711,6 +1657,36 @@ md-checkbox {
     --md-outlined-button-label-text-size: var(--text-md);
     --md-text-button-label-text-size: var(--text-md);
     --md-filled-tonal-button-label-text-size: var(--text-md);
+}
+
+.md-button--small {
+    --md-filled-button-container-height: 36px;
+    --md-outlined-button-container-height: 36px;
+    --md-text-button-container-height: 36px;
+    --md-filled-tonal-button-container-height: 36px;
+    --md-filled-button-label-text-size: var(--text-sm);
+    --md-outlined-button-label-text-size: var(--text-sm);
+    --md-text-button-label-text-size: var(--text-sm);
+    --md-filled-tonal-button-label-text-size: var(--text-sm);
+}
+
+.md-button--mini {
+    --md-filled-button-container-height: 32px;
+    --md-outlined-button-container-height: 32px;
+    --md-text-button-container-height: 32px;
+    --md-filled-tonal-button-container-height: 32px;
+    --md-filled-button-label-text-size: var(--text-xs);
+    --md-outlined-button-label-text-size: var(--text-xs);
+    --md-text-button-label-text-size: var(--text-xs);
+    --md-filled-tonal-button-label-text-size: var(--text-xs);
+}
+
+.md-button--neutral {
+    --md-outlined-button-label-text-color: var(--app-text-primary);
+    --md-outlined-button-icon-color: var(--app-text-primary);
+    --md-outlined-button-outline-color: var(--md-sys-color-outline);
+    --md-text-button-label-text-color: var(--app-text-secondary);
+    --md-text-button-icon-color: var(--app-text-secondary);
 }
 
 .md-button--danger {
@@ -1731,6 +1707,12 @@ md-checkbox {
     --md-text-button-disabled-label-text-opacity: 0.78;
 }
 
+.md-button__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .md-button__spinner {
     --md-circular-progress-size: 18px;
     --md-circular-progress-active-indicator-color: currentColor;
@@ -1738,47 +1720,171 @@ md-checkbox {
     height: 18px;
 }
 
-/* Selector chips (weekday row, options) stay compact on screen but get
-   the same 44px hit area as .touch-target. antd clips both the chip and
-   the group (overflow: hidden, for the corner checkmark hidden below),
-   which would cut the extended area off. */
-.adm-selector,
-.adm-selector-item {
-    /* !important: the library's overflow hidden arrives in a split chunk that can land after this file. */
-    overflow: visible !important;
+/* @material/web icon button */
+md-icon-button.md-icon-button {
+    --md-icon-button-icon-color: var(--app-text-secondary);
+    --md-icon-button-state-layer-width: var(--touch-min);
+    --md-icon-button-state-layer-height: var(--touch-min);
+    flex-shrink: 0;
 }
 
-.adm-selector-item::after {
+md-icon-button.md-icon-button--danger {
+    --md-icon-button-icon-color: var(--app-danger-text);
+}
+
+/* @material/web filter chip mapped to warm copper MD3 palette */
+md-filter-chip {
+    --md-filter-chip-container-shape: var(--md-sys-shape-corner-small);
+    --md-filter-chip-outline-color: var(--md-sys-color-outline);
+    --md-filter-chip-label-text-color: var(--md-sys-color-on-surface);
+    --md-filter-chip-label-text-font: var(--font-display);
+    --md-filter-chip-label-text-size: var(--text-sm);
+    --md-filter-chip-label-text-weight: 500;
+    --md-filter-chip-selected-container-color: var(--md-sys-color-primary-container);
+    --md-filter-chip-selected-label-text-color: var(--app-accent-deep);
+    --md-filter-chip-selected-leading-icon-color: var(--app-accent-deep);
+    --md-filter-chip-selected-outline-width: 0px;
+}
+
+.md-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.md-selector--grid {
+    display: grid;
+    gap: var(--spacing-xs);
+}
+
+.selector-chips md-filter-chip {
+    --md-filter-chip-container-shape: var(--radius-md);
+    --md-filter-chip-container-height: 38px;
+    --md-filter-chip-outline-color: var(--app-border-color);
+    --md-filter-chip-label-text-color: var(--app-text-secondary);
+    --md-filter-chip-selected-container-color: var(--app-primary-fill);
+    --md-filter-chip-selected-label-text-color: var(--app-on-primary-fill);
+    --md-filter-chip-selected-leading-icon-color: var(--app-on-primary-fill);
+    --md-filter-chip-selected-outline-width: 0px;
+}
+
+.selector-chips.md-selector--grid:not(.selector-chips--compact) md-filter-chip {
+    width: 100%;
+    min-width: 0;
+}
+
+.selector-chips--compact {
+    gap: 4px;
+}
+
+md-filter-chip.md-filter-chip--compact {
+    width: auto;
+    min-width: 0;
+    justify-self: center;
+    --md-filter-chip-container-height: 36px;
+    --md-filter-chip-leading-space: 12px;
+    --md-filter-chip-trailing-space: 12px;
+    --md-filter-chip-with-leading-icon-leading-space: 12px;
+    --md-filter-chip-icon-label-space: 0px;
+    --md-filter-chip-icon-size: 0px;
+    --md-filter-chip-label-text-size: var(--text-xs);
+    --md-filter-chip-selected-leading-icon-color: transparent;
+}
+
+@media (max-width: 359px) {
+    md-filter-chip.md-filter-chip--compact {
+        --md-filter-chip-leading-space: 8px;
+        --md-filter-chip-trailing-space: 8px;
+        --md-filter-chip-with-leading-icon-leading-space: 8px;
+    }
+}
+
+.export-chips {
+    gap: var(--spacing-sm);
+}
+
+.export-chips md-filter-chip {
+    --md-filter-chip-container-height: var(--touch-min);
+    max-width: 100%;
+}
+
+/* @material/web list */
+md-list {
+    --md-list-container-color: transparent;
+    padding: 0;
+}
+
+md-list-item {
+    --md-list-item-label-text-color: var(--app-text-primary);
+    --md-list-item-label-text-font: var(--font-display);
+    --md-list-item-supporting-text-color: var(--app-text-secondary);
+    --md-list-item-supporting-text-font: var(--font-display);
+    --md-list-item-leading-space: 0px;
+    --md-list-item-trailing-space: 0px;
+}
+
+/* MD3 Search Bar (pill, 48px tall, surface-container-high fill) */
+.md-search-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    height: 48px;
+    padding: 0 var(--spacing-md) 0 var(--spacing-lg);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container-high);
+    border: 1px solid transparent;
+    transition: border-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.md-search-bar:focus-within {
+    border-color: var(--app-primary-fill);
+}
+
+.md-search-bar__icon {
+    flex-shrink: 0;
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-search-bar__input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+}
+
+.md-search-bar__input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.md-search-bar__clear {
+    position: relative;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    cursor: pointer;
+}
+
+.md-search-bar__clear::after {
     content: '';
     position: absolute;
     top: 50%;
     left: 50%;
-    width: max(100%, 44px);
-    height: max(100%, 44px);
+    width: var(--touch-min);
+    height: var(--touch-min);
     transform: translate(-50%, -50%);
-}
-
-/* Allow text wrapping in Selector items to prevent truncation */
-.adm-selector-item {
-    white-space: normal !important;
-    height: auto !important;
-    min-height: var(--spacing-xxl);
-    padding: var(--spacing-sm) var(--spacing-xs) !important;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--text-sm) !important;
-    line-height: var(--line-height-tight) !important;
-    text-align: center;
-}
-
-/* antd-mobile's Selector draws a CSS-triangle checkmark in the
-   bottom-right corner of every selected chip. On small / single-
-   letter chips (the "Частота" weekday row) the triangle reads as a
-   stray chevron rather than as confirmation. The chip background
-   colour already signals selection, so we hide the triangle. */
-.adm-selector-item .adm-selector-check-mark-wrapper {
-    display: none !important;
 }
 
 /* Mobile form text size adjustments */
@@ -1815,65 +1921,6 @@ md-checkbox {
    row's label taking the accent while its field has focus. */
 .adm-form-item:focus-within .adm-form-item-label {
     color: var(--app-accent-deep);
-}
-
-/* M3 button hierarchy: stadium pill (full radius). Filled buttons have no
-   border, outlined buttons use outline/primary/error stroke, and text buttons
-   (fill none) stay borderless without boxy clutter. */
-.adm-button {
-    --border-radius: var(--md-sys-shape-corner-full) !important;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-}
-
-.adm-button:not(.adm-button-fill-outline):not(.adm-button-fill-none) {
-    --border-width: 0px !important;
-}
-
-.adm-button.adm-button-fill-outline {
-    --border-width: 1px !important;
-    --border-style: solid !important;
-}
-
-.adm-button.adm-button-fill-none {
-    --border-width: 0px !important;
-    --border-color: transparent !important;
-    --background-color: transparent !important;
-}
-
-.adm-button-default.adm-button-fill-outline {
-    --background-color: transparent !important;
-    --border-color: var(--md-sys-color-outline) !important;
-}
-
-.adm-button-primary.adm-button-fill-outline {
-    --border-color: var(--app-primary-text) !important;
-}
-
-.adm-button-danger.adm-button-fill-outline {
-    --border-color: var(--app-danger-text) !important;
-    --text-color: var(--app-danger-text) !important;
-}
-
-.adm-button-primary.adm-button-fill-none {
-    --text-color: var(--app-primary-text) !important;
-}
-
-.adm-button-danger.adm-button-fill-none {
-    --text-color: var(--app-danger-text) !important;
-}
-
-/* One button system. The usual size is a thumb tall (44px, inside a card or a row), the large one is the screen's main
-   action (48px, --btn-height); both set the label in the body size at weight 500. The mini and small ones keep their look
-   and get an invisible 44px area to touch (see .touch-target below). */
-
-.adm-button:not(.adm-button-mini):not(.adm-button-small) {
-    min-height: var(--touch-min);
-    font-size: var(--text-md);
-}
-
-.adm-button-large:not(.adm-button-mini):not(.adm-button-small) {
-    min-height: var(--btn-height);
 }
 
 .adm-form-item-description {
@@ -2349,13 +2396,6 @@ button:focus-visible,
     outline-offset: 3px;
 }
 
-/* antd-mobile gives .adm-button `outline: none`, which beat the ring above (same specificity, loaded later): a button
-   reached by the keyboard showed no focus at all. One more class wins it back. */
-.adm-button:focus-visible {
-    outline: 2px solid var(--app-primary-color);
-    outline-offset: 3px;
-}
-
 /* Skeleton placeholders for list/card loading states. Pulsing
    gradient on a rounded card shape — mimics the eventual card
    silhouette so the swap is invisible. */
@@ -2428,7 +2468,6 @@ button:focus-visible,
        more specific selectors than `*`, so the override above never
        reached it. The state layer itself stays: it is colour, not motion. */
     .tap-feedback,
-    .adm-button,
     .adm-list-item-clickable,
     .adm-list-item-active-allow,
     .app-tab-bar__item,
@@ -2519,16 +2558,12 @@ label:has(~ .file-picker-input:focus-visible),
 /* Small controls keep their look and get a 44px area to touch: antd's mini and small buttons, its switch, and the
    chips in the pets list. */
 .touch-target,
-.adm-button-mini,
-.adm-button-small,
 .adm-input-clear,
 button.chip {
     position: relative;
 }
 
 .touch-target::after,
-.adm-button-mini::after,
-.adm-button-small::after,
 .adm-input-clear::after,
 button.chip::after {
     content: '';
@@ -2538,34 +2573,6 @@ button.chip::after {
     width: max(100%, 44px);
     height: max(100%, 44px);
     transform: translate(-50%, -50%);
-}
-
-/* M3 Search Bar: full pill surface-container-high, 48px tall, 16px text.
-   !important wins over late-loaded antd-mobile split CSS chunks. */
-.adm-search-bar {
-    --height: 48px !important;
-    --background: var(--md-sys-color-surface-container-high) !important;
-    --border-radius: var(--md-sys-shape-corner-full) !important;
-    --padding-left: 16px !important;
-}
-
-.adm-search-bar .adm-search-bar-input-box {
-    background: var(--md-sys-color-surface-container-high) !important;
-    border: 1px solid transparent !important;
-    border-radius: var(--md-sys-shape-corner-full) !important;
-    transition: border-color var(--motion-duration-fast) var(--motion-ease-standard);
-}
-
-.adm-search-bar.adm-search-bar-active .adm-search-bar-input-box {
-    border-color: var(--app-primary-fill) !important;
-}
-
-.adm-search-bar .adm-search-bar-input-box .adm-search-bar-input-box-icon {
-    color: var(--md-sys-color-on-surface-variant) !important;
-}
-
-.adm-search-bar .adm-input-element {
-    font-size: 16px !important;
 }
 
 /* @material/web Switch: 52x32 track with built-in touch target and warm copper palette. */
@@ -2623,41 +2630,6 @@ md-switch {
     align-self: flex-start;
     padding-top: 12px;
     line-height: 24px;
-}
-
-/* Text chips (weekdays, «Когда дали?», export choices): a chosen chip
-   reads as chosen at a glance. Pale peach on the cream page looked «off»,
-   and on the weekday row (every day on for a new course) it invited
-   taps that switched days off. Chosen: the primary button's fill; not
-   chosen: an outline. Doubled class: antd's own rule loads later. */
-.selector-chips.adm-selector {
-    --color: transparent;
-    --text-color: var(--app-text-secondary);
-    --border: 1px solid var(--app-border-color);
-    --checked-color: var(--app-primary-fill);
-    --checked-text-color: var(--app-on-primary-fill);
-    --checked-border: 1px solid var(--app-primary-fill);
-}
-
-/* Rounded like every other chip in the app, not antd's 2px corners. */
-.selector-chips .adm-selector-item {
-    border-radius: var(--radius-md);
-}
-
-/* The export sheet: a long list of kinds wraps as roomy chips. */
-.export-chips.adm-selector {
-    --gap: var(--spacing-sm);
-}
-
-.export-chips .adm-selector-item {
-    max-width: 100%;
-    min-height: var(--touch-min);
-    padding-inline: var(--spacing-md) !important;
-}
-
-.selector-chips .adm-selector-item-active,
-.selector-chips .adm-selector-item-multiple-active {
-    font-weight: 500;
 }
 
 /* «Политика конфиденциальности» and «Согласие»: a document to read, public. */

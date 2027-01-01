@@ -190,21 +190,14 @@
     padding: var(--spacing-md) var(--spacing-xl) var(--spacing-xl);
 }
 
-.onb__cta.adm-button {
-    height: var(--btn-height);
-    border: none;
-    border-radius: var(--md-sys-shape-corner-full);
-    background: var(--app-primary-fill);
-    color: var(--app-on-primary-fill);
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 500;
-    box-shadow: none;
-}
-
-.onb__cta.adm-button-disabled {
-    opacity: 0.45;
-    box-shadow: none;
+.onb__cta {
+    --md-filled-button-container-height: var(--btn-height);
+    --md-filled-button-label-text-size: var(--text-lg);
+    --md-filled-button-container-color: var(--app-primary-fill);
+    --md-filled-button-label-text-color: var(--app-on-primary-fill);
+    --md-filled-button-label-text-font: var(--font-display);
+    --md-filled-button-label-text-weight: 500;
+    --md-filled-button-disabled-container-opacity: 0.45;
 }
 
 .onb__secondary {

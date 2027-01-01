@@ -9,7 +9,8 @@
 
 import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Dialog } from 'antd-mobile';
+import { Dialog } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { Plus, Trash2, Sparkles } from 'lucide-react';
 
 import { showToast } from '../utils/toast';
@@ -180,15 +181,14 @@ export function EventTypesSettings() {
 
         {showAddButton && (
           <div className="safe-area-padding page-bottom-action page-bottom-action--sticky">
-            <Button
+            <MdButton
               block
-              color="primary"
               size="large"
+              icon={<Plus size={18} strokeWidth={2.4} />}
               onClick={() => navigate('/event-types/new')}
             >
-              <Plus size={18} strokeWidth={2.4} style={{ verticalAlign: 'middle', marginRight: 'var(--spacing-sm)' }} />
               Добавить тип записи
-            </Button>
+            </MdButton>
           </div>
         )}
       </div>

@@ -100,7 +100,7 @@ function patchWithin(root: ParentNode) {
 
 // `.app-modal`: a full-screen layer of the app's own (the PDF viewer of the Documents), a dialog like a sheet is.
 const MODAL = '.adm-popup, .adm-center-popup, .app-modal';
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select, textarea, md-filled-button:not([disabled]), md-outlined-button:not([disabled]), md-text-button:not([disabled]), md-filled-tonal-button:not([disabled]), md-switch:not([disabled]), md-checkbox:not([disabled]), md-slider:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select, textarea, md-filled-button:not([disabled]), md-outlined-button:not([disabled]), md-text-button:not([disabled]), md-filled-tonal-button:not([disabled]), md-filter-chip:not([disabled]), md-icon-button:not([disabled]), md-switch:not([disabled]), md-checkbox:not([disabled]), md-slider:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const isShown = (el: HTMLElement) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
 const shownModals = () => Array.from(document.querySelectorAll<HTMLElement>(MODAL)).filter(isShown);

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Form, Input } from 'antd-mobile';
-import { MdCheckboxField } from '../components/md';
+import { Form, Input } from 'antd-mobile';
+import { MdButton, MdCheckboxField } from '../components/md';
 import { useAuth } from '../hooks/useAuth';
 import { authService } from '../services/auth.service';
 import { AuthShell } from '../components/AuthShell';
@@ -131,8 +131,7 @@ export function Register() {
         onFinish={handleSubmit}
         footer={
           <>
-            <Button
-              color="primary"
+            <MdButton
               block
               size="large"
               loading={isLoading}
@@ -142,13 +141,12 @@ export function Register() {
               style={{ marginTop: 8 }}
             >
               Создать аккаунт
-            </Button>
+            </MdButton>
             {status.isError && (
-              <Button
+              <MdButton
                 block
                 size="large"
-                fill="outline"
-                color="primary"
+                variant="outlined"
                 type="button"
                 disabled={isLoading}
                 onClick={() => {
@@ -157,7 +155,7 @@ export function Register() {
                 style={{ marginTop: 'var(--spacing-md)' }}
               >
                 Повторить
-              </Button>
+              </MdButton>
             )}
             <p style={{ margin: 'var(--spacing-md) 0 0', fontSize: 'var(--text-sm)', textAlign: 'center', color: 'var(--app-text-secondary)' }}>
               Уже есть аккаунт?{' '}

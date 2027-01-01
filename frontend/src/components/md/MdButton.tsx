@@ -31,51 +31,76 @@ const TonalButtonEl = createComponent({
 });
 
 export type MdButtonVariant = 'filled' | 'outlined' | 'text' | 'tonal';
+export type MdButtonSize = 'mini' | 'small' | 'normal' | 'large';
 
 export interface MdButtonProps {
   variant?: MdButtonVariant;
   danger?: boolean;
+  neutral?: boolean;
   block?: boolean;
-  size?: 'normal' | 'large';
+  size?: MdButtonSize;
   loading?: boolean;
   disabled?: boolean;
   type?: 'button' | 'submit' | 'reset';
+  id?: string;
+  form?: string;
+  icon?: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
   onClick?: React.MouseEventHandler<HTMLElement>;
   'data-enter-submit'?: boolean | string;
   'aria-label'?: string;
+  'aria-expanded'?: boolean;
+  'aria-haspopup'?: 'dialog' | 'menu' | 'listbox' | 'true' | 'false';
   children: React.ReactNode;
 }
 
-/** Thin React wrapper around official @material/web buttons with Petzy size, block, danger, and loading support. */
+/** Thin React wrapper around official @material/web buttons with Petzy size, block, danger, neutral, icon, and loading support. */
 export function MdButton({
   variant = 'filled',
   danger = false,
+  neutral = false,
   block = false,
   size = 'normal',
   loading = false,
   disabled = false,
   type = 'button',
+  id,
+  form,
+  icon,
   className,
   style,
   onClick,
   'data-enter-submit': dataEnterSubmit,
   'aria-label': ariaLabel,
+  'aria-expanded': ariaExpanded,
+  'aria-haspopup': ariaHasPopup,
   children,
 }: MdButtonProps) {
   const classes = [
     'md-button',
     block ? 'md-button--block' : '',
-    size === 'large' ? 'md-button--large' : '',
+    size !== 'normal' ? `md-button--${size}` : '',
     danger ? 'md-button--danger' : '',
+    neutral ? 'md-button--neutral' : '',
     loading ? 'md-button--loading' : '',
     className ?? '',
   ]
     .filter(Boolean)
     .join(' ');
 
+  const formAttrRef = React.useCallback(
+    (node: HTMLElement | null) => {
+      if (!node) return;
+      if (form) node.setAttribute('form', form);
+      else node.removeAttribute('form');
+    },
+    [form],
+  );
+
   const shared = {
+    ref: formAttrRef,
+    id,
     className: classes,
     style,
     type,
@@ -83,6 +108,8 @@ export function MdButton({
     onClick,
     'aria-busy': loading || undefined,
     'aria-label': ariaLabel,
+    'aria-expanded': ariaExpanded,
+    'aria-haspopup': ariaHasPopup,
     ...(dataEnterSubmit !== undefined
       ? { 'data-enter-submit': dataEnterSubmit === false ? undefined : '' }
       : {}),
@@ -90,14 +117,18 @@ export function MdButton({
 
   const content = (
     <>
-      {loading && (
+      {loading ? (
         <MdCircularProgress
           indeterminate
           aria-hidden="true"
           className="md-button__spinner"
           slot="icon"
         />
-      )}
+      ) : icon ? (
+        <span slot="icon" aria-hidden="true" className="md-button__icon">
+          {icon}
+        </span>
+      ) : null}
       {children}
     </>
   );

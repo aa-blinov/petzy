@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Dialog, Form, Input } from 'antd-mobile';
+import { Dialog, Form, Input } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { isAxiosError } from 'axios';
 import { FieldError } from '../components/FieldError';
 import { fieldNote } from '../components/FieldNote';
@@ -113,11 +114,11 @@ export function AccountEmail() {
         )}
         {isError && (
           <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-md)' }}>
-            <Button fill="outline" color="primary" block onClick={() => {
+            <MdButton variant="outlined" block onClick={() => {
               void refetch();
             }}>
               Повторить
-            </Button>
+            </MdButton>
           </div>
         )}
 
@@ -134,9 +135,9 @@ export function AccountEmail() {
             </p>
             {account?.pending_email && (
               <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-md)' }}>
-                <Button fill="outline" color="primary" block loading={busy === 'resend'} disabled={!!busy} onClick={resend}>
+                <MdButton variant="outlined" block loading={busy === 'resend'} disabled={!!busy} onClick={resend}>
                   Отправить письмо ещё раз
-                </Button>
+                </MdButton>
               </div>
             )}
             <Form layout="vertical" mode="card">
@@ -155,18 +156,18 @@ export function AccountEmail() {
               </Form.Item>
             </Form>
             <div className="safe-area-padding form-actions page-bottom-action">
-              <Button block color="primary" size="large" data-enter-submit loading={busy === 'save'} disabled={!!busy || !value.trim()} onClick={() => save(value.trim(), 'save')}>
+              <MdButton block size="large" data-enter-submit loading={busy === 'save'} disabled={!!busy || !value.trim()} onClick={() => save(value.trim(), 'save')}>
                 Сохранить и подтвердить
-              </Button>
+              </MdButton>
               {/* Shown even when no address is set: the server takes the request
                   either way, and a button that comes and goes with the state
                   makes the screen ask itself whether there is anything to remove. */}
-              <Button block fill="outline" color="danger" loading={busy === 'remove'} disabled={!!busy} onClick={() => save('', 'remove')}>
+              <MdButton block variant="outlined" danger loading={busy === 'remove'} disabled={!!busy} onClick={() => save('', 'remove')}>
                 Удалить почту
-              </Button>
-              <Button block fill="none" onClick={() => goBack(navigate, '/settings')}>
+              </MdButton>
+              <MdButton block variant="text" neutral onClick={() => goBack(navigate, '/settings')}>
                 Отмена
-              </Button>
+              </MdButton>
             </div>
           </>
         )}

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Button } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { ChevronLeft } from 'lucide-react';
 import { legalService, LEGAL_QUERY_KEY, type LegalInfo } from '../services/legal.service';
 import { useAuth } from '../hooks/useAuth';
@@ -137,9 +137,9 @@ function LegalPage({ title, children }: { title: string; children: (info?: Legal
         ) : isError ? (
           <div className="legal-page__notice">
             <p role="alert">Не удалось загрузить документ. Проверьте соединение</p>
-            <Button color="primary" fill="outline" onClick={() => void refetch()}>
+            <MdButton variant="outlined" onClick={() => void refetch()}>
               Повторить
-            </Button>
+            </MdButton>
           </div>
         ) : (
           children(info)

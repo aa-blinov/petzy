@@ -9,7 +9,8 @@ import { usePendingIntakes } from '../utils/offlineIntakes';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Dialog, Input, Popup, SearchBar } from 'antd-mobile';
+import { Dialog, Input, Popup } from 'antd-mobile';
+import { MdButton, MdSearchBar } from '../components/md';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Clock, Pill, Droplets, Syringe, Pencil, Trash2 } from 'lucide-react';
 import { medicationsListQuery, medicationsService, type IntakeInput, type Medication } from '../services/medications.service';
@@ -485,7 +486,7 @@ export function MedicationsList() {
                         <PendingIntakesNotice />
                         {orderedMedications.some((m) => (m.course_status ? m.course_status === 'active' : m.is_active) && m.schedule.times.length > 0) && <PushOffNotice />}
                         {orderedMedications.length >= 6 && (
-                            <SearchBar placeholder="Найти лекарство" value={search} onChange={setSearch} onClear={() => setSearch('')} />
+                            <MdSearchBar placeholder="Найти лекарство" value={search} onChange={setSearch} onClear={() => setSearch('')} />
                         )}
                         {needle && shownMedications.length === 0 && (
                             <div style={{ textAlign: 'center', color: 'var(--app-text-secondary)', padding: 'var(--spacing-lg)' }}>
@@ -519,7 +520,7 @@ export function MedicationsList() {
                                 }}
                             >
                             {/* Tap opens the edit form, swipe edits or deletes. */}
-                            <Card
+                            <div
                                 className="card-soft card-soft--interactive"
                                 onClick={() => navigate(`/medications/${med._id}/edit`)}
                                 style={{
@@ -688,15 +689,14 @@ export function MedicationsList() {
                                                             </div>
                                                         )}
                                                     </div>
-                                                    <Button
+                                                    <MdButton
+                                                        variant="text"
                                                         size="small"
-                                                        fill="none"
-                                                        color="primary"
                                                         onClick={() => openRestock(med)}
-                                                        style={{ flexShrink: 0, paddingInline: 'var(--spacing-xs)', marginRight: 'calc(var(--spacing-xs) * -1)', minHeight: 'var(--touch-min)' }}
+                                                        style={{ flexShrink: 0, minHeight: 'var(--touch-min)' }}
                                                     >
                                                         Пополнить
-                                                    </Button>
+                                                    </MdButton>
                                                 </div>
                                             );
                                         })()}
@@ -704,10 +704,10 @@ export function MedicationsList() {
                                         // Logging a dose is its own action, not a tap on the card
                                         // (a disabled button's click must not open the form either).
                                         <div style={{ marginTop: 'var(--spacing-md)' }} onClick={(e) => e.stopPropagation()}>
-                                            <Button
+                                            <MdButton
                                                 block
-                                                color={doneToday(med) || awaitingSend(med) ? undefined : 'primary'}
-                                                fill="outline"
+                                                variant="outlined"
+                                                neutral={doneToday(med) || awaitingSend(med)}
                                                 onClick={() => logNow(med)}
                                                 loading={intakeMutation.isPending && intakeMutation.variables?.id === med._id}
                                                 disabled={doneToday(med) || justGiven.includes(med._id) || awaitingSend(med)}
@@ -720,7 +720,7 @@ export function MedicationsList() {
                                                 }
                                             >
                                                 {awaitingSend(med) ? 'Не отправлено' : doneToday(med) ? 'На сегодня всё' : `Дали сейчас (${formatAmount(med.default_dose || 1)} ${med.dose_unit || ''})`}
-                                            </Button>
+                                            </MdButton>
                                             {/* The card keeps one button: the dose that is due. The other two are rare
                                                 and used to stand as loud as it did, three full-width blocks to a course,
                                                 which turned the list into a panel of buttons. As quiet doors on one line
@@ -753,14 +753,14 @@ export function MedicationsList() {
                                         </div>
                                     )}
                                 </div>
-                            </Card>
+                            </div>
                             </SwipeableRow>
                         ))}
                         </div>
                         {!needle && endedCount > 0 && endedCount < orderedMedications.length && (
-                            <Button block fill="none" onClick={() => setShowEnded((v) => !v)} aria-expanded={showEnded} style={{ color: 'var(--app-text-secondary)' }}>
+                            <MdButton block variant="text" neutral onClick={() => setShowEnded((v) => !v)} aria-expanded={showEnded}>
                                 {showEnded ? 'Скрыть завершённые' : `Завершённые: ${endedCount}`}
-                            </Button>
+                            </MdButton>
                         )}
                     </div>
                     </>
@@ -838,19 +838,19 @@ export function MedicationsList() {
                             </ChoiceChips>
 
                             <div className="intake__actions">
-                                <Button block color="primary" size="large" onClick={confirmLogIntake}>
+                                <MdButton block size="large" onClick={confirmLogIntake}>
                                     Записать
-                                </Button>
-                                <Button block size="large" fill="outline" onClick={() => setLogIntakeDialog(prev => ({ ...prev, visible: false }))}>
+                                </MdButton>
+                                <MdButton block size="large" variant="outlined" neutral onClick={() => setLogIntakeDialog(prev => ({ ...prev, visible: false }))}>
                                     Отмена
-                                </Button>
+                                </MdButton>
                                 {/* Last, and apart from «Записать»: a skip closes the dose and stops its reminder.
                                     A course taken when needed has no dose to skip. */}
                                 {logIntakeDialog.medication.schedule.times.length > 0 && (
                                     <div className="intake__skip">
-                                        <Button block fill="none" onClick={skipIntake} style={{ color: 'var(--app-text-secondary)' }}>
+                                        <MdButton block variant="text" neutral onClick={skipIntake}>
                                             Пропустить приём
-                                        </Button>
+                                        </MdButton>
                                     </div>
                                 )}
                             </div>

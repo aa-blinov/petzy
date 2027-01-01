@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, Dialog, Input, Popup } from 'antd-mobile';
+import { Dialog, Input, Popup } from 'antd-mobile';
+import { MdButton } from './md';
 
 import { petsService, type Pet } from '../services/pets.service';
 import { usersService } from '../services/users.service';
@@ -165,9 +166,9 @@ export function PetSharePanel({ pet }: { pet: Pet }) {
             ))}
           </div>
         )}
-        <Button className="pshare__button" block size="large" color="primary" loading={sending} disabled={sending} onClick={() => void invite()}>
+        <MdButton className="pshare__button" block size="large" loading={sending} disabled={sending} onClick={() => void invite()}>
           Пригласить
-        </Button>
+        </MdButton>
       </form>
 
       <section className="pshare__list" aria-label="Кто видит питомца">

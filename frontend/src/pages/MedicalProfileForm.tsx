@@ -5,9 +5,9 @@ import { useFieldArray, useForm, Controller, useWatch, type Control, type UseFor
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { isAxiosError } from 'axios';
-import { Button, Dialog, Form, Input } from 'antd-mobile';
+import { Dialog, Form, Input } from 'antd-mobile';
 import { FileHeart, Trash2 } from 'lucide-react';
-import { MdSwitch } from '../components/md';
+import { MdButton, MdSwitch } from '../components/md';
 import { medicalCardService, type MedicalProfile } from '../services/medicalCard.service';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
@@ -164,24 +164,24 @@ function ClinicBlock({ control, index, only, onRemove, getValues }: { control: C
             )}
           />
           <Form.Item className="form-item--plain">
-            <Button size="small" fill="none" color="danger" style={REMOVE_STYLE} onClick={() => removeWithUndo(doctors, j, getValues().clinics[index].doctors[j], 'Врач убран')} aria-label={`Убрать врача ${j + 1} клиники ${index + 1}`}>
-              <Trash2 size={16} strokeWidth={2} aria-hidden /> Убрать врача
-            </Button>
+            <MdButton size="small" variant="text" danger icon={<Trash2 size={16} strokeWidth={2} />} style={REMOVE_STYLE} onClick={() => removeWithUndo(doctors, j, getValues().clinics[index].doctors[j], 'Врач убран')} aria-label={`Убрать врача ${j + 1} клиники ${index + 1}`}>
+              Убрать врача
+            </MdButton>
           </Form.Item>
         </div>
       ))}
       {doctors.fields.length < MAX_DOCTORS && (
         <Form.Item className="form-item--plain">
-          <Button block fill="outline" color="primary" style={{ minHeight: 'var(--touch-min)' }} onClick={() => doctors.append({ name: '', specialty: '' })}>
+          <MdButton block variant="outlined" style={{ minHeight: 'var(--touch-min)' }} onClick={() => doctors.append({ name: '', specialty: '' })}>
             + Добавить врача
-          </Button>
+          </MdButton>
         </Form.Item>
       )}
       {!only && (
         <Form.Item className="form-item--plain">
-          <Button size="small" fill="none" color="danger" style={REMOVE_STYLE} onClick={onRemove} aria-label={`Убрать клинику ${index + 1}`}>
-            <Trash2 size={16} strokeWidth={2} aria-hidden /> Убрать клинику
-          </Button>
+          <MdButton size="small" variant="text" danger icon={<Trash2 size={16} strokeWidth={2} />} style={REMOVE_STYLE} onClick={onRemove} aria-label={`Убрать клинику ${index + 1}`}>
+            Убрать клинику
+          </MdButton>
         </Form.Item>
       )}
     </div>
@@ -449,17 +449,17 @@ export function MedicalProfileForm() {
                   )}
                 />
                 <Form.Item className="form-item--plain">
-                  <Button size="small" fill="none" color="danger" style={REMOVE_STYLE} onClick={() => removeWithUndo(allergies, index, getValues().allergies[index], 'Аллерген убран')} aria-label={`Убрать аллергию ${index + 1}`}>
-                    <Trash2 size={16} strokeWidth={2} aria-hidden /> Убрать
-                  </Button>
+                  <MdButton size="small" variant="text" danger icon={<Trash2 size={16} strokeWidth={2} />} style={REMOVE_STYLE} onClick={() => removeWithUndo(allergies, index, getValues().allergies[index], 'Аллерген убран')} aria-label={`Убрать аллергию ${index + 1}`}>
+                    Убрать
+                  </MdButton>
                 </Form.Item>
               </div>
             ))}
           {!noneKnown && (
             <Form.Item className="form-item--plain">
-              <Button block fill="outline" color="primary" style={{ minHeight: 'var(--touch-min)' }} onClick={() => allergies.append({ substance: '', reaction: '' })}>
+              <MdButton block variant="outlined" style={{ minHeight: 'var(--touch-min)' }} onClick={() => allergies.append({ substance: '', reaction: '' })}>
                 + Добавить аллерген
-              </Button>
+              </MdButton>
             </Form.Item>
           )}
 
@@ -502,16 +502,16 @@ export function MedicalProfileForm() {
                 )}
               />
               <Form.Item className="form-item--plain">
-                <Button size="small" fill="none" color="danger" style={REMOVE_STYLE} onClick={() => removeWithUndo(conditions, index, getValues().conditions[index], 'Состояние убрано')} aria-label={`Убрать состояние ${index + 1}`}>
-                  <Trash2 size={16} strokeWidth={2} aria-hidden /> Убрать
-                </Button>
+                <MdButton size="small" variant="text" danger icon={<Trash2 size={16} strokeWidth={2} />} style={REMOVE_STYLE} onClick={() => removeWithUndo(conditions, index, getValues().conditions[index], 'Состояние убрано')} aria-label={`Убрать состояние ${index + 1}`}>
+                  Убрать
+                </MdButton>
               </Form.Item>
             </div>
           ))}
           <Form.Item className="form-item--plain">
-            <Button block fill="outline" color="primary" style={{ minHeight: 'var(--touch-min)' }} onClick={() => conditions.append({ name: '', since_year: '', note: '' })}>
+            <MdButton block variant="outlined" style={{ minHeight: 'var(--touch-min)' }} onClick={() => conditions.append({ name: '', since_year: '', note: '' })}>
               + Добавить состояние
-            </Button>
+            </MdButton>
           </Form.Item>
 
           <span id="medprofile-id" />
@@ -574,9 +574,9 @@ export function MedicalProfileForm() {
           ))}
           {clinics.fields.length < MAX_CLINICS && (
             <Form.Item className="form-item--plain">
-              <Button block fill="outline" color="primary" style={{ minHeight: 'var(--touch-min)' }} onClick={() => clinics.append({ name: '', phone: '', doctors: [] })}>
+              <MdButton block variant="outlined" style={{ minHeight: 'var(--touch-min)' }} onClick={() => clinics.append({ name: '', phone: '', doctors: [] })}>
                 + Добавить клинику
-              </Button>
+              </MdButton>
             </Form.Item>
           )}
           {/* The cap is the server's too: the button that would add a sixth one says nothing, so the limit is said here. */}
@@ -595,9 +595,9 @@ export function MedicalProfileForm() {
           </SpinnerButton>
         </div>
         <div className="safe-area-padding form-actions">
-          <Button block size="large" onClick={() => goBack(navigate, cardPath)}>
+          <MdButton block variant="outlined" neutral size="large" onClick={() => goBack(navigate, cardPath)}>
             Отмена
-          </Button>
+          </MdButton>
         </div>
       </div>
       {leaveDialog}

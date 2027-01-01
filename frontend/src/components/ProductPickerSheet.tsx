@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Popup, SearchBar, type SearchBarRef } from 'antd-mobile';
+import { Popup } from 'antd-mobile';
+import { MdSearchBar, type MdSearchBarRef } from './md';
 
 import { DraggableSheetBody } from './DraggableSheetBody';
 import { LoadingSpinner } from './LoadingSpinner';
@@ -46,7 +47,7 @@ export function ProductPickerSheet({
   onPick: (name: string, group: string | null) => void;
 }) {
   const [query, setQuery] = useState('');
-  const search = useRef<SearchBarRef>(null);
+  const search = useRef<MdSearchBarRef>(null);
   const q = norm(query);
 
   // The cursor is in the field when the sheet has come up: the list is for whoever does not want to type it all.
@@ -93,7 +94,7 @@ export function ProductPickerSheet({
       <DraggableSheetBody visible={visible} onClose={close} maxHeight="85vh" label={title}>
         <h2 className="prodpick__title">{title}</h2>
         <div className="prodpick__search">
-          <SearchBar ref={search} placeholder={placeholder} value={query} onChange={setQuery} onClear={() => setQuery('')} onSearch={enter} aria-label={title} />
+          <MdSearchBar ref={search} placeholder={placeholder} value={query} onChange={setQuery} onClear={() => setQuery('')} onSearch={enter} aria-label={title} />
         </div>
 
         {failed && (

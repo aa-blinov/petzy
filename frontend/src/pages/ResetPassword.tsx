@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Form, Input } from 'antd-mobile';
+import { Form, Input } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { isAxiosError } from 'axios';
 import { authService } from '../services/auth.service';
 import { useAuth } from '../hooks/useAuth';
@@ -113,9 +114,9 @@ export function ResetPassword() {
         onFinish={submit}
         footer={
           <>
-            <Button block color="primary" size="large" type="submit" data-enter-submit loading={isLoading} disabled={isLoading}>
+            <MdButton block size="large" type="submit" data-enter-submit loading={isLoading} disabled={isLoading}>
               Сохранить и войти
-            </Button>
+            </MdButton>
             <p style={{ margin: 'var(--spacing-md) 0 0', textAlign: 'center', fontSize: 'var(--text-sm)' }}>
               <Link to="/login" className="tap-link" style={linkStyle}>Вернуться ко входу</Link>
             </p>

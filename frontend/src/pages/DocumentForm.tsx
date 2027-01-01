@@ -7,7 +7,8 @@ import { fieldNote } from '../components/FieldNote';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
-import { Button, Form, Input, TextArea } from 'antd-mobile';
+import { Form, Input, TextArea } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch, Controller, type FieldErrors } from 'react-hook-form';
 import { isAxiosError } from 'axios';
@@ -833,15 +834,17 @@ export function DocumentForm() {
             </SpinnerButton>
           </div>
           <div className="safe-area-padding form-actions" style={{ paddingBottom: 'var(--spacing-xl)' }}>
-            <Button
+            <MdButton
               block
+              variant="outlined"
+              neutral
               size="large"
               // The upload is aborted when the form unmounts, so leaving is
               // enough; aborting here would cancel it even if «Остаться» is chosen.
               onClick={() => goBack(navigate, '/documents')}
             >
               Отмена
-            </Button>
+            </MdButton>
             {isEditing && id && document && (
               <FormDangerButton
                 label="Удалить документ"

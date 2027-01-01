@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Form, Input } from 'antd-mobile';
+import { Form, Input } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { authService } from '../services/auth.service';
 import type { ForgotPasswordResult } from '../services/auth.service';
 import { AuthShell } from '../components/AuthShell';
@@ -71,17 +72,16 @@ export function ForgotPassword() {
           Ссылка работает один час. Письма нет? Загляните в «Спам». Если почту к аккаунту не привязывали, напишите администратору Petzy
         </p>
         <div style={{ marginTop: 'var(--spacing-lg)' }}>
-          <Button
+          <MdButton
             block
             size="large"
-            fill="outline"
-            color="primary"
+            variant="outlined"
             disabled={isLoading || !canAsk}
             loading={isLoading}
             onClick={submit}
           >
             Отправить ещё раз
-          </Button>
+          </MdButton>
           {locked && (
             <p role="status" style={{ margin: 'var(--spacing-sm) 0 0', fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
               {retryNote(retryLeft)}
@@ -105,9 +105,9 @@ export function ForgotPassword() {
         onFinish={submit}
         footer={
           <>
-            <Button block color="primary" size="large" type="submit" data-enter-submit loading={isLoading} disabled={isLoading || !canAsk}>
+            <MdButton block size="large" type="submit" data-enter-submit loading={isLoading} disabled={isLoading || !canAsk}>
               Отправить ссылку
-            </Button>
+            </MdButton>
             {!status.isSuccess && !status.isError && (
               <p role="status" style={{ margin: 'var(--spacing-sm) 0 0', fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
                 Проверяем, работает ли восстановление по почте…

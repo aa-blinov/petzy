@@ -36,8 +36,8 @@ async def pressed(pg, group: str) -> list[str]:
     """Which chips of a group say they are pressed, the way a screen reader hears them."""
     return await pg.evaluate(
         '(g) => [...document.querySelectorAll(`[role=group][aria-label="${g}"] .choice-chip`)]'
-        ".filter((c) => c.getAttribute('aria-pressed') === 'true')"
-        ".map((c) => c.textContent.trim())",
+        ".filter((c) => Boolean(c.selected))"
+        ".map((c) => (c.label || c.textContent || '').trim())",
         group,
     )
 
@@ -241,7 +241,7 @@ async def main():
                 )
             else:
                 chip = await pg.evaluate(
-                    "() => document.querySelector('[role=group][aria-label=\"Как раньше\"] .choice-chip')?.textContent.trim()"
+                    "() => { const c = document.querySelector('[role=group][aria-label=\"Как раньше\"] .choice-chip'); return c ? (c.label || c.textContent || '').trim() : ''; }"
                 )
                 await pg.get_by_role("button", name=chip, exact=True).click()
                 await settle(pg, 150)

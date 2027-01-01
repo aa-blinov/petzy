@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BellOff } from 'lucide-react';
-import { Button } from 'antd-mobile';
+import { MdButton } from './md';
 import { getPushSubscriptionState, needsHomeScreenForPush, rememberPushState, rememberedPushState, subscribeToPush, type PushSupportState } from '../utils/pushNotifications';
 import { showToast } from '../utils/toast';
 
@@ -51,9 +51,9 @@ export function PushOffNotice() {
         </span>
       </div>
       {state === 'off' && (
-        <Button size="small" color="primary" loading={busy} onClick={turnOn}>
+        <MdButton size="small" loading={busy} onClick={turnOn}>
           Включить напоминания
-        </Button>
+        </MdButton>
       )}
     </div>
   );

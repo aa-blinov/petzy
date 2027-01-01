@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Dialog, Form, TextArea } from 'antd-mobile';
+import { Dialog, Form, TextArea } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { isAxiosError } from 'axios';
 import { FileHeart } from 'lucide-react';
 
@@ -199,9 +200,9 @@ export function VisitPrepForm() {
           </SpinnerButton>
         </div>
         <div className="safe-area-padding form-actions">
-          <Button block size="large" onClick={() => goBack(navigate, cardPath)}>
+          <MdButton block variant="outlined" neutral size="large" onClick={() => goBack(navigate, cardPath)}>
             Отмена
-          </Button>
+          </MdButton>
         </div>
       </div>
       {leaveDialog}

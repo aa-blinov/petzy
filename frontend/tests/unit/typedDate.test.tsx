@@ -91,8 +91,15 @@ function Harness({ onProblem }: { onProblem: (m: string) => void }) {
 }
 
 describe('DatePickerField: введённая цифрами дата', () => {
+  const findChip = (label: string) => {
+    const chip = [...document.querySelectorAll<HTMLElement & { label?: string }>('md-filter-chip')].find(
+      (el) => el.label === label,
+    )
+    if (!chip) throw new Error(`Chip not found: ${label}`)
+    return chip
+  }
   const open = () => {
-    fireEvent.click(screen.getByText('Ввести цифрами'))
+    fireEvent.click(findChip('Ввести цифрами'))
     return screen.getAllByLabelText('Начало, цифрами').find((el) => el.tagName === 'INPUT') as HTMLInputElement
   }
 
@@ -125,7 +132,7 @@ describe('DatePickerField: введённая цифрами дата', () => {
     const onProblem = vi.fn()
     render(<Harness onProblem={onProblem} />)
     fireEvent.change(open(), { target: { value: '12' } })
-    fireEvent.click(screen.getByText('Ввести цифрами'))
+    fireEvent.click(findChip('Ввести цифрами'))
     expect(onProblem).toHaveBeenLastCalledWith('')
   })
 })

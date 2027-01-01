@@ -1,5 +1,4 @@
-/* ChoiceChips / ChoiceChip (components/ChoiceChips.tsx). The stylesheet comes with the component, so a form opened on its
-   own (a reload, a link) looks the same. */
+/* ChoiceChips / ChoiceChip (components/ChoiceChips.tsx) backed by @material/web md-filter-chip. */
 .choice-chips {
     display: flex;
     flex-wrap: wrap;
@@ -25,61 +24,13 @@
     color: var(--app-text-secondary);
 }
 
-/* M3 Filter / Suggestion Chip: 8px corner, outline unselected, primary-container tonal + check icon selected. */
-.choice-chip {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border: 1px solid var(--md-sys-color-outline);
-    border-radius: var(--md-sys-shape-corner-small);
-    background: var(--md-sys-color-surface-container-lowest);
-    color: var(--md-sys-color-on-surface);
-    font: inherit;
-    font-size: var(--text-sm);
-    font-weight: 500;
-    line-height: 1.25;
-    cursor: pointer;
-    min-height: 36px;
-    min-width: var(--touch-min);
-    transition: background-color var(--motion-duration-fast) var(--motion-ease-standard),
-        border-color var(--motion-duration-fast) var(--motion-ease-standard),
-        color var(--motion-duration-fast) var(--motion-ease-standard);
-}
-
-.choice-chip::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(100%, 44px);
-    height: max(100%, 44px);
-    transform: translate(-50%, -50%);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .choice-chip:hover {
-        background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 8%, transparent));
-    }
-}
-
-.choice-chip:active {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
-}
-
-html[data-prefers-color-scheme='dark'] .choice-chip:active {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
-}
-
-.choice-chip__check {
-    flex-shrink: 0;
-}
-
-.choice-chip[aria-pressed='true'] {
-    background: var(--md-sys-color-primary-container);
-    border-color: transparent;
-    color: var(--app-accent-deep);
-    font-weight: 500;
+md-filter-chip.choice-chip {
+    --md-filter-chip-container-height: 36px;
+    --md-filter-chip-container-shape: var(--md-sys-shape-corner-small);
+    --md-filter-chip-outline-color: var(--md-sys-color-outline);
+    --md-filter-chip-label-text-color: var(--md-sys-color-on-surface);
+    --md-filter-chip-selected-container-color: var(--md-sys-color-primary-container);
+    --md-filter-chip-selected-label-text-color: var(--app-accent-deep);
+    --md-filter-chip-selected-leading-icon-color: var(--app-accent-deep);
+    --md-filter-chip-selected-outline-width: 0px;
 }

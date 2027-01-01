@@ -138,7 +138,7 @@ async def main() -> None:
         await pg.wait_for_timeout(500)
         gap = await pg.evaluate(
             """() => {
-              const btn = [...document.querySelectorAll('main button')].find((b) => b.textContent.includes('Добавить поле'));
+              const btn = [...document.querySelectorAll('main button, main md-outlined-button, main md-filled-button, main md-text-button, main md-filled-tonal-button')].find((b) => b.textContent.includes('Добавить поле'));
               // Not `previousElementSibling`: an empty box for the field list stands between the
               // text and the button, and measuring from an empty box reads the button's own margin.
               const note = [...document.querySelectorAll('main p')]

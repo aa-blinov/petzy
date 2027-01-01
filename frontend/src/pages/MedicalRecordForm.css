@@ -9,8 +9,9 @@
 }
 
 /* The pet's pattern runs behind the whole screen: an outlined button is filled with the page's own colour, or the dots show through it. */
-.medrec__add-files .adm-button {
+.medrec__add-files .md-button {
     background-color: var(--app-page-background);
+    border-radius: var(--md-sys-shape-corner-full);
 }
 
 .medrec__add-hint {

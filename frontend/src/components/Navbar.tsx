@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, Popup } from 'antd-mobile';
+import { Popup } from 'antd-mobile';
+import { MdButton } from './md';
 import { usePet } from '../hooks/usePet';
 import { alertText, usePetAlerts } from '../hooks/usePetAlerts';
 import { ArrowLeft, Check, ChevronDown } from 'lucide-react';
@@ -242,10 +243,9 @@ export function Navbar() {
                   onPointerDown={() => prefetchRoute('/pets', queryClient, selectedPetId)}
                   onFocus={() => prefetchRoute('/pets', queryClient, selectedPetId)}
                 >
-                  <Button
+                  <MdButton
                     block
-                    fill="outline"
-                    color="primary"
+                    variant="outlined"
                     onClick={() => {
                       hapticFeedback('light');
                       setPickerVisible(false);
@@ -253,7 +253,7 @@ export function Navbar() {
                     }}
                   >
                     Управление питомцами
-                  </Button>
+                  </MdButton>
                 </div>
               </div>
             </DraggableSheetBody>

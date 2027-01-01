@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Button, Dialog } from 'antd-mobile';
+import { Dialog } from 'antd-mobile';
+import { MdButton } from './md';
 import { hapticFeedback } from '../utils/haptic';
 
 interface FormDangerButtonProps {
@@ -40,11 +41,11 @@ export function FormDangerButton({ label, confirmTitle, confirmContent, onConfir
       {/* An outline, not a solid red block: the screen's one filled button is «Сохранить», and a filled red one right under
           «Отмена» was as loud as it. It stands apart from the pair (24px, not the 12px between buttons) so a thumb aiming
           at «Отмена» does not land on it. */}
-      <Button
+      <MdButton
         block
         size="large"
-        color="danger"
-        fill="outline"
+        variant="outlined"
+        danger
         className="form-danger"
         disabled={disabled || pending}
         onClick={() => {
@@ -53,7 +54,7 @@ export function FormDangerButton({ label, confirmTitle, confirmContent, onConfir
         }}
       >
         {label}
-      </Button>
+      </MdButton>
       <Dialog
         visible={confirmVisible}
         title={confirmTitle}

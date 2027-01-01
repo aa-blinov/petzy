@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, Form, Input } from 'antd-mobile';
+import { Form, Input } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { isAxiosError } from 'axios';
 import { accountService } from '../services/account.service';
 import { FieldError } from '../components/FieldError';
@@ -112,17 +113,17 @@ export function AccountPassword() {
           )}
         </Form>
         <div className="safe-area-padding form-actions page-bottom-action">
-          <Button block color="primary" size="large" data-enter-submit loading={busy} disabled={busy || locked} onClick={save}>
+          <MdButton block size="large" data-enter-submit loading={busy} disabled={busy || locked} onClick={save}>
             {locked ? `Ещё ${retryLeft} с` : 'Сменить пароль'}
-          </Button>
+          </MdButton>
           {retryNote(retryLeft) && (
             <p role="status" style={{ margin: 0, fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
               {retryNote(retryLeft)}
             </p>
           )}
-          <Button block fill="none" onClick={() => leave()}>
+          <MdButton block variant="text" neutral onClick={() => leave()}>
             Отмена
-          </Button>
+          </MdButton>
         </div>
       </div>
       {leaveDialog}

@@ -5,7 +5,8 @@ import { resumePetFor } from '../utils/sessionDraft';
 import { getApiErrorMessage } from '../utils/apiError';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Button, Input, Form } from 'antd-mobile';
+import { Input, Form } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { isAxiosError } from 'axios';
 import { AuthShell } from '../components/AuthShell';
 import { FieldError } from '../components/FieldError';
@@ -96,8 +97,7 @@ export function Login() {
       title="Вход"
       footer={
         <>
-          <Button
-            color="primary"
+          <MdButton
             block
             size="large"
             loading={isLoading}
@@ -107,7 +107,7 @@ export function Login() {
             onClick={() => void handleSubmit()}
           >
             {isLoading ? 'Входим…' : locked ? `Ещё ${retryLeft} с` : 'Войти'}
-          </Button>
+          </MdButton>
           {retryText && (
             <p role="status" style={{ margin: 0, fontSize: 'var(--text-xs)', lineHeight: 1.4, textAlign: 'center', color: 'var(--app-text-secondary)' }}>
               {retryText}
@@ -117,17 +117,16 @@ export function Login() {
               in for them is a button, not small print under the form.
               Sign-up may be closed: /register says so itself, better
               than a button that silently isn't there. */}
-          <Button
+          <MdButton
             block
             size="large"
-            fill="outline"
-            color="primary"
+            variant="outlined"
             type="button"
             disabled={isLoading}
             onClick={() => navigate('/register')}
           >
             Создать аккаунт
-          </Button>
+          </MdButton>
         </>
       }
     >

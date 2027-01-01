@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { drawableImage } from '../utils/drawableImage';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, DatePicker, Dialog, Input, Picker } from 'antd-mobile';
+import { DatePicker, Dialog, Input, Picker } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import {
   Bell,
   Bird,
@@ -334,15 +335,16 @@ function OnboardingFlow({ initialReplay }: { initialReplay: boolean }) {
   let secondary: ReactNode = null;
 
   const ctaButton = (label: string, onClick: () => void, opts: { loading?: boolean; disabled?: boolean } = {}) => (
-    <Button
+    <MdButton
       block
+      size="large"
       className="onb__cta"
       onClick={onClick}
       loading={opts.loading}
       disabled={opts.disabled || opts.loading}
     >
       {label}
-    </Button>
+    </MdButton>
   );
 
   switch (step) {

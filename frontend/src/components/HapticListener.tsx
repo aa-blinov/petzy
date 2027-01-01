@@ -16,7 +16,7 @@ export function HapticListener() {
             // form that left nine pressable controls (seven weekday
             // chips and two toggles) silent while every button on the
             // same screen buzzed.
-            const interactiveElement = target.closest('button, .tap-feedback, .adm-button, .adm-list-item-clickable, .adm-list-item-active-allow, .app-tab-bar__item, .adm-picker-header-button, .adm-selector-item, .adm-radio, md-switch, md-checkbox, md-fab, md-filled-button, md-outlined-button, md-text-button, md-filled-tonal-button, [role="button"]');
+            const interactiveElement = target.closest('button, .tap-feedback, .adm-list-item-clickable, .adm-list-item-active-allow, .app-tab-bar__item, .adm-picker-header-button, .adm-radio, md-switch, md-checkbox, md-fab, md-filled-button, md-outlined-button, md-text-button, md-filled-tonal-button, md-filter-chip, md-icon-button, md-list-item, [role="button"]');
 
             if (interactiveElement) {
                 // Use a slight delay to not interfere with potential immediate navigation

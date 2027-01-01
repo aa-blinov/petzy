@@ -1,4 +1,9 @@
-export { MdButton, type MdButtonProps, type MdButtonVariant } from './MdButton';
+export { MdButton, type MdButtonProps, type MdButtonSize, type MdButtonVariant } from './MdButton';
+export { MdIconButton, type MdIconButtonProps } from './MdIconButton';
+export { MdChipSet, MdFilterChip, type MdFilterChipProps } from './MdChips';
+export { MdSelector, type MdSelectorOption, type MdSelectorProps } from './MdSelector';
+export { MdSearchBar, type MdSearchBarProps, type MdSearchBarRef } from './MdSearchBar';
+export { MdList, MdListItem } from './MdList';
 export { MdFabElement } from './MdFab';
 export { MdCheckbox, MdCheckboxField, type MdCheckboxProps, type MdCheckboxFieldProps } from './MdCheckbox';
 export { MdSwitch, type MdSwitchProps } from './MdSwitch';

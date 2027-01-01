@@ -53,7 +53,7 @@ async def main():
         await pg.keyboard.press("Escape")
         await pg.mouse.click(195, 60)
         await settle(pg, 150)
-        search = pg.locator(".adm-search-bar input")
+        search = pg.locator(".md-search-bar input")
         await search.fill("плановый осмотр")
         await pg.wait_for_timeout(400)
         check(

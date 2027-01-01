@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useMemo, type ReactNode } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Button } from 'antd-mobile';
+import { MdButton } from '../components/md';
 import { PawPrint, Notebook } from 'lucide-react';
 
 import { buildEventDisplayConfigs } from '../utils/eventDisplay';
@@ -141,9 +141,9 @@ export function Dashboard() {
           <div className="max-width-container safe-area-padding">
             <h1 className="sr-only">Лента</h1>
             <PendingInvites />
-            <Button block fill="none" onClick={() => navigate('/welcome')}>
+            <MdButton block variant="text" neutral onClick={() => navigate('/welcome')}>
               Добавить питомца
-            </Button>
+            </MdButton>
           </div>
         </div>
       );
@@ -253,16 +253,15 @@ export function Dashboard() {
                 {hasNextPage && (
                   <AutoLoadMore onVisible={() => { void fetchNextPage(); }} disabled={isFetchingNextPage}>
                     <div style={{ paddingBottom: 'var(--spacing-xl)' }}>
-                      <Button
+                      <MdButton
                         block
-                        fill="outline"
-                        color="primary"
+                        variant="outlined"
                         onClick={() => { fetchNextPage(); }}
                         disabled={isFetchingNextPage}
                         loading={isFetchingNextPage}
                       >
                         {isFetchingNextPage ? 'Загружаем…' : 'Загрузить ещё'}
-                      </Button>
+                      </MdButton>
                     </div>
                   </AutoLoadMore>
                 )}

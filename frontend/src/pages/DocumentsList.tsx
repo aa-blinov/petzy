@@ -3,7 +3,8 @@ import { markSeen, wasSeen } from '../utils/seenImages';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Card, Dialog, ImageViewer, SearchBar } from 'antd-mobile';
+import { Dialog, ImageViewer } from 'antd-mobile';
+import { MdSearchBar } from '../components/md';
 import { FileText, Pencil, Trash2, X } from 'lucide-react';
 
 /**
@@ -344,7 +345,7 @@ export function DocumentsList() {
         </div>
 
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-section)' }}>
-          <SearchBar
+          <MdSearchBar
             placeholder="Название, запись, диагноз, клиника"
             value={searchQuery}
             onChange={setSearchQuery}
@@ -416,7 +417,7 @@ export function DocumentsList() {
                             onTrigger: () => handleDelete(doc),
                           }}
                         >
-                          <Card
+                          <div
                             className="card-soft card-soft--interactive"
                             style={{ padding: 0, cursor: 'pointer' }}
                             onClick={() => handleOpen(doc)}
@@ -564,7 +565,7 @@ export function DocumentsList() {
                                 )}
                               </div>
                             </div>
-                          </Card>
+                          </div>
                         </SwipeableRow>
                       );
                     })}
