@@ -57,11 +57,38 @@ export async function getPushSubscriptionState(): Promise<PushSupportState> {
   return state;
 }
 
+function withTimeout<T>(promise: Promise<T>, waitMs: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<T>((resolve) => {
+    timer = setTimeout(() => resolve(fallback), waitMs);
+  });
+  return Promise.race([
+    promise.finally(() => {
+      if (timer !== undefined) clearTimeout(timer);
+    }),
+    timeout,
+  ]);
+}
+
+async function activeRegistration(waitMs: number): Promise<ServiceWorkerRegistration | undefined> {
+  if (!isPushSupported()) return undefined;
+  try {
+    if (typeof navigator.serviceWorker.getRegistration === 'function') {
+      const existing = await withTimeout(navigator.serviceWorker.getRegistration(), waitMs, undefined);
+      if (existing?.active) return existing;
+    }
+    return await withTimeout(navigator.serviceWorker.ready, waitMs, undefined);
+  } catch {
+    return undefined;
+  }
+}
+
 async function readPushState(): Promise<PushSupportState> {
   if (!isPushSupported()) return 'unsupported';
   if (Notification.permission === 'denied') return 'denied';
 
-  const registration = await navigator.serviceWorker.ready;
+  const registration = await activeRegistration(1500);
+  if (!registration) return 'off';
   const subscription = await registration.pushManager.getSubscription();
   return subscription ? 'on' : 'off';
 }
@@ -109,7 +136,10 @@ export async function subscribeToPush(): Promise<void> {
 
   const publicKey = await pushService.getVapidPublicKey();
 
-  const registration = await navigator.serviceWorker.ready;
+  const registration = await activeRegistration(4000);
+  if (!registration) {
+    throw new Error('Сервис уведомлений ещё запускается. Попробуйте через пару секунд');
+  }
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
     // TS's DOM lib types Uint8Array's .buffer as ArrayBufferLike (which
@@ -138,7 +168,8 @@ export async function subscribeToPush(): Promise<void> {
 export async function unsubscribeFromPush(): Promise<void> {
   if (!isPushSupported()) return;
 
-  const registration = await navigator.serviceWorker.ready;
+  const registration = await activeRegistration(2000);
+  if (!registration) return;
   const subscription = await registration.pushManager.getSubscription();
   if (!subscription) return;
 
@@ -151,23 +182,35 @@ export async function unsubscribeFromPush(): Promise<void> {
 
 /** The address of this browser's reminders subscription, or undefined: none, push unsupported, or no answer within the
  *  wait (a service worker still installing). It never throws and never holds the sign-out up. */
-export async function currentPushEndpoint(waitMs = 800): Promise<string | undefined> {
+export async function currentPushEndpoint(waitMs = 400): Promise<string | undefined> {
   if (!isPushSupported()) return undefined;
-  const none = new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), waitMs));
+  if (typeof navigator.serviceWorker.getRegistration !== 'function') return undefined;
   const read = (async () => {
     const registration = await navigator.serviceWorker.getRegistration();
     const subscription = await registration?.pushManager.getSubscription();
     return subscription?.endpoint;
   })().catch(() => undefined);
-  return Promise.race([read, none]);
+  return withTimeout(read, waitMs, undefined);
 }
 
-/** Takes this browser off push as part of signing out, while the session still works: the server call needs it.
- *  Best effort. It never throws and stops waiting after a short time, since a service worker that is still installing
- *  has no `ready` for a while and a slow network has no answer. Once the browser has unsubscribed, a late server call
- *  is refused (the session is revoked), and the server drops the row on its next send, when the push service answers
- *  gone. If the wait runs out before the browser has unsubscribed, the device stays subscribed. */
-export async function unsubscribeBeforeSignOut(waitMs = 2000): Promise<void> {
-  const gaveUp = new Promise<void>((resolve) => setTimeout(resolve, waitMs));
-  await Promise.race([unsubscribeFromPush().catch(() => undefined), gaveUp]);
+/** Takes this browser off push as part of signing out, without waiting on `navigator.serviceWorker.ready` when no
+ *  service worker or subscription is registered. Best effort: never throws and drops the server copy fire-and-forget,
+ *  since `/auth/logout` also deletes `push_endpoint` synchronously. */
+export async function unsubscribeBeforeSignOut(waitMs = 600): Promise<void> {
+  if (!isPushSupported()) return;
+  const run = (async () => {
+    const registration =
+      typeof navigator.serviceWorker.getRegistration === 'function'
+        ? await navigator.serviceWorker.getRegistration()
+        : await activeRegistration(waitMs);
+    if (!registration) return;
+    const subscription = await registration.pushManager.getSubscription();
+    if (!subscription) return;
+
+    const endpoint = subscription.endpoint;
+    await subscription.unsubscribe();
+    rememberPushState('off');
+    void pushService.unsubscribe(endpoint).catch(() => undefined);
+  })().catch(() => undefined);
+  await withTimeout(run, waitMs, undefined);
 }

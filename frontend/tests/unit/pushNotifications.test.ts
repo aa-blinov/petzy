@@ -5,6 +5,7 @@ import {
   needsHomeScreenForPush,
   rememberedPushState,
   subscribeToPush,
+  unsubscribeBeforeSignOut,
   unsubscribeFromPush,
 } from '../../src/utils/pushNotifications'
 
@@ -175,6 +176,67 @@ describe('отписка от push', () => {
     expect(subscription.unsubscribe).toHaveBeenCalled()
     expect(pushService.unsubscribe).toHaveBeenCalledWith('https://push.example/abc')
     expect(rememberedPushState()).toBe('off')
+  })
+
+  it('при выходе без зарегистрированного service worker не ждёт ready', async () => {
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: {
+        getRegistration: vi.fn(async () => undefined),
+        ready: new Promise(() => {}),
+      },
+      configurable: true,
+    })
+    Object.defineProperty(window, 'PushManager', { value: class {}, configurable: true })
+    globalThis.Notification = { permission: 'granted' } as unknown as typeof Notification
+
+    const started = Date.now()
+    await unsubscribeBeforeSignOut()
+    expect(Date.now() - started).toBeLessThan(100)
+    expect(pushService.unsubscribe).not.toHaveBeenCalled()
+  })
+
+  it('при выходе с активной подпиской отписывается и запоминает выключенное состояние', async () => {
+    subscription = makeSubscription()
+    const registration = {
+      pushManager: {
+        getSubscription: vi.fn(async () => subscription),
+      },
+    }
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: {
+        getRegistration: vi.fn(async () => registration),
+        ready: Promise.resolve(registration),
+      },
+      configurable: true,
+    })
+    Object.defineProperty(window, 'PushManager', { value: class {}, configurable: true })
+    globalThis.Notification = { permission: 'granted' } as unknown as typeof Notification
+
+    await unsubscribeBeforeSignOut()
+    expect(subscription.unsubscribe).toHaveBeenCalled()
+    expect(rememberedPushState()).toBe('off')
+    expect(pushService.unsubscribe).toHaveBeenCalledWith('https://push.example/abc')
+  })
+
+  it('состояние push не зависает, когда service worker не готов', async () => {
+    vi.useFakeTimers()
+    try {
+      Object.defineProperty(navigator, 'serviceWorker', {
+        value: {
+          getRegistration: vi.fn(async () => undefined),
+          ready: new Promise(() => {}),
+        },
+        configurable: true,
+      })
+      Object.defineProperty(window, 'PushManager', { value: class {}, configurable: true })
+      globalThis.Notification = { permission: 'granted' } as unknown as typeof Notification
+
+      const promise = getPushSubscriptionState()
+      await vi.advanceTimersByTimeAsync(1600)
+      await expect(promise).resolves.toBe('off')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

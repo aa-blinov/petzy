@@ -66,7 +66,7 @@ export function useSession() {
     /** true | false | undefined ("not known yet") */
     isAuthenticated,
     isLoginPage,
-    username: data?.username ?? null,
+    username: isLoginPage ? null : (data?.username ?? null),
     isAdmin: data?.is_admin ?? false,
     isFetching,
     /** Set when the probe failed for a reason other than 401. */

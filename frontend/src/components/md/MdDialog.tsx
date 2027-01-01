@@ -21,6 +21,7 @@ export interface MdDialogAction {
   danger?: boolean;
   bold?: boolean;
   disabled?: boolean;
+  loading?: boolean;
   onClick?: () => void | Promise<void>;
 }
 
@@ -120,15 +121,20 @@ export function MdDialog({
 
   const handleAction = async (action: MdDialogAction) => {
     if (action.disabled || busyRef.current) return;
-    busyRef.current = true;
-    setBusy(true);
-    try {
-      await action.onClick?.();
-      if (closeOnAction) onClose?.();
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
+    const result = action.onClick?.();
+    if (result && typeof result.then === 'function') {
+      busyRef.current = true;
+      setBusy(true);
+      try {
+        await result;
+        if (closeOnAction) onClose?.();
+      } finally {
+        busyRef.current = false;
+        setBusy(false);
+      }
+      return;
     }
+    if (closeOnAction) onClose?.();
   };
 
   return createPortal(
@@ -139,7 +145,7 @@ export function MdDialog({
         aria-label={ariaLabel}
         onCancel={(event) => {
           event.preventDefault();
-          if (closeOnMaskClick) onClose?.();
+          if (closeOnMaskClick && !busyRef.current) onClose?.();
         }}
         onClosed={() => {
           if (!visible) finishClose();
@@ -164,6 +170,7 @@ export function MdDialog({
                 danger={action.danger}
                 neutral={!action.danger && !action.bold}
                 disabled={action.disabled || busy}
+                loading={action.loading}
                 className="md-dialog__action"
                 onClick={() => void handleAction(action)}
               >

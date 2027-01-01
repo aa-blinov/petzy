@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { authService } from '../services/auth.service';
@@ -5,7 +6,7 @@ import { eventTypesService } from '../services/eventTypes.service';
 import { petsService } from '../services/pets.service';
 import { beginSignOut, clearApiCaches, clearLocalAuthState, resetSessionExpired } from '../services/api';
 import { currentPushEndpoint, unsubscribeBeforeSignOut } from '../utils/pushNotifications';
-import { loadDashboard } from '../utils/routePrefetch';
+import { loadDashboard, loadLogin } from '../utils/routePrefetch';
 import { SESSION_QUERY_KEY, useSession } from './useSession';
 import type { LoginRequest, RegisterRequest } from '../services/auth.service';
 
@@ -31,6 +32,7 @@ function writeStoredUsername(value: string | null) {
 export function useAuth() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const logoutInFlightRef = useRef(false);
   // Auth state comes from the dedicated /auth/session probe, not from
   // a second observer on the ['pets'] data query. That second observer
   // was the reason a failed pet fetch read as a logout, and the reason
@@ -101,44 +103,52 @@ export function useAuth() {
   };
 
   const logout = async ({ everywhere = false }: { everywhere?: boolean } = {}) => {
-    beginSignOut();
-    // This browser leaves push first, while the session can still make the request: the logout below ends that
-    // session, and the server no longer knows who is asking. Best effort, so it never holds the sign-out up for long.
-    // Its address is read first: the logout below names it, so the server drops the subscription even if the wait for the
-    // browser to unsubscribe runs out.
-    const pushEndpoint = await currentPushEndpoint();
-    await unsubscribeBeforeSignOut();
+    if (logoutInFlightRef.current) return;
+    logoutInFlightRef.current = true;
     try {
-      // Tell the backend to revoke the refresh_token and clear the
-      // httpOnly cookies. Must happen before we clear local state —
-      // if the request fails (network, server down) we still want
-      // the user to land on /login so the local session is gone.
-      await authService.logout({ everywhere, pushEndpoint });
-    } catch (error) {
-      // Don't block the user on a backend hiccup — the local
-      // queryClient + storage cleanup below is what really matters
-      // for the UI. The next protected request will 401 if the
-      // backend is genuinely broken, and the session handler in
-      // api.ts will sign the user out then too.
-      console.warn('[auth] logout backend call failed, continuing with local cleanup', error);
+      beginSignOut();
+      void queryClient.cancelQueries();
+      // Warm the login chunk before Clear-Site-Data drops the HTTP cache.
+      void loadLogin().catch(() => undefined);
+      // Read this browser's push endpoint first: if there is none, skip unsubscribe entirely so logout never waits on SW readiness.
+      const pushEndpoint = await currentPushEndpoint();
+      if (pushEndpoint) {
+        await unsubscribeBeforeSignOut();
+      }
+      try {
+        // Tell the backend to revoke the refresh_token and clear the
+        // httpOnly cookies. Must happen before we clear local state —
+        // if the request fails (network, server down) we still want
+        // the user to land on /login so the local session is gone.
+        await authService.logout({ everywhere, pushEndpoint });
+      } catch (error) {
+        // Don't block the user on a backend hiccup — the local
+        // queryClient + storage cleanup below is what really matters
+        // for the UI. The next protected request will 401 if the
+        // backend is genuinely broken, and the session handler in
+        // api.ts will sign the user out then too.
+        console.warn('[auth] logout backend call failed, continuing with local cleanup', error);
+      }
+      // Clear the username AND the selected pet — the same list the
+      // interceptor's sign-out path clears. Leaving the pet behind meant
+      // the next user on this device booted pointed at the previous
+      // user's pet.
+      clearLocalAuthState();
+      // React Query's cache is not the only copy — the service worker
+      // holds one per /api/* response too.
+      clearApiCaches();
+      // Replace, not push, so the back button doesn't return to the
+      // protected page after logout. Navigate BEFORE clearing so the
+      // protected pages unmount first — clearing the cache while their
+      // queries are still mounted makes every one of them refetch.
+      navigate('/login', { replace: true });
+      // Drop every cached query — pets, history, medications, session,
+      // dashboard widgets. They belong to the user we just signed out
+      // and could leak data if reused after a re-login as someone else.
+      queryClient.clear();
+    } finally {
+      logoutInFlightRef.current = false;
     }
-    // Clear the username AND the selected pet — the same list the
-    // interceptor's sign-out path clears. Leaving the pet behind meant
-    // the next user on this device booted pointed at the previous
-    // user's pet.
-    clearLocalAuthState();
-    // React Query's cache is not the only copy — the service worker
-    // holds one per /api/* response too.
-    clearApiCaches();
-    // Replace, not push, so the back button doesn't return to the
-    // protected page after logout. Navigate BEFORE clearing so the
-    // protected pages unmount first — clearing the cache while their
-    // queries are still mounted makes every one of them refetch.
-    navigate('/login', { replace: true });
-    // Drop every cached query — pets, history, medications, session,
-    // dashboard widgets. They belong to the user we just signed out
-    // and could leak data if reused after a re-login as someone else.
-    queryClient.clear();
   };
 
   return {

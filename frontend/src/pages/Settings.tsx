@@ -2,11 +2,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { MdDialog, MdSwitch } from '../components/md';
-import { Bell, Bot, CircleHelp, HeartPulse, Link2, Compass, Download, History as KeyRound, Mail, SlidersHorizontal, LayoutGrid, Palette, LogOut, PawPrint, ShieldCheck, Sparkles, Tag, Trash2, UserRound, Users } from 'lucide-react';
+import { Bell, Bot, CircleHelp, HeartPulse, Link2, Compass, Download, KeyRound, Mail, SlidersHorizontal, LayoutGrid, Palette, LogOut, PawPrint, ShieldCheck, Sparkles, Tag, Trash2, UserRound, Users } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { serverVersionQuery } from '../services/api';
 import { accountService, ACCOUNT_QUERY_KEY, type Account } from '../services/account.service';
-import { prefetchRoute } from '../utils/routePrefetch';
+import { loadLogin, prefetchRoute } from '../utils/routePrefetch';
 
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../hooks/useAuth';
@@ -58,6 +58,7 @@ export function Settings() {
   });
   const [logoutDialogVisible, setLogoutDialogVisible] = useState(false);
   const [logoutEverywhereVisible, setLogoutEverywhereVisible] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   // A row about the account says what it knows, and says that it doesn't know yet. While the request is in
   // flight the description was a single space: an empty line under a label, which reads as a screen that
@@ -121,16 +122,34 @@ export function Settings() {
     }
   };
 
+  const openLogoutDialog = () => {
+    void loadLogin().catch(() => undefined);
+    setLogoutDialogVisible(true);
+  };
+
+  const openLogoutEverywhereDialog = () => {
+    void loadLogin().catch(() => undefined);
+    setLogoutEverywhereVisible(true);
+  };
+
   const confirmLogout = async () => {
-    setLogoutDialogVisible(false);
-    // useAuth.logout() handles the navigate('/login', {replace:true}) itself,
-    // so we don't need to navigate again here.
-    await logout();
+    setLoggingOut(true);
+    try {
+      // useAuth.logout() handles the navigate('/login', {replace:true}) itself,
+      // so we don't need to navigate again here.
+      await logout();
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const confirmLogoutEverywhere = async () => {
-    setLogoutEverywhereVisible(false);
-    await logout({ everywhere: true });
+    setLoggingOut(true);
+    try {
+      await logout({ everywhere: true });
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   return (
@@ -146,10 +165,8 @@ export function Settings() {
         </div>
 
         <div className="safe-area-padding">
-          {/* Order: by whose it is. First the pet (its list, look, record types, defaults, the data for the vet and the
-              links given to a vet), then the records (the household's types and the export), the look of the app, the
-              person's account (reminders and signing out of this phone included), help and the version, and the leaving
-              and deleting at the very bottom. A pet's own settings act on the pet that is selected in the switcher. */}
+          {/* Order: by whose it is. First the pet, then records, per-device app settings (theme and reminders),
+              the person's account, admin (when applicable), help and version, and sign-out/deletion at the bottom. */}
 
           <Group title="Питомец" badge={selectedPetName} first>
             <SettingsRow
@@ -165,6 +182,21 @@ export function Settings() {
               chevron
               onIntent={intent('/pet-look')}
               onClick={() => navigate('/pet-look')}
+            />
+            {/* The medical card's own settings: what a vet asks (the profile of the selected pet) and the links given to a vet. */}
+            <SettingsRow
+              icon={<HeartPulse size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Данные для врача"
+              description={petRowText('Всё, что врач спросит о выбранном питомце')}
+              {...petRow(`/pets/${selectedPetId}/medical-profile`)}
+            />
+            <SettingsRow
+              icon={<Link2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Ссылки на медкарту"
+              description="Общие ссылки на медкарты: открыть и отозвать может любой, у кого есть доступ к питомцу"
+              chevron
+              onIntent={intent('/settings/medical-links')}
+              onClick={() => navigate('/settings/medical-links')}
             />
             <SettingsRow
               icon={<LayoutGrid size={18} strokeWidth={2} style={{ display: 'block' }} />}
@@ -184,21 +216,6 @@ export function Settings() {
               chevron
               onIntent={intent('/form-defaults')}
               onClick={() => navigate('/form-defaults')}
-            />
-            {/* The medical card's own settings: what a vet asks (the profile of the selected pet) and the links given to a vet. */}
-            <SettingsRow
-              icon={<HeartPulse size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Данные для врача"
-              description={petRowText('Всё, что врач спросит о выбранном питомце')}
-              {...petRow(`/pets/${selectedPetId}/medical-profile`)}
-            />
-            <SettingsRow
-              icon={<Link2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Ссылки на медкарту"
-              description="Общие ссылки на медкарты: открыть и отозвать может любой, у кого есть доступ к питомцу"
-              chevron
-              onIntent={intent('/settings/medical-links')}
-              onClick={() => navigate('/settings/medical-links')}
             />
           </Group>
 
@@ -225,10 +242,9 @@ export function Settings() {
             />
           </Group>
 
-          <Group title="Внешний вид">
-            <div style={{ padding: 'var(--space-row-y) 0', display: 'grid', gap: 'var(--spacing-sm)' }}>
-              {/* One choice of three, where there were two switches that had to be read together: «Тёмная тема» off and
-                  «Следовать за системой» on said nothing about which theme was showing. */}
+          {/* Both settings below live on this device/browser rather than syncing across devices. */}
+          <Group title="Приложение">
+            <div className="setting-theme-block">
               <div className="setting-row__label" id="theme-label">Тема оформления</div>
               <Segmented
                 label="Тема оформления"
@@ -240,14 +256,38 @@ export function Settings() {
                 ]}
                 onChange={setTheme}
               />
-              {/* The theme lives in this browser, not in the account: a person signed in on a second device
-                  would otherwise look for the setting there and not find it. */}
               <div className="setting-row__description">Сохраняется на этом устройстве</div>
             </div>
+            {/* The row itself only ever shows a switch: the states where it cannot be turned on disable it and
+                say, in the row, both why and what to do about it. On iPhone push works in an app added to the
+                home screen, so plain Safari is not «браузер не поддерживает» (the same wording is in
+                components/PushOffNotice.tsx). */}
+            <SettingsRow
+              icon={<Bell size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Напоминания"
+              description={
+                pushState === 'unsupported'
+                  ? needsHomeScreenForPush()
+                    ? 'На iPhone напоминания работают, когда Petzy добавлен на экран «Домой». Добавьте его оттуда и включите напоминания здесь'
+                    : 'Этот браузер не поддерживает напоминания. Они придут в другое приложение, если оно установлено'
+                  : pushState === 'denied'
+                    ? 'Заблокированы в настройках браузера. Разрешите их для Petzy в настройках браузера или телефона'
+                    : pushState === 'on'
+                      ? 'Включены: лекарства, прививки и документы'
+                      : 'Лекарства, прививки, документы и показатели'
+              }
+              control={
+                <MdSwitch
+                  aria-label="Напоминания"
+                  checked={pushState === 'on'}
+                  disabled={pushState === null || pushState === 'unsupported' || pushState === 'denied' || pushBusy}
+                  onChange={handlePushToggle}
+                />
+              }
+            />
           </Group>
 
-          {/* The email is what a forgotten password is recovered with, so its state is on the row itself. The reminders
-              are the person's too (they are switched on per phone), and signing out of this phone sits with the account. */}
+          {/* The email is what a forgotten password is recovered with, so its state is on the row itself. */}
           <Group title="Аккаунт">
             {/* The profile is not only something you look at when someone else opens it: it is the answer to
                 «кто я у человека, с которым делюсь питомцем». */}
@@ -280,33 +320,6 @@ export function Settings() {
               onIntent={intent('/settings/password')}
               onClick={() => navigate('/settings/password')}
             />
-            {/* The row itself only ever shows a switch: the states where it cannot be turned on disable it and
-                say, in the row, both why and what to do about it. On iPhone push works in an app added to the
-                home screen, so plain Safari is not «браузер не поддерживает» (the same wording is in
-                components/PushOffNotice.tsx). */}
-            <SettingsRow
-              icon={<Bell size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Напоминания"
-              description={
-                pushState === 'unsupported'
-                  ? needsHomeScreenForPush()
-                    ? 'На iPhone напоминания работают, когда Petzy добавлен на экран «Домой». Добавьте его оттуда и включите напоминания здесь'
-                    : 'Этот браузер не поддерживает напоминания. Они придут в другое приложение, если оно установлено'
-                  : pushState === 'denied'
-                    ? 'Заблокированы в настройках браузера. Разрешите их для Petzy в настройках браузера или телефона'
-                    : pushState === 'on'
-                      ? 'Включены: лекарства, прививки и документы'
-                      : 'Лекарства, прививки, документы и показатели'
-              }
-              control={
-                <MdSwitch
-                  aria-label="Напоминания"
-                  checked={pushState === 'on'}
-                  disabled={pushState === null || pushState === 'unsupported' || pushState === 'denied' || pushBusy}
-                  onChange={handlePushToggle}
-                />
-              }
-            />
             <SettingsRow
               icon={<Bot size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Доступ для ассистентов"
@@ -314,12 +327,21 @@ export function Settings() {
               onIntent={intent('/settings/assistants')}
               onClick={() => navigate('/settings/assistants')}
             />
-            <SettingsRow
-              icon={<LogOut size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Выйти из аккаунта"
-              onClick={() => setLogoutDialogVisible(true)}
-            />
           </Group>
+
+          {/* Admin: used to be its own bottom-tab entry shown only to admins, a whole tab-bar slot for one link. As a row here it
+              needs no dedicated chrome and is reached like every other secondary screen. */}
+          {isAdmin && (
+            <Group title="Администрирование">
+              <SettingsRow
+                icon={<Users size={18} strokeWidth={2} style={{ display: 'block' }} />}
+                label="Пользователи"
+                chevron
+                onIntent={intent('/admin')}
+                onClick={() => navigate('/admin')}
+              />
+            </Group>
+          )}
 
           <Group title="О приложении">
             <SettingsRow
@@ -346,26 +368,17 @@ export function Settings() {
             <VersionRow />
           </Group>
 
-          {/* Admin: used to be its own bottom-tab entry shown only to admins, a whole tab-bar slot for one link. As a row here it
-              needs no dedicated chrome and is reached like every other secondary screen. */}
-          {isAdmin && (
-            <Group title="Администрирование">
-              <SettingsRow
-                icon={<Users size={18} strokeWidth={2} style={{ display: 'block' }} />}
-                label="Пользователи"
-                chevron
-                onIntent={intent('/admin')}
-                onClick={() => navigate('/admin')}
-              />
-            </Group>
-          )}
-
-          {/* Leaving everywhere and deleting, apart from everything else and last: rare, and the second one cannot be undone. */}
+          {/* All sign-out actions and account deletion together at the bottom. */}
           <Group title="Выход">
             <SettingsRow
               icon={<LogOut size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Выйти из аккаунта"
+              onClick={openLogoutDialog}
+            />
+            <SettingsRow
+              icon={<LogOut size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Выйти на всех устройствах"
-              onClick={() => setLogoutEverywhereVisible(true)}
+              onClick={openLogoutEverywhereDialog}
             />
             {!isAdmin ? (
               <SettingsRow
@@ -396,7 +409,8 @@ export function Settings() {
         aria-label="Выйти из аккаунта?"
         content="На этом телефоне придётся войти заново"
         closeOnAction
-        onClose={() => setLogoutDialogVisible(false)}
+        closeOnMaskClick={!loggingOut}
+        onClose={() => { if (!loggingOut) setLogoutDialogVisible(false); }}
         actions={[
           [
             // Destructive action first, cancel second — antd stacks
@@ -404,8 +418,8 @@ export function Settings() {
             // (курс, питомец, пользователь, запись) all put the
             // destructive one on top. This one had them reversed, so
             // the dangerous button changed position between screens.
-            { key: 'confirm', text: 'Выйти', danger: true, onClick: confirmLogout },
-            { key: 'cancel', text: 'Отмена', onClick: () => setLogoutDialogVisible(false) },
+            { key: 'confirm', text: loggingOut ? 'Выходим…' : 'Выйти', danger: true, loading: loggingOut, onClick: confirmLogout },
+            { key: 'cancel', text: 'Отмена', disabled: loggingOut, onClick: () => setLogoutDialogVisible(false) },
           ],
         ]}
       />
@@ -416,11 +430,12 @@ export function Settings() {
         aria-label="Выйти на всех устройствах?"
         content="Войти придётся заново и на этом устройстве, и на остальных"
         closeOnAction
-        onClose={() => setLogoutEverywhereVisible(false)}
+        closeOnMaskClick={!loggingOut}
+        onClose={() => { if (!loggingOut) setLogoutEverywhereVisible(false); }}
         actions={[
           [
-            { key: 'confirm', text: 'Выйти везде', danger: true, onClick: confirmLogoutEverywhere },
-            { key: 'cancel', text: 'Отмена', onClick: () => setLogoutEverywhereVisible(false) },
+            { key: 'confirm', text: loggingOut ? 'Выходим…' : 'Выйти везде', danger: true, loading: loggingOut, onClick: confirmLogoutEverywhere },
+            { key: 'cancel', text: 'Отмена', disabled: loggingOut, onClick: () => setLogoutEverywhereVisible(false) },
           ],
         ]}
       />

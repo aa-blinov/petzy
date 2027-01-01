@@ -527,6 +527,21 @@ html[data-prefers-color-scheme='dark'] .pill-icon--feed {
     right: 0;
 }
 
+.settings-group .setting-theme-block {
+    padding: var(--space-row-y) 0;
+    display: grid;
+    gap: var(--spacing-sm);
+}
+
+.settings-group .setting-theme-block + .setting-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
 /* Tonal notice banner — quiet flat M3 surface-container-high callout for
    informational notes so they don't compete with primary cards. */
 .tonal-notice {
@@ -1867,6 +1882,7 @@ md-list-item {
     min-width: 0;
     width: 100%;
     border: none;
+    border-radius: 0;
     background: transparent;
     padding: 0;
     margin: 0;
@@ -1883,6 +1899,62 @@ md-list-item {
 .md-textarea__native:focus-visible,
 .pshare__input input:focus-visible {
     outline: none;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+textarea:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-lowest) inset !important;
+    box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-lowest) inset !important;
+    -webkit-text-fill-color: var(--app-text-primary) !important;
+    color: var(--app-text-primary) !important;
+    caret-color: var(--app-primary-fill);
+    border-radius: 0;
+    background-clip: padding-box;
+    transition: background-color 99999s ease-out 0s;
+}
+
+input:autofill,
+textarea:autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-lowest) inset !important;
+    box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-lowest) inset !important;
+    -webkit-text-fill-color: var(--app-text-primary) !important;
+    color: var(--app-text-primary) !important;
+    caret-color: var(--app-primary-fill);
+    border-radius: 0;
+    background-clip: padding-box;
+    transition: background-color 99999s ease-out 0s;
+}
+
+.md-search-bar__input:-webkit-autofill,
+.md-search-bar__input:-webkit-autofill:hover,
+.md-search-bar__input:-webkit-autofill:focus,
+.md-search-bar__input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-high) inset !important;
+    box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-high) inset !important;
+}
+
+.md-search-bar__input:autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-high) inset !important;
+    box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-high) inset !important;
+}
+
+.pshare__input input:-webkit-autofill,
+.pshare__input input:-webkit-autofill:hover,
+.pshare__input input:-webkit-autofill:focus,
+.pshare__input input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-highest) inset !important;
+    box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-highest) inset !important;
+}
+
+.pshare__input input:autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-highest) inset !important;
+    box-shadow: 0 0 0 1000px var(--md-sys-color-surface-container-highest) inset !important;
 }
 
 .md-input__clear {
@@ -1921,6 +1993,7 @@ md-list-item {
     width: 100%;
     min-width: 0;
     border: none;
+    border-radius: 0;
     background: transparent;
     padding: 0;
     margin: 0;
@@ -2574,10 +2647,6 @@ md-dialog:focus-visible {
 input:focus-visible,
 textarea:focus-visible {
     outline-offset: -2px;
-    /* Safe to set here, unlike on the global rule: these fields are
-       transparent and borderless, so the radius only shapes the ring
-       and matches the app's rounded language. */
-    border-radius: var(--radius-sm);
 }
 
 /* A bare Input outside MdFormItem (the event type form): rounded M3 outlined text field. */
@@ -3712,6 +3781,18 @@ html.keyboard-open .look-sticky {
     max-width: 80%;
     transform: translateY(12px) scale(1.25);
     pointer-events: none;
+}
+
+.md-form-item--vertical:not(.form-item--plain):has(input:-webkit-autofill) .md-form-item__label {
+    max-width: none;
+    transform: none;
+    pointer-events: auto;
+}
+
+.md-form-item--vertical:not(.form-item--plain):has(input:autofill) .md-form-item__label {
+    max-width: none;
+    transform: none;
+    pointer-events: auto;
 }
 
 /* Full-width M3 outlined section selector on PetLookSettings opening the unified ChoiceSheet. */

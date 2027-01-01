@@ -31,10 +31,13 @@ vi.mock('../../src/utils/pushNotifications', () => ({
 }))
 
 import { authService } from '../../src/services/auth.service'
+import { currentPushEndpoint, unsubscribeBeforeSignOut } from '../../src/utils/pushNotifications'
 
 const login = authService.login as unknown as ReturnType<typeof vi.fn>
 const register = authService.register as unknown as ReturnType<typeof vi.fn>
 const logout = authService.logout as unknown as ReturnType<typeof vi.fn>
+const mockCurrentPushEndpoint = currentPushEndpoint as unknown as ReturnType<typeof vi.fn>
+const mockUnsubscribeBeforeSignOut = unsubscribeBeforeSignOut as unknown as ReturnType<typeof vi.fn>
 
 const USERNAME_KEY = 'petzy:auth:username'
 
@@ -66,6 +69,8 @@ describe('useAuth', () => {
     login.mockReset()
     register.mockReset()
     logout.mockReset()
+    mockCurrentPushEndpoint.mockReset().mockResolvedValue('https://push.example/endpoint-1')
+    mockUnsubscribeBeforeSignOut.mockReset().mockResolvedValue(undefined)
     login.mockResolvedValue({ message: 'ok' })
     register.mockResolvedValue(undefined)
     logout.mockResolvedValue(undefined)
@@ -111,7 +116,19 @@ describe('useAuth', () => {
     await act(async () => {
       await result.current.logout()
     })
+    expect(mockUnsubscribeBeforeSignOut).toHaveBeenCalledTimes(1)
     expect(logout).toHaveBeenCalledWith({ everywhere: false, pushEndpoint: 'https://push.example/endpoint-1' })
+  })
+
+  it('выход не вызывает отписку от напоминаний, если подписки нет', async () => {
+    mockCurrentPushEndpoint.mockResolvedValue(undefined)
+    const { result } = renderHook(() => ({ auth: useAuth(), path: useLocation().pathname }), { wrapper: wrapper(client(), '/') })
+    await act(async () => {
+      await result.current.auth.logout()
+    })
+    expect(mockUnsubscribeBeforeSignOut).not.toHaveBeenCalled()
+    expect(logout).toHaveBeenCalledWith({ everywhere: false, pushEndpoint: undefined })
+    expect(result.current.path).toBe('/login')
   })
 
   it('выход забывает имя и выбранного питомца', async () => {

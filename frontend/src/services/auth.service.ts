@@ -117,6 +117,6 @@ export const authService = {
       ...(options.everywhere ? { everywhere: true } : {}),
       ...(options.pushEndpoint ? { push_endpoint: options.pushEndpoint } : {}),
     };
-    await api.post('/auth/logout', Object.keys(body).length ? body : undefined);
+    await api.post('/auth/logout', Object.keys(body).length ? body : undefined, { timeout: 5_000 });
   }
 };

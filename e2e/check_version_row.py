@@ -18,7 +18,7 @@ async def main():
         await settle(pg)
         body = await pg.inner_text("body")
         check("«О приложении» has a «Версия» row", "Версия" in body)
-        line = next((ln for ln in body.split("\n") if ln.startswith("Приложение")), "")
+        line = next((ln for ln in body.split("\n") if ln.startswith(("Приложение:", "Приложение "))), "")
         check("it names the build on the phone", line.startswith("Приложение"), line)
         check("and the one the server runs", "сервер" in line, line)
         await ctx.close()
