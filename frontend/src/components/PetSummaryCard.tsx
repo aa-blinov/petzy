@@ -21,13 +21,26 @@ import { useAuth } from '../hooks/useAuth';
 import { PetPhotoFill } from './PetPhotoFill';
 import { PetShareSheet } from './PetShareSheet';
 import { ensurePetFontLoaded, isPetFontLoaded, petAccentAttr, petFontOf, petFontStyle, petBackdropKey, petBackdropStyle, petCropOf, petFrameStyle, petLookOf, petAccentHex, type PetLook } from '../utils/petLook';
+import type { PetSummaryStat } from '../utils/dashboardSummary';
 import { markSeen, wasSeen } from '../utils/seenImages';
 
 
 
 
 /** `look` shows a draft in place of the saved one: the settings page previews it on this same card. */
-export function PetSummaryCard({ pet, look: lookOverride, compact = false, dense = false }: { pet: Pet; look?: PetLook; compact?: boolean; dense?: boolean }) {
+export function PetSummaryCard({
+  pet,
+  look: lookOverride,
+  compact = false,
+  dense = false,
+  stats,
+}: {
+  pet: Pet;
+  look?: PetLook;
+  compact?: boolean;
+  dense?: boolean;
+  stats?: PetSummaryStat[];
+}) {
   // `dense` is the feed's one-line card for someone who has seen the full one for a while (see utils/feedDensity.ts):
   // a thumb, the name and the age, so the history starts higher. The look (colour, backdrop, frame) stays.
   // The compact card is the same card in miniature, for a place where it is pinned over something else (the look settings):
@@ -83,6 +96,7 @@ export function PetSummaryCard({ pet, look: lookOverride, compact = false, dense
   // Nothing known yet: the owner (only they can edit the pet) is asked to
   // fill it in; someone it's shared with sees at least what animal it is.
   const canFillIn = !meta && (pet.current_user_is_owner ?? pet.owner === username);
+  const hasStats = !compact && !dense && Boolean(stats && stats.length > 0);
   // A fixed set of module-level icons — see the identical comment in
   // PetImage.tsx for why createElement is used below instead of JSX.
   const SpeciesIcon = getSpecies(pet.species).icon;
@@ -95,7 +109,7 @@ export function PetSummaryCard({ pet, look: lookOverride, compact = false, dense
         overflow: "hidden",
         position: "relative",
         marginBottom: 0,
-        padding: dense ? "8px 12px" : compact ? "12px 16px" : "16px",
+        padding: hasStats ? 0 : dense ? "8px 12px" : compact ? "12px 16px" : "16px",
         borderColor: backdrop !== "plain" ? "color-mix(in srgb, var(--app-accent-deep) 18%, var(--md-sys-color-outline-variant))" : undefined,
         // What lies behind the card: the owner's choice, else a tint of the pet's colour, else the plain card.
         ...petBackdropStyle(backdrop, petAccentHex(look)),
@@ -149,6 +163,7 @@ export function PetSummaryCard({ pet, look: lookOverride, compact = false, dense
           display: "flex",
           alignItems: "center",
           gap: dense ? "var(--spacing-sm)" : "var(--spacing-md)",
+          ...(hasStats ? { padding: "16px" } : {}),
         }}
       >
         {/* A shape frame is a mask, and a mask cuts away any shadow on the element it is on: the outline is drawn by a
@@ -373,6 +388,17 @@ export function PetSummaryCard({ pet, look: lookOverride, compact = false, dense
           </button>
         )}
       </div>
+
+      {hasStats && stats && (
+        <div className="pet-summary__strip">
+          {stats.map((stat) => (
+            <div key={stat.label} className="pet-summary__stat">
+              <span className="pet-summary__stat-val">{stat.value}</span>
+              <span className="pet-summary__stat-label">{stat.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {canShare && <PetShareSheet visible={shareOpen} petId={pet._id} onClose={() => setShareOpen(false)} />}
       {pet.photo_url && <PhotoViewer image={pet.photo_url} visible={photoOpen} onClose={() => setPhotoOpen(false)} />}

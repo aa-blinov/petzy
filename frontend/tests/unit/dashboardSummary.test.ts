@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { buildPetSummaryStats } from '../../src/utils/dashboardSummary';
+import type { HealthRecord } from '../../src/services/healthRecords.service';
+
+const makeRecord = (overrides: Partial<HealthRecord>): HealthRecord => ({
+  _id: 'r1',
+  pet_id: 'p1',
+  date_time: '2027-01-01 09:00',
+  fields: {},
+  ...overrides,
+});
+
+describe('buildPetSummaryStats', () => {
+  it('computes feeding grams, walk minutes, and latest weight for a dog', () => {
+    const items: HealthRecord[] = [
+      makeRecord({ _id: '1', record_type: 'feeding', date_time: '2027-01-01 08:30', fields: { food_weight: 195 } }),
+      makeRecord({ _id: '2', record_type: 'feeding', date_time: '2027-01-01 13:00', fields: { food_weight: 201 } }),
+      makeRecord({ _id: '3', record_type: 'walk', date_time: '2027-01-01 12:00', fields: { duration: 45 } }),
+      makeRecord({ _id: '4', record_type: 'walk', date_time: '2026-12-31 18:00', fields: { duration: 60 } }),
+      makeRecord({ _id: '5', record_type: 'weight', date_time: '2026-12-30 10:00', fields: { weight: 29.1 } }),
+    ];
+
+    expect(buildPetSummaryStats({ species: 'собака', latest_weight: 28.5 }, items, '2027-01-01')).toEqual([
+      { label: 'Кормление', value: '396 г' },
+      { label: 'Выгул', value: '45 мин' },
+      { label: 'Вес', value: '29,1 кг' },
+    ]);
+  });
+
+  it('uses today record count instead of walk for cats with no walks', () => {
+    const items: HealthRecord[] = [
+      makeRecord({ _id: '1', record_type: 'feeding', date_time: '2027-01-01 09:00', fields: {} }),
+      makeRecord({ _id: '2', record_type: 'litter', date_time: '2027-01-01 10:00', fields: {} }),
+    ];
+
+    expect(buildPetSummaryStats({ species: 'кошка', latest_weight: 4.6 }, items, '2027-01-01')).toEqual([
+      { label: 'Кормление', value: '1 раз' },
+      { label: 'Сегодня', value: '2 записи' },
+      { label: 'Вес', value: '4,6 кг' },
+    ]);
+  });
+
+  it('shows calm empty states when there are no records today and no weight', () => {
+    expect(buildPetSummaryStats({ species: 'собака' }, [], '2027-01-01')).toEqual([
+      { label: 'Кормление', value: 'Пока нет' },
+      { label: 'Выгул', value: 'Пока нет' },
+      { label: 'Вес', value: 'Не указан' },
+    ]);
+  });
+
+  it('uses walk minutes fallback from fields.minutes when duration is absent', () => {
+    const items: HealthRecord[] = [
+      makeRecord({ _id: '1', record_type: 'walk', date_time: '2027-01-01 10:00', fields: { minutes: 30 } }),
+    ];
+    expect(buildPetSummaryStats({ species: 'dog' }, items, '2027-01-01')[1]).toEqual({
+      label: 'Выгул',
+      value: '30 мин',
+    });
+  });
+});

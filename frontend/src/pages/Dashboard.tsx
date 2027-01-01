@@ -2,9 +2,11 @@ import { useEffect, useRef, useState, useMemo, type ReactNode } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { MdButton } from '../components/md';
-import { PawPrint, Notebook } from 'lucide-react';
+import { ListFilter, PawPrint, Notebook } from 'lucide-react';
 
 import { buildEventDisplayConfigs } from '../utils/eventDisplay';
+import { buildPetSummaryStats } from '../utils/dashboardSummary';
+import { formatDate } from '../utils/dateUtils';
 import { useEventTypes } from '../hooks/useEventTypes';
 import { usePet } from '../hooks/usePet';
 import { useSession } from '../hooks/useSession';
@@ -12,6 +14,8 @@ import { hadPets, isOnboardingDismissed, onboardingDismissReason, rememberHaving
 import { timelineInfiniteQuery, type HealthRecord } from '../services/healthRecords.service';
 import { AppPullToRefresh } from '../components/AppPullToRefresh';
 import { HistoryItem } from '../components/HistoryItem';
+import { HistoryFilterSheet, type HistoryFilterOption } from '../components/HistoryFilterSheet';
+import { Segmented } from '../components/Segmented';
 import { useHiddenRecords } from '../utils/deferredDelete';
 import { uniqueById } from '../utils/uniqueById';
 import { Fab } from '../components/Fab';
@@ -54,6 +58,11 @@ export function Dashboard() {
   const historyConfig = useMemo(() => buildEventDisplayConfigs(eventTypes), [eventTypes]);
 
   const [actionSheetVisible, setActionSheetVisible] = useState(false);
+  const [feedScope, setFeedScope] = useState<'today' | 'all'>('all');
+  const [filterState, setFilterState] = useState<{ petId: string | null; value: string }>({ petId: selectedPetId, value: 'all' });
+  const activeFilter = filterState.petId === selectedPetId ? filterState.value : 'all';
+  const setActiveFilter = (value: string) => setFilterState({ petId: selectedPetId, value });
+  const [filterSheetVisible, setFilterSheetVisible] = useState(false);
   // After the first week the pet's card is one line: the history starts higher for someone who knows the card by heart.
   const [denseCard] = useState(readDenseFeedCard);
   const invites = usePetInvites();
@@ -86,14 +95,44 @@ export function Dashboard() {
     [data, hiddenRecords, historyConfig],
   );
 
+  const todayStr = formatDate(new Date());
+  const summaryStats = useMemo(
+    () => (getSelectedPet ? buildPetSummaryStats(getSelectedPet, allItems, todayStr) : undefined),
+    [getSelectedPet, allItems, todayStr],
+  );
+
+  const filterOptions = useMemo<HistoryFilterOption[]>(() => {
+    const presentKeys = [...new Set(allItems.map((item) => item.record_type).filter((k): k is string => !!k && !!historyConfig[k]))];
+    const keys = presentKeys.length >= 2 ? presentKeys : Object.keys(historyConfig);
+    return [
+      { id: 'all', label: 'Все записи', color: 'gray', Icon: null },
+      ...keys.map((key) => ({
+        id: key,
+        label: historyConfig[key].displayName,
+        color: historyConfig[key].color,
+        Icon: historyConfig[key].icon,
+      })),
+    ];
+  }, [allItems, historyConfig]);
+
+  const visibleItems = useMemo(
+    () =>
+      allItems.filter((item) => {
+        if (feedScope === 'today' && wallDate(String(item.date_time ?? '')) !== todayStr) return false;
+        if (activeFilter !== 'all' && item.record_type !== activeFilter) return false;
+        return true;
+      }),
+    [allItems, feedScope, activeFilter, todayStr],
+  );
+
   const groupedItems = useMemo(() => {
-    return allItems.reduce<Record<string, HealthRecord[]>>((acc, item) => {
+    return visibleItems.reduce<Record<string, HealthRecord[]>>((acc, item) => {
       const dateStr = wallDate(String(item.date_time ?? ''));
       if (!acc[dateStr]) acc[dateStr] = [];
       acc[dateStr].push(item);
       return acc;
     }, {});
-  }, [allItems]);
+  }, [visibleItems]);
 
   const formatDateHeader = (dateStr: string) => {
     const parts = dateStr.split('-');
@@ -104,11 +143,11 @@ export function Dashboard() {
     yesterday.setDate(today.getDate() - 1);
 
     const pad = (n: number) => n.toString().padStart(2, '0');
-    const todayStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
-    const yesterdayStr = `${yesterday.getFullYear()}-${pad(yesterday.getMonth() + 1)}-${pad(yesterday.getDate())}`;
+    const todayIso = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    const yesterdayIso = `${yesterday.getFullYear()}-${pad(yesterday.getMonth() + 1)}-${pad(yesterday.getDate())}`;
 
-    if (dateStr === todayStr) return 'Сегодня';
-    if (dateStr === yesterdayStr) return 'Вчера';
+    if (dateStr === todayIso) return 'Сегодня';
+    if (dateStr === yesterdayIso) return 'Вчера';
 
     return `${parts[2]}.${parts[1]}.${parts[0]}`;
   };
@@ -190,10 +229,10 @@ export function Dashboard() {
             <PendingInvites />
             {/* Pet at-a-glance summary */}
             {getSelectedPet && (
-              <PetSummaryCard pet={getSelectedPet} dense={denseCard} />
+              <PetSummaryCard pet={getSelectedPet} dense={denseCard} stats={summaryStats} />
             )}
 
-            {/* Widget for upcoming medication block */}
+            {/* Widget for upcoming doses and active medications */}
             <div className="feed-widgets">
               <PendingIntakesNotice />
               <NextDoseWidget />
@@ -219,38 +258,92 @@ export function Dashboard() {
               />
             ) : (
               <>
-                {Object.entries(groupedItems).map(([dateStr, itemsForDate]) => (
-                  <div key={dateStr}>
-                    {/* Date separator */}
-                    <h2
-                      className="section-header"
-                      style={{
-                        marginBottom: 'var(--space-section-title)',
+                <div className="feed-controls">
+                  <Segmented
+                    label="Период ленты"
+                    value={feedScope}
+                    options={[
+                      { value: 'today', label: 'Сегодня' },
+                      { value: 'all', label: 'Вся лента' },
+                    ]}
+                    onChange={setFeedScope}
+                  />
+                  <button
+                    type="button"
+                    className={`feed-filter-btn tap-feedback${activeFilter !== 'all' ? ' feed-filter-btn--active' : ''}`}
+                    aria-label="Фильтр записей"
+                    aria-pressed={activeFilter !== 'all'}
+                    onClick={() => setFilterSheetVisible(true)}
+                  >
+                    <ListFilter size={18} strokeWidth={2} aria-hidden />
+                  </button>
+                </div>
+
+                {activeFilter !== 'all' && (
+                  <div className="feed-active-filter">
+                    <span>{`Тип: ${historyConfig[activeFilter]?.displayName ?? activeFilter}`}</span>
+                    <button
+                      type="button"
+                      className="feed-active-filter__reset touch-target"
+                      onClick={() => setActiveFilter('all')}
+                    >
+                      Сбросить
+                    </button>
+                  </div>
+                )}
+
+                {visibleItems.length === 0 ? (
+                  <div className="feed-filtered-empty">
+                    <p className="feed-filtered-empty__text">
+                      {feedScope === 'today' && activeFilter === 'all'
+                        ? 'Записей за сегодня пока нет'
+                        : 'По выбранному фильтру записей нет'}
+                    </p>
+                    <button
+                      type="button"
+                      className="feed-filtered-empty__action touch-target"
+                      onClick={() => {
+                        if (feedScope === 'today' && activeFilter === 'all') setFeedScope('all');
+                        else setActiveFilter('all');
                       }}
                     >
-                      {formatDateHeader(dateStr)}
-                    </h2>
-
-                    {/* Flat rows for the day */}
-                    <div className="flat-list">
-                      {itemsForDate.map((item: HealthRecord) => {
-                        const type = item.record_type;
-                        const config = type ? historyConfig[type] : undefined;
-                        if (!type || !config) return null; // not reached: the list was filtered to what can be drawn
-                        return (
-                          <HistoryItem
-                            key={item._id}
-                            item={item}
-                            config={config}
-                            type={type}
-                          />
-                        );
-                      })}
-                    </div>
+                      {feedScope === 'today' && activeFilter === 'all' ? 'Показать всю ленту' : 'Сбросить фильтр'}
+                    </button>
                   </div>
-                ))}
+                ) : (
+                  Object.entries(groupedItems).map(([dateStr, itemsForDate]) => (
+                    <div key={dateStr}>
+                      {/* Date separator */}
+                      <h2
+                        className="section-header"
+                        style={{
+                          marginBottom: 'var(--space-section-title)',
+                        }}
+                      >
+                        {formatDateHeader(dateStr)}
+                      </h2>
 
-                {hasNextPage && (
+                      {/* Flat rows for the day */}
+                      <div className="flat-list">
+                        {itemsForDate.map((item: HealthRecord) => {
+                          const type = item.record_type;
+                          const config = type ? historyConfig[type] : undefined;
+                          if (!type || !config) return null; // not reached: the list was filtered to what can be drawn
+                          return (
+                            <HistoryItem
+                              key={item._id}
+                              item={item}
+                              config={config}
+                              type={type}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))
+                )}
+
+                {hasNextPage && feedScope === 'all' && (
                   <AutoLoadMore onVisible={() => { void fetchNextPage(); }} disabled={isFetchingNextPage}>
                     <div style={{ paddingBottom: 'var(--spacing-xl)' }}>
                       <MdButton
@@ -265,10 +358,6 @@ export function Dashboard() {
                     </div>
                   </AutoLoadMore>
                 )}
-
-                {/* One way out of the feed to everything it does not show: the feed is today and what is next,
-                    the History screen is everything and the charts. Settings had a row to it, so the only way
-                    there from the feed was a detour through Settings. */}
               </>
             )}
           </div>
@@ -286,6 +375,14 @@ export function Dashboard() {
       <QuickAddSheet
         visible={actionSheetVisible}
         onClose={() => setActionSheetVisible(false)}
+      />
+
+      <HistoryFilterSheet
+        visible={filterSheetVisible}
+        onClose={() => setFilterSheetVisible(false)}
+        options={filterOptions}
+        activeId={activeFilter}
+        onSelect={setActiveFilter}
       />
     </>
   );

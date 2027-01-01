@@ -3806,13 +3806,302 @@ html.keyboard-open .look-sticky {
     padding-bottom: calc(56px + var(--spacing-xl));
 }
 
-/* The feed's block of medicine notices: its room comes with it, and goes when it has nothing to say (the page's own gap is enough). */
+/* Pet summary card integrated daily stats strip */
+.pet-summary__strip {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-sm);
+    padding: 10px var(--spacing-lg);
+    border-top: 1px solid color-mix(in srgb, var(--app-accent-deep) 14%, var(--md-sys-color-outline-variant));
+    background: color-mix(in srgb, var(--app-card-background) 76%, transparent);
+}
+
+.pet-summary__stat {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+}
+
+.pet-summary__stat + .pet-summary__stat {
+    padding-left: var(--spacing-sm);
+    border-left: 1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+}
+
+.pet-summary__stat-val {
+    font-size: var(--text-md);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--app-text-primary);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pet-summary__stat-label {
+    font-size: var(--text-xs);
+    color: var(--app-text-secondary);
+    line-height: 1.25;
+}
+
+/* The feed's block of medicine notices: its room comes with it, and goes when it has nothing to say. */
 .feed-widgets {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
     padding-bottom: 0;
 }
 
 .feed-widgets:empty {
     display: none;
+}
+
+/* Compact active medications card shown on the feed */
+.feed-meds {
+    padding: var(--spacing-md) var(--spacing-lg);
+}
+
+.feed-meds__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+}
+
+.feed-meds__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--app-text-secondary);
+}
+
+.feed-meds__all {
+    min-height: var(--touch-min);
+    margin: -10px -8px -10px 0;
+    padding: 0 var(--spacing-sm);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--app-accent-deep);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.feed-meds__done {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-xs);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--app-success-text);
+}
+
+.feed-meds__list {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--spacing-xs);
+}
+
+.feed-meds__row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) 0;
+}
+
+.feed-meds__row + .feed-meds__row {
+    border-top: 1px solid var(--app-divider-color);
+}
+
+.feed-meds__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.feed-meds__icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    background: var(--app-accent-soft);
+    color: var(--app-accent-deep);
+    display: grid;
+    place-items: center;
+}
+
+.feed-meds__info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+}
+
+.feed-meds__name {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--app-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.feed-meds__meta {
+    font-size: var(--text-xs);
+    line-height: 1.3;
+    color: var(--app-text-secondary);
+}
+
+.feed-meds__meta--danger {
+    color: var(--app-danger-text);
+    font-weight: 500;
+}
+
+.feed-meds__meta--warning {
+    color: var(--app-warning-text);
+    font-weight: 500;
+}
+
+.feed-meds__action {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 var(--spacing-md);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--md-sys-color-primary-container);
+    color: var(--app-accent-deep);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.feed-meds__action--outlined {
+    background: transparent;
+    border: 1px solid var(--app-primary-fill);
+    color: var(--app-primary-text);
+}
+
+.feed-meds__action--muted {
+    background: var(--md-sys-color-surface-container-highest);
+    color: var(--app-text-secondary);
+    cursor: default;
+}
+
+.feed-meds__more {
+    width: 100%;
+    min-height: var(--touch-min);
+    margin-top: var(--spacing-xs);
+    padding: var(--spacing-xs) 0 0;
+    border: none;
+    border-top: 1px solid var(--app-divider-color);
+    background: transparent;
+    color: var(--app-accent-deep);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* Segmented scope switch + type filter button above feed */
+.feed-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.feed-controls > .segmented {
+    flex: 1;
+    min-width: 0;
+}
+
+.feed-filter-btn {
+    width: var(--touch-min);
+    height: var(--touch-min);
+    flex-shrink: 0;
+    border-radius: var(--radius-round);
+    border: 1px solid var(--md-sys-color-outline);
+    background: var(--md-sys-color-surface-container-lowest);
+    color: var(--md-sys-color-on-surface-variant);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-standard),
+        color var(--motion-duration-fast) var(--motion-ease-standard),
+        border-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.feed-filter-btn--active {
+    background: var(--md-sys-color-primary-container);
+    border-color: transparent;
+    color: var(--app-accent-deep);
+}
+
+.feed-active-filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    margin-top: calc(var(--space-section) * -1 + var(--spacing-sm));
+    font-size: var(--text-sm);
+    color: var(--app-text-secondary);
+}
+
+.feed-active-filter__reset {
+    min-height: var(--touch-min);
+    padding: 0 var(--spacing-sm);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--app-accent-deep);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.feed-filtered-empty {
+    padding: var(--spacing-xl) var(--spacing-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-xs);
+    text-align: center;
+}
+
+.feed-filtered-empty__text {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--app-text-secondary);
+}
+
+.feed-filtered-empty__action {
+    min-height: var(--touch-min);
+    padding: 0 var(--spacing-md);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--app-accent-deep);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
 }
 
 /* The label by a course's name («Архив», «Начнётся 08.10.2026»): calm plain secondary text without a chip box. */
