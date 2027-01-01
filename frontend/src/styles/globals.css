@@ -2082,6 +2082,10 @@ md-dialog.md-dialog {
     padding: var(--spacing-xs) var(--spacing-md) calc(var(--safe-area-bottom) + 24px);
 }
 
+html.keyboard-open .md-sheet__content {
+    padding-bottom: calc(var(--safe-area-bottom) + 24px + var(--keyboard-fixed-offset, 0px));
+}
+
 .md-sheet__content--flush {
     padding: 0 0 calc(var(--safe-area-bottom) + var(--spacing-sm));
 }
@@ -3337,6 +3341,10 @@ html.keyboard-open .form-sticky-action {
     html.keyboard-open .page-container--bottom-cta .form-sticky-action {
         margin-top: var(--spacing-lg);
     }
+
+    html.keyboard-open .page-bottom-action {
+        margin-top: var(--spacing-xl);
+    }
 }
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
@@ -3424,6 +3432,14 @@ html.keyboard-open .form-sticky-action {
         margin-top: 0;
         padding-top: var(--spacing-lg);
     }
+
+    html.keyboard-open .auth-shell--bottom .auth-shell__body {
+        margin-block: 0;
+    }
+}
+
+html.keyboard-open .auth-shell {
+    padding-bottom: calc(var(--keyboard-fixed-offset, 0px) + var(--spacing-xl));
 }
 
 /* A pet's own colour (utils/petLook.ts): re-tints the soft and deep accent inside whatever carries data-pet-accent,
@@ -3526,7 +3542,8 @@ html[data-prefers-color-scheme='dark'] body[data-pet-scene-accent='slate'] { --p
     }
 }
 /* Set by the page when the pinned part takes too much of the screen (large text). */
-.look-sticky[data-unpinned='true'] {
+.look-sticky[data-unpinned='true'],
+html.keyboard-open .look-sticky {
     position: static;
 }
 
