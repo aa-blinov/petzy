@@ -277,7 +277,7 @@ export function Settings() {
                 options={[
                   { value: 'light', label: 'Светлая' },
                   { value: 'dark', label: 'Тёмная' },
-                  { value: 'system', label: 'Системная' },
+                  { value: 'system', label: 'Как на телефоне' },
                 ]}
                 onChange={setTheme}
               />
@@ -312,7 +312,7 @@ export function Settings() {
             <SettingsRow
               icon={<SlidersHorizontal size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Значения по умолчанию"
-              description={petRowText('Автоподстановка в формах записей: корм, порции и другое')}
+              description={petRowText('Запомненные значения в формах: корм, порции и другое')}
               {...petRow('/form-defaults')}
             />
             <SettingsRow

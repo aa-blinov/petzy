@@ -137,7 +137,7 @@ export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
                   navigate('/documents/new');
                 }}
               >
-                Документ или анализ
+                Фото ветпаспорта, анализ или PDF
               </AddLink>
             </div>
           )}

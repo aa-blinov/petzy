@@ -52,16 +52,13 @@ function formatLastDoseStatus(course: Medication | undefined, currentUsername: s
     const yesterdayDate = new Date();
     yesterdayDate.setDate(yesterdayDate.getDate() - 1);
     const yesterday = formatDate(yesterdayDate);
-    const when = datePart === yesterday ? `вчера в ${timePart}` : `${datePart.slice(8, 10)}.${datePart.slice(5, 7)} в ${timePart}`;
+    const currentYear = String(new Date().getFullYear());
+    const dateLabel =
+        datePart.slice(0, 4) !== currentYear
+            ? `${datePart.slice(8, 10)}.${datePart.slice(5, 7)}.${datePart.slice(0, 4)}`
+            : `${datePart.slice(8, 10)}.${datePart.slice(5, 7)}`;
+    const when = datePart === yesterday ? `вчера в ${timePart}` : `${dateLabel} в ${timePart}`;
     return `Сегодня не отмечено, прошлый раз ${when}`;
-}
-
-function formatOtherMed(med: Medication): string {
-    if (!med.last_taken_at) return med.name;
-    const local = toDeviceClock(med.last_taken_at, med.last_taken_tz);
-    const datePart = local.slice(0, 10);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return med.name;
-    return `${med.name} (${datePart.slice(8, 10)}.${datePart.slice(5, 7)})`;
 }
 
 function MedFormIcon({ factor }: { factor?: Medication['form_factor'] }) {
@@ -75,7 +72,7 @@ function activeMedMeta(med: Medication): { text: string; tone: 'normal' | 'warni
         ? `По ${formatAmount(med.default_dose)}${med.dose_unit ? ` ${med.dose_unit}` : ''}`
         : med.dosage?.trim() || '';
     if (med.inventory_enabled && (med.inventory_current ?? 0) <= 0) {
-        return { text: [dose, 'по записям 0'].filter(Boolean).join(', '), tone: 'danger' };
+        return { text: [dose, 'в учёте 0'].filter(Boolean).join(', '), tone: 'warning' };
     }
     if (med.inventory_low) {
         return { text: [dose, 'заканчивается'].filter(Boolean).join(', '), tone: 'warning' };
@@ -388,12 +385,16 @@ export function NextDoseWidget() {
                         </div>
                         <div style={{ minWidth: 0 }}>
                             <div style={{ fontSize: 'var(--text-xs)', color: due ? 'var(--app-accent-deep)' : 'var(--app-text-secondary)', fontWeight: due ? 600 : 500 }}>
-                                {due ? 'Пора дать лекарство' : 'Следующий приём'}
+                                {due ? 'Пора дать лекарство' : 'Следующий приём'},{' '}
+                                {nextDose.carried_over
+                                    ? `вчера в ${nextDose.time}`
+                                    : due ? `в ${nextDose.time}` : `сегодня в ${nextDose.time}`}
+                                {nextDoseText ? `, ${nextDoseText}` : ''}
                             </div>
                             <h2
                                 className="clamp-2"
                                 style={{
-                                    margin: 'var(--spacing-2xs) 0 0',
+                                    margin: '2px 0 0',
                                     fontSize: 'var(--text-lg)',
                                     fontWeight: 700,
                                     color: 'var(--app-text-primary)',
@@ -402,12 +403,6 @@ export function NextDoseWidget() {
                             >
                                 {nextDose.name}
                             </h2>
-                            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>
-                                {nextDose.carried_over
-                                    ? `вчера в ${nextDose.time}, не отмечено`
-                                    : due ? `по расписанию в ${nextDose.time}` : `сегодня в ${nextDose.time}`}
-                                {nextDoseText ? `, ${nextDoseText}` : ''}
-                            </div>
                             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: '2px' }}>
                                 {formatLastDoseStatus(nextCourse, username)}
                             </div>
@@ -427,26 +422,26 @@ export function NextDoseWidget() {
                         marginTop: '4px',
                         backgroundColor: 'var(--md-sys-color-surface-container-high)',
                         color: 'var(--app-text-secondary)',
-                        padding: 'var(--spacing-xs) var(--spacing-sm)',
+                        padding: '4px var(--spacing-sm)',
                         borderRadius: 'var(--radius-sm)',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 'var(--spacing-sm)',
+                        gap: 'var(--spacing-xs)',
                         fontSize: 'var(--text-xs)',
                     }}>
                         <TriangleAlert size={15} strokeWidth={2} style={{ display: 'block', flexShrink: 0, color: 'var(--app-warning-text)' }} />
-                        <span style={{ flex: 1 }}>
+                        <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {nextDoseOut
                                 ? nextCourse?.dose_unit
-                                    ? `По записям 0 ${nextCourse.dose_unit}, приём отметится`
-                                    : 'По записям 0, приём отметится'
+                                    ? `В учёте 0 ${nextCourse.dose_unit}, можно отметить`
+                                    : 'В учёте 0, можно отметить'
                                 : 'Заканчивается, пора купить'}
                         </span>
                         <button
                             type="button"
                             className="touch-target"
                             onClick={() => navigate(`/medications?restock=${nextDose.medication_id}`)}
-                            style={{ border: 'none', background: 'transparent', color: 'var(--app-accent-deep)', font: 'inherit', fontWeight: 600, textDecoration: 'underline', padding: 'var(--spacing-xs)', whiteSpace: 'nowrap' }}
+                            style={{ border: 'none', background: 'transparent', color: 'var(--app-accent-deep)', font: 'inherit', fontWeight: 600, textDecoration: 'underline', padding: '0 var(--spacing-xs)', whiteSpace: 'nowrap', flexShrink: 0 }}
                         >
                             Обновить остаток
                         </button>
@@ -506,7 +501,7 @@ export function NextDoseWidget() {
                     onClick={() => navigate('/medications')}
                 >
                     <span className="feed-meds__compact-text">
-                        {`Другие: ${otherActive.map(formatOtherMed).join(', ')}`}
+                        {`Другие: ${otherActive.map((m) => m.name).join(', ')}`}
                     </span>
                     <span className="feed-meds__compact-all">
                         {`Все лекарства (${activeCourses.length})`}

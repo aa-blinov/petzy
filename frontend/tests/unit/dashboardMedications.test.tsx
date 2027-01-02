@@ -133,7 +133,7 @@ describe('NextDoseWidget active medications block', () => {
     expect(screen.getByText('Мелоксидил')).toBeTruthy();
     expect(screen.getByText('По 2,5 мл, по необходимости')).toBeTruthy();
     expect(screen.getByText('Дронтал Плюс')).toBeTruthy();
-    expect(screen.getByText('По 1 таб, по записям 0')).toBeTruthy();
+    expect(screen.getByText('По 1 таб, в учёте 0')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Отметить приём: Мелоксидил' }));
@@ -181,12 +181,12 @@ describe('NextDoseWidget active medications block', () => {
 
     renderWidget();
 
-    expect(await screen.findByText('Пора дать лекарство')).toBeTruthy();
+    expect(await screen.findByText(/Пора дать лекарство/)).toBeTruthy();
     expect(screen.getByText('Синулокс')).toBeTruthy();
     expect(screen.getByText('Сегодня ещё не отмечено')).toBeTruthy();
     expect(screen.getByText('Отметить приём (1 таб)')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Другое время / доза' })).toBeTruthy();
-    expect(screen.getByText('Другие: Мелоксидил (27.12)')).toBeTruthy();
+    expect(screen.getByText('Другие: Мелоксидил')).toBeTruthy();
     expect(screen.getByText('Все лекарства (2)')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Отметить приём: Синулокс' })).toBeNull();
   });
@@ -219,7 +219,7 @@ describe('NextDoseWidget active medications block', () => {
 
     renderWidget();
 
-    expect(await screen.findByText('По записям 0 таб, приём отметится')).toBeTruthy();
+    expect(await screen.findByText('В учёте 0 таб, можно отметить')).toBeTruthy();
     expect(screen.queryByText(/при нуле в учёте/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
   });

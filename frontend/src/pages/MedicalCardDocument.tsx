@@ -162,7 +162,7 @@ function recordLines(record: MedicalRecord): RowLine[] {
     { text: [record.clinic, record.vet ? `врач ${record.vet}` : null].filter(Boolean).join(', '), tier: 'meta' },
     record.note ? { label: 'Заметка', text: record.note, tier: 'meta' } : null,
     // What it is against: the same line of the card for any brand of it, so a change of brand reads as a repeat.
-    record.kind === 'vaccination' && record.protects_label ? { label: 'Защита', text: record.protects_label, tier: 'meta' } : null,
+    record.kind === 'vaccination' && record.protects_label ? { label: 'От чего', text: record.protects_label, tier: 'meta' } : null,
     record.documents.length > 0 ? { label: 'Прикреплено', text: record.documents.map((d) => d.title).join(', '), tier: 'meta' } : null,
     record.superseded ? { text: 'Есть более новая запись', tier: 'meta' } : null,
   ];
@@ -249,7 +249,7 @@ export function CourseRow({ course }: { course: MedicalCardCourse }) {
     course.comment ? { text: course.comment, tier: 'body' } : null,
     coursePeriod(course) ? { text: coursePeriod(course)!, tier: 'meta' } : null,
     lastTakenText ? { text: lastTakenText, tier: 'meta' } : null,
-    course.given || course.skipped ? { text: `Дано доз: ${course.given}${course.skipped ? `, пропущено ${course.skipped}` : ''}`, tier: 'meta' } : null,
+    course.given || course.skipped ? { text: `Отмечено приёмов: ${course.given}${course.skipped ? `, пропущено ${course.skipped}` : ''}`, tier: 'meta' } : null,
   ];
   return (
     <li className="medcard__row">
@@ -461,6 +461,7 @@ interface OverdueItem {
   title: string;
   text: string;
   prevDate?: string;
+  nextDue?: string;
   targetLabel?: string;
   kind: 'vaccination' | 'parasite';
   /** The record to record again, none for a certificate kept as a document. */
@@ -481,6 +482,7 @@ function overdueItems(card: Card, hidden: ReadonlySet<string>): OverdueItem[] {
         title: r.title,
         text: recordStatusText('overdue', r.days_left).toLowerCase(),
         prevDate: r.date ? formatDate(r.date) : undefined,
+        nextDue: r.next_due ? formatDate(r.next_due) : undefined,
         targetLabel: r.kind === 'parasite' && r.target ? PARASITE_TARGET_LABELS[r.target].toLowerCase() : undefined,
         kind: r.kind,
         recordId: r._id,
@@ -513,7 +515,11 @@ function AttentionZone({ items, canAct, shared, petId }: { items: OverdueItem[];
               : 'Отметить сделанную прививку'
             : 'Оформить как запись';
           const prefix = item.kind === 'parasite' ? 'Просрочена обработка' : 'Просрочена прививка';
-          const rawDetail = [item.targetLabel, item.prevDate ? `сделано ${item.prevDate}` : null, item.text].filter(Boolean).join(', ');
+          const rawDetail = [
+            item.targetLabel,
+            item.nextDue ? `срок был ${item.nextDue}` : item.prevDate ? `сделано ${item.prevDate}` : null,
+            item.text,
+          ].filter(Boolean).join(', ');
           const detail = rawDetail ? rawDetail.charAt(0).toUpperCase() + rawDetail.slice(1) : item.text;
           const to = item.recordId
             ? `/pets/${petId}/medical-records/new?kind=${item.kind}&from=${item.recordId}`
@@ -1080,12 +1086,31 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
           <ul className="medcard__list">
             {card.documents.map((d) => (
               <li key={d.id} className="medcard__row">
-                <div className="medcard__row-main">
-                  <div className="medcard__row-title">{d.title}</div>
-                  <div className="medcard__row-sub">
-                    {DOCUMENT_CATEGORY_LABELS[d.category as DocumentCategory] ?? 'Документ'}, {formatDate(d.added)}
+                {owner ? (
+                  <button
+                    type="button"
+                    className="medcard__row-button"
+                    onClick={() => navigate(`/documents?open=${d.id}`)}
+                    aria-label={`${d.title}, открыть документ`}
+                  >
+                    <span className="medcard__row-top">
+                      <span className="medcard__row-main">
+                        <span className="medcard__row-title" style={{ display: 'block' }}>{d.title}</span>
+                        <span className="medcard__row-sub" style={{ display: 'block' }}>
+                          {DOCUMENT_CATEGORY_LABELS[d.category as DocumentCategory] ?? 'Документ'}, {formatDate(d.added)}
+                        </span>
+                      </span>
+                      <ChevronRight size={16} strokeWidth={2} aria-hidden style={{ color: 'var(--app-text-tertiary)', flexShrink: 0, marginTop: 2 }} />
+                    </span>
+                  </button>
+                ) : (
+                  <div className="medcard__row-main">
+                    <div className="medcard__row-title">{d.title}</div>
+                    <div className="medcard__row-sub">
+                      {DOCUMENT_CATEGORY_LABELS[d.category as DocumentCategory] ?? 'Документ'}, {formatDate(d.added)}
+                    </div>
                   </div>
-                </div>
+                )}
               </li>
             ))}
           </ul>
@@ -1141,8 +1166,10 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
             )}
             Скачать PDF
           </button>
-          {owner && handoverBlocked && (
+          {owner && handoverBlocked ? (
             <p className="medcard__hint" id="medcard-handover-hint">{handoverBlocked}</p>
+          ) : (
+            <p className="medcard__hint" style={{ textAlign: 'center' }}>Сводка карты без прикреплённых файлов</p>
           )}
         </div>
       )}

@@ -133,7 +133,7 @@ describe('Settings', () => {
     expect(within(petSection).getByText('Свои типы записей')).toBeTruthy();
     expect(within(petSection).getByText('Создать свой вид записи с нужными полями')).toBeTruthy();
     expect(within(petSection).getByText('Значения по умолчанию')).toBeTruthy();
-    expect(within(petSection).getByText('Автоподстановка в формах записей: корм, порции и другое')).toBeTruthy();
+    expect(within(petSection).getByText('Запомненные значения в формах: корм, порции и другое')).toBeTruthy();
     expect(within(petSection).queryByText('Ссылки на медкарту')).toBeNull();
     expect(within(petSection).getByText('Экспорт записей')).toBeTruthy();
     expect(within(petSection).getByText('Оформление питомца')).toBeTruthy();

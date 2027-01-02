@@ -11,7 +11,7 @@ import { getApiErrorMessage } from '../utils/apiError';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MdBottomSheet, MdButton, MdDialog, MdInput, MdSearchBar } from '../components/md';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Clock, Pill, Droplets, Syringe, Pencil, SkipForward, Trash2 } from 'lucide-react';
+import { Clock, Pill, Droplets, Syringe, Pencil, Plus, SkipForward, Trash2 } from 'lucide-react';
 import { formatScheduleDays } from '../utils/medicationSchedule';
 import { medicationsListQuery, medicationsService, type IntakeInput, type Medication } from '../services/medications.service';
 import { IntakeDeclined, logIntakeAsking } from '../utils/duplicateIntake';
@@ -32,7 +32,6 @@ import { refreshAfterIntake, refreshMedicationViews } from '../utils/intakeViews
 import { showUndo } from '../utils/undo';
 import { SwipeableRow } from '../components/SwipeableRow';
 import { IntakeTimePicker } from '../components/IntakeTimePicker';
-import { Fab } from '../components/Fab';
 import { minutesAgo, nowWhen, whenLabel, whenPhrase, yesterdayEvening, type IntakeWhen } from '../utils/intakeWhen';
 import { ChoiceChip, ChoiceChips } from '../components/ChoiceChips';
 import { loadMedicationForm } from '../utils/routePrefetch';
@@ -502,16 +501,29 @@ export function MedicationsList() {
     };
 
     return (
-        <div className="page-container fab-page">
+        <div className="page-container">
             <div className="max-width-container">
                 <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
-                    <div className="screen-head">
+                    <div className="screen-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--spacing-sm)' }}>
                       <h1 className="screen-title screen-title--display display-headline">
                           Лекарства
                       </h1>
+                      {medications.length > 0 && (
+                        <button
+                          type="button"
+                          className="screen-head__action tap-feedback touch-target"
+                          aria-label="Добавить лекарство"
+                          onPointerEnter={() => void loadMedicationForm().catch(() => undefined)}
+                          onPointerDown={() => void loadMedicationForm().catch(() => undefined)}
+                          onClick={() => navigate('/medications/new')}
+                        >
+                          <Plus size={16} strokeWidth={2.4} aria-hidden />
+                          <span>Лекарство</span>
+                        </button>
+                      )}
                     </div>
                     <p className="screen-subtitle">
-                      Курсы, регулярные препараты и остатки. Календарь прививок и обработок от клещей ведётся в Медкарте
+                      Курсы, регулярные лекарства и остатки. Календарь прививок и обработок от клещей ведётся в Медкарте
                     </p>
                 </div>
 
@@ -625,6 +637,14 @@ export function MedicationsList() {
                                     </div>
 
                                     <div style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', lineHeight: 'var(--line-height-normal)' }}>
+                                        {med.scheduled_today && med.open_slots_today && (
+                                            <div style={{ marginBottom: '4px', fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--app-text-primary)' }}>
+                                                <span>
+                                                    {todayProgress(med)}
+                                                </span>
+                                            </div>
+                                        )}
+
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: 'var(--spacing-xs)' }}>
                                             <Clock size={14} strokeWidth={2} aria-hidden />
                                             <span>
@@ -642,14 +662,6 @@ export function MedicationsList() {
                                         {med.purpose && (
                                             <div style={{ marginBottom: '2px' }}>
                                                 <span>От чего: {med.purpose}</span>
-                                            </div>
-                                        )}
-
-                                        {med.scheduled_today && med.open_slots_today && (
-                                            <div style={{ marginBottom: '2px' }}>
-                                                <span>
-                                                    {todayProgress(med)}
-                                                </span>
                                             </div>
                                         )}
 
@@ -725,9 +737,8 @@ export function MedicationsList() {
                                         {(() => {
                                             const stock = stockSummary(med);
                                             if (!stock) return null;
-                                            const toneColor = stock.tone === 'out'
-                                                ? 'var(--app-danger-text)'
-                                                : stock.tone === 'low' ? 'var(--app-warning-text)' : 'var(--app-text-primary)';
+                                            const toneColor = stock.tone === 'out' || stock.tone === 'low'
+                                                ? 'var(--app-warning-text)' : 'var(--app-text-primary)';
                                             return (
                                                 // Its own controls: a tap here isn't a tap on the card.
                                                 <div
@@ -812,7 +823,7 @@ export function MedicationsList() {
                                                                 }}
                                                             >
                                                                 <SkipForward size={14} strokeWidth={2} aria-hidden />
-                                                                Пропустить
+                                                                Пропустить приём
                                                             </button>
                                                         )}
                                                     </>
@@ -845,16 +856,6 @@ export function MedicationsList() {
                 )}
                 </AppPullToRefresh>
             </div>
-
-            {/* The same round «+» as the feed's, the card's and the documents': a medicine is added from the bottom right. */}
-            {medications.length > 0 && (
-                <Fab
-                    label="Добавить лекарство"
-                    text="Лекарство"
-                    onIntent={() => void loadMedicationForm().catch(() => undefined)}
-                    onClick={() => navigate('/medications/new')}
-                />
-            )}
 
             {/* A sheet from the bottom, as every other form of the app: the thumb reaches the one button that writes. */}
             <MdBottomSheet

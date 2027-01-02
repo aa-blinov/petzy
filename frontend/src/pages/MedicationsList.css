@@ -13,7 +13,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 0 var(--spacing-md);
+    padding: 0 var(--spacing-sm);
     border: 1px solid var(--md-sys-color-outline-variant);
     border-radius: var(--radius-pill);
     background: var(--md-sys-color-surface-container-lowest);

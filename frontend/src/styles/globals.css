@@ -840,6 +840,24 @@ button.setting-row {
     font-weight: 700;
 }
 
+.screen-head__action {
+    flex-shrink: 0;
+    min-height: var(--touch-min);
+    padding: 0 var(--spacing-md);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--md-sys-color-primary-container);
+    color: var(--app-accent-deep);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
 .tap-feedback,
 .md-form-item--clickable,
 .app-tab-bar__item,
