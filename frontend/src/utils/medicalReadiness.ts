@@ -112,7 +112,7 @@ export interface ProgressOptions {
     does not make «Заполнено 3 из 5» any more true than it was a minute ago). Without a count to compare, it is said. */
 export function progressMessage(saved: string, done: number, total: number, before?: number): string {
   if (before !== undefined && before === done) return saved;
-  return done === total ? `${saved}. Главное для врача заполнено` : `${saved}. Заполнено ${done} из ${total}`;
+  return done === total ? `${saved}. Главное для врача заполнено` : `${saved}. Заполнено ${done}\u00A0из\u00A0${total}`;
 }
 
 async function runUndo(undo: () => Promise<void>): Promise<void> {
@@ -138,5 +138,5 @@ export function cardStatusLine(card: MedicalCard, petId: string): { text: string
   if (parasite) return { text: 'Обработка просрочена', alert: true };
   const checks = readinessChecks(card, petId);
   const done = checks.filter((c) => c.done).length;
-  return { text: done === checks.length ? 'Всё заполнено' : `Заполнено ${done} из ${checks.length}`, alert: false };
+  return { text: done === checks.length ? 'Всё заполнено' : `Заполнено ${done}\u00A0из\u00A0${checks.length}`, alert: false };
 }

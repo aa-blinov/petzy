@@ -329,10 +329,16 @@ def _life_section(pdf: _Card, profile: dict) -> None:
         pdf.text(f"{label}: {value}")
 
 
+def _strength_in_name(name: str, strength: str | None) -> bool:
+    s = "".join((strength or "").lower().split())
+    return bool(s) and s in "".join(name.lower().split())
+
+
 def draw_course(pdf: _Card, c: dict, compact: bool = False) -> None:
     """One medication course in two lines: the name with its dates, then everything else it needs said.
     Compact (a big pet on many medicines): one line, the name with its dose and schedule."""
-    name = c["name"] + (f", {c['strength']}" if c.get("strength") else "")
+    strength = c.get("strength")
+    name = c["name"] + (f", {strength}" if strength and not _strength_in_name(c["name"], strength) else "")
     if compact:
         said = ", ".join(x for x in (c.get("dose_text"), c.get("schedule_text")) if x)
         pdf.entry(f"{name}: {said}" if said else name, _period(c), MUTED)

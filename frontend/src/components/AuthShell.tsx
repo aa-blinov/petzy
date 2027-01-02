@@ -95,7 +95,7 @@ export function AuthShell({
           {footer && <div className="auth-shell__footer">{footer}</div>}
         </div>
         {!hidePrivacyLink && (
-          <p style={{ margin: 'var(--spacing-lg) 0 0', paddingTop: 'var(--spacing-xs)', textAlign: 'center', fontSize: 'var(--text-xs)' }}>
+          <p style={{ margin: 'var(--spacing-xl) 0 0', textAlign: 'center', fontSize: 'var(--text-xs)' }}>
             <Link to="/privacy" className="tap-link" style={{ color: 'var(--app-text-secondary)' }}>
               Политика конфиденциальности
             </Link>

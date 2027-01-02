@@ -34,8 +34,8 @@
 .feed-meds__compact-row {
     width: 100%;
     min-height: var(--touch-min);
-    margin-top: 0;
-    padding: 0;
+    margin-top: var(--spacing-sm);
+    padding: var(--spacing-xs) 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -52,9 +52,7 @@
 
 .feed-meds__compact-text {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.35;
 }
 
 .feed-meds__compact-all {

@@ -88,9 +88,13 @@ function showBar(force = false): void {
     action: {
       label: 'Отменить',
       run: () => {
-        for (const item of queue.splice(0)) {
+        const restored = queue.splice(0);
+        for (const item of restored) {
           show(item.id);
           item.onUndo?.();
+        }
+        if (restored.length > 0) {
+          showToast.success(restored.length > 1 ? 'Записи возвращены' : 'Запись возвращена');
         }
       },
     },

@@ -96,8 +96,8 @@ describe('UX Round 9 regression fixes', () => {
     );
 
     const p = screen.getByText('Политика конфиденциальности').closest('p');
-    expect(p?.style.margin).toBe('var(--spacing-lg) 0 0');
-    expect(p?.style.paddingTop).toBe('var(--spacing-xs)');
+    expect(p?.style.margin).toBe('var(--spacing-xl) 0 0');
+    expect(p?.style.paddingTop).toBe('');
   });
 
   it('hides the duplicate share list row for the newly created link in MedicalShareSheet', async () => {

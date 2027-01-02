@@ -204,7 +204,13 @@ export function DatePickerField({
             className="datefield__action"
             icon={<Keyboard size={15} strokeWidth={2} />}
             onMouseDown={(event) => event.preventDefault()}
-            onClick={() => { setTyping((on) => !on); setTyped(''); setTypedError(''); report('', false); }}
+            onClick={() => {
+              const next = !typing;
+              setTyping(next);
+              setTyped(next ? shown : '');
+              setTypedError('');
+              report('', false);
+            }}
           >
             Ввести цифрами
           </MdButton>

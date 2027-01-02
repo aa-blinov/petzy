@@ -496,6 +496,33 @@ class TestTheOrderOfPageOne:
         assert "Назначил Каримов Д." in text and "Д.." not in text
         assert "1 таб, по сб в 10:00" in text
 
+    def test_course_strength_is_not_repeated_when_already_in_name(self, client, mock_db, regular_user_token, test_pet):
+        mock_db["medications"].insert_many(
+            [
+                {
+                    "pet_id": str(test_pet["_id"]),
+                    "name": "Синулокс 50 мг",
+                    "strength": "50 мг",
+                    "is_active": True,
+                    "default_dose": 1,
+                    "dose_unit": "таб",
+                    "schedule": {"days": list(range(7)), "times": ["18:00"]},
+                },
+                {
+                    "pet_id": str(test_pet["_id"]),
+                    "name": "Амоксиклав",
+                    "strength": "250 мг",
+                    "is_active": True,
+                    "default_dose": 1,
+                    "dose_unit": "таб",
+                    "schedule": {"days": list(range(7)), "times": ["19:00"]},
+                },
+            ]
+        )
+        text = _flat(_first_page(client, regular_user_token, test_pet))
+        assert "Синулокс 50 мг" in text and "Синулокс 50 мг, 50 мг" not in text
+        assert "Амоксиклав, 250 мг" in text
+
 
 class TestTheDiaryIsWhatAVetReads:
     def test_how_often_it_was_fed_or_walked_is_not_there_but_the_health_notes_are(

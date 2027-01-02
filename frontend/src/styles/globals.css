@@ -2152,7 +2152,7 @@ select:-webkit-autofill::first-line {
     color: var(--app-text-secondary);
     cursor: pointer;
     padding: 0;
-    margin: -8px -10px -8px 0;
+    margin: -11px -10px -11px 0;
 }
 
 .md-input__toggle::after {
@@ -3308,11 +3308,14 @@ md-switch {
    makes it 44px or more to press; the negative margin keeps the line where
    it was. */
 .tap-link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-width: var(--touch-min);
+    min-height: var(--touch-min);
     text-align: center;
-    padding-block: 15px;
-    margin-block: -15px;
+    padding-block: 0;
+    margin-block: -11px;
 }
 
 /* A pet's name inside a sentence: one line, but a single long word (no space in it) may break,
@@ -4008,7 +4011,8 @@ html.keyboard-open .form-sticky-action {
     font-size: 56px;
     font-weight: 700;
     letter-spacing: -0.02em;
-    line-height: 1;
+    line-height: 1.25;
+    padding-bottom: 2px;
     background: var(--app-brand-gradient);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -5120,7 +5124,7 @@ div:has(> .md-form-item:not(.form-item--plain)) + div > .md-form-item--horizonta
     }
 
     .md-form-item:not(.form-item--plain) .md-form-item__field {
-        min-height: 52px;
+        min-height: 48px;
         padding-block: var(--spacing-xs);
     }
 

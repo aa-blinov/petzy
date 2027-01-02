@@ -190,7 +190,7 @@ describe('cardStatusLine', () => {
   })
 
   it('пустая карточка говорит, сколько заполнено', () => {
-    expect(cardStatusLine(card(), 'p1')).toEqual({ text: 'Заполнено 0 из 5', alert: false })
+    expect(cardStatusLine(card(), 'p1')).toEqual({ text: 'Заполнено 0\u00A0из\u00A05', alert: false })
   })
 
   it('полная карточка говорит, что всё заполнено', () => {
@@ -212,7 +212,7 @@ describe('confirmWithProgress', () => {
       }),
     )
     await confirmWithProgress(new QueryClient(), 'p1', 'Прививка добавлена')
-    expect(getSnackbar()?.message).toBe('Прививка добавлена. Заполнено 2 из 5')
+    expect(getSnackbar()?.message).toBe('Прививка добавлена. Заполнено 2\u00A0из\u00A05')
   })
 
   it('полная карточка говорит, что главное для врача заполнено', async () => {
@@ -236,7 +236,7 @@ describe('confirmWithProgress', () => {
 
 describe('progressMessage', () => {
   it('говорит, сколько заполнено, когда запись это изменила', () => {
-    expect(progressMessage('Запись добавлена', 3, 5, 2)).toBe('Запись добавлена. Заполнено 3 из 5')
+    expect(progressMessage('Запись добавлена', 3, 5, 2)).toBe('Запись добавлена. Заполнено 3\u00A0из\u00A05')
   })
 
   it('молчит о счёте, когда запись его не изменила', () => {
@@ -248,7 +248,7 @@ describe('progressMessage', () => {
   })
 
   it('без счёта до записи говорит как раньше', () => {
-    expect(progressMessage('Запись добавлена', 2, 5)).toBe('Запись добавлена. Заполнено 2 из 5')
+    expect(progressMessage('Запись добавлена', 2, 5)).toBe('Запись добавлена. Заполнено 2\u00A0из\u00A05')
   })
 })
 

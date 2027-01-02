@@ -6,7 +6,7 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--spacing-xs);
-    margin-top: var(--spacing-xs);
+    margin-top: var(--spacing-sm);
 }
 
 .med-card__aside {
