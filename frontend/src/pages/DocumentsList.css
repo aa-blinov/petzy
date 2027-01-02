@@ -35,11 +35,20 @@
 }
 
 /* Quiet inline text link showing which medical record holds the file (no chip box). */
-.docs__source {
+.docs__card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs) var(--spacing-md);
+    margin-top: var(--spacing-xs);
+}
+
+.docs__source,
+.docs__action-link {
     display: inline-block;
     max-width: 100%;
-    margin: 4px 0 0;
-    padding: 0;
+    margin: 0;
+    padding: 4px 0;
     border: none;
     border-radius: 0;
     background: transparent;

@@ -65,7 +65,7 @@ export function PetAddedSheet({
           onClick={onLook}
           style={{ marginTop: 'var(--spacing-md)' }}
         >
-          Оформить карточку
+          Настроить оформление
         </MdButton>
         <MdButton
           variant="text"

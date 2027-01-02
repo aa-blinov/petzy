@@ -11,7 +11,8 @@
  * to show.
  */
 
-import { MdBottomSheet } from './md';
+import { useState } from 'react';
+import { MdBottomSheet, MdSearchBar } from './md';
 import { Check, ListFilter } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -35,10 +36,22 @@ interface HistoryFilterSheetProps {
 }
 
 export function HistoryFilterSheet({ visible, onClose, options, activeId, onSelect }: HistoryFilterSheetProps) {
+  const [query, setQuery] = useState('');
+  const showSearch = options.length > 10;
+  const needle = query.trim().toLowerCase();
+  const visibleOptions = showSearch && needle
+    ? options.filter((o) => o.id === 'all' || o.label.toLowerCase().includes(needle))
+    : options;
+
+  const close = () => {
+    setQuery('');
+    onClose();
+  };
+
   return (
     <MdBottomSheet
       visible={visible}
-      onClose={onClose}
+      onClose={close}
       maxHeight="75vh"
       label="Фильтр по типу записи"
     >
@@ -46,8 +59,19 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
         Фильтр записей
       </h2>
 
+      {showSearch && (
+        <div style={{ marginBottom: 'var(--spacing-sm)' }}>
+          <MdSearchBar
+            placeholder="Найти тип записи"
+            value={query}
+            onChange={setQuery}
+            onClear={() => setQuery('')}
+          />
+        </div>
+      )}
+
       <div className="filter-list">
-        {options.map((option) => {
+        {visibleOptions.map((option) => {
           const active = option.id === activeId;
           const bg = pastelColorMap[option.color] ?? 'var(--tile-blue)';
           const Icon = option.Icon;
@@ -59,7 +83,7 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
               onClick={() => {
                 hapticFeedback('light');
                 onSelect(option.id);
-                onClose();
+                close();
               }}
               aria-pressed={active}
             >

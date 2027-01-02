@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
-import { MdBottomSheet, MdButton, MdSwitch } from './md';
+import { MdBottomSheet, MdButton, MdSwitch, mdConfirm } from './md';
 
 import { getApiErrorMessage } from '../utils/apiError';
 import { formatShareEnd as formatEnd, medicalShareService, shareUrl, type CreatedShare } from '../services/medicalShare.service';
 import { showToast } from '../utils/toast';
+import { useAuth } from '../hooks/useAuth';
+import { actorLabel } from '../utils/memberDisplay';
+import { QrCodeSvg } from './QrCodeSvg';
 import { Segmented } from './Segmented';
 import { FormPetBadge } from './FormPetBadge';
 import type { Pet } from '../services/pets.service';
@@ -46,6 +49,7 @@ export function MedicalShareSheet({
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { username: currentUsername } = useAuth();
   const [days, setDays] = useState<'1' | '7' | '30'>('7');
   const [includeDocuments, setIncludeDocuments] = useState(false);
   const [made, setMade] = useState<CreatedShare | null>(null);
@@ -88,6 +92,17 @@ export function MedicalShareSheet({
       /* closed without sending: nothing to say */
     }
   };
+  const askRevoke = async (shareId: string) => {
+    const sure = await mdConfirm({
+      title: 'Отозвать ссылку?',
+      'aria-label': 'Отозвать ссылку?',
+      content: 'Врач, у которого она открыта, сразу потеряет доступ к карте. Новую ссылку можно сделать в любой момент',
+      confirmText: 'Отозвать',
+      cancelText: 'Оставить',
+      danger: true,
+    });
+    if (sure) revoke.mutate(shareId);
+  };
   const close = () => {
     setMade(null);
     setIncludeDocuments(false);
@@ -125,11 +140,16 @@ export function MedicalShareSheet({
                 />
               </span>
             </div>
-            <p className="shsheet__note" style={{ marginTop: 'var(--spacing-sm)', marginBottom: 'var(--spacing-md)' }}>
-              {includeDocuments
-                ? 'Откроет любой по ссылке, без входа, только для чтения, с файлами анализов, без страховки'
-                : 'Откроет любой по ссылке, без входа, только для чтения, без вложенных файлов и страховки'}
-            </p>
+            <div className="shsheet__preview" role="note">
+              <div><strong>Срок:</strong> {days === '1' ? '1 день' : days === '7' ? '7 дней' : '30 дней'}</div>
+              <div><strong>Что увидит врач:</strong> паспорт, аллергии, лекарства, вес, прививки, визиты и клиники</div>
+              <div>
+                <strong>Доступ:</strong>{' '}
+                {includeDocuments
+                  ? 'откроет любой по ссылке, без входа, только для чтения, с файлами анализов, без страховки'
+                  : 'откроет любой по ссылке, без входа, только для чтения, без вложенных файлов и страховки'}
+              </div>
+            </div>
             {active > 0 && (
               <p className="shsheet__note">
                 Активных ссылок: {active} из {MAX_ACTIVE_SHARES}
@@ -144,6 +164,7 @@ export function MedicalShareSheet({
 
         {canShareLink && made && (
           <div className="shsheet__made" role="group" aria-label="Новая ссылка">
+            <QrCodeSvg value={url} size={176} label="QR-код ссылки для врача" className="shsheet__qr" />
             <p className="shsheet__url" data-testid="share-url">{url}</p>
             <p className="shsheet__note">Действует до {formatEnd(made.share.expires_at)}. Адрес показан один раз</p>
             <div className="shsheet__actions">
@@ -155,6 +176,9 @@ export function MedicalShareSheet({
                   Поделиться
                 </MdButton>
               )}
+              <MdButton block variant="text" neutral onClick={() => window.open(url, '_blank', 'noopener,noreferrer')}>
+                Открыть как врач
+              </MdButton>
             </div>
           </div>
         )}
@@ -163,22 +187,23 @@ export function MedicalShareSheet({
           <section className="shsheet__list" aria-label="Действующие ссылки">
             <h3 className="shsheet__list-title">Действующих ссылок: {active} из {MAX_ACTIVE_SHARES}</h3>
             <ul>
-              {shares.data!.map((share) => (
+              {shares.data!.map((share) => {
+                const who = share.username ? actorLabel(share.username, currentUsername, pet?.member_names) : 'бывший участник';
+                return (
                 <li key={share.id} className="shsheet__item">
                   <span>
                     До {formatEnd(share.expires_at)}
-                    {(share.username || share.include_documents) && (
-                      <span className="shsheet__by">
-                        {share.username ? `Кто: ${share.username}` : ''}
-                        {share.include_documents ? `${share.username ? ', ' : ''}с файлами анализов` : ''}
-                      </span>
-                    )}
+                    <span className="shsheet__by">
+                      {`Кто: ${who}, ${formatEnd(share.created_at)}`}
+                      {share.include_documents ? ', с файлами анализов' : ''}
+                    </span>
                   </span>
-                  <MdButton size="small" danger loading={revoke.isPending && revoke.variables === share.id} onClick={() => revoke.mutate(share.id)}>
+                  <MdButton size="small" danger loading={revoke.isPending && revoke.variables === share.id} onClick={() => void askRevoke(share.id)}>
                     Отозвать
                   </MdButton>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </section>
         )}

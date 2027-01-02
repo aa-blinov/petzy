@@ -78,14 +78,14 @@ export function EventCatalogSheet({
       </div>
 
         {groups.length === 0 && (
-          <p style={{ margin: '0 4px var(--spacing-md)', color: 'var(--app-text-secondary)' }}>
+          <p style={{ margin: '0 0 var(--spacing-md)', color: 'var(--app-text-secondary)' }}>
             {needle ? 'Ничего не нашлось. Можно создать свой тип записи' : 'Всё, что есть, уже в окне «+». Можно создать свой тип записи'}
           </p>
         )}
 
         {groups.map((group) => (
           <section key={group.key} aria-label={group.title} style={{ marginBottom: 'var(--spacing-md)' }}>
-            <h3 style={{ margin: '0 4px var(--spacing-sm)', fontSize: 'var(--text-xs)', fontWeight: 500, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--app-text-secondary)' }}>
+            <h3 style={{ margin: '0 0 var(--spacing-sm)', fontSize: 'var(--text-xs)', fontWeight: 500, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--app-text-secondary)' }}>
               {group.title}
             </h3>
             <div className="card-soft" style={{ overflow: 'hidden' }}>

@@ -7,6 +7,28 @@ import { httpStatus } from '../services/api';
 
 export const SESSION_QUERY_KEY = ['session'] as const;
 
+const USERNAME_HINT_KEY = 'petzy:auth:username';
+
+/** Checks if this browser remembers a previously signed-in login so cold starts without one skip speculative API calls. */
+export function hasStoredSessionHint(): boolean {
+  try {
+    return Boolean(localStorage.getItem(USERNAME_HINT_KEY));
+  } catch {
+    return false;
+  }
+}
+
+/** True when protected data queries may run alongside or after the session probe without firing cold-start 401s. */
+export function canPrefetchAuthData(
+  isLoginPage: boolean,
+  isAuthenticated: boolean | undefined,
+  hint: boolean = hasStoredSessionHint(),
+): boolean {
+  if (isLoginPage || isAuthenticated === false) return false;
+  if (isAuthenticated === true) return true;
+  return hint;
+}
+
 /**
  * Single source of truth for "is there a signed-in user?".
  *

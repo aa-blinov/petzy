@@ -16,7 +16,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { MdButton, MdForm, MdSwitch } from '../components/md';
 import { usePet } from '../hooks/usePet';
+import { useAuth } from '../hooks/useAuth';
 import { useEventTypes } from '../hooks/useEventTypes';
+import { actorLabel } from '../utils/memberDisplay';
 import type { EventType } from '../services/eventTypes.service';
 import { isDefaultableField, type FormSettings } from '../utils/formsConfig';
 import { petsService, type Pet } from '../services/pets.service';
@@ -115,6 +117,7 @@ export function HealthRecordForm() {
   const navigate = useNavigate();
   const location = useLocation();
   const { pets, selectedPetId, selectedPetName, getSelectedPet, selectPet, isFetched: petsFetched, isError: petsError, refetchPets } = usePet();
+  const { username: currentUsername } = useAuth();
   const queryClient = useQueryClient();
   const { eventTypesByKey, isLoading: eventTypesLoading } = useEventTypes();
 
@@ -503,6 +506,30 @@ export function HealthRecordForm() {
       // A new record can be taken back from the bar that follows, not only by finding it in the feed and deleting it.
       if (!id && response.id) {
         const createdId = response.id;
+        // Optimistically prepend the new record so the feed and daily hero card never flash stale counts before refetch lands.
+        const optimisticItem: HealthRecord = {
+          _id: createdId,
+          pet_id: petId,
+          record_type: type,
+          date_time: `${payload.date} ${payload.time}:00`,
+          date: payload.date,
+          time: payload.time,
+          fields: fieldsPayload,
+          comment: payload.comment,
+          username: currentUsername ?? undefined,
+        };
+        queryClient.setQueriesData<InfiniteData<TimelinePage>>(
+          { queryKey: ['timeline', petId] },
+          (old) => {
+            if (!old || old.pages.length === 0) return old;
+            const [first, ...rest] = old.pages;
+            if (first.items.some((item) => item._id === createdId)) return old;
+            return {
+              ...old,
+              pages: [{ ...first, items: [optimisticItem, ...first.items] }, ...rest],
+            };
+          },
+        );
         showUndo({
           message: response.message,
           onUndo: async () => {
@@ -649,7 +676,7 @@ export function HealthRecordForm() {
         defaultValue={textDefault(defaultValues[field.name])}
       />
       {field.name === filledFromDefaults[filledFromDefaults.length - 1]?.name && (
-        <p style={{ margin: '0 var(--spacing-md) var(--spacing-sm)', fontSize: 'var(--text-xs)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
+        <p style={{ margin: '0 0 var(--spacing-sm)', fontSize: 'var(--text-xs)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
           Подставлено из значений по умолчанию питомца: {filledFromDefaults.map((f) => f.label.toLowerCase()).join(', ')}. Чтобы убрать, выключите «Запоминать значения» под полем
         </p>
       )}
@@ -728,7 +755,7 @@ export function HealthRecordForm() {
             )}
             {isEditing && recordedBy && (
               <p style={{ margin: petName ? 'var(--spacing-2xs)' : 0 }}>
-                Записал: <strong style={{ color: 'var(--app-text-primary)' }}>{recordedBy}</strong>
+                Записал: <strong style={{ color: 'var(--app-text-primary)' }}>{actorLabel(recordedBy, currentUsername, pets.find((p) => p._id === recordPetId)?.member_names)}</strong>
                 {recordedAt ? `, ${recordedAt}` : ''}
               </p>
             )}

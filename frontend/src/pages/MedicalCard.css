@@ -117,8 +117,8 @@
     width: 100%;
     min-height: var(--touch-min);
     padding: var(--spacing-xs) var(--spacing-md);
-    border: 1px solid var(--app-danger-soft);
-    border-radius: var(--radius-md);
+    border: none;
+    border-radius: var(--radius-lg);
     background: var(--app-danger-soft);
     color: var(--app-danger-text);
     font: inherit;

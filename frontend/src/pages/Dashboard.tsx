@@ -31,6 +31,7 @@ import { PendingInvites } from '../components/PendingInvites';
 import { usePetInvites } from '../hooks/usePetInvites';
 import { wallDate } from '../utils/timezone';
 import { readDenseFeedCard } from '../utils/feedDensity';
+import { defaultTilesFor } from '../utils/species';
 
 /** The next page comes when the end of the list comes near (the button stays, for whoever uses it). */
 function AutoLoadMore({ onVisible, disabled, children }: { onVisible: () => void; disabled: boolean; children: ReactNode }) {
@@ -118,7 +119,18 @@ export function Dashboard() {
 
   const filterOptions = useMemo<HistoryFilterOption[]>(() => {
     const presentKeys = [...new Set(allItems.map((item) => item.record_type).filter((k): k is string => !!k && !!historyConfig[k]))];
-    const keys = presentKeys.length >= 2 ? presentKeys : Object.keys(historyConfig);
+    const keys =
+      presentKeys.length >= 2
+        ? presentKeys
+        : [
+            ...new Set([
+              ...presentKeys,
+              ...(getSelectedPet?.tiles_settings?.order ?? defaultTilesFor(getSelectedPet?.species).order).filter(
+                (k) => getSelectedPet?.tiles_settings?.visible?.[k] !== false,
+              ),
+              'medications',
+            ]),
+          ].filter((k) => !!historyConfig[k]);
     return [
       { id: 'all', label: 'Все типы записей', color: 'gray', Icon: null },
       ...keys.map((key) => ({
@@ -128,7 +140,7 @@ export function Dashboard() {
         Icon: historyConfig[key].icon,
       })),
     ];
-  }, [allItems, historyConfig]);
+  }, [allItems, historyConfig, getSelectedPet]);
 
   const visibleItems = useMemo(
     () =>

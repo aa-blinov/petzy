@@ -1507,6 +1507,7 @@ class PetInviteItem(BaseModel):
     pet_name: str
     species: Optional[str] = None
     owner: str
+    owner_name: Optional[str] = None
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
@@ -1514,6 +1515,7 @@ class PetInviteItem(BaseModel):
                 "pet_name": "Рекс",
                 "species": "dog",
                 "owner": "family",
+                "owner_name": "Ольга",
             }
         }
     )

@@ -562,7 +562,7 @@ function OnboardingFlow({ initialReplay }: { initialReplay: boolean }) {
         </div>
       );
       title = `${displayName} теперь в Petzy`;
-      lead = 'Начните с первой записи, например сегодняшнего кормления, а карточку оформите, когда захочется';
+      lead = 'Начните с первой записи, например сегодняшнего кормления, а породу и оформление укажите позже';
       // Straight into the first real record: the feed underneath, so
       // saving the form lands there rather than back in onboarding.
       cta = ctaButton('Записать кормление', () => {
@@ -581,6 +581,18 @@ function OnboardingFlow({ initialReplay }: { initialReplay: boolean }) {
           >
             Добавить лекарство
           </button>
+          {createdPet && (
+            <button
+              type="button"
+              className="onb__secondary tap-feedback"
+              onClick={() => {
+                navigate('/', { replace: true });
+                navigate(`/pets/${createdPet._id}/edit`);
+              }}
+            >
+              Указать породу и пол
+            </button>
+          )}
           <button
             type="button"
             className="onb__secondary tap-feedback"
@@ -589,7 +601,7 @@ function OnboardingFlow({ initialReplay }: { initialReplay: boolean }) {
               navigate('/pet-look');
             }}
           >
-            Оформить&nbsp;карточку
+            Настроить оформление
           </button>
           <button type="button" className="onb__secondary tap-feedback" onClick={() => navigate('/', { replace: true })}>
             Открыть ленту

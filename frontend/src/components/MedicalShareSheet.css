@@ -3,7 +3,7 @@
 }
 
 .shsheet__note {
-    margin: var(--spacing-md) 4px var(--spacing-lg);
+    margin: var(--spacing-md) 0 var(--spacing-lg);
     color: var(--app-text-secondary);
     font-size: var(--text-sm);
     line-height: 1.5;
@@ -16,10 +16,10 @@
     justify-content: space-between;
     gap: var(--spacing-md);
     min-height: var(--touch-min);
-    margin: var(--spacing-sm) 4px 0;
-    padding: var(--spacing-xs) var(--spacing-sm);
-    border-radius: var(--radius-md);
-    background: var(--md-sys-color-surface-container-low);
+    margin: var(--spacing-sm) 0 0;
+    padding: var(--spacing-xs) 0;
+    border-radius: 0;
+    background: transparent;
     cursor: pointer;
 }
 
@@ -38,6 +38,29 @@
 
 .shsheet__made {
     margin-top: var(--spacing-lg);
+}
+
+.shsheet__preview {
+    margin: var(--spacing-xs) 0 var(--spacing-md);
+    padding: var(--spacing-sm) 0 0;
+    border-top: 1px solid var(--app-divider-color);
+    border-radius: 0;
+    background: transparent;
+    color: var(--app-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+}
+
+.shsheet__preview strong {
+    color: var(--app-text-primary);
+}
+
+.shsheet__qr {
+    width: fit-content;
+    margin: 0 auto var(--spacing-md);
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    background: #ffffff;
 }
 
 .shsheet__url {
@@ -63,7 +86,7 @@
 }
 
 .shsheet__list-title {
-    margin: 0 4px var(--spacing-sm);
+    margin: 0 0 var(--spacing-sm);
     font-size: var(--text-sm);
     font-weight: 500;
     color: var(--app-text-secondary);

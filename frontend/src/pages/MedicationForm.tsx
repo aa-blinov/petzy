@@ -6,7 +6,7 @@ import { fieldNote } from '../components/FieldNote';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useNavigate, useParams } from 'react-router-dom';
 import { goBack } from '../utils/navigation';
-import { MdButton, MdForm, MdFormHeader, MdFormItem, MdIconButton, MdInput, MdPicker, MdSelector, MdSwitch } from '../components/md';
+import { MdButton, MdForm, MdFormHeader, MdFormItem, MdIconButton, MdInput, MdPicker, MdSelector, MdSwitch, mdConfirm } from '../components/md';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -40,6 +40,7 @@ import { refreshMedicationViews } from '../utils/intakeViews';
 import { ALL_WEEKDAYS, newCourseDefaults } from '../utils/medicationDefaults';
 import { FormPetBadge } from '../components/FormPetBadge';
 import { medicalCardQuery } from '../services/medicalCard.service';
+import { findAllergyConflicts } from '../utils/allergyMatch';
 
 function addDaysIso(isoDate: string, days: number): string {
     const base = /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : getCurrentDate();
@@ -308,7 +309,18 @@ export function MedicationForm() {
         ...medicalCardQuery(allergyPetId),
         enabled: !!allergyPetId,
     });
-    const petAllergies = (petMedicalCard?.profile?.allergies ?? []).map((a) => a.substance.trim()).filter(Boolean);
+    const petAllergyEntries = useMemo(
+        () => (petMedicalCard?.profile?.allergies ?? []).filter((a) => a.substance.trim()),
+        [petMedicalCard?.profile?.allergies],
+    );
+    const petAllergies = petAllergyEntries.map((a) => a.substance.trim());
+    const allergyConflicts = useMemo(
+        () => findAllergyConflicts(watchedName ?? '', petAllergyEntries),
+        [watchedName, petAllergyEntries],
+    );
+    const allergyConflictText = allergyConflicts
+        .map((c) => (c.reaction ? `${c.substance} (${c.reaction})` : c.substance))
+        .join(', ');
     useEffect(() => {
         if (coursePet && coursePet._id !== selectedPetId) selectPet(coursePet);
     }, [coursePet, selectedPetId, selectPet]);
@@ -471,8 +483,20 @@ export function MedicationForm() {
         typedDates.refuse();
         void handleSubmit(onSubmit, onInvalidSubmit)();
     };
-    const onSubmit = (data: MedicationFormData) => {
+    const onSubmit = async (data: MedicationFormData) => {
         if (typedDates.blocked) return;
+        if (allergyConflicts.length > 0) {
+            const petLabel = coursePet?.name || selectedPetName || 'питомца';
+            const confirmed = await mdConfirm({
+                title: 'Возможная аллергия',
+                'aria-label': 'Возможная аллергия',
+                content: `Аллергия питомца (${petLabel}): ${allergyConflictText}. Всё равно ${isEditing ? 'сохранить' : 'добавить'} «${data.name.trim()}»?`,
+                confirmText: isEditing ? 'Всё равно сохранить' : 'Всё равно добавить',
+                cancelText: 'Отмена',
+                danger: true,
+            });
+            if (!confirmed) return;
+        }
         // Changed means different from what the form loaded with: react-hook-form keeps the loaded values as defaults.
         mutation.mutate({ data, stockEdited: !!dirtyFields.inventory_current });
     };
@@ -558,10 +582,10 @@ export function MedicationForm() {
                         onSelect={(p) => selectPet(p)}
                     />
                 )}
-                {petAllergies.length > 0 && (
+                {petAllergies.length > 0 && allergyConflicts.length === 0 && (
                     <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-xs)' }}>
                         <div className="med-allergy-strip" role="note">
-                            <AlertTriangle size={14} strokeWidth={2.2} aria-hidden style={{ flexShrink: 0 }} />
+                            <AlertTriangle size={14} strokeWidth={2.2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
                             <span><strong>Аллергии:</strong> {petAllergies.join(', ')}</span>
                         </div>
                     </div>
@@ -588,6 +612,13 @@ export function MedicationForm() {
                                     description={
                                         errors.name?.message ? (
                                             <FieldError message={errors.name.message} />
+                                        ) : allergyConflicts.length > 0 ? (
+                                            <div className="med-allergy-conflict" role="alert">
+                                                <AlertTriangle size={14} strokeWidth={2.2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
+                                                <span>
+                                                    <strong>Возможная аллергия:</strong> у питомца указана аллергия: {allergyConflictText}
+                                                </span>
+                                            </div>
                                         ) : undefined
                                     }
                                 >
@@ -850,7 +881,7 @@ export function MedicationForm() {
                             </>
                             )}
                             {(isEditing || (watchedName ?? '').trim()) && (
-                                <p className="med-summary-line" role="status" style={{ padding: '4px var(--spacing-sm)', fontSize: 'var(--text-xs)' }}>{scheduleSummary}</p>
+                                <p className="med-summary-line" role="status">{scheduleSummary}</p>
                             )}
                         </MdFormItem>
 
@@ -877,7 +908,7 @@ export function MedicationForm() {
                         ) : (
                             <>
                                 <MdFormHeader>Срок курса</MdFormHeader>
-                                <div className="med-day-presets" role="group" aria-label="Длительность курса" style={{ padding: '0 var(--spacing-md)' }}>
+                                <div className="med-day-presets" role="group" aria-label="Длительность курса">
                                     {[5, 7, 10, 14].map((days) => (
                                         <button
                                             key={days}

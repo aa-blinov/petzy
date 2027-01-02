@@ -34,6 +34,7 @@ async def main():
             url[:70],
         )
         check("with its end", "Действует до" in await pg.inner_text("body"))
+        check("with an offline QR code svg", await pg.locator(".shsheet__qr svg").count() == 1)
         await pg.screenshot(path="sh_sheet.png")
         # a fresh browser: nobody is signed in
         ctx2, vet = await new_page(b, width=390, height=844, sw=False)
@@ -82,6 +83,9 @@ async def main():
         # take it back
         await pg.get_by_role("button", name="Отозвать").first.click()
         await settle(pg, 150)
+        check("it asks before revoking", "Отозвать ссылку?" in await pg.inner_text("body"))
+        await pg.locator("md-dialog[open] .md-dialog__action", has_text="Отозвать").last.click()
+        await settle(pg, 150)
         await vet.reload()
         await settle(vet)
         check(
@@ -111,6 +115,8 @@ async def main():
                 )
                 check("while insurance stays closed (404)", ins_res.status == 404, str(ins_res.status))
             await pg.get_by_role("button", name="Отозвать").first.click()
+            await settle(pg, 150)
+            await pg.locator("md-dialog[open] .md-dialog__action", has_text="Отозвать").last.click()
             await settle(pg, 150)
             gone_res = await vet.request.get(f"{BASE}/api/shared/medical-card/{token_docs}/documents/{lab_doc['_id']}")
             check("and revoking closes the analysis file too", gone_res.status == 404, str(gone_res.status))

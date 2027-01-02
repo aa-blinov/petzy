@@ -618,7 +618,7 @@ export function PetForm() {
               The same piece as the «Поделиться» sheet of the feed and of the list of pets: its own «Пригласить» sends the
               invitation at once, «Сохранить» below is for the card. */}
           {isEditing && pet?.current_user_is_owner && (
-            <section aria-label="Поделиться доступом" style={{ marginTop: 'var(--space-section)' }}>
+            <section className="safe-area-padding" aria-label="Поделиться доступом" style={{ marginTop: 'var(--space-section)' }}>
               <h2 className="section-header" style={{ marginBottom: 'var(--space-section-title)' }}>Поделиться доступом</h2>
               <div style={{ padding: 'var(--spacing-xs) 0' }}>
                 <PetSharePanel pet={pet} />

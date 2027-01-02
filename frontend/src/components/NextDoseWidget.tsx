@@ -19,6 +19,7 @@ import { usePet } from '../hooks/usePet';
 import { toDeviceClock } from '../utils/timezone';
 import { useHiddenRecords } from '../utils/deferredDelete';
 import { usePendingIntakes } from '../utils/offlineIntakes';
+import { memberDisplayName } from '../utils/memberDisplay';
 
 /**
  * Today's next dose and active medications on the feed. Only today's doses
@@ -39,14 +40,19 @@ function minutesUntilDose(dose: UpcomingDose, now = new Date()): number {
 /** «Отметить приём» now, «Дали вовремя» at the slot, or «Пропустить приём». */
 type IntakeKind = 'now' | 'scheduled' | 'skip';
 
-function formatLastDoseStatus(course: Medication | undefined, currentUsername: string | null | undefined, due: boolean): string {
+function formatLastDoseStatus(
+    course: Medication | undefined,
+    currentUsername: string | null | undefined,
+    due: boolean,
+    memberNames?: Record<string, string>,
+): string {
     if (!course?.last_taken_at) return due ? 'Сегодня ещё не отмечено' : 'Приёмов ещё не было';
     const local = toDeviceClock(course.last_taken_at, course.last_taken_tz);
     const datePart = local.slice(0, 10);
     const timePart = local.slice(11, 16);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart) || !timePart) return due ? 'Сегодня ещё не отмечено' : 'Приёмов ещё не было';
     if ((course.intakes_today ?? 0) > 0) {
-        const byOther = course.last_taken_by && course.last_taken_by !== currentUsername ? `, отметил ${course.last_taken_by}` : '';
+        const byOther = course.last_taken_by && course.last_taken_by !== currentUsername ? `, отметил ${memberDisplayName(course.last_taken_by, memberNames)}` : '';
         return `Сегодня отмечено в ${timePart}${byOther}`;
     }
     const yesterdayDate = new Date();
@@ -61,12 +67,12 @@ function formatLastDoseStatus(course: Medication | undefined, currentUsername: s
     return due ? `Сегодня не отмечено, прошлый раз ${when}` : `Прошлый раз: ${when}`;
 }
 
-function formatOtherMedToday(med: Medication, currentUsername: string | null | undefined): string {
+function formatOtherMedToday(med: Medication, currentUsername: string | null | undefined, memberNames?: Record<string, string>): string {
     if ((med.intakes_today ?? 0) > 0 && med.last_taken_at) {
         const local = toDeviceClock(med.last_taken_at, med.last_taken_tz);
         const timePart = local.slice(11, 16);
         if (timePart) {
-            const byOther = med.last_taken_by && med.last_taken_by !== currentUsername ? `, ${med.last_taken_by}` : '';
+            const byOther = med.last_taken_by && med.last_taken_by !== currentUsername ? `, ${memberDisplayName(med.last_taken_by, memberNames)}` : '';
             return `${med.name} (сегодня в ${timePart}${byOther})`;
         }
     }
@@ -204,7 +210,8 @@ function ActiveMedicationsCard({
 }
 
 export function NextDoseWidget() {
-    const { selectedPetId, selectedPetName } = usePet();
+    const { selectedPetId, selectedPetName, getSelectedPet } = usePet();
+    const memberNames = getSelectedPet?.member_names;
     // A dose marked with no connection is kept under the login the server says is signed in.
     const { username: owner } = useSession();
     const queryClient = useQueryClient();
@@ -317,12 +324,12 @@ export function NextDoseWidget() {
             void queryClient.fetchQuery({ ...medicationsListQuery(selectedPetId), staleTime: 0 }).then((meds) => {
                 const med = meds.find((m) => m._id === was.medication_id);
                 if (med?.last_taken_by && med.last_taken_by !== username && med.last_taken_at) {
-                    showToast.info(`${was.name}: приём в ${toDeviceClock(med.last_taken_at, med.last_taken_tz).slice(11, 16)} уже отметил ${med.last_taken_by}`);
+                    showToast.info(`${was.name}: приём в ${toDeviceClock(med.last_taken_at, med.last_taken_tz).slice(11, 16)} уже отметил ${memberDisplayName(med.last_taken_by, memberNames)}`);
                 }
             }).catch(() => undefined);
         }
         shown.current = next;
-    }, [upcoming, queryClient, selectedPetId, username]);
+    }, [upcoming, queryClient, selectedPetId, username, memberNames]);
 
     // Active courses: always visible when the pet has any, even if today's scheduled doses are already marked.
     const courses = useQuery({ ...medicationsListQuery(selectedPetId ?? ''), enabled: !!selectedPetId });
@@ -434,7 +441,7 @@ export function NextDoseWidget() {
                                 {nextDose.name}
                             </h2>
                             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: '2px' }}>
-                                {formatLastDoseStatus(nextCourse, username, due)}
+                                {formatLastDoseStatus(nextCourse, username, due, getSelectedPet?.member_names)}
                             </div>
                             {todays.length > 1 && (
                                 <div style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>
@@ -449,11 +456,10 @@ export function NextDoseWidget() {
 
                 {nextDose.inventory_warning && (
                     <div style={{
-                        marginTop: '4px',
-                        backgroundColor: 'var(--md-sys-color-surface-container-high)',
+                        marginTop: 'var(--spacing-xs)',
+                        padding: 0,
+                        background: 'transparent',
                         color: 'var(--app-text-secondary)',
-                        padding: '4px var(--spacing-sm)',
-                        borderRadius: 'var(--radius-sm)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: 'var(--spacing-xs)',
@@ -473,14 +479,14 @@ export function NextDoseWidget() {
                             type="button"
                             className="touch-target"
                             onClick={() => navigate(`/medications?restock=${nextDose.medication_id}`)}
-                            style={{ border: 'none', background: 'transparent', color: 'var(--app-accent-deep)', font: 'inherit', fontWeight: 600, textDecoration: 'underline', padding: '0 var(--spacing-xs)', whiteSpace: 'nowrap', flexShrink: 0 }}
+                            style={{ border: 'none', background: 'transparent', color: 'var(--app-accent-deep)', font: 'inherit', fontWeight: 600, textDecoration: 'underline', padding: 0, whiteSpace: 'nowrap', flexShrink: 0, minHeight: 'var(--touch-min)' }}
                         >
                             Обновить остаток
                         </button>
                     </div>
                 )}
 
-                <div style={{ marginTop: '4px', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
+                <div style={{ marginTop: 'var(--spacing-xs)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
                     <MdButton
                         block
                         variant={due ? 'filled' : 'tonal'}
@@ -510,21 +516,17 @@ export function NextDoseWidget() {
                         >
                             Другое время или доза
                         </button>
-                    </div>
-                    {due && (
-                        <div style={{ marginTop: 0, paddingTop: '2px', borderTop: '1px solid var(--app-divider-color)' }}>
-                            <MdButton
-                                variant="text"
-                                neutral
-                                block
+                        {due && (
+                            <button
+                                type="button"
+                                className="dose-card__link dose-card__link--muted touch-target"
                                 onClick={() => intakeMutation.mutate({ dose: nextDose, kind: 'skip' })}
-                                loading={pendingKind === 'skip'}
                                 disabled={busy}
                             >
-                                Пропустить приём
-                            </MdButton>
-                        </div>
-                    )}
+                                {pendingKind === 'skip' ? 'Пропускаем…' : 'Пропустить приём'}
+                            </button>
+                        )}
+                    </div>
                 </div>
             {otherActive.length > 0 && (
                 <button
@@ -534,7 +536,7 @@ export function NextDoseWidget() {
                 >
                     <span className="feed-meds__compact-text">
                         {otherActive.length === 1
-                            ? formatOtherMedToday(otherActive[0], username)
+                            ? formatOtherMedToday(otherActive[0], username, getSelectedPet?.member_names)
                             : `Ещё лекарства: ${otherActive.map((m) => m.name).join(', ')}`}
                     </span>
                     <span className="feed-meds__compact-all">

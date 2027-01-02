@@ -16,6 +16,7 @@ export interface PetInvite {
   pet_name: string;
   species?: string | null;
   owner: string;
+  owner_name?: string | null;
 }
 
 export interface Pet {

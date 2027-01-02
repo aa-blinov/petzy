@@ -1,7 +1,7 @@
 import { weightRangeByYear } from '../utils/weightRanges';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MdBottomSheet } from '../components/md';
-import { AlertTriangle, Bug, CheckCircle2, ChevronRight, Clock, Copy, Download, Loader2, Minus, Pencil, Phone, Plus, Scissors, ShieldAlert, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Bug, Check, CheckCircle2, ChevronRight, Clock, Copy, Download, Loader2, Minus, Pencil, Phone, Plus, Scissors, ShieldAlert, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AddSheet, AddTile, AddTiles } from '../components/AddSheet';
@@ -202,19 +202,26 @@ function recordAriaLabel(record: MedicalRecord): string {
 }
 
 /** One record of the card: what, when, and (for a vaccination or a treatment) when it is due again. */
-function RecordRow({ record, onOpen, onRepeat, onStop }: { record: MedicalRecord; onOpen: () => void; onRepeat?: () => void; onStop?: () => void }) {
+function RecordRow({ record, onOpen, onRepeat, onStop }: { record: MedicalRecord; onOpen?: () => void; onRepeat?: () => void; onStop?: () => void }) {
   const repeating = record.kind === 'vaccination' || record.kind === 'parasite';
+  const body = (
+    <span className="medcard__row-top">
+      <span className="medcard__row-main">
+        <span className="medcard__row-title" style={{ display: 'block' }}>{record.title}</span>
+        <RowLines lines={recordLines(record)} />
+        <RecordPill record={record} />
+      </span>
+    </span>
+  );
   return (
     <li className={`medcard__row medcard__row--stack${record.superseded ? ' medcard__row--history' : ''}`}>
-      <button type="button" className="medcard__row-button" onClick={onOpen} aria-label={recordAriaLabel(record)}>
-        <span className="medcard__row-top">
-          <span className="medcard__row-main">
-            <span className="medcard__row-title" style={{ display: 'block' }}>{record.title}</span>
-            <RowLines lines={recordLines(record)} />
-            <RecordPill record={record} />
-          </span>
-        </span>
-      </button>
+      {onOpen ? (
+        <button type="button" className="medcard__row-button" onClick={onOpen} aria-label={recordAriaLabel(record)}>
+          {body}
+        </button>
+      ) : (
+        <div className="medcard__row-static">{body}</div>
+      )}
       {/* Only where a repeat is asked for: a vaccination in its term has nothing to repeat yet (the «+» does it in two taps). */}
       {repeating && onRepeat && !record.superseded && (record.status === 'overdue' || record.status === 'soon') && (
         <button type="button" className="medcard__row-action" onClick={onRepeat}>
@@ -375,9 +382,17 @@ function Passport({
   const facts = petFacts(pet);
   const birthDate = petBirthDate(pet);
   const SpeciesIcon = getSpecies(petSpecies ?? pet.species ?? undefined).icon;
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+  }, []);
   const copyChip = async () => {
     try {
       await navigator.clipboard.writeText(chip ?? '');
+      setCopied(true);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
       showToast.success('Номер чипа скопирован');
     } catch {
       showToast.failure('Не удалось скопировать, выделите номер вручную');
@@ -447,8 +462,8 @@ function Passport({
                 onClick={copyChip}
                 aria-label={`Скопировать номер чипа ${chip}`}
               >
-                <Copy size={14} strokeWidth={2.2} aria-hidden />
-                <span>Скопировать</span>
+                {copied ? <Check size={14} strokeWidth={2.4} aria-hidden /> : <Copy size={14} strokeWidth={2.2} aria-hidden />}
+                <span>{copied ? 'Скопировано' : 'Скопировать'}</span>
               </button>
             )}
           </div>
@@ -558,7 +573,7 @@ function AttentionZone({ items, canAct, shared, petId }: { items: OverdueItem[];
  * everything is there the card says so, and when something is missing it says
  * what and offers the first step.
  */
-function ReadinessBlock({ card, petId, canAct, navigate }: { card: Card; petId: string; canAct: boolean; navigate: (to: string) => void }) {
+function ReadinessBlock({ card, petId, canAct, handoverBlocked, navigate }: { card: Card; petId: string; canAct: boolean; handoverBlocked?: string; navigate: (to: string) => void }) {
   const checks = readinessChecks(card, petId);
   const missing = checks.filter((c) => !c.done);
   const done = checks.length - missing.length;
@@ -579,6 +594,9 @@ function ReadinessBlock({ card, petId, canAct, navigate }: { card: Card; petId: 
         ))}
       </div>
       <p className="medcard__ready-hint">Не хватает: {listWords(missing.map((c) => c.label.toLowerCase()))}</p>
+      {handoverBlocked && (
+        <p className="medcard__ready-hint">Чтобы открыть «Показать врачу» и PDF, заполните хотя бы 2 из 5 пунктов</p>
+      )}
       {canAct && (
         <div className="medcard__ready-action-row">
           <button type="button" className="medcard__link medcard__ready-action touch-target" onClick={() => navigate(next.to)}>
@@ -856,7 +874,7 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
         weight={weight}
         chip={card.profile.chip_number ?? null}
         bloodType={card.profile.blood_type ?? null}
-        canCopy={owner}
+        canCopy={owner || !!shared}
         showPetHeader={owner && !shared}
         petPhoto={petPhoto}
         petSpecies={petSpecies}
@@ -895,7 +913,7 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
       {afterPassport}
 
       {/* How far the owner is from a complete card is the owner's business: the doctor opens a copy, not a task list. */}
-      {!shared && <ReadinessBlock card={card} petId={petId} canAct={canAct} navigate={navigate} />}
+      {!shared && <ReadinessBlock card={card} petId={petId} canAct={canAct} handoverBlocked={handoverBlocked} navigate={navigate} />}
 
       <nav className="medcard__anchors" aria-label="Разделы медкарты">
         {visibleAnchors.map((anchor) => (
@@ -1022,11 +1040,27 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
         }
       >
         {preventionShown.length === 0 && card.vaccinations.length === 0 ? (
-          <p className="medcard__empty">Прививок и обработок пока нет</p>
+          <>
+            <p className="medcard__empty">Прививок и обработок пока нет</p>
+            {owner && (
+              <button
+                type="button"
+                className="medcard__link touch-target"
+                onClick={() =>
+                  setKindSheet([
+                    { label: 'Прививка', to: `/pets/${petId}/medical-records/new?kind=vaccination`, icon: Syringe, color: 'green' },
+                    { label: 'Обработка от паразитов', to: `/pets/${petId}/medical-records/new?kind=parasite`, icon: Bug, color: 'orange' },
+                  ])
+                }
+              >
+                Записать прививку или обработку
+              </button>
+            )}
+          </>
         ) : (
           <ul className="medcard__list">
             {preventionShown.map((r) => (
-              <RecordRow key={r._id} record={r} onOpen={() => navigate(`/pets/${petId}/medical-records/${r._id}`)} />
+              <RecordRow key={r._id} record={r} onOpen={shared ? undefined : () => navigate(`/pets/${petId}/medical-records/${r._id}`)} />
             ))}
             {card.vaccinations.map((v) => {
               const { Icon } = STATUS[v.status];
@@ -1073,7 +1107,7 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
         ) : (
           <ul className="medcard__list">
             {visitsShown.map((r) => (
-              <RecordRow key={r._id} record={r} onOpen={() => navigate(`/pets/${petId}/medical-records/${r._id}`)} />
+              <RecordRow key={r._id} record={r} onOpen={shared ? undefined : () => navigate(`/pets/${petId}/medical-records/${r._id}`)} />
             ))}
           </ul>
         )}
@@ -1088,6 +1122,10 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
         {card.documents.length === 0 ? (
           <p className="medcard__empty">Анализов и заключений пока нет</p>
         ) : (
+          <>
+          {shared && !sharedDocumentUrl && (
+            <p className="medcard__empty" style={{ paddingTop: 0 }}>Показаны только названия, без файлов</p>
+          )}
           <ul className="medcard__list">
             {card.documents.map((d) => (
               <li key={d.id} className="medcard__row">
@@ -1138,6 +1176,7 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
               </li>
             ))}
           </ul>
+          </>
         )}
       </DocSection>
 

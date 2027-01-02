@@ -65,8 +65,18 @@ export function Register() {
       : !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email.trim())
         ? 'Проверьте адрес почты'
         : null;
-  const passwordError = commonPassword ? COMMON_PASSWORD_NOTE : passwordRuleError;
-  const repeatError = repeat !== password ? 'Пароли не совпадают' : null;
+  const passwordError =
+    password.length === 0
+      ? 'Придумайте пароль'
+      : commonPassword
+        ? COMMON_PASSWORD_NOTE
+        : passwordRuleError;
+  const repeatError =
+    repeat.length === 0
+      ? 'Повторите пароль'
+      : repeat !== password
+        ? 'Пароли не совпадают'
+        : null;
   const consentError = consent ? null : 'Без согласия аккаунт не создать';
 
   const handleSubmit = async () => {

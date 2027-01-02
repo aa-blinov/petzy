@@ -7,6 +7,7 @@ import { usePet } from '../hooks/usePet';
 import { getSpecies } from '../utils/species';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
+import { memberLabelWithLogin } from '../utils/memberDisplay';
 
 /**
  * «anna приглашает вас…» with Принять / Отклонить. Sharing is an
@@ -47,7 +48,7 @@ function InviteCard({ invite }: { invite: PetInvite }) {
         });
         const pet = pets.find((p) => p._id === invite.pet_id);
         if (pet) selectPet(pet);
-        showToast.success('Приглашение принято');
+        showToast.success('Приглашение принято. Записи видны всей семье');
       } else {
         await petsService.declineInvite(invite.pet_id);
         showToast.success('Приглашение отклонено');
@@ -86,7 +87,7 @@ function InviteCard({ invite }: { invite: PetInvite }) {
             Приглашение
           </div>
           <div style={{ fontSize: 'var(--text-md)', color: 'var(--app-text-primary)', marginTop: 'var(--spacing-2xs)', overflowWrap: 'anywhere' }}>
-            <strong>{invite.owner}</strong> приглашает вас вести дневник питомца <strong>{invite.pet_name}</strong>
+            <strong>{memberLabelWithLogin(invite.owner, invite.owner_name)}</strong> приглашает вас вести дневник питомца <strong>{invite.pet_name}</strong>
           </div>
         </div>
       </div>

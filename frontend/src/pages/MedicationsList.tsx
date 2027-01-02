@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatTime } from '../utils/dateUtils';
 import { pluralRu } from '../utils/relativeTime';
 import { toDeviceClock } from '../utils/timezone';
@@ -26,6 +26,7 @@ import { NoPetState } from '../components/NoPetState';
 import { PushOffNotice } from '../components/PushOffNotice';
 import { LoadError } from '../components/LoadError';
 import { UserAvatar } from '../components/UserAvatar';
+import { memberDisplayName } from '../utils/memberDisplay';
 import { hapticFeedback } from '../utils/haptic';
 import { INTAKE_UNDO_MS, formatAmount, isAmountDraft, parseAmount, stockSummary } from '../utils/stock';
 import { confirmZeroStockIntake } from '../utils/zeroStockConfirm';
@@ -125,7 +126,7 @@ function FormFactorIcon({ factor }: { factor?: string }) {
 }
 
 export function MedicationsList() {
-    const { selectedPetId, selectedPetName, selectPet, pets, isFetched: petsFetched, isError: petsError, refetchPets } = usePet();
+    const { selectedPetId, selectedPetName, getSelectedPet, selectPet, pets, isFetched: petsFetched, isError: petsError, refetchPets } = usePet();
     const { username: currentUsername } = useAuth();
     // A dose marked with no connection is kept under the login the server says is signed in.
     const { username: owner } = useSession();
@@ -152,6 +153,7 @@ export function MedicationsList() {
     // overdue, at the bottom).
     // A course deleted a moment ago, «Отменить» still on offer, is already out of the list.
     const hiddenMedications = useHiddenRecords();
+    const pinnedOrderRef = useRef<{ petId: string | null; order: string[] }>({ petId: null, order: [] });
     const orderedMedications = useMemo(() => {
         const rank = (m: Medication): [number, string] => {
             const status = m.course_status ?? (m.is_active ? 'active' : 'ended');
@@ -160,12 +162,30 @@ export function MedicationsList() {
             const next = m.open_slots_today?.[0];
             return next ? [0, next] : [1, ''];
         };
-        return medications.filter((m) => !hiddenMedications.has(m._id)).sort((a, b) => {
+        const visible = medications.filter((m) => !hiddenMedications.has(m._id));
+        const byUrgency = [...visible].sort((a, b) => {
             const [ra, ta] = rank(a);
             const [rb, tb] = rank(b);
             return ra - rb || ta.localeCompare(tb);
         });
-    }, [medications, hiddenMedications]);
+        // Pin card order for the current pet during this mount so logging a dose does not make cards jump away.
+        if (visible.length > 0 && pinnedOrderRef.current.petId !== selectedPetId) {
+            pinnedOrderRef.current = { petId: selectedPetId, order: byUrgency.map((m) => m._id) };
+        }
+        const pinned = pinnedOrderRef.current.petId === selectedPetId ? pinnedOrderRef.current.order : [];
+        if (pinned.length === 0) return byUrgency;
+        const pos = new Map(pinned.map((medId, idx) => [medId, idx]));
+        return byUrgency.sort((a, b) => {
+            const pa = pos.get(a._id);
+            const pb = pos.get(b._id);
+            if (pa !== undefined && pb !== undefined) return pa - pb;
+            if (pa !== undefined) return 1;
+            if (pb !== undefined) return -1;
+            const [ra, ta] = rank(a);
+            const [rb, tb] = rank(b);
+            return ra - rb || ta.localeCompare(tb);
+        });
+    }, [medications, hiddenMedications, selectedPetId]);
 
     // Finished courses are folded under one line, and a long list can be searched.
     const isEnded = (m: Medication) => (m.course_status ? m.course_status === 'ended' : !m.is_active);
@@ -678,7 +698,7 @@ export function MedicationsList() {
                                             <div style={{ marginBottom: '2px' }}>
                                                 <span>
                                                     Сегодня давали: {med.intakes_today} {pluralRu(med.intakes_today ?? 0, 'раз', 'раза', 'раз')}
-                                                    {markedTodayByOther(med, currentUsername) && `, отметил: ${med.last_taken_by}`}
+                                                    {markedTodayByOther(med, currentUsername) && `, отметил: ${memberDisplayName(med.last_taken_by, getSelectedPet?.member_names)}`}
                                                 </span>
                                             </div>
                                         )}
@@ -693,7 +713,7 @@ export function MedicationsList() {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: '2px', color: 'var(--app-text-secondary)' }}>
                                                 <span>
                                                     Последний приём: {formatRelativeTime(toDeviceClock(med.last_taken_at, med.last_taken_tz).replace(' ', 'T'))}
-                                                    {markedTodayByOther(med, currentUsername) && `, отметил: ${med.last_taken_by}`}
+                                                    {markedTodayByOther(med, currentUsername) && `, отметил: ${memberDisplayName(med.last_taken_by, getSelectedPet?.member_names)}`}
                                                 </span>
                                             </div>
                                         )}
@@ -728,8 +748,8 @@ export function MedicationsList() {
                                                     color: 'var(--app-text-secondary)',
                                                 }}
                                             >
-                                                <UserAvatar username={med.username} size={16} />
-                                                Добавил: {med.username}
+                                                <UserAvatar username={med.username} fullName={memberDisplayName(med.username, getSelectedPet?.member_names)} size={16} />
+                                                Добавил: {memberDisplayName(med.username, getSelectedPet?.member_names)}
                                             </button>
                                         )}
 
@@ -950,7 +970,7 @@ export function MedicationsList() {
                                 </MdButton>
                                 {/* Last, and apart from «Записать»: a skip closes the dose and stops its reminder.
                                     A course taken when needed has no dose to skip. */}
-                                {logIntakeDialog.medication.schedule.times.length > 0 && (
+                                {logIntakeDialog.medication.schedule.times.length > 0 && !doneToday(logIntakeDialog.medication) && (
                                     <div className="intake__skip">
                                         <MdButton block variant="text" neutral onClick={skipIntake}>
                                             Пропустить приём

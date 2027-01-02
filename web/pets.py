@@ -798,14 +798,23 @@ def list_pet_invites():
     neither in this list nor found by its id, so the invitation is the only way in.
     """
     username = request.current_user
+    docs = list(app.db["pets"].find({"share_invites": username}, {"name": 1, "species": 1, "owner": 1}))
+    owners = sorted({pet["owner"] for pet in docs if pet.get("owner")})
+    owner_names = {}
+    if owners:
+        for user_doc in app.db["users"].find({"username": {"$in": owners}}, {"username": 1, "full_name": 1}):
+            name = (user_doc.get("full_name") or "").strip()
+            if name:
+                owner_names[user_doc["username"]] = name
     invites = [
         {
             "pet_id": str(pet["_id"]),
             "pet_name": pet.get("name", ""),
             "species": pet.get("species"),
             "owner": pet["owner"],
+            "owner_name": owner_names.get(pet["owner"]),
         }
-        for pet in app.db["pets"].find({"share_invites": username}, {"name": 1, "species": 1, "owner": 1})
+        for pet in docs
     ]
     return jsonify({"invites": invites})
 

@@ -658,7 +658,7 @@ export function DocumentForm() {
                 role="status"
                 aria-live="polite"
                 style={{
-                  padding: 'var(--spacing-sm) var(--spacing-lg) var(--spacing-md)',
+                  padding: 'var(--spacing-sm) 0 var(--spacing-md)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 8,

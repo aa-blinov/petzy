@@ -31,7 +31,7 @@ export function Navbar() {
   const { selectedPetName, getSelectedPet, selectPet, pets, selectedPetId, isFetched } = usePet();
   const [searchParams, setSearchParams] = useSearchParams();
   const [pickerVisible, setPickerVisible] = useState(false);
-  const [pendingNavigate, setPendingNavigate] = useState<string | null>(null);
+  const [pendingNavigate, setPendingNavigate] = useState<{ path: string; fromLabel?: string } | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [collapsedTitle, setCollapsedTitle] = useState(false);
   const [pageTitle, setPageTitle] = useState('');
@@ -88,6 +88,7 @@ export function Navbar() {
   }, [pickerVisible, pets, selectedPetId, queryClient, location.pathname]);
 
   const parent = parentOfRoute(location.pathname, selectedPetId);
+  const stateFromLabel = (location.state as { fromLabel?: string } | null)?.fromLabel;
   // Back to the earlier page of the app, or the logical parent when this screen was opened straight from a link.
   const handleBack = () => goBack(navigate, parent?.path ?? '/');
 
@@ -105,7 +106,7 @@ export function Navbar() {
   const PET_SCOPED_PATH = /^\/(history|pet-events|pet-look|form-defaults)$/;
   const showPetSwitcher = isMainTab || PET_SCOPED_PATH.test(location.pathname);
   const canSwitchPet = pets.length >= 2;
-  const backLabel = collapsedTitle && pageTitle ? pageTitle : (parent?.label ?? 'Назад');
+  const backLabel = collapsedTitle && pageTitle ? pageTitle : (stateFromLabel ?? parent?.label ?? 'Назад');
   const SelectedSpeciesIcon = getSelectedPet ? getSpecies(getSelectedPet.species).icon : null;
 
   const logo = (
@@ -180,7 +181,7 @@ export function Navbar() {
             label="Выбрать питомца"
             afterClose={() => {
               if (pendingNavigate) {
-                navigate(pendingNavigate);
+                navigate(pendingNavigate.path, pendingNavigate.fromLabel ? { state: { fromLabel: pendingNavigate.fromLabel } } : undefined);
                 setPendingNavigate(null);
               }
             }}
@@ -257,7 +258,19 @@ export function Navbar() {
                     onClick={() => {
                       hapticFeedback('light');
                       setPickerVisible(false);
-                      setPendingNavigate('/pets');
+                      const fromLabel =
+                        location.pathname === '/'
+                          ? 'Лента'
+                          : location.pathname.startsWith('/medications')
+                            ? 'Лекарства'
+                            : location.pathname === '/medical-card' || /^\/pets\/[^/]+\/medical-card/.test(location.pathname)
+                              ? 'Медкарта'
+                              : location.pathname.startsWith('/documents')
+                                ? 'Документы'
+                                : location.pathname.startsWith('/settings')
+                                  ? 'Настройки'
+                                  : undefined;
+                      setPendingNavigate({ path: '/pets', fromLabel });
                     }}
                   >
                     Мои питомцы

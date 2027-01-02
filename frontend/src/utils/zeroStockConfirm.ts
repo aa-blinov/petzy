@@ -16,13 +16,14 @@ export async function confirmZeroStockIntake({
   timeText,
   unit,
 }: ZeroStockConfirmInput): Promise<boolean> {
-  const what = [petName, medName, doseText].filter(Boolean).join(', ');
-  const content = `${what}, в ${timeText}. Остаток 0 ${unit || 'доз'}, приём запишется`;
+  const lead = petName ? `${petName}: вы` : 'Вы';
+  const dose = doseText ? ` (${doseText})` : '';
+  const content = `${lead} уже дали ${medName}${dose}? По дневнику остаток 0 ${unit || 'доз'}, но приём в ${timeText} запишется, а остаток можно обновить позже`;
   return mdConfirm({
     title: 'Остаток 0',
     'aria-label': 'Остаток 0',
     content,
-    confirmText: 'Отметить приём',
+    confirmText: 'Да, записать приём',
     cancelText: 'Отмена',
   });
 }

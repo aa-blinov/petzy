@@ -9,6 +9,7 @@ import { usePet } from '../hooks/usePet';
 import { getApiErrorMessage } from '../utils/apiError';
 import { SHARE_STATUS_LABEL, shareInviteFailure, shareLoginProblem, sharePeople } from '../utils/petShare';
 import { showToast } from '../utils/toast';
+import { memberDisplayName } from '../utils/memberDisplay';
 import { UserAvatar } from './UserAvatar';
 import './PetShareSheet.css';
 
@@ -85,12 +86,13 @@ export function PetSharePanel({ pet }: { pet: Pet }) {
   };
 
   const remove = async (username: string, member: boolean) => {
+    const display = memberDisplayName(username, pet.member_names);
     // Taking access from someone who has it is not undone by a tap: ask. A waiting invitation is only withdrawn.
     if (member) {
       const confirmed = await mdConfirm({
         title: 'Закрыть доступ',
         'aria-label': 'Закрыть доступ',
-        content: `${username} больше не увидит «${pet.name}» и его записи`,
+        content: `${display} больше не увидит «${pet.name}» и его записи`,
         confirmText: 'Закрыть доступ',
         cancelText: 'Оставить',
         danger: true,
@@ -100,11 +102,11 @@ export function PetSharePanel({ pet }: { pet: Pet }) {
     setRemoving(username);
     try {
       await petsService.unsharePet(pet._id, username);
-      showToast.success(member ? `Доступ закрыт: ${username}` : `Приглашение отменено: ${username}`);
+      showToast.success(member ? `Доступ закрыт: ${display}` : `Приглашение отменено: ${display}`);
       await refresh();
     } catch (err) {
       const said = getApiErrorMessage(err, '');
-      showToast.failure(`${member ? 'Доступ' : 'Приглашение'} для ${username} не изменился${said ? `: ${said}` : ''}`);
+      showToast.failure(`${member ? 'Доступ' : 'Приглашение'} для ${display} не изменился${said ? `: ${said}` : ''}`);
     } finally {
       setRemoving(null);
     }
@@ -181,7 +183,7 @@ export function PetSharePanel({ pet }: { pet: Pet }) {
               return (
               <li key={username} className="pshare__item">
                 <span className="pshare__who">
-                  <UserAvatar username={username} size={28} />
+                  <UserAvatar username={username} fullName={display} size={28} />
                   <span>
                     <span className="pshare__name">{label}</span>
                     <span className="pshare__status">

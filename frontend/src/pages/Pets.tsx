@@ -311,8 +311,6 @@ function PetCard({
           font: 'inherit',
           color: 'inherit',
           textAlign: 'left',
-          borderRadius: 'var(--radius-md)',
-          background: isSelected ? 'var(--md-sys-color-surface-container-low)' : undefined,
         }}
         onPointerEnter={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
         onPointerDown={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}

@@ -14,6 +14,7 @@ import { refreshAfterIntake } from '../utils/intakeViews';
 import { pastelColorMap } from '../utils/constants';
 import { useAuth } from '../hooks/useAuth';
 import { usePet } from '../hooks/usePet';
+import { memberDisplayName } from '../utils/memberDisplay';
 import { SwipeableRow, type SwipeAction } from './SwipeableRow';
 import { UserAvatar } from './UserAvatar';
 import { IntakeTimePicker } from './IntakeTimePicker';
@@ -46,6 +47,7 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
   // Single-owner households don't see their own name on every row.
   const isSharedPet = (getSelectedPet?.shared_with?.length ?? 0) > 0 || getSelectedPet?.current_user_is_owner === false;
   const isOwnRecord = item.username === currentUsername;
+  const authorName = memberDisplayName(item.username, getSelectedPet?.member_names);
   const showAuthor = Boolean(item.username && (isSharedPet || !isOwnRecord));
   const isIntake = type === 'medications';
   const canEdit = !isIntake;
@@ -243,8 +245,8 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
                   font: 'inherit',
                 }}
               >
-                <UserAvatar username={item.username!} size={16} />
-                {isOwnRecord ? 'Вы' : item.username}
+                <UserAvatar username={item.username!} fullName={authorName} size={16} />
+                {isOwnRecord ? 'Вы' : authorName}
               </button>
             )}
 

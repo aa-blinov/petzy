@@ -1,7 +1,7 @@
 import { useMemo, useEffect, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalStorage } from './useLocalStorage';
-import { useSession } from './useSession';
+import { canPrefetchAuthData, useSession } from './useSession';
 import { petsService, type Pet } from '../services/pets.service';
 import { showToast } from '../utils/toast';
 import { useHiddenRecords } from '../utils/deferredDelete';
@@ -55,11 +55,10 @@ export function usePet() {
     // GET /api/pets on the login screen — a guaranteed 401 plus a
     // refresh attempt every time anyone looked at the form.
     //
-    // `isAuthenticated !== false` rather than `=== true` so the roster
-    // still loads in parallel with the session probe on a protected
-    // page; we only hold back once we positively know there's no
-    // session.
-    enabled: !isLoginPage && isAuthenticated !== false,
+    // Avoid firing speculative GET /api/pets on a logged-out cold start when
+    // there is no stored login hint; returning users still load in parallel
+    // with the session probe.
+    enabled: canPrefetchAuthData(isLoginPage, isAuthenticated),
     staleTime: 30 * 1000, // Consider data fresh for 30 seconds (matches App.tsx default)
     gcTime: 5 * 60 * 1000, // Keep in cache for 5 minutes
     refetchOnMount: false, // Don't refetch if data is already in cache

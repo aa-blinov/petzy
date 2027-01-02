@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BellOff, ChevronDown, X } from 'lucide-react';
 import { MdButton } from './md';
 import { getPushSubscriptionState, initialPushState, needsHomeScreenForPush, rememberPushState, subscribeToPush, type PushSupportState } from '../utils/pushNotifications';
+import { pushPlatformHelp } from '../utils/pushPlatformHelp';
 import { showToast } from '../utils/toast';
 
 const DISMISSED_KEY = 'petzy:push-notice-dismissed';
@@ -26,7 +27,9 @@ export function PushOffNotice() {
   const [state, setState] = useState<PushSupportState | null>(initialPushState);
   const [busy, setBusy] = useState(false);
   const [howOpen, setHowOpen] = useState(false);
+  const [otherPlatformsOpen, setOtherPlatformsOpen] = useState(false);
   const [dismissed, setDismissed] = useState(readDismissed);
+  const platformHelp = pushPlatformHelp();
   useEffect(() => {
     let live = true;
     getPushSubscriptionState().then((s) => live && setState(s)).catch(() => live && setState(null));
@@ -124,7 +127,7 @@ export function PushOffNotice() {
               className="form-disclosure tap-feedback touch-target"
               aria-expanded={howOpen}
               onClick={() => setHowOpen((v) => !v)}
-              style={{ width: 'auto', minHeight: 32, padding: '0 var(--spacing-xs)', fontSize: 'var(--text-xs)' }}
+              style={{ width: 'auto', minHeight: 'var(--touch-min)', padding: 0, fontSize: 'var(--text-sm)' }}
             >
               <span>Как включить</span>
               <ChevronDown size={15} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
@@ -139,10 +142,10 @@ export function PushOffNotice() {
                 background: 'transparent',
                 color: 'var(--app-accent-deep)',
                 font: 'inherit',
-                fontSize: 'var(--text-xs)',
+                fontSize: 'var(--text-sm)',
                 fontWeight: 500,
                 padding: '0 var(--spacing-xs)',
-                minHeight: 32,
+                minHeight: 'var(--touch-min)',
                 cursor: 'pointer',
               }}
             >
@@ -150,11 +153,40 @@ export function PushOffNotice() {
             </button>
           </div>
           {howOpen && (
-            <ul style={{ margin: 'var(--spacing-2xs) 0 0', paddingLeft: '18px', fontSize: 'var(--text-xs)', lineHeight: 1.45, color: 'var(--app-text-secondary)' }}>
-              <li>Android (Chrome): значок настроек слева от адреса сайта, затем «Разрешения», «Уведомления» и «Разрешить»</li>
-              <li>iPhone (Safari): «Настройки» телефона, «Уведомления», «Petzy» и включите «Допуск уведомлений»</li>
-              <li>Компьютер: значок замка в адресной строке, «Уведомления» и «Разрешить», затем нажмите «Проверить снова»</li>
-            </ul>
+            <div style={{ marginTop: 'var(--spacing-2xs)', display: 'grid', gap: 'var(--spacing-xs)' }}>
+              <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--app-text-primary)' }}>
+                {platformHelp.current.title}
+              </div>
+              <ol style={{ margin: 0, paddingLeft: '20px', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-primary)' }}>
+                {platformHelp.current.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+              <button
+                type="button"
+                className="form-disclosure tap-feedback touch-target"
+                aria-expanded={otherPlatformsOpen}
+                onClick={() => setOtherPlatformsOpen((v) => !v)}
+                style={{ width: 'auto', minHeight: 'var(--touch-min)', padding: 0, fontSize: 'var(--text-xs)' }}
+              >
+                <span>Для других устройств</span>
+                <ChevronDown size={14} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
+              </button>
+              {otherPlatformsOpen && (
+                <div style={{ display: 'grid', gap: 'var(--spacing-xs)' }}>
+                  {platformHelp.others.map((guide) => (
+                    <div key={guide.id}>
+                      <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--app-text-secondary)' }}>{guide.title}</div>
+                      <ol style={{ margin: '2px 0 0', paddingLeft: '18px', fontSize: 'var(--text-xs)', lineHeight: 1.45, color: 'var(--app-text-secondary)' }}>
+                        {guide.steps.map((step) => (
+                          <li key={step}>{step}</li>
+                        ))}
+                      </ol>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
         </>
       )}

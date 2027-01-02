@@ -49,6 +49,7 @@ import {
   unsubscribeFromPush,
   type PushSupportState,
 } from '../utils/pushNotifications';
+import { pushPlatformHelp } from '../utils/pushPlatformHelp';
 
 /** A titled group of rows: every group of the settings looks the same and sits the same distance from the one above. */
 function Group({ title, badge, first = false, children }: { title: string; badge?: ReactNode; first?: boolean; children: ReactNode }) {
@@ -74,6 +75,8 @@ export function Settings() {
   const [exportVisible, setExportVisible] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [pushHowOpen, setPushHowOpen] = useState(false);
+  const [pushOthersOpen, setPushOthersOpen] = useState(false);
+  const platformHelp = pushPlatformHelp();
   const { theme, setTheme } = useTheme();
   const { logout, username } = useAuth();
   const { isAdmin } = useAdmin();
@@ -244,20 +247,49 @@ export function Settings() {
               <div style={{ padding: '0 var(--spacing-md) var(--spacing-sm) 52px' }}>
                 <button
                   type="button"
-                  className="form-disclosure tap-feedback"
+                  className="form-disclosure tap-feedback touch-target"
                   aria-expanded={pushHowOpen}
                   onClick={() => setPushHowOpen((v) => !v)}
-                  style={{ width: 'auto', minHeight: 34, padding: 0, fontSize: 'var(--text-xs)' }}
+                  style={{ width: 'auto', minHeight: 'var(--touch-min)', padding: 0, fontSize: 'var(--text-sm)' }}
                 >
                   <span>Как включить</span>
                   <ChevronDown size={15} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
                 </button>
                 {pushHowOpen && (
-                  <ul style={{ margin: 'var(--spacing-2xs) 0 0', paddingLeft: '16px', fontSize: 'var(--text-xs)', lineHeight: 1.45, color: 'var(--app-text-secondary)' }}>
-                    <li>Android (Chrome): значок настроек слева от адреса, «Разрешения», «Уведомления», «Разрешить»</li>
-                    <li>iPhone (Safari): «Настройки» телефона, «Уведомления», «Petzy», «Допуск уведомлений»</li>
-                    <li>Компьютер: значок замка в адресной строке, «Уведомления», «Разрешить»</li>
-                  </ul>
+                  <div style={{ marginTop: 'var(--spacing-2xs)', display: 'grid', gap: 'var(--spacing-xs)' }}>
+                    <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--app-text-primary)' }}>
+                      {platformHelp.current.title}
+                    </div>
+                    <ol style={{ margin: 0, paddingLeft: '20px', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-primary)' }}>
+                      {platformHelp.current.steps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ol>
+                    <button
+                      type="button"
+                      className="form-disclosure tap-feedback touch-target"
+                      aria-expanded={pushOthersOpen}
+                      onClick={() => setPushOthersOpen((v) => !v)}
+                      style={{ width: 'auto', minHeight: 'var(--touch-min)', padding: 0, fontSize: 'var(--text-xs)' }}
+                    >
+                      <span>Для других устройств</span>
+                      <ChevronDown size={14} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
+                    </button>
+                    {pushOthersOpen && (
+                      <div style={{ display: 'grid', gap: 'var(--spacing-xs)' }}>
+                        {platformHelp.others.map((guide) => (
+                          <div key={guide.id}>
+                            <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--app-text-secondary)' }}>{guide.title}</div>
+                            <ol style={{ margin: '2px 0 0', paddingLeft: '18px', fontSize: 'var(--text-xs)', lineHeight: 1.45, color: 'var(--app-text-secondary)' }}>
+                              {guide.steps.map((step) => (
+                                <li key={step}>{step}</li>
+                              ))}
+                            </ol>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             )}

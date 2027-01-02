@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSession } from './useSession';
+import { canPrefetchAuthData, useSession } from './useSession';
 import { eventTypesService, type EventType } from '../services/eventTypes.service';
 
 /** The event-type registry rarely changes — one fetch per session is
@@ -17,7 +17,7 @@ export function useEventTypes() {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['event-types'],
     queryFn: () => eventTypesService.list(),
-    enabled: !isLoginPage && isAuthenticated !== false,
+    enabled: canPrefetchAuthData(isLoginPage, isAuthenticated),
     staleTime: 5 * 60 * 1000,
   });
 

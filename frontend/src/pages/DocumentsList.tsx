@@ -73,6 +73,7 @@ import { LoadError } from '../components/LoadError';
 import { DocumentFab, DocumentSheet } from '../components/DocumentSheet';
 import { AttachToRecordSheet } from '../components/AttachToRecordSheet';
 import { UserAvatar } from '../components/UserAvatar';
+import { memberDisplayName } from '../utils/memberDisplay';
 import { SkeletonList, MedicationCardSkeleton } from '../components/Skeletons';
 import { loadDocumentForm } from '../utils/routePrefetch';
 
@@ -155,7 +156,7 @@ function describeExpiry(expiresAt: string): { text: string; color: string; bg: s
 }
 
 export function DocumentsList() {
-  const { selectedPetId, pets, isFetched: petsFetched, isError: petsError, refetchPets } = usePet();
+  const { selectedPetId, getSelectedPet, pets, isFetched: petsFetched, isError: petsError, refetchPets } = usePet();
   const { username: currentUsername } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -473,6 +474,12 @@ export function DocumentsList() {
                           itemLabel={doc.title}
                           openAction={{ label: doc.scan ? 'Скачать' : 'Открыть', onTrigger: () => handleOpen(doc) }}
                           extraActions={[
+                            ...((doc.medical_records ?? []).length > 0 && selectedPetId
+                              ? [{
+                                  label: 'Открыть запись',
+                                  onTrigger: () => navigate(`/pets/${selectedPetId}/medical-records/${doc.medical_records![0].id}`),
+                                }]
+                              : []),
                             {
                               label: 'Поделиться',
                               onTrigger: () => {
@@ -554,30 +561,6 @@ export function DocumentsList() {
                               <div style={{ minWidth: 0, flex: 1 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', flexWrap: 'wrap' }}>
                                   <h3 style={{ margin: 0, fontSize: 'var(--text-md)', lineHeight: 1.3, fontWeight: 500 }}>{doc.title}</h3>
-                                  {doc.category === 'vaccination' && !inCard && selectedPetId && (
-                                    <button
-                                      type="button"
-                                      className="touch-target"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        navigate(`/pets/${selectedPetId}/medical-records/new?kind=vaccination&doc=${doc._id}`);
-                                      }}
-                                      style={{
-                                        fontSize: 'var(--text-xs)',
-                                        fontWeight: 500,
-                                        color: 'var(--app-accent-deep)',
-                                        background: 'transparent',
-                                        padding: 0,
-                                        borderRadius: 0,
-                                        border: 'none',
-                                        cursor: 'pointer',
-                                        whiteSpace: 'nowrap',
-                                        fontFamily: 'inherit',
-                                      }}
-                                    >
-                                      Оформить как запись
-                                    </button>
-                                  )}
                                   {expiry && (
                                     <span
                                       style={{
@@ -594,26 +577,6 @@ export function DocumentsList() {
                                     </span>
                                   )}
                                 </div>
-                                {(doc.medical_records ?? []).length > 0 && selectedPetId && (() => {
-                                  // Where the file came from: the record that holds it, one tap to it. The newest is named; the rest are counted.
-                                  const [first, ...rest] = doc.medical_records ?? [];
-                                  return (
-                                    <button
-                                      type="button"
-                                      className="docs__source touch-target"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        navigate(`/pets/${selectedPetId}/medical-records/${first.id}`);
-                                      }}
-                                    >
-                                      Из записи: {first.title}
-                                      {first.date && <span style={{ whiteSpace: 'nowrap' }}>{`, ${formatDate(first.date)}`}</span>}
-                                      {/* The rest in words: «и ещё 2» read as a leftover count, «и ещё 2 записи»
-                                          as how many records hold this file. */}
-                                      {rest.length > 0 && ` и ещё ${rest.length} ${pluralRu(rest.length, 'запись', 'записи', 'записей')}`}
-                                    </button>
-                                  );
-                                })()}
                                 {coveredExpiry && (
                                   <div style={{ marginTop: '4px', fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)' }}>
                                     Действует до {coveredExpiry}. Напомнит запись из медкарты
@@ -634,6 +597,54 @@ export function DocumentsList() {
                                   <span>Добавлен {formatDocumentAdded(documentLocalStamp(doc))}</span>
                                   {doc.file_size > 0 && <span>{formatFileSize(doc.file_size)}</span>}
                                 </p>
+                                {(((doc.medical_records ?? []).length > 0 && selectedPetId) || (doc.category === 'vaccination' && !inCard && selectedPetId)) && (
+                                  <div className="docs__card-actions">
+                                    {(doc.medical_records ?? []).length > 0 && selectedPetId && (() => {
+                                      // Where the file came from: the record that holds it, one tap to it. The newest is named; the rest are counted.
+                                      const [first, ...rest] = doc.medical_records ?? [];
+                                      return (
+                                        <button
+                                          type="button"
+                                          className="docs__source"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            navigate(`/pets/${selectedPetId}/medical-records/${first.id}`);
+                                          }}
+                                        >
+                                          Из записи: {first.title}
+                                          {first.date && <span style={{ whiteSpace: 'nowrap' }}>{`, ${formatDate(first.date)}`}</span>}
+                                          {/* The rest in words: «и ещё 2» read as a leftover count, «и ещё 2 записи»
+                                              as how many records hold this file. */}
+                                          {rest.length > 0 && ` и ещё ${rest.length} ${pluralRu(rest.length, 'запись', 'записи', 'записей')}`}
+                                        </button>
+                                      );
+                                    })()}
+                                    {doc.category === 'vaccination' && !inCard && selectedPetId && (
+                                      <>
+                                        <button
+                                          type="button"
+                                          className="docs__action-link"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            navigate(`/pets/${selectedPetId}/medical-records/new?kind=vaccination&doc=${doc._id}`);
+                                          }}
+                                        >
+                                          Оформить как запись
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="docs__action-link"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setAttachTo(doc);
+                                          }}
+                                        >
+                                          Прикрепить к записи
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                )}
                                 {doc.username && doc.username !== currentUsername && (
                                   <button
                                     type="button"
@@ -655,8 +666,8 @@ export function DocumentsList() {
                                       color: 'var(--app-text-tertiary)',
                                     }}
                                   >
-                                    <UserAvatar username={doc.username} size={16} />
-                                    Добавил: {doc.username}
+                                    <UserAvatar username={doc.username} fullName={memberDisplayName(doc.username, getSelectedPet?.member_names)} size={16} />
+                                    Добавил: {memberDisplayName(doc.username, getSelectedPet?.member_names)}
                                   </button>
                                 )}
                               </div>

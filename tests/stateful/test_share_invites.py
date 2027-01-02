@@ -41,6 +41,20 @@ def test_an_invited_user_sees_nothing_until_they_accept(client, regular_user_tok
     assert client.get("/api/pets/invites", headers=_auth(anna)).get_json()["invites"] == []
 
 
+def test_invites_include_owner_display_name(client, mock_db, regular_user_token, test_pet, anna):
+    pet_id = str(test_pet["_id"])
+    mock_db["users"].update_one({"username": "testuser"}, {"$set": {"full_name": "Ольга"}})
+    assert _invite(client, regular_user_token, pet_id).status_code == 200
+
+    invites = client.get("/api/pets/invites", headers=_auth(anna)).get_json()["invites"]
+    assert invites[0]["owner"] == "testuser"
+    assert invites[0]["owner_name"] == "Ольга"
+
+    mock_db["users"].update_one({"username": "testuser"}, {"$set": {"full_name": "   "}})
+    invites_blank = client.get("/api/pets/invites", headers=_auth(anna)).get_json()["invites"]
+    assert invites_blank[0]["owner_name"] is None
+
+
 def test_a_declined_invite_gives_no_access(client, mock_db, regular_user_token, test_pet, anna):
     pet_id = str(test_pet["_id"])
     _invite(client, regular_user_token, pet_id)

@@ -51,6 +51,6 @@
 
 /* The line that stands in place of the list: loading, none, failed. */
 .choice-sheet__empty {
-    margin: 0 var(--spacing-xs) var(--spacing-md);
+    margin: 0 0 var(--spacing-md);
     color: var(--app-text-secondary);
 }

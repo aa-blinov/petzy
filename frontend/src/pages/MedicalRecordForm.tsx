@@ -43,6 +43,7 @@ import { goBack } from '../utils/navigation';
 import { formatAmount } from '../utils/stock';
 import { getPushSubscriptionState, subscribeToPush, type PushSupportState } from '../utils/pushNotifications';
 import { addInterval, daysBetween, DEFAULT_REPEAT, PARASITE_PRODUCTS, parasiteTargetOf, OCCASION_GROUPS, REPEAT_CHOICES } from '../utils/medicalSuggestions';
+import { buildVaccinationDocPrefill } from '../utils/vaccinationDocPrefill';
 import { showToast } from '../utils/toast';
 import { useTypedDateProblems } from '../hooks/useTypedDateProblems';
 import { weightOfDay } from '../utils/visitWeight';
@@ -435,20 +436,19 @@ export function MedicalRecordForm() {
     } else if (sourceDoc && renewId) {
       copy.title = sourceDoc.title;
     } else if (sourceDoc) {
-      copy.title = sourceDoc.title;
-      copy.document_ids = [sourceDoc._id];
-      // День, под которым числится документ, считается по его собственной зоне, а не по телефону:
-      // тот же документ у другого человека должен попасть в тот же день.
-      const filed = documentLocalStamp(sourceDoc).slice(0, 10);
-      // A certificate that had already run out when it was filed says nothing about the day of the shot, and its
-      // end is not a repeat to put in: the date is left for the person to enter, not guessed.
-      if (sourceDoc.expires_at && sourceDoc.expires_at <= filed) {
-        copy.date = '';
-        copy.next_due = '';
-      } else {
-        copy.date = filed;
-        copy.next_due = sourceDoc.expires_at ?? '';
-      }
+      const prefill = buildVaccinationDocPrefill({
+        id: sourceDoc._id,
+        title: sourceDoc.title,
+        document_date: sourceDoc.document_date,
+        expires_at: sourceDoc.expires_at,
+        // День, под которым числится документ, считается по его собственной зоне, а не по телефону:
+        // тот же документ у другого человека должен попасть в тот же день.
+        filedDate: documentLocalStamp(sourceDoc).slice(0, 10),
+      });
+      copy.title = prefill.title;
+      copy.document_ids = prefill.document_ids;
+      copy.date = prefill.date;
+      copy.next_due = prefill.next_due;
     }
     reset(blank);
     (Object.keys(copy) as (keyof FormData)[]).forEach((key) => setValue(key, copy[key] as never, { shouldDirty: true }));

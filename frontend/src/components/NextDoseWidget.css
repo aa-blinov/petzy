@@ -20,6 +20,11 @@
     cursor: pointer;
 }
 
+.dose-card__link--muted {
+    color: var(--app-text-secondary);
+    font-weight: 500;
+}
+
 .dose-card__link:disabled {
     color: var(--app-text-secondary);
     cursor: default;

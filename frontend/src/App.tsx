@@ -22,7 +22,7 @@ import { RouteFocus } from './components/RouteFocus';
 import { Snackbar } from './components/Snackbar';
 import { UpdateBanner } from './components/UpdateBanner';
 import { usePet } from './hooks/usePet';
-import { useSession } from './hooks/useSession';
+import { canPrefetchAuthData, useSession } from './hooks/useSession';
 import { eventTypesService } from './services/eventTypes.service';
 import { flushPendingIntakes, usePendingIntakes } from './utils/offlineIntakes';
 import { returnState } from './utils/returnTo';
@@ -219,7 +219,7 @@ function PrefetchActiveRoute() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (isLoginPage || isAuthenticated === false) return;
+    if (!canPrefetchAuthData(isLoginPage, isAuthenticated)) return;
     prefetchRoute(pathname, queryClient, selectedPetId);
     if (pathname === '/') {
       void queryClient.prefetchQuery({

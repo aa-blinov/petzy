@@ -123,7 +123,7 @@ function ClinicBlock({ control, index, only, onRemove, getValues }: { control: C
   const doctors = useFieldArray({ control, name: `clinics.${index}.doctors` });
   return (
     <div role="group" aria-label={`Клиника ${index + 1}`}>
-      {!only && <p style={{ margin: 'var(--spacing-lg) 0 0', padding: '0 var(--spacing-lg)', fontSize: 'var(--text-md)', fontWeight: 700 }}>Клиника {index + 1}</p>}
+      {!only && <p style={{ margin: 'var(--spacing-lg) 0 0', padding: 0, fontSize: 'var(--text-md)', fontWeight: 700 }}>Клиника {index + 1}</p>}
       <Controller
         name={`clinics.${index}.name`}
         control={control}

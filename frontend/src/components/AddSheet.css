@@ -1,13 +1,13 @@
 /* The one «Что добавить?» sheet: the feed's «+», the medical card's blocks and the Documents list all open it. */
 .addsheet__group-label {
-    margin: var(--spacing-xs) var(--spacing-xs) var(--spacing-2xs);
+    margin: var(--spacing-xs) 0 var(--spacing-2xs);
     font-size: var(--text-xs);
     font-weight: 600;
     color: var(--app-text-secondary);
 }
 
 .addsheet__subtitle {
-    margin: var(--spacing-lg) var(--spacing-xs) var(--spacing-sm);
+    margin: var(--spacing-lg) 0 var(--spacing-sm);
     font-size: var(--text-md);
     font-weight: 600;
     color: var(--app-text-primary);
@@ -100,9 +100,9 @@
 }
 
 .addsheet__med-group {
-    background: var(--md-sys-color-surface-container);
-    border-radius: var(--md-sys-shape-corner-medium);
-    padding: 2px var(--spacing-xs);
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
     margin-bottom: var(--spacing-xs);
     display: flex;
     flex-direction: column;
@@ -117,7 +117,7 @@
     width: 100%;
     min-height: 48px;
     margin-top: 0;
-    padding: 0 var(--spacing-sm);
+    padding: 0;
     border: none;
     border-radius: var(--md-sys-shape-corner-medium);
     background: none;
@@ -151,7 +151,7 @@
 }
 
 .addsheet__note {
-    margin: 0 var(--spacing-xs) var(--spacing-md);
+    margin: 0 0 var(--spacing-md);
     color: var(--app-text-secondary);
 }
 
