@@ -16,7 +16,6 @@ import { getSpecies, speciesLabel } from '../utils/species';
 import { PetPhotoFill } from '../components/PetPhotoFill';
 import { petAccentAttr, petCropOf, petFrameStyle, petLookOf } from '../utils/petLook';
 import { PetCardSkeleton } from '../components/Skeletons';
-import { CardChevron } from '../components/CardChevron';
 import { SwipeableRow, type SwipeAction } from '../components/SwipeableRow';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
@@ -284,7 +283,7 @@ function PetCard({
   const frame = petFrameStyle(look.frame, 72 / 112);
 
   return (
-    <SwipeableRow leftAction={leftAction} rightAction={rightAction} itemLabel={pet.name}>
+    <SwipeableRow leftAction={leftAction} rightAction={rightAction} itemLabel={pet.name} menuVisible>
       {/* Clean two-zone M3 card: top zone opens edit, bottom tonal pill bar gives direct access to Medical Card / Look / Share. */}
       <button
         type="button"
@@ -297,7 +296,7 @@ function PetCard({
         onFocus={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
         onClick={onEdit}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)', paddingRight: '40px' }}>
           <Avatar
             {...(pet.photo_url
               ? {
@@ -413,7 +412,6 @@ function PetCard({
               <span>{pet.shared_with && pet.shared_with.length > 0 ? `Семья (${pet.shared_with.length})` : 'Пригласить'}</span>
             </button>
           )}
-          <span style={{ alignSelf: 'center', opacity: 0.45 }}><CardChevron /></span>
         </div>
       </button>
     </SwipeableRow>

@@ -80,12 +80,12 @@ async def main():
                 await cancel.first.click(timeout=3000)
                 await settle(pg, 150)
 
-            give = card.get_by_role("button", name=re.compile("Дали сейчас"))
+            give = card.get_by_role("button", name=re.compile("Отметить приём"))
             x, y = await centre(give)
             await tap(cdp, x, y, drift=6)
             await pg.wait_for_timeout(1500)
-            still = await card.get_by_role("button", name=re.compile("Дали сейчас")).count()
-            check("a 6 px drift on «Дали сейчас» still takes the dose", still == 0)
+            still = await card.get_by_role("button", name=re.compile("Отметить приём")).count()
+            check("a 6 px drift on «Отметить приём» still takes the dose", still == 0)
 
             # A real swipe, 30 px across the card's padding (no button under the finger): the course must not open.
             await pg.goto(BASE + "/medications")

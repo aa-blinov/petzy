@@ -635,18 +635,18 @@ export function MedicationsList() {
                                         </div>
 
                                         {coursePeriod(med) && (
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: 'var(--spacing-xs)' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: '2px' }}>
                                                 <span>{coursePeriod(med)}</span>
                                             </div>
                                         )}
                                         {med.purpose && (
-                                            <div style={{ marginBottom: 'var(--spacing-xs)' }}>
+                                            <div style={{ marginBottom: '2px' }}>
                                                 <span>От чего: {med.purpose}</span>
                                             </div>
                                         )}
 
                                         {med.scheduled_today && med.open_slots_today && (
-                                            <div style={{ marginBottom: 'var(--spacing-xs)' }}>
+                                            <div style={{ marginBottom: '2px' }}>
                                                 <span>
                                                     {todayProgress(med)}
                                                 </span>
@@ -654,7 +654,7 @@ export function MedicationsList() {
                                         )}
 
                                         {isAsNeeded(med) && (med.intakes_today ?? 0) > 0 && (
-                                            <div style={{ marginBottom: 'var(--spacing-xs)' }}>
+                                            <div style={{ marginBottom: '2px' }}>
                                                 <span>
                                                     Сегодня давали: {med.intakes_today} {pluralRu(med.intakes_today ?? 0, 'раз', 'раза', 'раз')}
                                                     {markedTodayByOther(med, currentUsername) && `, отметил: ${med.last_taken_by}`}
@@ -663,17 +663,23 @@ export function MedicationsList() {
                                         )}
 
                                         {awaitingSend(med) && (
-                                            <div style={{ marginBottom: 'var(--spacing-xs)' }}>
+                                            <div style={{ marginBottom: '2px' }}>
                                                 <span>Приём отмечен, но не отправлен. Отправим, когда появится связь</span>
                                             </div>
                                         )}
 
                                         {med.last_taken_at && (
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: 'var(--spacing-xs)', color: 'var(--app-text-secondary)' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: '2px', color: 'var(--app-text-secondary)' }}>
                                                 <span>
                                                     Последний приём: {formatRelativeTime(toDeviceClock(med.last_taken_at, med.last_taken_tz).replace(' ', 'T'))}
                                                     {markedTodayByOther(med, currentUsername) && `, отметил: ${med.last_taken_by}`}
                                                 </span>
+                                            </div>
+                                        )}
+
+                                        {med.comment && (
+                                            <div style={{ marginTop: 'var(--spacing-2xs)', marginBottom: '2px', color: 'var(--app-text-primary)', fontWeight: 500 }}>
+                                                <span>{med.comment}</span>
                                             </div>
                                         )}
 
@@ -727,7 +733,7 @@ export function MedicationsList() {
                                                 <div
                                                     onClick={(e) => e.stopPropagation()}
                                                     style={{
-                                                        marginTop: 'var(--spacing-md)',
+                                                        marginTop: 'var(--spacing-sm)',
                                                         display: 'flex',
                                                         alignItems: 'center',
                                                         justifyContent: 'space-between',
@@ -758,7 +764,7 @@ export function MedicationsList() {
                                     {(med.course_status ? med.course_status === 'active' : med.is_active) && (
                                         // Logging a dose is its own action, not a tap on the card
                                         // (a disabled button's click must not open the form either).
-                                        <div style={{ marginTop: 'var(--spacing-md)' }} onClick={(e) => e.stopPropagation()}>
+                                        <div style={{ marginTop: 'var(--spacing-sm)' }} onClick={(e) => e.stopPropagation()}>
                                             <MdButton
                                                 block
                                                 variant={doneToday(med) || awaitingSend(med) ? 'outlined' : pastSlotToday(med) ? 'filled' : 'tonal'}
@@ -771,10 +777,10 @@ export function MedicationsList() {
                                                         ? `${med.name}: приём отмечен, но не отправлен`
                                                         : doneToday(med)
                                                             ? `${med.name}: на сегодня всё`
-                                                            : `Дали сейчас: ${med.name}`
+                                                            : `Отметить приём: ${med.name}`
                                                 }
                                             >
-                                                {awaitingSend(med) ? 'Не отправлено' : doneToday(med) ? 'На сегодня всё' : `Дали сейчас (${formatAmount(med.default_dose || 1)} ${med.dose_unit || ''})`}
+                                                {awaitingSend(med) ? 'Не отправлено' : doneToday(med) ? 'На сегодня всё' : `Отметить приём (${formatAmount(med.default_dose || 1)} ${med.dose_unit || ''})`}
                                             </MdButton>
                                             <div className="med-card__aside-row" onClick={(e) => e.stopPropagation()}>
                                                 {!doneToday(med) && (

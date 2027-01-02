@@ -79,6 +79,8 @@ export interface MedicalCardCourse {
   ended_on: string | null;
   given: number;
   skipped: number;
+  last_taken_at?: string | null;
+  last_taken_tz?: string | null;
 }
 
 export const VISIT_CHECKS = ['appetite', 'thirst', 'stool', 'urine', 'vomiting', 'cough', 'activity'] as const;

@@ -411,3 +411,66 @@ class TestOverdueFromAllRecordsAndRenewedCertificates:
         )
         self._record(mock_db, test_pet, "Нобивак", 3, 360)
         assert len(_get(client, regular_user_token, test_pet).get_json()["card"]["vaccinations"]) == 1
+
+    def test_course_includes_last_taken_timestamp_ignoring_skipped(self, client, mock_db, regular_user_token, test_pet):
+        pid = str(test_pet["_id"])
+        with_doses = (
+            mock_db["medications"]
+            .insert_one(
+                {
+                    "pet_id": pid,
+                    "name": "Мелоксидил",
+                    "type": "Суспензия",
+                    "default_dose": 2.5,
+                    "dose_unit": "мл",
+                    "schedule": {"days": [0, 1, 2, 3, 4, 5, 6], "times": []},
+                    "as_needed": True,
+                    "is_active": True,
+                }
+            )
+            .inserted_id
+        )
+        without_doses = (
+            mock_db["medications"]
+            .insert_one(
+                {
+                    "pet_id": pid,
+                    "name": "Витамины",
+                    "type": "Таблетка",
+                    "default_dose": 1,
+                    "dose_unit": "таб",
+                    "schedule": {"days": [0, 1, 2, 3, 4, 5, 6], "times": ["08:00"]},
+                    "is_active": True,
+                }
+            )
+            .inserted_id
+        )
+        mock_db["medication_intakes"].insert_many(
+            [
+                {
+                    "medication_id": str(with_doses),
+                    "date_time": datetime(2026, 9, 10, 8, 15),
+                    "tz": "Asia/Almaty",
+                    "skipped": False,
+                },
+                {
+                    "medication_id": str(with_doses),
+                    "date_time": datetime(2026, 9, 12, 19, 30),
+                    "tz": "Asia/Almaty",
+                    "skipped": False,
+                },
+                {
+                    "medication_id": str(with_doses),
+                    "date_time": datetime(2026, 9, 14, 9, 0),
+                    "tz": "Asia/Almaty",
+                    "skipped": True,
+                },
+            ]
+        )
+        courses = {c["id"]: c for c in _get(client, regular_user_token, test_pet).get_json()["card"]["medications"]}
+        assert courses[str(with_doses)]["given"] == 2
+        assert courses[str(with_doses)]["skipped"] == 1
+        assert courses[str(with_doses)]["last_taken_at"].startswith("2026-09-12T19:30")
+        assert courses[str(with_doses)]["last_taken_tz"] == "Asia/Almaty"
+        assert courses[str(without_doses)]["last_taken_at"] is None
+        assert courses[str(without_doses)]["last_taken_tz"] is None

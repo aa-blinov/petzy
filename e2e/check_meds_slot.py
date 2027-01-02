@@ -157,7 +157,7 @@ async def main():
             await settle(pg)
             await ctx.set_offline(True)
             card = pg.locator(".card-soft", has_text=NEEDED).first
-            await card.get_by_role("button", name="Дали сейчас").click()
+            await card.get_by_role("button", name="Отметить приём").click()
             await settle(pg, 150)
             card = pg.locator(".card-soft", has_text=NEEDED).first
             text = await card.inner_text()

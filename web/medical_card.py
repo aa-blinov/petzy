@@ -20,7 +20,7 @@ import web.app as app  # db, logger
 from web.courses import ACTIVE, ENDED, course_status
 from web.app import api
 from web.errors import error_response
-from web.helpers import LIVE_EVENT_FILTER, get_pet_and_validate, local_now, ru_dose_unit
+from web.helpers import LIVE_EVENT_FILTER, get_pet_and_validate, local_now, ru_dose_unit, zoned_iso
 from web.medications import has_overdue_dose, is_as_needed
 from web.medical_records import linked_document_ids, normalize_title, pet_records, record_states
 from web.schemas import (
@@ -183,20 +183,30 @@ def _weight(pet_id: str, limit: Optional[int] = WEIGHT_POINTS) -> Optional[dict]
 
 
 def _intake_stats(med_ids: list[str]) -> dict[str, dict]:
-    """Per course: doses given and skipped, and the days of the first and last given dose."""
+    """Per course: doses given and skipped, and the days/timestamp of the first and last given dose."""
     stats: dict[str, dict] = {}
     if not med_ids:
         return stats
     for intake in app.db.medication_intakes.find({"medication_id": {"$in": med_ids}}):
-        row = stats.setdefault(intake["medication_id"], {"given": 0, "skipped": 0, "first": None, "last": None})
+        row = stats.setdefault(
+            intake["medication_id"],
+            {"given": 0, "skipped": 0, "first": None, "last": None, "last_dt": None, "last_key": None, "last_tz": None},
+        )
         if intake.get("skipped"):
             row["skipped"] += 1
             continue
         row["given"] += 1
-        day = _as_date_str(intake.get("date_time"))
+        dt = intake.get("date_time")
+        day = _as_date_str(dt)
         if day:
             row["first"] = day if row["first"] is None or day < row["first"] else row["first"]
             row["last"] = day if row["last"] is None or day > row["last"] else row["last"]
+        if dt:
+            dt_key = dt.strftime("%Y-%m-%d %H:%M:%S") if isinstance(dt, datetime) else str(dt)
+            if row["last_key"] is None or dt_key > row["last_key"]:
+                row["last_key"] = dt_key
+                row["last_dt"] = dt
+                row["last_tz"] = intake.get("tz")
     return stats
 
 
@@ -213,7 +223,10 @@ def _courses(pet_id: str, today: date, past_limit: Optional[int] = PAST_COURSES)
     current, past = [], []
     for med in meds:
         status = course_status(med, today_key)
-        stat = stats.get(str(med["_id"]), {"given": 0, "skipped": 0, "first": None, "last": None})
+        stat = stats.get(
+            str(med["_id"]),
+            {"given": 0, "skipped": 0, "first": None, "last": None, "last_dt": None, "last_key": None, "last_tz": None},
+        )
         started = _as_date_str(med.get("started_on")) or stat["first"] or _as_date_str(med.get("created_at"))
         ended = _as_date_str(med.get("ended_on")) or (stat["last"] if status == ENDED else None)
         # «1 таб» even when the course was written with «tablet». The PDF prints the same
@@ -237,6 +250,8 @@ def _courses(pet_id: str, today: date, past_limit: Optional[int] = PAST_COURSES)
             "ended_on": ended,
             "given": stat["given"],
             "skipped": stat["skipped"],
+            "last_taken_at": zoned_iso(stat["last_dt"], stat["last_tz"]) if stat.get("last_dt") else None,
+            "last_taken_tz": stat.get("last_tz"),
         }
         (past if status == ENDED else current).append(item)
     current.sort(key=lambda c: (c["status"] != ACTIVE, c["name"].casefold()))

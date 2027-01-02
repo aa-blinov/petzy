@@ -45,7 +45,7 @@ export function PetSummaryCard({
   // a thumb, the name and the age, so the history starts higher. The look (colour, backdrop, frame) stays.
   // The compact card is the same card in miniature, for a place where it is pinned over something else (the look settings):
   // a smaller picture with its frame scaled to match, the name and the line, no age and breed.
-  const slot = dense ? 44 : compact ? 64 : 72;
+  const slot = dense ? 44 : compact ? 64 : 60;
   const look = lookOverride ?? petLookOf(pet);
   const accentAttr = petAccentAttr(look);
   const font = petFontOf(look);
@@ -164,7 +164,7 @@ export function PetSummaryCard({
           display: "flex",
           alignItems: "center",
           gap: dense ? "var(--spacing-sm)" : "var(--spacing-md)",
-          ...(hasStats ? { padding: "10px 14px" } : {}),
+          ...(hasStats ? { padding: "8px 12px" } : {}),
         }}
       >
         {/* A shape frame is a mask, and a mask cuts away any shadow on the element it is on: the outline is drawn by a
@@ -237,7 +237,7 @@ export function PetSummaryCard({
               minWidth: 0,
               display: "flex",
               alignItems: "baseline",
-              gap: "var(--spacing-sm)",
+              gap: "var(--spacing-xs)",
               ...(backdrop === "photo"
                 ? { textShadow: "0 0 3px var(--app-card-background), 0 0 7px var(--app-card-background)" }
                 : {}),
@@ -274,7 +274,7 @@ export function PetSummaryCard({
             minWidth: 0,
             display: "flex",
             flexDirection: "column",
-            gap: "var(--spacing-sm)",
+            gap: "var(--spacing-xs)",
             // Over a photo backdrop each letter gets a halo in the card's own colour, not a box: the photo stays whole, and the
             // name, the line and the meta read on any part of it, white or black, in both themes.
             ...(backdrop === "photo"
@@ -390,7 +390,11 @@ export function PetSummaryCard({
                 <span className="pet-summary__stat-val">
                   {stat.empty && <Plus size={13} strokeWidth={2.4} className="pet-summary__stat-plus" aria-hidden />}
                   <span>{stat.value}</span>
-                  {!stat.empty && <Plus size={12} strokeWidth={2.2} className="pet-summary__stat-plus pet-summary__stat-plus--quiet" aria-hidden />}
+                  {!stat.empty && (
+                    <span className="pet-summary__stat-plus-badge" aria-hidden>
+                      <Plus size={12} strokeWidth={2.4} className="pet-summary__stat-plus" />
+                    </span>
+                  )}
                 </span>
                 <span className="pet-summary__stat-label">{stat.label}</span>
               </button>

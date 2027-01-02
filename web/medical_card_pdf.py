@@ -350,6 +350,11 @@ def draw_course(pdf: _Card, c: dict, compact: bool = False) -> None:
     if c.get("given") or c.get("skipped"):
         skipped = f", пропущено {c['skipped']}" if c.get("skipped") else ""
         bits.append(f"дано доз: {c['given']}{skipped}")
+    last_taken = c.get("last_taken_at")
+    if isinstance(last_taken, str) and len(last_taken) >= 16:
+        yyyy, mm, dd = last_taken[0:4], last_taken[5:7], last_taken[8:10]
+        hhmm = last_taken[11:16]
+        bits.append(f"последний приём {dd}.{mm}.{yyyy} в {hhmm}")
     if c.get("comment"):
         bits.append(c["comment"])
     # A sentence each, ended once: «Назначил Каримов Д.» already has its full stop.

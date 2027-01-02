@@ -18,7 +18,7 @@ import { LoadingSpinner } from '../components/LoadingSpinner';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
 import { isMissing } from '../utils/notFound';
-import { ChevronDown, Pill, Trash2 } from 'lucide-react';
+import { ChevronDown, Clock, Pill, Trash2 } from 'lucide-react';
 import { formatMedicationSummary } from '../utils/medicationSchedule';
 import { newFormKey } from '../utils/idempotency';
 import { SpinnerButton } from '../components/SpinnerButton';
@@ -679,7 +679,7 @@ export function MedicationForm() {
                         />
 
                         <MdFormItem className="form-item--plain" label="Частота" required layout="vertical">
-                            <div style={{ marginBottom: 'var(--spacing-md)' }}>
+                            <div style={{ marginBottom: 'var(--spacing-sm)' }}>
                                 <Segmented
                                     label="Как давать"
                                     value={asNeeded ? 'as_needed' : 'schedule'}
@@ -699,11 +699,11 @@ export function MedicationForm() {
                             </div>
                             {asNeeded ? (
                                 <div style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', lineHeight: 1.5 }}>
-                                    Без напоминаний. Приём отмечается кнопкой «Дали сейчас» на карточке, когда лекарство дали
+                                    Без напоминаний. Приём отмечается кнопкой «Отметить приём» на карточке, когда лекарство дали
                                 </div>
                             ) : (
                             <>
-                            <div style={{ marginBottom: 'var(--spacing-md)' }}>
+                            <div style={{ marginBottom: 'var(--spacing-sm)' }}>
                                 <div className="med-day-presets" role="group" aria-label="Быстрый выбор дней">
                                     {(() => {
                                         const isEveryDay = (watchedDays?.length ?? 0) === ALL_WEEKDAYS.length;
@@ -727,13 +727,6 @@ export function MedicationForm() {
                                                     onClick={() => setValue('schedule.days', [0, 1, 2, 3, 4], { shouldDirty: true, shouldValidate: true })}
                                                 >
                                                     Будни
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="med-day-preset med-day-preset--quiet tap-feedback"
-                                                    onClick={() => setValue('schedule.days', [], { shouldDirty: true, shouldValidate: true })}
-                                                >
-                                                    Очистить дни
                                                 </button>
                                             </>
                                         );
@@ -762,6 +755,7 @@ export function MedicationForm() {
                                     <button
                                         type="button"
                                         style={{
+                                            position: 'relative',
                                             flex: 1,
                                             cursor: 'pointer',
                                             background: 'transparent',
@@ -777,6 +771,19 @@ export function MedicationForm() {
                                         }}
                                         aria-label={`Изменить время приёма ${index + 1}`}
                                     >
+                                        <Clock
+                                            size={16}
+                                            strokeWidth={2}
+                                            aria-hidden
+                                            style={{
+                                                position: 'absolute',
+                                                left: 16,
+                                                top: '50%',
+                                                transform: 'translateY(-50%)',
+                                                color: 'var(--app-text-secondary)',
+                                                pointerEvents: 'none',
+                                            }}
+                                        />
                                         <Controller
                                             name={`schedule.times.${index}` as `schedule.times.${number}`}
                                             control={control}
@@ -804,7 +811,7 @@ export function MedicationForm() {
                                 variant="text"
                                 size="small"
                                 onClick={() => appendTime(nextFreeTime(watchedTimes))}
-                                style={{ marginTop: 'var(--spacing-xs)', minHeight: 'var(--touch-min)' }}
+                                style={{ marginTop: 0, minHeight: 'var(--touch-min)' }}
                             >
                                 + Время
                             </MdButton>

@@ -36,8 +36,25 @@ function minutesUntilDose(dose: UpcomingDose, now = new Date()): number {
     return Math.round((new Date(`${dose.date}T${dose.time}:00`).getTime() - now.getTime()) / 60000);
 }
 
-/** «Дали сейчас» now, «Дали вовремя» at the slot, or «Пропустить приём». */
+/** «Отметить приём» now, «Дали вовремя» at the slot, or «Пропустить приём». */
 type IntakeKind = 'now' | 'scheduled' | 'skip';
+
+function formatLastDoseStatus(course: Medication | undefined, currentUsername: string | null | undefined): string {
+    if (!course?.last_taken_at) return 'Сегодня ещё не отмечено';
+    const local = toDeviceClock(course.last_taken_at, course.last_taken_tz);
+    const datePart = local.slice(0, 10);
+    const timePart = local.slice(11, 16);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart) || !timePart) return 'Сегодня ещё не отмечено';
+    if ((course.intakes_today ?? 0) > 0) {
+        const byOther = course.last_taken_by && course.last_taken_by !== currentUsername ? `, отметил ${course.last_taken_by}` : '';
+        return `Сегодня отмечено в ${timePart}${byOther}`;
+    }
+    const yesterdayDate = new Date();
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+    const yesterday = formatDate(yesterdayDate);
+    const when = datePart === yesterday ? `вчера в ${timePart}` : `${datePart.slice(8, 10)}.${datePart.slice(5, 7)} в ${timePart}`;
+    return `Сегодня не отмечено, прошлый раз ${when}`;
+}
 
 function MedFormIcon({ factor }: { factor?: Medication['form_factor'] }) {
     if (factor === 'liquid') return <Droplets size={18} strokeWidth={2} style={{ display: 'block' }} aria-hidden />;
@@ -145,11 +162,11 @@ function ActiveMedicationsCard({
                                 <button
                                     type="button"
                                     className="feed-meds__action touch-target"
-                                    aria-label={`Дали сейчас: ${med.name}`}
+                                    aria-label={`Отметить приём: ${med.name}`}
                                     disabled={busy}
                                     onClick={() => onQuickGive(med)}
                                 >
-                                    {busy ? '…' : 'Дали сейчас'}
+                                    {busy ? '…' : 'Отметить приём'}
                                 </button>
                             )}
                         </div>
@@ -348,8 +365,8 @@ export function NextDoseWidget() {
                         <div
                             aria-hidden
                             style={{
-                                width: 40,
-                                height: 40,
+                                width: 36,
+                                height: 36,
                                 borderRadius: 'var(--radius-md)',
                                 background: 'var(--app-accent-soft)',
                                 color: 'var(--app-accent-deep)',
@@ -359,7 +376,7 @@ export function NextDoseWidget() {
                                 flexShrink: 0,
                             }}
                         >
-                            <Pill size={20} strokeWidth={2} style={{ display: 'block' }} />
+                            <Pill size={18} strokeWidth={2} style={{ display: 'block' }} />
                         </div>
                         <div style={{ minWidth: 0 }}>
                             <div style={{ fontSize: 'var(--text-xs)', color: due ? 'var(--app-accent-deep)' : 'var(--app-text-secondary)', fontWeight: due ? 600 : 500 }}>
@@ -383,6 +400,9 @@ export function NextDoseWidget() {
                                     : due ? `по расписанию в ${nextDose.time}` : `сегодня в ${nextDose.time}`}
                                 {nextDoseText ? `, ${nextDoseText}` : ''}
                             </div>
+                            <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: '2px' }}>
+                                {formatLastDoseStatus(nextCourse, username)}
+                            </div>
                             {todays.length > 1 && (
                                 <div style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>
                                     {sameTimeAsNext > 0
@@ -396,7 +416,7 @@ export function NextDoseWidget() {
 
                 {nextDose.inventory_warning && (
                     <div style={{
-                        marginTop: 'var(--spacing-sm)',
+                        marginTop: '6px',
                         backgroundColor: 'var(--app-danger-soft)',
                         color: 'var(--app-danger-text)',
                         padding: 'var(--spacing-xs) var(--spacing-md)',
@@ -425,7 +445,7 @@ export function NextDoseWidget() {
                     </div>
                 )}
 
-                <div style={{ marginTop: 'var(--spacing-sm)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)' }}>
+                <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)' }}>
                     <MdButton
                         block
                         variant={due ? 'filled' : 'tonal'}
@@ -434,7 +454,7 @@ export function NextDoseWidget() {
                         loading={pendingKind === 'now'}
                         disabled={busy}
                     >
-                        {nextDoseText ? `Дали сейчас (${nextDoseText})` : 'Дали сейчас'}
+                        {nextDoseText ? `Отметить приём (${nextDoseText})` : 'Отметить приём'}
                     </MdButton>
                     <div className="dose-card__links">
                         {minutesUntil < 0 && (
@@ -478,7 +498,7 @@ export function NextDoseWidget() {
                     onClick={() => navigate('/medications')}
                 >
                     <span className="feed-meds__compact-text">
-                        {`Ещё в курсе: ${otherActive.map((m) => m.name).join(', ')}`}
+                        {`Другие препараты: ${otherActive.map((m) => m.name).join(', ')}`}
                     </span>
                     <span className="feed-meds__compact-all">
                         {`Все лекарства (${activeCourses.length})`}

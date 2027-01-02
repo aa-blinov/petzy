@@ -162,7 +162,7 @@ export function Register() {
       <MdForm layout="vertical" onFinish={handleSubmit}>
         <MdFormItem
           label={<span style={labelStyle}>Логин</span>}
-          description={below('username', usernameError, 'Латинские буквы и цифры для входа и приглашения в семью')}
+          description={below('username', usernameError, 'Латинские буквы и цифры для входа')}
         >
           <MdInput
             placeholder="например, vera"
@@ -177,7 +177,7 @@ export function Register() {
         </MdFormItem>
         <MdFormItem
           label={<span style={labelStyle}>Как к вам обращаться</span>}
-          description={below('name', nameError, 'Будет видно рядом с вашими записями для семьи')}
+          description={below('name', nameError, 'Видно рядом с вашими записями')}
         >
           <MdInput
             placeholder="Имя"
@@ -214,7 +214,7 @@ export function Register() {
           // it isn't a guess, the list is the server's.
           description={commonPassword
             ? <FieldError message={COMMON_PASSWORD_NOTE} />
-            : below('password', passwordError, 'От 8 символов, минимум 3 разных знака (например, kotik2026)')}
+            : below('password', passwordError, 'От 8 символов, 3 разных знака (например, kotik2026)')}
         >
           <MdInput
             type="password"

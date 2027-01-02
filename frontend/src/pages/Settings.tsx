@@ -395,7 +395,7 @@ export function Settings() {
               aria-expanded={advancedOpen}
               onClick={() => setAdvancedOpen((v) => !v)}
             >
-              <span>Дополнительно (ИИ-ассистенты и скрипты)</span>
+              <span>Дополнительно</span>
               <ChevronDown size={18} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
             </button>
             {advancedOpen && (

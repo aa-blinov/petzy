@@ -441,7 +441,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
                         cursor: 'pointer',
                       }}
                     >
-                      <span aria-hidden style={{ width: '12px', height: '12px', borderRadius: 'var(--radius-round)', flexShrink: 0, background: PET_ACCENTS.find((a) => a.key === v.look.accent)?.swatch }} />
+                      <span aria-hidden style={{ width: '12px', height: '12px', borderRadius: 'var(--radius-round)', flexShrink: 0, background: v.preview }} />
                       <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.label}</span>
                     </button>
                     );

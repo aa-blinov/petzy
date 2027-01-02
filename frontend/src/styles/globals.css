@@ -2971,7 +2971,8 @@ md-fab.app-fab {
     position: fixed;
     right: max(16px, calc((100vw - var(--content-max-width)) / 2 + var(--spacing-lg)));
     /* 16px above the 80px navigation bar. */
-    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    --md-fab-container-height: 48px;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
     z-index: 200;
     translate: 0 var(--vv-shift, 0px);
     --md-fab-primary-container-color: var(--app-primary-fill);
@@ -3905,6 +3906,21 @@ html.keyboard-open .form-sticky-action {
 
     .auth-shell--bottom.auth-shell--top .auth-shell__body {
         margin-top: 0;
+        padding-block: 0;
+    }
+
+    .auth-shell--top .auth-shell__wordmark {
+        font-size: 40px;
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .auth-shell--top .md-form-item {
+        padding-block: 4px;
+    }
+
+    .auth-shell--top .auth-shell__footer {
+        padding-top: var(--spacing-sm);
+        gap: var(--spacing-sm);
     }
 
     .auth-shell--bottom .auth-shell__footer {
@@ -4221,6 +4237,18 @@ html.keyboard-open .look-sticky {
 .pet-summary__stat-plus--quiet {
     color: var(--app-accent-deep);
     opacity: 0.85;
+}
+
+.pet-summary__stat-plus-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-round);
+    background: var(--app-accent-soft);
+    color: var(--app-accent-deep);
+    flex-shrink: 0;
 }
 
 .pet-summary__stat-label {

@@ -1,7 +1,7 @@
 import { weightRangeByYear } from '../utils/weightRanges';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { MdBottomSheet } from '../components/md';
-import { AlertTriangle, Bug, CheckCircle2, Clock, Copy, Download, Loader2, Minus, Pencil, Phone, Plus, Scissors, ShieldAlert, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Bug, CheckCircle2, ChevronRight, Clock, Copy, Download, Loader2, Minus, Pencil, Phone, Plus, Scissors, ShieldAlert, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AddSheet, AddTile, AddTiles } from '../components/AddSheet';
@@ -13,6 +13,7 @@ import { DOCUMENT_CATEGORY_LABELS, type DocumentCategory } from '../services/doc
 import { recordToInput } from '../utils/documentRecords';
 import { listWords, missingReadiness, readinessChecks } from '../utils/medicalReadiness';
 import { formatDate, hasLife, petBirthDate, petFacts, petIdentity, weightDelta } from '../utils/medicalCardFormat';
+import { toDeviceClock } from '../utils/timezone';
 import { pluralRu } from '../utils/relativeTime';
 import { getApiErrorMessage } from '../utils/apiError';
 import { showToast } from '../utils/toast';
@@ -233,12 +234,21 @@ function RecordRow({ record, onOpen, onRepeat, onStop }: { record: MedicalRecord
 
 /** One course: what, how much and when, what for, who prescribed it, how it went. */
 export function CourseRow({ course }: { course: MedicalCardCourse }) {
+  const lastTakenText = (() => {
+    if (!course.last_taken_at) return null;
+    const local = toDeviceClock(course.last_taken_at, course.last_taken_tz);
+    const day = local.slice(0, 10);
+    const time = local.slice(11, 16);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !time) return null;
+    return `Последний приём: ${formatDate(day)} в ${time}`;
+  })();
   const lines: (RowLine | null)[] = [
     { text: [course.dose_text, course.schedule_text ? lowerFirst(course.schedule_text) : null].filter(Boolean).join(', '), tier: 'key' },
     course.purpose ? { label: 'От чего', text: course.purpose, tier: 'fact' } : null,
     course.prescribed_by ? { label: 'Назначил', text: course.prescribed_by, tier: 'body' } : null,
     course.comment ? { text: course.comment, tier: 'body' } : null,
     coursePeriod(course) ? { text: coursePeriod(course)!, tier: 'meta' } : null,
+    lastTakenText ? { text: lastTakenText, tier: 'meta' } : null,
     course.given || course.skipped ? { text: `Дано доз: ${course.given}${course.skipped ? `, пропущено ${course.skipped}` : ''}`, tier: 'meta' } : null,
   ];
   return (
@@ -794,27 +804,9 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
   const [kindSheet, setKindSheet] = useState<null | KindOption[]>(null);
   const [recordsSheet, setRecordsSheet] = useState<null | MedicalKind[]>(null);
   const [weightSheet, setWeightSheet] = useState(false);
-  const [activeAnchor, setActiveAnchor] = useState<string>(MEDCARD_ANCHORS[0].id);
   const items = overdueItems(card, hidden);
   // A co-owner may fill the card in too; only a guest by a link may not.
   const canAct = owner || card.can_edit;
-
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const sections = MEDCARD_ANCHORS.map((a) => document.getElementById(a.id)).filter((el): el is HTMLElement => el !== null);
-    if (sections.length === 0) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]?.target?.id) setActiveAnchor(visible[0].target.id);
-      },
-      { rootMargin: '-80px 0px -60% 0px', threshold: 0 },
-    );
-    sections.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [petId]);
 
   const prevention = [...card.records.vaccination, ...card.records.parasite].filter((r) => !hidden.has(r._id)).sort((a, b) => urgencyRank(a) - urgencyRank(b));
   const visits = [...card.records.visit, ...card.records.procedure].filter((r) => !hidden.has(r._id)).sort((a, b) => urgencyRank(a) - urgencyRank(b));
@@ -857,6 +849,20 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
         onEdit={owner ? () => navigate(profileTo) : undefined}
       />
 
+      {card.profile.allergies.length > 0 && (
+        <button
+          type="button"
+          className="medcard__allergy-strip tap-feedback"
+          onClick={() => document.getElementById('medcard-risks')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        >
+          <ShieldAlert size={16} strokeWidth={2.2} aria-hidden style={{ flexShrink: 0 }} />
+          <span className="medcard__allergy-strip-text">
+            <strong>Аллергии:</strong> {card.profile.allergies.map((a) => a.substance).join(', ')}
+          </span>
+          <ChevronRight size={15} strokeWidth={2.2} aria-hidden style={{ flexShrink: 0 }} />
+        </button>
+      )}
+
       {/* An untouched copy by a link says so in this same line: a second lead paragraph
           below would duplicate the element the card's gaps are measured on. */}
       {firstTime && (
@@ -876,23 +882,18 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
       {!shared && <ReadinessBlock card={card} petId={petId} canAct={canAct} navigate={navigate} />}
 
       <nav className="medcard__anchors" aria-label="Разделы медкарты">
-        {MEDCARD_ANCHORS.map((anchor) => {
-          const active = activeAnchor === anchor.id;
-          return (
-            <button
-              key={anchor.id}
-              type="button"
-              className={`medcard__anchor tap-feedback${active ? ' medcard__anchor--active' : ''}`}
-              aria-current={active ? 'true' : undefined}
-              onClick={() => {
-                setActiveAnchor(anchor.id);
-                document.getElementById(anchor.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-            >
-              {anchor.label}
-            </button>
-          );
-        })}
+        {MEDCARD_ANCHORS.map((anchor) => (
+          <button
+            key={anchor.id}
+            type="button"
+            className="medcard__anchor tap-feedback"
+            onClick={() => {
+              document.getElementById(anchor.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          >
+            {anchor.label}
+          </button>
+        ))}
       </nav>
 
       {/* What could harm comes first: allergies and conditions are read before anything else on the card. */}

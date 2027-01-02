@@ -82,10 +82,17 @@
 
 .medcard__anchors {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
     align-items: center;
     gap: var(--spacing-xs);
     padding: var(--spacing-xs) 0;
+}
+
+.medcard__anchors::-webkit-scrollbar {
+    display: none;
 }
 
 .medcard__anchor {
@@ -103,11 +110,27 @@
     cursor: pointer;
 }
 
-.medcard__anchor--active {
-    background: var(--md-sys-color-secondary-container);
-    border-color: transparent;
-    color: var(--md-sys-color-on-secondary-container);
-    font-weight: 600;
+.medcard__allergy-strip {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    width: 100%;
+    min-height: var(--touch-min);
+    padding: var(--spacing-xs) var(--spacing-md);
+    border: 1px solid var(--app-danger-soft);
+    border-radius: var(--radius-md);
+    background: var(--app-danger-soft);
+    color: var(--app-danger-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-align: left;
+    cursor: pointer;
+}
+
+.medcard__allergy-strip-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .medcard__passport-head {
@@ -230,7 +253,7 @@
 
 /* The name of a zone of the card: the things that ask to be done, and the state of the card. */
 .medcard__zone-title {
-    margin: 0 0 var(--spacing-sm);
+    margin: 0 0 var(--spacing-xs);
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--app-text-secondary);
@@ -240,7 +263,7 @@
     is a sheet of its own: the tint is laid over an opaque ground, the way the app lays a tint
     over a card elsewhere, so the pet's pattern does not show through it. */
 .medcard__attention {
-    padding: var(--spacing-lg);
+    padding: var(--spacing-md);
     border-radius: var(--radius-lg);
     background-color: var(--app-card-background);
     background-image: linear-gradient(rgba(179, 38, 30, 0.06), rgba(179, 38, 30, 0.06));
@@ -265,7 +288,7 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
 .medcard__attention-item {
     display: flex;
     gap: var(--spacing-md);
-    padding: var(--spacing-sm) 0;
+    padding: var(--spacing-xs) 0;
 }
 
 .medcard__attention-item + .medcard__attention-item {

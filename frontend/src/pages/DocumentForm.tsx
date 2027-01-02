@@ -538,6 +538,10 @@ export function DocumentForm() {
                     alignItems: 'center',
                     gap: 8,
                     minHeight: 'var(--touch-min)',
+                    padding: '10px 14px',
+                    borderRadius: 'var(--radius-md)',
+                    border: file || isEditing ? '1px solid var(--md-sys-color-outline-variant)' : '1.5px dashed var(--md-sys-color-outline)',
+                    background: 'var(--md-sys-color-surface-container-low)',
                     cursor: 'pointer',
                     color: file || isEditing ? 'var(--app-text-primary)' : 'var(--app-accent-deep)',
                     fontWeight: 500,
@@ -558,7 +562,7 @@ export function DocumentForm() {
                   ) : (
                     <Upload size={18} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} />
                   )}
-                  {/* A file name is cut with an ellipsis, the prompt «Выбрать фото или PDF» wraps: it is the main action of the form. */}
+                  {/* A file name is cut with an ellipsis, the prompt «Снять фото или выбрать PDF» wraps: it is the main action of the form. */}
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: file || isEditing ? 'nowrap' : 'normal', textAlign: 'left' }}>
                     {file
                       ? file.name
@@ -566,7 +570,7 @@ export function DocumentForm() {
                         ? (document?.original_filename ?? '')
                         : isImaging
                           ? 'Выбрать снимки'
-                          : 'Выбрать фото или PDF'}
+                          : 'Снять фото или выбрать PDF'}
                   </span>
                   {shownFileSize > 0 && (
                     <span

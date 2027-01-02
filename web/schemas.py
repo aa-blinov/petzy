@@ -3854,6 +3854,8 @@ class MedicalCardMedication(BaseModel):
     ended_on: Optional[str] = Field(None, description="Окончание курса; у старых выводится из последнего приёма")
     given: int = Field(0, description="Дано доз")
     skipped: int = Field(0, description="Пропущено доз")
+    last_taken_at: Optional[str] = Field(None, description="Дата и время последнего приёма, ISO с часовым поясом")
+    last_taken_tz: Optional[str] = Field(None, description="Часовой пояс последнего приёма")
     model_config = ConfigDict(
         json_schema_extra={
             "example": {

@@ -702,13 +702,13 @@ export function petSceneStyle(look?: PetLook | null): CSSProperties {
  * the name is the owner's own and is not touched.
  */
 export const PET_VIBES = [
-  { key: 'cozy', label: 'Уют', look: { accent: 'sun', font: 'marck', frame: 'gallery', backdrop: 'linen', scene: 'paper' } },
-  { key: 'cute', label: 'Милота', look: { accent: 'rose', font: 'pacifico', frame: 'heart', backdrop: 'hearts', scene: 'dots' } },
-  { key: 'pastel', label: 'Пастель', look: { accent: 'lilac', font: 'bad', frame: 'pearl', backdrop: 'aurora', scene: 'fill' } },
-  { key: 'retro', label: 'Ретро', look: { accent: 'sun', font: 'neucha', frame: 'film', backdrop: 'grid', scene: 'paper' } },
-  { key: 'neon', label: 'Неон', look: { accent: 'lilac', font: 'amatic', frame: 'neon', backdrop: 'aurora', scene: 'stars' } },
-  { key: 'space', label: 'Космос', look: { accent: 'lilac', font: 'amatic', frame: 'star', backdrop: 'stars', scene: 'gradient' } },
-  { key: 'nature', label: 'Природа', look: { accent: 'sage', font: 'caveat', frame: 'flower', backdrop: 'waves', scene: 'linen' } },
-  { key: 'sea', label: 'Море', look: { accent: 'sky', font: 'pacifico', frame: 'porthole', backdrop: 'waves', scene: 'waves' } },
-  { key: 'minimal', label: 'Минимал', look: { accent: 'slate', font: '', frame: 'polaroid', backdrop: 'plain', scene: 'plain' } },
+  { key: 'cozy', label: 'Уют', preview: '#D1990F', look: { accent: 'sun', font: 'marck', frame: 'gallery', backdrop: 'linen', scene: 'paper' } },
+  { key: 'cute', label: 'Милота', preview: '#D4577C', look: { accent: 'rose', font: 'pacifico', frame: 'heart', backdrop: 'hearts', scene: 'dots' } },
+  { key: 'pastel', label: 'Пастель', preview: 'linear-gradient(135deg, #B794F4, #F6ADCD)', look: { accent: 'lilac', font: 'bad', frame: 'pearl', backdrop: 'aurora', scene: 'fill' } },
+  { key: 'retro', label: 'Ретро', preview: 'linear-gradient(135deg, #C46A3F, #D1990F)', look: { accent: 'sun', font: 'neucha', frame: 'film', backdrop: 'grid', scene: 'paper' } },
+  { key: 'neon', label: 'Неон', preview: 'linear-gradient(135deg, #8466C4, #E040FB)', look: { accent: 'lilac', font: 'amatic', frame: 'neon', backdrop: 'aurora', scene: 'stars' } },
+  { key: 'space', label: 'Космос', preview: 'linear-gradient(135deg, #3B4CCA, #8466C4)', look: { accent: 'lilac', font: 'amatic', frame: 'star', backdrop: 'stars', scene: 'gradient' } },
+  { key: 'nature', label: 'Природа', preview: '#5E9A56', look: { accent: 'sage', font: 'caveat', frame: 'flower', backdrop: 'waves', scene: 'linen' } },
+  { key: 'sea', label: 'Море', preview: '#4A8CC7', look: { accent: 'sky', font: 'pacifico', frame: 'porthole', backdrop: 'waves', scene: 'waves' } },
+  { key: 'minimal', label: 'Минимал', preview: '#6B7A90', look: { accent: 'slate', font: '', frame: 'polaroid', backdrop: 'plain', scene: 'plain' } },
 ] as const;

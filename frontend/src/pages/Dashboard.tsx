@@ -120,7 +120,7 @@ export function Dashboard() {
     const presentKeys = [...new Set(allItems.map((item) => item.record_type).filter((k): k is string => !!k && !!historyConfig[k]))];
     const keys = presentKeys.length >= 2 ? presentKeys : Object.keys(historyConfig);
     return [
-      { id: 'all', label: 'Все записи', color: 'gray', Icon: null },
+      { id: 'all', label: 'Все типы записей', color: 'gray', Icon: null },
       ...keys.map((key) => ({
         id: key,
         label: historyConfig[key].displayName,
@@ -249,7 +249,7 @@ export function Dashboard() {
           <AppPullToRefresh onRefresh={() => refetch()}>
 
           {/* Timeline Content */}
-          <div className="safe-area-padding" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
+          <div className="safe-area-padding" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
             <PendingInvites />
             {/* Pet at-a-glance summary */}
             {getSelectedPet && (

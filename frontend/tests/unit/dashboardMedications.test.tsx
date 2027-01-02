@@ -112,7 +112,7 @@ describe('NextDoseWidget active medications block', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('shows «Препараты» with quick «Дали сейчас» and «Обновить остаток» when no scheduled dose is due today', async () => {
+  it('shows «Препараты» with quick «Отметить приём» and «Обновить остаток» when no scheduled dose is due today', async () => {
     getUpcomingMock.mockResolvedValue([]);
     getListMock.mockResolvedValue([
       makeMed({ _id: 'm1', name: 'Мелоксидил', as_needed: true }),
@@ -136,7 +136,7 @@ describe('NextDoseWidget active medications block', () => {
     expect(screen.getByText('По 1 таб, осталось 0')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Дали сейчас: Мелоксидил' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Отметить приём: Мелоксидил' }));
     await waitFor(() => {
       expect(logIntakeAskingMock).toHaveBeenCalledWith(
         'm1',
@@ -148,7 +148,7 @@ describe('NextDoseWidget active medications block', () => {
     });
   });
 
-  it('shows a compact «Ещё в курсе» row beneath the due dose card without duplicating the due course', async () => {
+  it('shows a compact «Другие препараты» row beneath the due dose card without duplicating the due course', async () => {
     const today = formatDate(new Date());
     const dueDose: UpcomingDose = {
       medication_id: 'm-due',
@@ -178,11 +178,12 @@ describe('NextDoseWidget active medications block', () => {
 
     expect(await screen.findByText('Пора дать лекарство')).toBeTruthy();
     expect(screen.getByText('Синулокс')).toBeTruthy();
-    expect(screen.getByText('Дали сейчас (1 таб)')).toBeTruthy();
+    expect(screen.getByText('Сегодня ещё не отмечено')).toBeTruthy();
+    expect(screen.getByText('Отметить приём (1 таб)')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Другое время / доза' })).toBeTruthy();
-    expect(screen.getByText('Ещё в курсе: Мелоксидил')).toBeTruthy();
+    expect(screen.getByText('Другие препараты: Мелоксидил')).toBeTruthy();
     expect(screen.getByText('Все лекарства (2)')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Дали сейчас: Синулокс' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Отметить приём: Синулокс' })).toBeNull();
   });
 
   it('reports out-of-stock consistently on the due dose card when inventory_current is 0', async () => {

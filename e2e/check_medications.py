@@ -47,7 +47,7 @@ async def main():
                 await line(two) == "Сегодня 0 из 2, не отмечено в 00:01, дальше в 23:59",
                 await line(two),
             )
-            await two.get_by_role("button", name="Дали сейчас").click()
+            await two.get_by_role("button", name="Отметить приём").click()
             await settle(pg, 150)
             two = pg.locator(".card-soft", has_text="Т-проверка два приёма").first
             check(
@@ -56,7 +56,7 @@ async def main():
                 await line(two),
             )
             needed = pg.locator(".card-soft", has_text="Т-проверка по необходимости").first
-            await needed.get_by_role("button", name="Дали сейчас").dblclick()
+            await needed.get_by_role("button", name="Отметить приём").dblclick()
             await pg.wait_for_timeout(1800)
             needed = pg.locator(".card-soft", has_text="Т-проверка по необходимости").first
             text = await needed.inner_text()

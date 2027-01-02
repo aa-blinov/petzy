@@ -72,7 +72,6 @@ import { LoadError } from '../components/LoadError';
 import { DocumentFab, DocumentSheet } from '../components/DocumentSheet';
 import { AttachToRecordSheet } from '../components/AttachToRecordSheet';
 import { UserAvatar } from '../components/UserAvatar';
-import { CardChevron } from '../components/CardChevron';
 import { SkeletonList, MedicationCardSkeleton } from '../components/Skeletons';
 import { loadDocumentForm } from '../utils/routePrefetch';
 
@@ -613,7 +612,6 @@ export function DocumentsList() {
                                   </button>
                                 )}
                               </div>
-                              <span style={{ alignSelf: 'center', opacity: 0.45, flexShrink: 0 }}><CardChevron /></span>
                             </div>
                           </div>
                         </SwipeableRow>
