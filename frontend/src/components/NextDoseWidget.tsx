@@ -421,7 +421,7 @@ export function NextDoseWidget() {
                     </div>
                 )}
 
-                <div style={{ marginTop: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
+                <div style={{ marginTop: 'var(--spacing-sm)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
                     <MdButton
                         block
                         variant={due ? 'filled' : 'tonal'}

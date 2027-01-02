@@ -12,7 +12,7 @@
  */
 
 import { MdBottomSheet } from './md';
-import { Check } from 'lucide-react';
+import { Check, ListFilter } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import { pastelColorMap } from '../utils/constants';
@@ -68,7 +68,11 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
                 style={{ background: option.id === 'all' ? 'var(--md-sys-color-surface-container-highest)' : bg }}
                 aria-hidden
               >
-                {Icon && <Icon size={16} strokeWidth={2} style={{ display: 'block' }} />}
+                {option.id === 'all' ? (
+                  <ListFilter size={16} strokeWidth={2} style={{ display: 'block' }} />
+                ) : (
+                  Icon && <Icon size={16} strokeWidth={2} style={{ display: 'block' }} />
+                )}
               </span>
               <span className="filter-list__label">{option.label}</span>
               {active && (

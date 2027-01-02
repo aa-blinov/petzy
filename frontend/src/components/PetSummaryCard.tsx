@@ -45,7 +45,7 @@ export function PetSummaryCard({
   // a thumb, the name and the age, so the history starts higher. The look (colour, backdrop, frame) stays.
   // The compact card is the same card in miniature, for a place where it is pinned over something else (the look settings):
   // a smaller picture with its frame scaled to match, the name and the line, no age and breed.
-  const slot = dense ? 44 : compact ? 68 : 84;
+  const slot = dense ? 44 : compact ? 64 : 72;
   const look = lookOverride ?? petLookOf(pet);
   const accentAttr = petAccentAttr(look);
   const font = petFontOf(look);

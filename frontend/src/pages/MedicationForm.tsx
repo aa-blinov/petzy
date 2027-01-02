@@ -536,7 +536,7 @@ export function MedicationForm() {
                         layout="horizontal"
                         mode="card"
                         onFinish={submit}
-                        style={{ '--prefix-width': '8.8em' } as React.CSSProperties}
+                        style={{ '--prefix-width': '8.0em' } as React.CSSProperties}
                     >
                         <MdFormHeader>Основное</MdFormHeader>
                         <Controller

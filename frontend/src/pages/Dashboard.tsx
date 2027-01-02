@@ -249,7 +249,7 @@ export function Dashboard() {
           <AppPullToRefresh onRefresh={() => refetch()}>
 
           {/* Timeline Content */}
-          <div className="safe-area-padding" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-section)' }}>
+          <div className="safe-area-padding" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
             <PendingInvites />
             {/* Pet at-a-glance summary */}
             {getSelectedPet && (
