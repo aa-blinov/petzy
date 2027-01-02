@@ -136,9 +136,11 @@ async def main():
         # The sign-up form asks before it drops five typed fields.
         await pg.goto(BASE + "/register")
         await settle(pg)
+        consent_links = pg.locator('a[href="/consent"][target="_blank"], a[href="/privacy"][target="_blank"]')
+        consent_labels = [await consent_links.nth(i).get_attribute("aria-label") or "" for i in range(2)]
         check(
             "the consent links say they open in a new tab",
-            await pg.get_by_text("Откроются в новой вкладке, заполненные поля сохранятся").count() == 1,
+            await consent_links.count() == 2 and all("откроется в новой вкладке" in label for label in consent_labels),
         )
         await pg.get_by_placeholder("например, vera").fill("e2e-form")
         await pg.wait_for_timeout(300)

@@ -39,12 +39,6 @@ async def main():
         made = await api(pg, "POST", "/pets", {"name": "Тест-М", "species": "dog", "gender": "male"})
         pid = ((made["json"] or {}).get("pet") or {}).get("_id")
         try:
-            # The list shows the selected pet's courses, so the throwaway pet is selected first.
-            await pg.evaluate(
-                "([id, n]) => { localStorage.setItem('selectedPetId', JSON.stringify(id)); "
-                "localStorage.setItem('selectedPetName', JSON.stringify(n)); }",
-                [pid, "Тест-М"],
-            )
             await api(
                 pg,
                 "POST",
@@ -60,6 +54,13 @@ async def main():
                     "inventory_current": 5,
                     "is_active": True,
                 },
+            )
+            # Leave / before setting selectedPetId so a late GET /api/pets from / cannot overwrite localStorage.
+            await pg.goto(BASE + "/favicon.svg", wait_until="commit")
+            await pg.evaluate(
+                "([id, n]) => { localStorage.setItem('selectedPetId', JSON.stringify(id)); "
+                "localStorage.setItem('selectedPetName', JSON.stringify(n)); }",
+                [pid, "Тест-М"],
             )
             cdp = await ctx.new_cdp_session(pg)
             await pg.goto(BASE + "/medications")
@@ -94,7 +95,8 @@ async def main():
             await pg.wait_for_timeout(800)
             check("a real 30 px swipe across the row does not open the course", "/edit" not in pg.url, pg.url)
         finally:
-            await api(pg, "DELETE", f"/pets/{pid}")
+            if pid:
+                await api(pg, "DELETE", f"/pets/{pid}")
             await browser.close()
     summary("taps inside swipeable rows")
 

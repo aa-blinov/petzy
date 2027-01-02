@@ -19,12 +19,14 @@ async def main():
 
         passport = pg.locator(".medcard__passport")
         passport_btns = [t.strip() for t in await passport.get_by_role("button").all_inner_texts()]
+        passport_text = await passport.inner_text()
         check(
             "the passport only offers editing the pet and copying the chip",
             await passport.locator("a").count() == 0
             and len(passport_btns) <= 2
-            and all(b in ("Изменить",) or "Чип:" in b for b in passport_btns),
-            (await passport.inner_text()).replace(chr(10), " | "),
+            and all(b in ("Изменить", "Скопировать") or "Чип:" in b for b in passport_btns)
+            and "Чип:" in passport_text,
+            passport_text.replace(chr(10), " | "),
         )
         check(
             "the doors of the owner are in the blocks: the round «+» of a head and the links under a block",
