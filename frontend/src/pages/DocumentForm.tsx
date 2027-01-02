@@ -724,6 +724,8 @@ export function DocumentForm() {
                       <FieldError message={errors.category.message} />
                     ) : field.value === 'vaccination' && !isEditing ? (
                       'Срок следующей прививки и напоминание появятся, когда оформите её записью в медкарте. Предложим это после сохранения'
+                    ) : !isEditing ? (
+                      'Файл сохранится в «Документах». Чтобы обновить срок прививки или визита, добавьте запись в «Медкарте»'
                     ) : undefined
                   }
                   onChange={(next) => {
@@ -743,7 +745,7 @@ export function DocumentForm() {
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <MdFormItem label="Название" required description={fieldNote({ error: error?.message, value: field.value, max: 100 })}>
-                  <MdInput {...field} placeholder="Например, Прививка от бешенства" clearable maxLength={100} />
+                  <MdInput {...field} placeholder="Например, анализ крови" clearable maxLength={100} />
                 </MdFormItem>
               )}
             />

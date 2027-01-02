@@ -324,6 +324,9 @@ function PrepRows({ prep }: { prep: VisitPrep }) {
         <div className="medcard__row-sub medcard__row-sub--changed">Изменилось: {changed.join(', ')}</div>
       )}
       {normal.length > 0 && <div className="medcard__row-sub medcard__row-sub--meta">Как обычно: {normal.join(', ')}</div>}
+      {prep.updated_at && (
+        <div className="medcard__row-sub medcard__row-sub--meta">Обновлено {formatDate(prep.updated_at.slice(0, 10))}</div>
+      )}
     </li>
   );
 }
@@ -393,7 +396,7 @@ function Passport({
         </div>
         {bloodType && (
           <div className="medcard__pet-line">
-            <span className="medcard__pet-dim">Группа крови: {bloodType} (для врача)</span>
+            <span className="medcard__pet-dim">Группа крови: {bloodType}</span>
           </div>
         )}
         {chip && (

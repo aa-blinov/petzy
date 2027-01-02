@@ -58,6 +58,9 @@ function todayProgress(med: Medication): string {
     // More doses than the schedule has (a vet said so, a missed one made up): said, not hidden behind «1 из 1».
     const extra = open.length === 0 ? (med.intakes_today ?? 0) - total : 0;
     const doneCount = total - open.length;
+    if (doneCount === 0 && total <= 1 && missed.length === 0 && next) {
+        return `Сегодня в ${next}, ещё не отмечено`;
+    }
     if (doneCount === 0 && total <= 1 && missed.length > 0) {
         return [
             `Сегодня не отмечено в ${missed.join(', ')}`,
@@ -486,7 +489,7 @@ export function MedicationsList() {
     };
 
     return (
-        <div className="page-container fab-page">
+        <div className="page-container fab-page" style={{ paddingBottom: '112px' }}>
             <div className="max-width-container">
                 <div className="safe-area-padding" style={{
                     display: 'flex',

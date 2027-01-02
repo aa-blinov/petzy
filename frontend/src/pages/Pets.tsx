@@ -389,12 +389,12 @@ function PetCard({
             </div>
             {pet.current_user_is_owner === false && pet.owner && (
               <div style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                {`Доступ открыл: ${pet.owner}`}
+                {`Доступ открыл (логин): ${pet.owner}`}
               </div>
             )}
             {pet.current_user_is_owner && pet.shared_with && pet.shared_with.length > 0 && (
               <div style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                {`Доступ открыт: ${pet.shared_with.join(', ')}`}
+                {`Доступ открыт (логин): ${pet.shared_with.join(', ')}`}
               </div>
             )}
           </div>
@@ -407,10 +407,10 @@ function PetCard({
                 e.stopPropagation();
                 onShare();
               }}
-              style={{ alignSelf: 'center' }}
+              style={{ alignSelf: 'center', marginRight: 'var(--spacing-xs)' }}
             >
               <Users size={15} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} aria-hidden />
-              <span>Семья</span>
+              <span>{pet.shared_with && pet.shared_with.length > 0 ? `Семья (${pet.shared_with.length})` : 'Семья'}</span>
             </button>
           )}
           <span style={{ alignSelf: 'center', opacity: 0.45 }}><CardChevron /></span>

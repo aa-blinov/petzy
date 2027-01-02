@@ -9,7 +9,7 @@
  */
 
 import { createElement, useEffect, useState, type KeyboardEvent } from 'react';
-import { Users } from 'lucide-react';
+import { Plus, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { PhotoViewer } from './PhotoViewer';
 
@@ -93,6 +93,7 @@ export function PetSummaryCard({
   // Sharing is the owner's: the door is on the card, so the invitation is not hunted for at the foot of the edit form.
   const [shareOpen, setShareOpen] = useState(false);
   const canShare = !compact && (pet.current_user_is_owner ?? pet.owner === username);
+  const sharedCount = pet.shared_with?.length ?? 0;
   // Nothing known yet: the owner (only they can edit the pet) is asked to
   // fill it in; someone it's shared with sees at least what animal it is.
   const canFillIn = !meta && (pet.current_user_is_owner ?? pet.owner === username);
@@ -370,7 +371,7 @@ export function PetSummaryCard({
             onClick={() => setShareOpen(true)}
           >
             <Users size={15} strokeWidth={2} style={{ display: "block", flexShrink: 0 }} aria-hidden />
-            <span>Семья</span>
+            <span>{sharedCount > 0 ? `Семья (${sharedCount})` : 'Семья'}</span>
           </button>
         )}
       </div>
@@ -382,11 +383,15 @@ export function PetSummaryCard({
               <button
                 key={stat.label}
                 type="button"
-                className="pet-summary__stat pet-summary__stat--interactive tap-feedback"
+                className={`pet-summary__stat pet-summary__stat--interactive tap-feedback${stat.empty ? ' pet-summary__stat--empty' : ''}`}
                 aria-label={stat.ariaLabel ?? stat.label}
                 onClick={() => navigate(stat.actionPath!)}
               >
-                <span className="pet-summary__stat-val">{stat.value}</span>
+                <span className="pet-summary__stat-val">
+                  {stat.empty && <Plus size={13} strokeWidth={2.4} className="pet-summary__stat-plus" aria-hidden />}
+                  <span>{stat.value}</span>
+                  {!stat.empty && <Plus size={12} strokeWidth={2.2} className="pet-summary__stat-plus pet-summary__stat-plus--quiet" aria-hidden />}
+                </span>
                 <span className="pet-summary__stat-label">{stat.label}</span>
               </button>
             ) : (

@@ -108,5 +108,6 @@ describe('Navbar cross-pet alert dot', () => {
 
     const switcher = screen.getByRole('button', { name: /Рекс, сменить питомца/ });
     expect(switcher.querySelector('.app-navbar__pet-dot')).not.toBeNull();
+    expect(switcher.querySelector('.app-navbar__pet-other')?.textContent).toBe('ещё 1');
   });
 });

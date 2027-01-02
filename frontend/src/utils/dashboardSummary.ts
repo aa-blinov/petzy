@@ -9,6 +9,7 @@ export interface PetSummaryStat {
   value: string;
   actionPath?: string;
   ariaLabel?: string;
+  empty?: boolean;
 }
 
 function positiveNumber(raw: unknown): number | null {
@@ -26,12 +27,13 @@ export function buildPetSummaryStats(
 
   const feedings = todayItems.filter((item) => item.record_type === 'feeding');
   const totalGrams = feedings.reduce((sum, item) => sum + (positiveNumber(item.fields?.food_weight) ?? 0), 0);
+  const feedingEmpty = totalGrams <= 0 && feedings.length === 0;
   const feedingValue =
     totalGrams > 0
       ? `${formatAmount(totalGrams)} г`
       : feedings.length > 0
         ? `${feedings.length} ${pluralRu(feedings.length, 'раз', 'раза', 'раз')}`
-        : 'Не было';
+        : 'Записать';
 
   const todayWalks = todayItems.filter((item) => item.record_type === 'walk');
   const tracksWalk =
@@ -44,6 +46,7 @@ export function buildPetSummaryStats(
       (sum, item) => sum + (positiveNumber(item.fields?.duration ?? item.fields?.minutes) ?? 0),
       0,
     );
+    const walkEmpty = totalMinutes <= 0 && todayWalks.length === 0;
     secondStat = {
       label: 'Выгул сегодня',
       value:
@@ -51,9 +54,10 @@ export function buildPetSummaryStats(
           ? `${formatAmount(totalMinutes)} мин`
           : todayWalks.length > 0
             ? `${todayWalks.length} ${pluralRu(todayWalks.length, 'раз', 'раза', 'раз')}`
-            : 'Не было',
+            : 'Записать',
       actionPath: '/form/walk',
       ariaLabel: 'Записать выгул',
+      ...(walkEmpty ? { empty: true } : {}),
     };
   } else {
     secondStat = {
@@ -61,7 +65,8 @@ export function buildPetSummaryStats(
       value:
         todayItems.length > 0
           ? `${todayItems.length} ${pluralRu(todayItems.length, 'запись', 'записи', 'записей')}`
-          : 'Нет',
+          : 'Нет записей',
+      ...(todayItems.length === 0 ? { empty: true } : {}),
     };
   }
 
@@ -85,13 +90,20 @@ export function buildPetSummaryStats(
   }
 
   return [
-    { label: 'Кормление сегодня', value: feedingValue, actionPath: '/form/feeding', ariaLabel: 'Записать кормление' },
+    {
+      label: 'Кормление сегодня',
+      value: feedingValue,
+      actionPath: '/form/feeding',
+      ariaLabel: 'Записать кормление',
+      ...(feedingEmpty ? { empty: true } : {}),
+    },
     secondStat,
     {
       label: latestWeightDate ? `Вес, ${latestWeightDate}` : 'Вес',
-      value: latestWeight !== null ? `${formatAmount(latestWeight)} кг` : 'Не указан',
+      value: latestWeight !== null ? `${formatAmount(latestWeight)} кг` : 'Записать',
       actionPath: '/form/weight',
       ariaLabel: 'Записать вес',
+      ...(latestWeight === null ? { empty: true } : {}),
     },
   ];
 }

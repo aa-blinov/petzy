@@ -209,7 +209,7 @@ describe('NextDoseWidget active medications block', () => {
 
     renderWidget();
 
-    expect(await screen.findByText('Закончилось, пора купить')).toBeTruthy();
+    expect(await screen.findByText('По учёту 0 таб, пора купить')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
   });
 });

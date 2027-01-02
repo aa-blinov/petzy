@@ -42,10 +42,18 @@ describe('buildPetSummaryStats', () => {
 
   it('shows calm empty states when there are no records today and no weight', () => {
     expect(buildPetSummaryStats({ species: 'собака' }, [], '2027-01-01')).toEqual([
-      { label: 'Кормление сегодня', value: 'Не было', actionPath: '/form/feeding', ariaLabel: 'Записать кормление' },
-      { label: 'Выгул сегодня', value: 'Не было', actionPath: '/form/walk', ariaLabel: 'Записать выгул' },
-      { label: 'Вес', value: 'Не указан', actionPath: '/form/weight', ariaLabel: 'Записать вес' },
+      { label: 'Кормление сегодня', value: 'Записать', actionPath: '/form/feeding', ariaLabel: 'Записать кормление', empty: true },
+      { label: 'Выгул сегодня', value: 'Записать', actionPath: '/form/walk', ariaLabel: 'Записать выгул', empty: true },
+      { label: 'Вес', value: 'Записать', actionPath: '/form/weight', ariaLabel: 'Записать вес', empty: true },
     ]);
+  });
+
+  it('shows «Нет записей» for empty non-walk daily count', () => {
+    expect(buildPetSummaryStats({ species: 'кошка' }, [], '2027-01-01')[1]).toEqual({
+      label: 'Записей сегодня',
+      value: 'Нет записей',
+      empty: true,
+    });
   });
 
   it('uses walk minutes fallback from fields.minutes when duration is absent', () => {

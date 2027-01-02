@@ -84,9 +84,19 @@
 
 /* Divider separating the quick tiles from secondary navigation links inside the sheet. */
 .addsheet__links {
-    margin-top: var(--spacing-lg);
-    padding-top: var(--spacing-xs);
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-sm);
     border-top: 1px solid var(--md-sys-color-outline-variant);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+}
+
+.addsheet__med-group {
+    background: var(--md-sys-color-surface-container);
+    border-radius: var(--md-sys-shape-corner-medium);
+    padding: 2px var(--spacing-xs);
+    margin-bottom: var(--spacing-xs);
     display: flex;
     flex-direction: column;
 }

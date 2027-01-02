@@ -409,7 +409,9 @@ export function NextDoseWidget() {
                         <TriangleAlert size={16} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} />
                         <span style={{ flex: 1 }}>
                             {nextDoseOut
-                                ? 'Закончилось, пора купить'
+                                ? nextCourse?.dose_unit
+                                    ? `По учёту 0 ${nextCourse.dose_unit}, пора купить`
+                                    : 'По учёту осталось 0, пора купить'
                                 : 'Заканчивается, пора купить'}
                         </span>
                         <button
@@ -423,7 +425,7 @@ export function NextDoseWidget() {
                     </div>
                 )}
 
-                <div style={{ marginTop: 'var(--spacing-sm)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
+                <div style={{ marginTop: 'var(--spacing-sm)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)' }}>
                     <MdButton
                         block
                         variant={due ? 'filled' : 'tonal'}
@@ -434,6 +436,9 @@ export function NextDoseWidget() {
                     >
                         Дали сейчас
                     </MdButton>
+                    <p className="dose-card__undo-hint">
+                        Если отметили по ошибке, запись можно сразу отменить
+                    </p>
                     {minutesUntil < 0 && (
                         <button
                             type="button"

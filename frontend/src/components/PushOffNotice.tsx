@@ -1,8 +1,18 @@
 import { useEffect, useState } from 'react';
-import { BellOff } from 'lucide-react';
+import { BellOff, ChevronDown, X } from 'lucide-react';
 import { MdButton } from './md';
 import { getPushSubscriptionState, initialPushState, needsHomeScreenForPush, rememberPushState, subscribeToPush, type PushSupportState } from '../utils/pushNotifications';
 import { showToast } from '../utils/toast';
+
+const DISMISSED_KEY = 'petzy:push-notice-dismissed';
+
+function readDismissed(): boolean {
+  try {
+    return sessionStorage.getItem(DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 /**
  * «Напоминания выключены на этом телефоне»: said on the screen where doses are, with the way to turn them on. A person
@@ -15,6 +25,8 @@ export function PushOffNotice() {
   // while the worker installs or activates, and every card below would move down at once.
   const [state, setState] = useState<PushSupportState | null>(initialPushState);
   const [busy, setBusy] = useState(false);
+  const [howOpen, setHowOpen] = useState(false);
+  const [dismissed, setDismissed] = useState(readDismissed);
   useEffect(() => {
     let live = true;
     getPushSubscriptionState().then((s) => live && setState(s)).catch(() => live && setState(null));
@@ -25,6 +37,7 @@ export function PushOffNotice() {
   if (!state || state === 'on') return null;
   const homeScreen = state === 'unsupported' && needsHomeScreenForPush();
   if (state === 'unsupported' && !homeScreen) return null;
+  if (state === 'denied' && dismissed) return null;
 
   const turnOn = async () => {
     setBusy(true);
@@ -40,20 +53,110 @@ export function PushOffNotice() {
     }
   };
 
+  const recheck = async () => {
+    setBusy(true);
+    try {
+      const next = await getPushSubscriptionState();
+      setState(next);
+      if (next === 'on') showToast.success('Напоминания включены');
+      else if (next === 'off') showToast.info('Разрешение есть, осталось включить напоминания');
+      else showToast.info('Уведомления всё ещё заблокированы в браузере');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const dismiss = () => {
+    setDismissed(true);
+    try {
+      sessionStorage.setItem(DISMISSED_KEY, '1');
+    } catch {
+      /* ignore storage errors */
+    }
+  };
+
   return (
-    <div className="tonal-notice" role="note" style={{ display: 'grid', gap: 'var(--spacing-sm)' }}>
+    <div className="tonal-notice" role="note" style={{ display: 'grid', gap: 'var(--spacing-xs)' }}>
       <div style={{ display: 'flex', gap: 'var(--spacing-sm)', alignItems: 'flex-start', color: 'var(--app-text-primary)' }}>
         <BellOff size={18} strokeWidth={2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
-        <span>
+        <span style={{ flex: 1, minWidth: 0 }}>
           {state === 'off' && 'Напоминания о приёмах выключены на этом телефоне: лекарство не напомнит о себе'}
-          {state === 'denied' && 'Напоминания заблокированы в настройках браузера, поэтому о приёмах они не сообщат. Разрешите их для Petzy в настройках браузера или телефона'}
+          {state === 'denied' && 'Напоминания заблокированы браузером: о приёмах они не сообщат'}
           {homeScreen && 'На iPhone напоминания работают, когда Petzy добавлен на экран «Домой». Добавьте его оттуда и включите напоминания в Настройках'}
         </span>
+        {state === 'denied' && (
+          <button
+            type="button"
+            className="touch-target tap-feedback"
+            aria-label="Скрыть подсказку"
+            onClick={dismiss}
+            style={{
+              margin: '-10px -8px -10px 0',
+              width: 36,
+              height: 36,
+              minWidth: 36,
+              minHeight: 36,
+              border: 'none',
+              borderRadius: 'var(--radius-round)',
+              background: 'transparent',
+              color: 'var(--app-text-secondary)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            <X size={16} strokeWidth={2.2} aria-hidden />
+          </button>
+        )}
       </div>
       {state === 'off' && (
         <MdButton size="small" variant="outlined" loading={busy} onClick={turnOn}>
           Включить напоминания
         </MdButton>
+      )}
+      {state === 'denied' && (
+        <>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="form-disclosure tap-feedback"
+              aria-expanded={howOpen}
+              onClick={() => setHowOpen((v) => !v)}
+              style={{ width: 'auto', minHeight: 36, padding: '0 var(--spacing-xs)', fontSize: 'var(--text-sm)' }}
+            >
+              <span>Как включить</span>
+              <ChevronDown size={16} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="tap-feedback"
+              disabled={busy}
+              onClick={recheck}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                color: 'var(--app-accent-deep)',
+                font: 'inherit',
+                fontSize: 'var(--text-sm)',
+                fontWeight: 500,
+                padding: '0 var(--spacing-xs)',
+                minHeight: 36,
+                cursor: 'pointer',
+              }}
+            >
+              Проверить
+            </button>
+          </div>
+          {howOpen && (
+            <ul style={{ margin: 'var(--spacing-2xs) 0 0', paddingLeft: '18px', fontSize: 'var(--text-xs)', lineHeight: 1.45, color: 'var(--app-text-secondary)' }}>
+              <li>Android (Chrome): значок настроек слева от адреса сайта, затем «Разрешения», «Уведомления» и «Разрешить»</li>
+              <li>iPhone (Safari): «Настройки» телефона, «Уведомления», «Petzy» и включите «Допуск уведомлений»</li>
+              <li>Компьютер: значок замка в адресной строке, «Уведомления» и «Разрешить», затем нажмите «Проверить»</li>
+            </ul>
+          )}
+        </>
       )}
     </div>
   );

@@ -76,6 +76,7 @@ export function Settings() {
   const { pets, selectedPetId, selectedPetName, getSelectedPet, isLoading: petsLoading } = usePet();
   const [exportVisible, setExportVisible] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [pushHowOpen, setPushHowOpen] = useState(false);
   const { theme, setTheme } = useTheme();
   const { logout, username } = useAuth();
   const { isAdmin } = useAdmin();
@@ -252,6 +253,27 @@ export function Settings() {
                 />
               }
             />
+            {pushState === 'denied' && (
+              <div style={{ padding: '0 var(--spacing-md) var(--spacing-sm) 52px' }}>
+                <button
+                  type="button"
+                  className="form-disclosure tap-feedback"
+                  aria-expanded={pushHowOpen}
+                  onClick={() => setPushHowOpen((v) => !v)}
+                  style={{ width: 'auto', minHeight: 34, padding: 0, fontSize: 'var(--text-xs)' }}
+                >
+                  <span>Как включить</span>
+                  <ChevronDown size={15} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
+                </button>
+                {pushHowOpen && (
+                  <ul style={{ margin: 'var(--spacing-2xs) 0 0', paddingLeft: '16px', fontSize: 'var(--text-xs)', lineHeight: 1.45, color: 'var(--app-text-secondary)' }}>
+                    <li>Android (Chrome): значок настроек слева от адреса, «Разрешения», «Уведомления», «Разрешить»</li>
+                    <li>iPhone (Safari): «Настройки» телефона, «Уведомления», «Petzy», «Допуск уведомлений»</li>
+                    <li>Компьютер: значок замка в адресной строке, «Уведомления», «Разрешить»</li>
+                  </ul>
+                )}
+              </div>
+            )}
             <div className="setting-theme-block">
               <div className="settings-theme-block__head">
                 <div className="setting-row__icon" aria-hidden>
@@ -373,7 +395,7 @@ export function Settings() {
               aria-expanded={advancedOpen}
               onClick={() => setAdvancedOpen((v) => !v)}
             >
-              <span>Дополнительно</span>
+              <span>Дополнительно (внешние помощники)</span>
               <ChevronDown size={18} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
             </button>
             {advancedOpen && (

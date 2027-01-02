@@ -29,7 +29,6 @@ DEMO_DATA = {"seed_demo.py", "seed_medical.py"}
 # Names that are not the text of a control, and why each one is allowed to differ.
 ALLOWED = {
     "Дали вовремя, в 08:00": "the button reads «Дали вовремя, в {time}», the help shows one clock",
-    "Документах": "an inflected mention of the «Документы» tab in a sentence, not the name itself",
     "Моих питомцах": "an inflected mention of the «Мои питомцы» page in a sentence, not the name itself",
     "Частых вопросах": "an inflected mention of the «Частые вопросы» heading in a sentence",
     "Что такое медкарта и как показать её врачу?": "a question of the help itself, not a control",

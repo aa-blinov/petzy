@@ -107,11 +107,13 @@ export function MedicalShareSheet({
             <div className="shsheet__group" style={{ marginTop: 'var(--spacing-xs)' }}>
               <Segmented label="Сколько действует ссылка" value={days} options={DAYS.map((d) => ({ value: d.value, label: d.label }))} onChange={setDays} />
             </div>
-            <p className="shsheet__note">Врач увидит разделы «Здоровье и аллергии», «Заметки к визиту», «Лекарства», «Вес», «Прививки и обработки», «Визиты и операции», «Анализы и заключения», «Клиника и врачи» с телефонами и «Питание и условия». Отправляйте ссылку только врачу</p>
-            <p className="shsheet__note">
-              Занято {active} из {MAX_ACTIVE_SHARES} ссылок
-              {active >= MAX_ACTIVE_SHARES ? ', отзовите ненужные, чтобы создать новую' : ''}
-            </p>
+            <p className="shsheet__note">Врач откроет всю медкарту, включая прикреплённые фото и PDF анализов, только для чтения и без входа. Отправляйте ссылку только врачу, отозвать её можно здесь же в любой момент</p>
+            {active > 0 && (
+              <p className="shsheet__note">
+                Активных ссылок: {active} из {MAX_ACTIVE_SHARES}
+                {full ? ', отзовите ненужные, чтобы создать новую' : ''}
+              </p>
+            )}
             <MdButton block size="large" loading={create.isPending} disabled={create.isPending || full} onClick={() => create.mutate()}>
               Создать ссылку
             </MdButton>

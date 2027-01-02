@@ -789,8 +789,8 @@ export function HealthRecordForm() {
                   >
                     <span>
                       {optionalFields.length > 0
-                        ? `Дополнительно (${[...optionalFields.map((f) => f.label.toLowerCase()), 'заметка'].join(', ')})`
-                        : 'Дополнительно (заметка)'}
+                        ? 'Дополнительно: заметка и детали'
+                        : 'Добавить заметку'}
                     </span>
                     <ChevronDown size={18} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
                   </button>

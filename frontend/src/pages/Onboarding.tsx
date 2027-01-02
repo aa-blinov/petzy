@@ -351,13 +351,13 @@ function OnboardingFlow({ initialReplay }: { initialReplay: boolean }) {
       art = <WelcomeArt />;
       title = 'Забота о питомце в одном месте';
       lead = 'Кормление, вес, лекарства и документы без блокнотов и напоминалок в телефоне';
-      cta = ctaButton('Начать', next);
+      cta = ctaButton('Далее', next);
       break;
     case 'diary':
       art = <DiaryArt />;
       title = 'Вся жизнь питомца в одной ленте';
       lead = 'Кормление, вес и уход записываются в пару касаний, а лекарство отмечается одним нажатием «Дали сейчас». Напомним о лекарствах и прививках';
-      cta = ctaButton('Дальше', next);
+      cta = ctaButton('Далее', next);
       break;
     case 'family':
       art = <FamilyArt />;

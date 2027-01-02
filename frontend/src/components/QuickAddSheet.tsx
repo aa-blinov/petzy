@@ -97,28 +97,28 @@ export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
       {(selectedPetId || (tiles.length > 0 && (others.length > 0 || isOwner))) && (
         <div className="addsheet__links">
           {selectedPetId && (
-            <AddLink
-              icon={Pill}
-              trailing="chevron"
-              onClick={() => {
-                close();
-                navigate('/medications');
-              }}
-            >
-              Отметить приём лекарства
-            </AddLink>
-          )}
-          {selectedPetId && (
-            <AddLink
-              icon={Stethoscope}
-              trailing="chevron"
-              onClick={() => {
-                close();
-                navigate(`/pets/${selectedPetId}/medical-records/new`);
-              }}
-            >
-              Прививка, визит или обработка
-            </AddLink>
+            <div className="addsheet__med-group">
+              <AddLink
+                icon={Pill}
+                trailing="chevron"
+                onClick={() => {
+                  close();
+                  navigate('/medications');
+                }}
+              >
+                Отметить приём лекарства
+              </AddLink>
+              <AddLink
+                icon={Stethoscope}
+                trailing="chevron"
+                onClick={() => {
+                  close();
+                  navigate(`/pets/${selectedPetId}/medical-records/new`);
+                }}
+              >
+                Прививка, визит или обработка
+              </AddLink>
+            </div>
           )}
 
           {tiles.length > 0 && others.length > 0 && !othersOpen && (

@@ -59,7 +59,8 @@ export function Navbar() {
   // With one pet there is no switcher to mark; with several, something overdue on a pet that is not chosen is
   // shown on the switcher (a dot) and, once it is open, on that pet (in words).
   const alerts = usePetAlerts(pets, pets.length >= 2 && !hiddenPage);
-  const elsewhere = pets.some((pet) => pet._id !== selectedPetId && alertText(alerts.get(pet._id)));
+  const otherAlertCount = pets.filter((pet) => pet._id !== selectedPetId && Boolean(alertText(alerts.get(pet._id)))).length;
+  const elsewhere = otherAlertCount > 0;
 
   const handlePetSelect = (pet: Pet) => {
     hapticFeedback('light');
@@ -162,7 +163,12 @@ export function Navbar() {
               </span>
             )}
             <span className="app-navbar__pet-name">{selectedPetName}</span>
-            {canSwitchPet && elsewhere && <span className="app-navbar__pet-dot" aria-hidden />}
+            {canSwitchPet && elsewhere && (
+              <span className="app-navbar__pet-other" aria-hidden>
+                <span className="app-navbar__pet-dot" />
+                <span>{`ещё ${otherAlertCount}`}</span>
+              </span>
+            )}
             {canSwitchPet && <ChevronDown size={15} strokeWidth={2.2} aria-hidden style={{ color: 'var(--md-sys-color-on-surface-variant)', flexShrink: 0 }} />}
           </button>
 
