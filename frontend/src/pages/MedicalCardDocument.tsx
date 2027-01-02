@@ -438,15 +438,18 @@ function Passport({
           </div>
         )}
         {chip && (
-          <div className="medcard__pet-line">
-            {canCopy ? (
-              <button type="button" className="medcard__copy touch-target" onClick={copyChip} aria-label={`Скопировать номер чипа ${chip}`}>
-                <span>Чип: {chip}</span>
+          <div className="medcard__pet-line medcard__pet-line--chip">
+            <span className="medcard__pet-dim">Чип: {chip}</span>
+            {canCopy && (
+              <button
+                type="button"
+                className="medcard__copy touch-target"
+                onClick={copyChip}
+                aria-label={`Скопировать номер чипа ${chip}`}
+              >
                 <Copy size={14} strokeWidth={2.2} aria-hidden />
-                <span style={{ fontWeight: 500 }}>Скопировать</span>
+                <span>Скопировать</span>
               </button>
-            ) : (
-              <span className="medcard__pet-dim">Чип: {chip}</span>
             )}
           </div>
         )}

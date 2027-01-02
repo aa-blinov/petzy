@@ -192,6 +192,11 @@
     margin-top: var(--spacing-xs);
 }
 
+.medcard__pet-line--chip {
+    justify-content: space-between;
+    width: 100%;
+}
+
 .medcard__pet-dim {
     font-size: var(--text-sm);
     color: var(--app-text-secondary);
@@ -228,6 +233,9 @@
     gap: 6px;
     padding: 0;
     margin: 0;
+    margin-left: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
     border: none;
     background: none;
     font: inherit;
