@@ -195,7 +195,7 @@ export function MedicationForm() {
         return undefined;
     }, [isEditing, id, queryClient]);
     const initializedMedId = useRef<string | null>(null);
-    const { control, handleSubmit, reset, setValue, getValues, formState: { errors, isSubmitting, isDirty, dirtyFields } } = useForm<MedicationFormInput, unknown, MedicationFormData>({
+    const { control, handleSubmit, reset, setValue, getValues, formState: { errors, isDirty, dirtyFields } } = useForm<MedicationFormInput, unknown, MedicationFormData>({
         // onInvalidSubmit scrolls to and focuses the first error in page order;
         // RHF's own focus picked the first registered ref instead.
         // Validated when a field is left, and after that as it changes: an error
@@ -494,6 +494,7 @@ export function MedicationForm() {
                 confirmText: isEditing ? 'Всё равно сохранить' : 'Всё равно добавить',
                 cancelText: 'Отмена',
                 danger: true,
+                safeCancel: true,
             });
             if (!confirmed) return;
         }
@@ -556,6 +557,7 @@ export function MedicationForm() {
         asNeeded: Boolean(asNeeded),
         days: watchedDays ?? [],
         times: watchedTimes ?? [],
+        endedOn: watchedEndedOn,
     });
 
     return (
@@ -582,9 +584,9 @@ export function MedicationForm() {
                         onSelect={(p) => selectPet(p)}
                     />
                 )}
-                {petAllergies.length > 0 && allergyConflicts.length === 0 && (
+                {petAllergies.length > 0 && (
                     <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-xs)' }}>
-                        <div className="med-allergy-strip" role="note">
+                        <div className={`med-allergy-strip${allergyConflicts.length > 0 ? ' med-allergy-strip--muted' : ''}`} role="note">
                             <AlertTriangle size={14} strokeWidth={2.2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
                             <span><strong>Аллергии:</strong> {petAllergies.join(', ')}</span>
                         </div>
@@ -616,7 +618,7 @@ export function MedicationForm() {
                                             <div className="med-allergy-conflict" role="alert">
                                                 <AlertTriangle size={14} strokeWidth={2.2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
                                                 <span>
-                                                    <strong>Возможная аллергия:</strong> у питомца указана аллергия: {allergyConflictText}
+                                                    <strong>Возможная аллергия:</strong> {allergyConflictText}
                                                 </span>
                                             </div>
                                         ) : undefined
@@ -1226,7 +1228,7 @@ export function MedicationForm() {
                             >
                                 Отмена
                             </MdButton>
-                            <SpinnerButton loading={mutation.isPending || isSubmitting} onClick={submit}>
+                            <SpinnerButton loading={mutation.isPending} onClick={submit}>
                                 {isEditing ? 'Сохранить' : 'Добавить'}
                             </SpinnerButton>
                         </div>

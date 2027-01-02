@@ -306,9 +306,13 @@ describe('NextDoseWidget active medications block', () => {
     renderWidget();
 
     expect(await screen.findByText('Осталось 0 таб')).toBeTruthy();
+    expect(screen.getByText(/Приём по расписанию/)).toBeTruthy();
+    expect(screen.queryByText(/Пора дать лекарство/)).toBeNull();
     expect(screen.queryByText('Приём запишется с подтверждением')).toBeNull();
     expect(screen.queryByText(/при нуле в учёте/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
+    const markBtn = screen.getByText('Отметить приём сейчас (1 таб)').closest('md-filled-tonal-button');
+    expect(markBtn).toBeTruthy();
 
     mdConfirmMock.mockResolvedValueOnce(false);
     fireEvent.click(screen.getByText('Отметить приём сейчас (1 таб)'));
@@ -357,5 +361,39 @@ describe('NextDoseWidget active medications block', () => {
     expect(await screen.findByText(/Следующий приём/)).toBeTruthy();
     expect(screen.queryByText(/Сегодня не отмечено/)).toBeNull();
     expect(screen.getByText(/^Прошлый раз: 31\.12\.2026 в \d{2}:\d{2}$/)).toBeTruthy();
+  });
+
+  it('shows «Скоро приём» and tonal button when a slot is within 30 minutes ahead', async () => {
+    const soon = new Date(Date.now() + 15 * 60 * 1000);
+    const soonDate = formatDate(soon);
+    const soonTime = `${String(soon.getHours()).padStart(2, '0')}:${String(soon.getMinutes()).padStart(2, '0')}`;
+    getUpcomingMock.mockResolvedValue([
+      {
+        medication_id: 'm-soon',
+        name: 'Дронтал Плюс',
+        type: 'Таблетка',
+        time: soonTime,
+        date: soonDate,
+        is_overdue: false,
+        inventory_warning: false,
+      },
+    ]);
+    getListMock.mockResolvedValue([
+      makeMed({
+        _id: 'm-soon',
+        name: 'Дронтал Плюс',
+        as_needed: false,
+        default_dose: 1,
+        dose_unit: 'таб',
+        schedule: { days: [0, 1, 2, 3, 4, 5, 6], times: [soonTime] },
+        intakes_today: 0,
+      }),
+    ]);
+
+    renderWidget();
+
+    expect(await screen.findByText(/Скоро приём/)).toBeTruthy();
+    expect(screen.queryByText(/Пора дать лекарство/)).toBeNull();
+    expect(screen.getByText('Отметить приём сейчас (1 таб)').closest('md-filled-tonal-button')).toBeTruthy();
   });
 });

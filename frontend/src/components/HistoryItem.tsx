@@ -229,16 +229,18 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
                 className="touch-target"
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate(`/users/${item.username}`);
+                  navigate(`/users/${item.username}`, { state: { fromLabel: 'Лента', fromTab: 'feed' } });
                 }}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 'var(--spacing-xs)',
                   alignSelf: 'flex-start',
+                  minHeight: 'var(--touch-min)',
+                  marginBlock: '-10px',
                   background: 'none',
                   border: 'none',
-                  padding: 0,
+                  padding: '0 4px 0 0',
                   cursor: 'pointer',
                   fontSize: 'var(--text-xs)',
                   color: 'var(--app-text-secondary)',

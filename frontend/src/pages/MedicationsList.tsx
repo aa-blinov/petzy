@@ -733,7 +733,7 @@ export function MedicationsList() {
                                                 type="button"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    navigate(`/users/${med.username}`);
+                                                    navigate(`/users/${med.username}`, { state: { fromLabel: 'Лекарства', fromTab: 'medications' } });
                                                 }}
                                                 style={{
                                                     display: 'inline-flex',
@@ -892,7 +892,7 @@ export function MedicationsList() {
                         ))}
                         </div>
                         {!needle && endedCount > 0 && endedCount < orderedMedications.length && (
-                            <MdButton block variant="text" neutral onClick={() => setShowEnded((v) => !v)} aria-expanded={showEnded}>
+                            <MdButton block variant="outlined" neutral onClick={() => setShowEnded((v) => !v)} aria-expanded={showEnded}>
                                 {showEnded ? 'Скрыть завершённые' : `Завершённые: ${endedCount}`}
                             </MdButton>
                         )}
@@ -917,6 +917,16 @@ export function MedicationsList() {
                                 {logIntakeDialog.medication.name}
                                 {logIntakeDialog.medication.strength ? `, ${logIntakeDialog.medication.strength}` : ''}
                             </p>
+                            {doneToday(logIntakeDialog.medication) && (() => {
+                                const lastTime = logIntakeDialog.medication.last_taken_at
+                                    ? toDeviceClock(logIntakeDialog.medication.last_taken_at, logIntakeDialog.medication.last_taken_tz).slice(11, 16)
+                                    : '';
+                                return (
+                                    <div role="note" style={{ margin: '0 0 var(--spacing-md)', fontSize: 'var(--text-xs)', lineHeight: 1.4, color: 'var(--app-warning-text)' }}>
+                                        {`Сегодня приём уже отмечен${lastTime ? ` в ${lastTime}` : ''}. Запишите, только если дали дополнительно`}
+                                    </div>
+                                );
+                            })()}
 
                             <h3 className="intake__label">Сколько дали?</h3>
                             <div className="intake__dose">

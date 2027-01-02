@@ -141,22 +141,22 @@ export function Navbar() {
 
   const rightContent = !showPetSwitcher ? null : (
     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end', height: '100%', minWidth: 0, maxWidth: '100%' }}>
-      {selectedPetName && isFetched && (canSwitchPet || PET_SCOPED_PATH.test(location.pathname)) && (
+      {selectedPetName && isFetched && (pets.length >= 1 || PET_SCOPED_PATH.test(location.pathname)) && (
         <>
           <button
             type="button"
-            className={`app-navbar__pet tap-feedback touch-target${canSwitchPet ? '' : ' app-navbar__pet--static'}`}
+            className={`app-navbar__pet tap-feedback touch-target${pets.length >= 1 ? '' : ' app-navbar__pet--static'}`}
             onClick={
-              canSwitchPet
+              pets.length >= 1
                 ? () => {
                     hapticFeedback('light');
                     setPickerVisible(true);
                   }
                 : undefined
             }
-            aria-label={canSwitchPet ? `${selectedPetName}, сменить питомца` : selectedPetName}
+            aria-label={canSwitchPet ? `${selectedPetName}, сменить питомца` : `${selectedPetName}, мои питомцы`}
           >
-            {canSwitchPet && getSelectedPet && (
+            {pets.length >= 1 && getSelectedPet && (
               <span className="app-navbar__pet-avatar" aria-hidden>
                 {getSelectedPet.photo_url ? (
                   <PetImage
@@ -172,13 +172,13 @@ export function Navbar() {
               </span>
             )}
             <span className="app-navbar__pet-name">{selectedPetName}</span>
-            {canSwitchPet && <ChevronDown size={15} strokeWidth={2.2} aria-hidden style={{ color: 'var(--md-sys-color-on-surface-variant)', flexShrink: 0 }} />}
+            {pets.length >= 1 && <ChevronDown size={15} strokeWidth={2.2} aria-hidden style={{ color: 'var(--md-sys-color-on-surface-variant)', flexShrink: 0 }} />}
           </button>
 
           <MdBottomSheet
             visible={pickerVisible}
             onClose={() => setPickerVisible(false)}
-            label="Выбрать питомца"
+            label={canSwitchPet ? 'Выбрать питомца' : 'Питомец'}
             afterClose={() => {
               if (pendingNavigate) {
                 navigate(pendingNavigate.path, pendingNavigate.fromLabel ? { state: { fromLabel: pendingNavigate.fromLabel } } : undefined);
@@ -186,8 +186,8 @@ export function Navbar() {
               }
             }}
           >
-            <h2 className="md-sheet__title">Выбрать питомца</h2>
-            <p className="md-sheet__subtitle">Нажмите на питомца, чтобы переключиться</p>
+            <h2 className="md-sheet__title">{canSwitchPet ? 'Выбрать питомца' : 'Питомец'}</h2>
+            <p className="md-sheet__subtitle">{canSwitchPet ? 'Нажмите на питомца, чтобы переключиться' : 'Текущий питомец и доступ'}</p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
                 {pets.map(pet => {
                   const selected = pet._id === selectedPetId;

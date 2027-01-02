@@ -92,7 +92,7 @@ function InviteCard({ invite }: { invite: PetInvite }) {
         </div>
       </div>
       <div style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-sm)' }}>
-        Вы будете видеть его записи, лекарства и документы и получать напоминания
+        Вы сможете смотреть и добавлять записи, лекарства и документы и получать напоминания
       </div>
       <div style={{ display: 'flex', gap: 'var(--spacing-sm)', marginTop: 'var(--spacing-md)' }}>
         <MdButton style={{ flex: 1 }} loading={busy === 'accept'} disabled={!!busy} onClick={() => answer(true)}>

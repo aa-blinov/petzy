@@ -30,14 +30,14 @@ export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
   const displayConfigs = useMemo(() => buildEventDisplayConfigs(eventTypes), [eventTypes]);
 
   const tiles = byTileOrder(
-    buildTiles(eventTypes).filter((t) => t.isTile !== false && isTileShown(tilesSettings, t.id)),
+    buildTiles(eventTypes).filter((t) => t.isTile !== false && isTileShown(tilesSettings, t.id, getSelectedPet?.species)),
     tilesSettings,
   );
   // The types this pet does not show as tiles: a one-off record of one of them is logged from here, without adding the type to
   // the pet first.
   // The ones that suit this kind of animal come first: a cat's list does not open on a terrarium's lamp.
   const others = suggestedFirst(
-    buildTiles(eventTypes).filter((t) => t.isTile !== false && !isTileShown(tilesSettings, t.id)),
+    buildTiles(eventTypes).filter((t) => t.isTile !== false && !isTileShown(tilesSettings, t.id, getSelectedPet?.species)),
     getSpecies(getSelectedPet?.species).suggested,
   );
   const [othersOpen, setOthersOpen] = useState(false);

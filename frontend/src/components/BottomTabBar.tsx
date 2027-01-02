@@ -23,7 +23,8 @@ const tabs: { key: TabKey; to: string; title: string; Icon: typeof BookOpen }[] 
  * Enter/Space and a link role; aria-current="page" is set on the current tab.
  */
 export function BottomTabBar() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const fromTab = (state as { fromTab?: TabKey } | null)?.fromTab;
   const { selectedPetId } = usePet();
   const queryClient = useQueryClient();
   const hidden = isPublicPage(pathname) || pathname === '/welcome' || pathname === '/oauth/authorize';
@@ -47,7 +48,7 @@ export function BottomTabBar() {
     return null;
   }
 
-  const activeTab = activeTabForPath(pathname);
+  const activeTab = fromTab ?? activeTabForPath(pathname);
 
   return (
     <nav className="bottom-tab-bar-container" aria-label="Разделы">

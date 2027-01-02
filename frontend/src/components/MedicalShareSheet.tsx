@@ -166,7 +166,7 @@ export function MedicalShareSheet({
           <div className="shsheet__made" role="group" aria-label="Новая ссылка">
             <QrCodeSvg value={url} size={176} label="QR-код ссылки для врача" className="shsheet__qr" />
             <p className="shsheet__url" data-testid="share-url">{url}</p>
-            <p className="shsheet__note">Действует до {formatEnd(made.share.expires_at)}. Адрес показан один раз</p>
+            <p className="shsheet__note">Действует до {formatEnd(made.share.expires_at)}. Адрес показан один раз, новую ссылку можно создать в любой момент</p>
             <div className="shsheet__actions">
               <MdButton block size="large" onClick={() => void copy()}>
                 Скопировать

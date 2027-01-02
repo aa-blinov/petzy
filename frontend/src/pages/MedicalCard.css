@@ -231,12 +231,13 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 0;
-    margin: 0;
-    margin-left: auto;
+    min-height: var(--touch-min);
+    padding: 0 var(--spacing-xs);
+    margin: -10px -4px -10px auto;
     flex-shrink: 0;
     white-space: nowrap;
     border: none;
+    border-radius: var(--radius-pill);
     background: none;
     font: inherit;
     font-size: var(--text-sm);

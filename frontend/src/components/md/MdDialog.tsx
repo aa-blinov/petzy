@@ -8,7 +8,7 @@ import {
   getMd3DialogOpenAnimation,
   prefersReducedMotion,
 } from '../../utils/motion';
-import { MdButton } from './MdButton';
+import { MdButton, type MdButtonVariant } from './MdButton';
 
 const MdDialogEl = createComponent({
   tagName: 'md-dialog',
@@ -24,6 +24,7 @@ const MdDialogEl = createComponent({
 export interface MdDialogAction {
   key?: string;
   text: ReactNode;
+  variant?: MdButtonVariant;
   danger?: boolean;
   bold?: boolean;
   disabled?: boolean;
@@ -181,9 +182,9 @@ export function MdDialog({
             {flatActions.map((action, index) => (
               <MdButton
                 key={action.key ?? String(index)}
-                variant="text"
+                variant={action.variant ?? 'text'}
                 danger={action.danger}
-                neutral={!action.danger && !action.bold}
+                neutral={!action.danger && !action.bold && !action.variant}
                 disabled={action.disabled || busy}
                 loading={action.loading}
                 className="md-dialog__action"

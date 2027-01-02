@@ -763,11 +763,25 @@ export function DocumentForm() {
             <Controller
               name="title"
               control={control}
-              render={({ field, fieldState: { error } }) => (
-                <MdFormItem label="Название" required description={fieldNote({ error: error?.message, value: field.value, max: 100 })}>
-                  <MdInput {...field} placeholder="Например, анализ крови" clearable maxLength={100} />
-                </MdFormItem>
-              )}
+              render={({ field, fieldState: { error } }) => {
+                const titlePlaceholders: Partial<Record<DocumentCategory, string>> = {
+                  vaccination: 'Например, ветпаспорт или прививка',
+                  lab_result: 'Например, анализ крови',
+                  imaging: 'Например, рентген или УЗИ',
+                  conclusion: 'Например, заключение врача',
+                  insurance: 'Например, полис на год',
+                };
+                return (
+                  <MdFormItem label="Название" required description={fieldNote({ error: error?.message, value: field.value, max: 100 })}>
+                    <MdInput
+                      {...field}
+                      placeholder={titlePlaceholders[categoryValue as DocumentCategory] ?? 'Например, анализ крови'}
+                      clearable
+                      maxLength={100}
+                    />
+                  </MdFormItem>
+                );
+              }}
             />
 
             <Controller

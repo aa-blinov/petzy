@@ -593,9 +593,18 @@ function ReadinessBlock({ card, petId, canAct, handoverBlocked, navigate }: { ca
           <span key={c.key} className={`medcard__ready-dot${i < done ? ' medcard__ready-dot--on' : ''}`} />
         ))}
       </div>
-      <p className="medcard__ready-hint">Не хватает: {listWords(missing.map((c) => c.label.toLowerCase()))}</p>
-      {handoverBlocked && (
-        <p className="medcard__ready-hint">Чтобы открыть «Показать врачу» и PDF, заполните хотя бы 2 из 5 пунктов</p>
+      {handoverBlocked ? (
+        <>
+          <p className="medcard__ready-hint">Не хватает: {listWords(missing.map((c) => c.label.toLowerCase()))}</p>
+          <p className="medcard__ready-hint">Чтобы открыть «Показать врачу» и PDF, заполните хотя бы 2 из 5 пунктов</p>
+        </>
+      ) : (
+        <>
+          <p className="medcard__ready-hint" style={{ color: 'var(--app-success-text)', fontWeight: 500 }}>
+            Карту уже можно скачать в PDF и показать врачу
+          </p>
+          <p className="medcard__ready-hint">Для полноты добавьте: {listWords(missing.map((c) => c.label.toLowerCase()))}</p>
+        </>
       )}
       {canAct && (
         <div className="medcard__ready-action-row">

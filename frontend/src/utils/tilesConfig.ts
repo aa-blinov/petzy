@@ -1,5 +1,6 @@
 import type { TileColor } from './constants';
 import type { EventType } from '../services/eventTypes.service';
+import { getSpecies, type BuiltinEvent } from './species';
 
 export interface TileConfig {
   id: string;
@@ -56,14 +57,26 @@ export const DEFAULT_TILES_SETTINGS: TilesSettings = { order: [], visible: {} };
 
 const SHOWN_UNLESS_SAID = new Set<string>(ORIGINAL_EVENTS);
 
+/** Detects uncustomized backend DEFAULT_TILES_SETTINGS where every built-in type is flagged true. */
+export function isAllBuiltinsDefault(settings: TilesSettings): boolean {
+  return Object.values(settings.visible).filter(Boolean).length >= 25;
+}
+
 /**
- * Whether a type is on this pet's «+». Said either way in `visible`, that is the answer. Never said: the original eight, the
- * family's own types and medications have always been shown; a type added to the catalogue since is not, or every pet's «+»
- * would fill with dozens of buttons it never asked for.
+ * Whether a type is on this pet's «+». Said either way in `visible`, that is the answer (except an uncustomized
+ * backend default where every built-in key is true, which falls back to the species starter set when `species` is given).
+ * Never said: with `species`, that species' starter set; without `species`, the original eight. Custom types and
+ * medications are always shown unless explicitly hidden.
  */
-export function isTileShown(settings: TilesSettings, id: string): boolean {
+export function isTileShown(settings: TilesSettings, id: string, species?: string | null): boolean {
+  if (species && isAllBuiltinsDefault(settings)) {
+    return getSpecies(species).events.includes(id as BuiltinEvent) || id.startsWith('custom_') || id === 'medications';
+  }
   const said = settings.visible[id];
   if (said !== undefined) return said;
+  if (species) {
+    return getSpecies(species).events.includes(id as BuiltinEvent) || id.startsWith('custom_') || id === 'medications';
+  }
   return SHOWN_UNLESS_SAID.has(id) || id.startsWith('custom_') || id === 'medications';
 }
 

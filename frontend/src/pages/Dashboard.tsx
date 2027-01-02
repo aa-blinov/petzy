@@ -32,6 +32,7 @@ import { usePetInvites } from '../hooks/usePetInvites';
 import { wallDate } from '../utils/timezone';
 import { readDenseFeedCard } from '../utils/feedDensity';
 import { defaultTilesFor } from '../utils/species';
+import { isAllBuiltinsDefault } from '../utils/tilesConfig';
 
 /** The next page comes when the end of the list comes near (the button stays, for whoever uses it). */
 function AutoLoadMore({ onVisible, disabled, children }: { onVisible: () => void; disabled: boolean; children: ReactNode }) {
@@ -119,15 +120,19 @@ export function Dashboard() {
 
   const filterOptions = useMemo<HistoryFilterOption[]>(() => {
     const presentKeys = [...new Set(allItems.map((item) => item.record_type).filter((k): k is string => !!k && !!historyConfig[k]))];
+    const ts = getSelectedPet?.tiles_settings;
+    const speciesDefaults = defaultTilesFor(getSelectedPet?.species).order;
+    const candidateKeys =
+      ts && !isAllBuiltinsDefault(ts)
+        ? (ts.order.length > 0 ? ts.order : speciesDefaults).filter((k) => ts.visible?.[k] === true)
+        : speciesDefaults;
     const keys =
       presentKeys.length >= 2
         ? presentKeys
         : [
             ...new Set([
               ...presentKeys,
-              ...(getSelectedPet?.tiles_settings?.order ?? defaultTilesFor(getSelectedPet?.species).order).filter(
-                (k) => getSelectedPet?.tiles_settings?.visible?.[k] !== false,
-              ),
+              ...candidateKeys,
               'medications',
             ]),
           ].filter((k) => !!historyConfig[k]);

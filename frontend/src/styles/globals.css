@@ -3742,6 +3742,10 @@ html.keyboard-open .form-sticky-action {
     line-height: 1.4;
 }
 
+.med-allergy-strip--muted {
+    color: var(--app-text-secondary);
+}
+
 .med-allergy-conflict {
     display: flex;
     align-items: flex-start;
@@ -4267,8 +4271,20 @@ html.keyboard-open .look-sticky {
 }
 
 .pet-summary__stat + .pet-summary__stat {
+    position: relative;
     padding-left: var(--spacing-sm);
-    border-left: 1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+    border-left: none;
+}
+
+.pet-summary__stat + .pet-summary__stat::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 1px;
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+    pointer-events: none;
 }
 
 .pet-summary__stat-val {
@@ -4572,6 +4588,54 @@ html.keyboard-open .look-sticky {
 
 .feed-filter-btn > svg {
     flex-shrink: 0;
+}
+
+@media (max-width: 359px) {
+    .app-navbar {
+        padding-left: max(var(--spacing-md), env(safe-area-inset-left));
+        padding-right: max(var(--spacing-md), env(safe-area-inset-right));
+    }
+
+    .app-navbar__right {
+        max-width: 52%;
+    }
+
+    .pet-summary__stat-val {
+        font-size: var(--text-sm);
+    }
+
+    .pet-summary__stat--empty .pet-summary__stat-val {
+        font-size: var(--text-xs);
+    }
+
+    .feed-controls {
+        gap: var(--spacing-xs);
+    }
+
+    .feed-controls > .segmented {
+        flex-wrap: nowrap;
+        border-radius: var(--md-sys-shape-corner-full);
+    }
+
+    .feed-controls .segmented__item {
+        flex: 1 1 0;
+        padding: var(--spacing-xs) 6px;
+        font-size: var(--text-xs);
+        gap: 3px;
+        border-top: none;
+    }
+
+    .feed-controls .segmented__item + .segmented__item {
+        border-left: 1px solid var(--md-sys-color-outline);
+        border-top: none;
+    }
+
+    .feed-filter-btn {
+        padding: 0 10px;
+        font-size: var(--text-xs);
+        max-width: 98px;
+        gap: 4px;
+    }
 }
 
 .feed-filter-btn > span {

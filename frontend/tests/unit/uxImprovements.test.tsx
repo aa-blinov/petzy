@@ -47,6 +47,9 @@ describe('medicationSchedule helpers', () => {
     expect(
       formatMedicationSummary({ dose: 1, unit: 'капс', asNeeded: true, days: [0], times: [] }),
     ).toBe('Итого: по 1 капс, по необходимости');
+    expect(
+      formatMedicationSummary({ dose: 1, unit: 'таб', asNeeded: false, days: [0, 1, 2, 3, 4, 5, 6], times: ['09:00'], endedOn: '2027-01-15' }),
+    ).toBe('Итого: по 1 таб, каждый день в 09:00, до 15.01.2027');
   });
 });
 

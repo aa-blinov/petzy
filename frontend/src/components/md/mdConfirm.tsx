@@ -9,6 +9,7 @@ export interface MdConfirmOptions {
   confirmText?: string;
   cancelText?: string;
   danger?: boolean;
+  safeCancel?: boolean;
   'aria-label'?: string;
 }
 
@@ -42,20 +43,40 @@ export function mdConfirm(options: MdConfirmOptions): Promise<boolean> {
           aria-label={options['aria-label'] ?? (typeof options.title === 'string' ? options.title : undefined)}
           onClose={() => finish(false)}
           afterClose={cleanup}
-          actions={[
-            {
-              key: 'confirm',
-              text: options.confirmText ?? 'ОК',
-              danger: options.danger,
-              bold: !options.danger,
-              onClick: () => finish(true),
-            },
-            {
-              key: 'cancel',
-              text: options.cancelText ?? 'Отмена',
-              onClick: () => finish(false),
-            },
-          ]}
+          actions={
+            options.safeCancel
+              ? [
+                  {
+                    key: 'confirm',
+                    text: options.confirmText ?? 'ОК',
+                    variant: 'text',
+                    danger: options.danger,
+                    bold: false,
+                    onClick: () => finish(true),
+                  },
+                  {
+                    key: 'cancel',
+                    text: options.cancelText ?? 'Отмена',
+                    variant: 'tonal',
+                    bold: true,
+                    onClick: () => finish(false),
+                  },
+                ]
+              : [
+                  {
+                    key: 'confirm',
+                    text: options.confirmText ?? 'ОК',
+                    danger: options.danger,
+                    bold: !options.danger,
+                    onClick: () => finish(true),
+                  },
+                  {
+                    key: 'cancel',
+                    text: options.cancelText ?? 'Отмена',
+                    onClick: () => finish(false),
+                  },
+                ]
+          }
         />,
       );
     };

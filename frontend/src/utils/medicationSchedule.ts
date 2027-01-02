@@ -50,23 +50,29 @@ export function formatMedicationSummary({
   asNeeded,
   days,
   times,
+  endedOn,
 }: {
   dose: number | string | null | undefined;
   unit?: string;
   asNeeded: boolean;
   days: number[];
   times: string[];
+  endedOn?: string;
 }): string {
   const doseNum = typeof dose === 'number' ? dose : Number(String(dose ?? '').replace(',', '.'));
   const dosePart = Number.isFinite(doseNum) && doseNum > 0 ? formatAmount(doseNum) : '1';
   const unitPart = (unit || 'шт.').trim();
+  const endSuffix =
+    endedOn && /^\d{4}-\d{2}-\d{2}$/.test(endedOn)
+      ? `, до ${endedOn.slice(8, 10)}.${endedOn.slice(5, 7)}.${endedOn.slice(0, 4)}`
+      : '';
   if (asNeeded) {
-    return `Итого: по ${dosePart} ${unitPart}, по необходимости`;
+    return `Итого: по ${dosePart} ${unitPart}, по необходимости${endSuffix}`;
   }
   const freq = formatSummaryFrequency(days);
   const validTimes = [...times].filter((t) => /^\d{2}:\d{2}$/.test(t)).sort();
   if (validTimes.length === 0) {
-    return `Итого: по ${dosePart} ${unitPart}, ${freq}, время не указано`;
+    return `Итого: по ${dosePart} ${unitPart}, ${freq}, время не указано${endSuffix}`;
   }
-  return `Итого: по ${dosePart} ${unitPart}, ${freq} в ${validTimes.join(', ')}`;
+  return `Итого: по ${dosePart} ${unitPart}, ${freq} в ${validTimes.join(', ')}${endSuffix}`;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { EventType } from '../../src/services/eventTypes.service'
-import { buildTiles, byTileOrder, isTileShown, MEDICATIONS_TILE, ORIGINAL_EVENTS } from '../../src/utils/tilesConfig'
+import { buildTiles, byTileOrder, isAllBuiltinsDefault, isTileShown, MEDICATIONS_TILE, ORIGINAL_EVENTS } from '../../src/utils/tilesConfig'
 
 function type(key: string, is_builtin: boolean): EventType {
   return { key, label: key, icon: 'paw', color: 'gray', is_builtin, fields: [], chart: { kind: 'count' } }
@@ -56,6 +56,20 @@ describe('isTileShown', () => {
 
   it('лекарства показаны', () => {
     expect(isTileShown({ order: [], visible: {} }, 'medications')).toBe(true)
+  })
+
+  it('распознаёт стандартный набор бэкенда со всеми включёнными типами и фильтрует по виду', () => {
+    const allTrue = {
+      order: ['feeding', 'walk', 'terrarium_climate', 'uv_lamp'],
+      visible: Object.fromEntries(Array.from({ length: 34 }, (_, i) => [`k${i}`, true])),
+    }
+    expect(isAllBuiltinsDefault(allTrue)).toBe(true)
+    expect(isTileShown(allTrue, 'terrarium_climate', 'cat')).toBe(false)
+    expect(isTileShown(allTrue, 'litter', 'dog')).toBe(false)
+    expect(isTileShown(allTrue, 'walk', 'dog')).toBe(true)
+    expect(isTileShown(allTrue, 'custom_pill', 'cat')).toBe(true)
+    expect(isTileShown(allTrue, 'medications', 'cat')).toBe(true)
+    expect(isAllBuiltinsDefault({ order: ['feeding', 'walk'], visible: { feeding: true, walk: true } })).toBe(false)
   })
 })
 

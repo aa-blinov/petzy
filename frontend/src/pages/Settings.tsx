@@ -156,6 +156,20 @@ export function Settings() {
     }
   };
 
+  const recheckPush = async () => {
+    setPushBusy(true);
+    try {
+      const next = await getPushSubscriptionState();
+      setPushState(next);
+      if (next === 'on') showToast.success('Напоминания включены');
+      else if (next === 'off') showToast.info('Разрешение открыто. Включите переключатель выше');
+      else if (next === 'denied') showToast.info('Пока всё ещё запрещены в настройках браузера');
+      else showToast.info('Этот браузер не поддерживает напоминания');
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
   const openLogoutDialog = () => {
     void loadLogin().catch(() => undefined);
     setLogoutDialogVisible(true);
@@ -245,16 +259,27 @@ export function Settings() {
             />
             {pushState === 'denied' && (
               <div style={{ padding: '0 var(--spacing-md) var(--spacing-sm) 52px' }}>
-                <button
-                  type="button"
-                  className="form-disclosure tap-feedback touch-target"
-                  aria-expanded={pushHowOpen}
-                  onClick={() => setPushHowOpen((v) => !v)}
-                  style={{ width: 'auto', minHeight: 'var(--touch-min)', padding: 0, fontSize: 'var(--text-sm)' }}
-                >
-                  <span>Как включить</span>
-                  <ChevronDown size={15} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
-                </button>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--spacing-md)' }}>
+                  <button
+                    type="button"
+                    className="form-disclosure tap-feedback touch-target"
+                    aria-expanded={pushHowOpen}
+                    onClick={() => setPushHowOpen((v) => !v)}
+                    style={{ width: 'auto', minHeight: 'var(--touch-min)', padding: 0, fontSize: 'var(--text-sm)' }}
+                  >
+                    <span>Как включить</span>
+                    <ChevronDown size={15} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    className="form-disclosure tap-feedback touch-target"
+                    disabled={pushBusy}
+                    onClick={() => void recheckPush()}
+                    style={{ width: 'auto', minHeight: 'var(--touch-min)', padding: 0, fontSize: 'var(--text-sm)', color: 'var(--app-accent-deep)' }}
+                  >
+                    Проверить снова
+                  </button>
+                </div>
                 {pushHowOpen && (
                   <div style={{ marginTop: 'var(--spacing-2xs)', display: 'grid', gap: 'var(--spacing-xs)' }}>
                     <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--app-text-primary)' }}>
@@ -361,7 +386,7 @@ export function Settings() {
                 options={[
                   { value: 'light', label: 'Светлая' },
                   { value: 'dark', label: 'Тёмная' },
-                  { value: 'system', label: 'Как на телефоне' },
+                  { value: 'system', label: 'Системная' },
                 ]}
                 onChange={setTheme}
               />

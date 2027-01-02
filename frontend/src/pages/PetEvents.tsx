@@ -30,7 +30,7 @@ import { EventCatalogSheet } from '../components/EventCatalogSheet';
 import { LoadError } from '../components/LoadError';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import type { EventType } from '../services/eventTypes.service';
-import { buildTiles, byTileOrder, isTileShown } from '../utils/tilesConfig';
+import { buildTiles, byTileOrder, isAllBuiltinsDefault, isTileShown } from '../utils/tilesConfig';
 import { defaultTilesFor, getSpecies } from '../utils/species';
 import { getEventIcon } from '../utils/iconRegistry';
 import { pastelColorMap } from '../utils/constants';
@@ -101,12 +101,12 @@ export function PetEvents() {
   const shown = useMemo(
     () =>
       byTileOrder(
-        buildTiles(eventTypes).filter((t) => t.isTile !== false && isTileShown(tilesSettings, t.id)),
+        buildTiles(eventTypes).filter((t) => t.isTile !== false && isTileShown(tilesSettings, t.id, getSelectedPet?.species)),
         tilesSettings,
       )
         .map((t) => typesByKey.get(t.id))
         .filter((t): t is EventType => !!t),
-    [eventTypes, tilesSettings, typesByKey],
+    [eventTypes, tilesSettings, typesByKey, getSelectedPet?.species],
   );
   const shownKeys = shown.map((t) => t.key);
   const offered = useMemo(() => eventTypes.filter((t) => !shownKeys.includes(t.key)), [eventTypes, shownKeys]);
@@ -123,7 +123,8 @@ export function PetEvents() {
   };
 
   const add = (key: string) => {
-    saveSettings({ order: withRest([...shownKeys, key]), visible: { ...tilesSettings.visible, [key]: true } });
+    const baseVisible = isAllBuiltinsDefault(tilesSettings) ? defaultTilesFor(getSelectedPet?.species).visible : tilesSettings.visible;
+    saveSettings({ order: withRest([...shownKeys, key]), visible: { ...baseVisible, [key]: true } });
     showToast.success(`Добавлено: ${typesByKey.get(key)?.label ?? key}`);
   };
 
@@ -131,14 +132,15 @@ export function PetEvents() {
   // cross used to take it away for good, and the only way back was searching the whole catalogue for it.
   const remove = (key: string) => {
     const label = typesByKey.get(key)?.label ?? key;
-    const without = { order: withRest(shownKeys), visible: { ...tilesSettings.visible, [key]: false } };
+    const baseVisible = isAllBuiltinsDefault(tilesSettings) ? defaultTilesFor(getSelectedPet?.species).visible : tilesSettings.visible;
+    const without = { order: withRest(shownKeys), visible: { ...baseVisible, [key]: false } };
     saveSettings(without);
     showSnackbar({
       message: `Убрано из «+»: ${label}`,
       tone: 'success',
       action: {
         label: 'Вернуть',
-        run: () => saveSettings({ order: withRest([...shownKeys, key]), visible: { ...tilesSettings.visible, [key]: true } }),
+        run: () => saveSettings({ order: withRest([...shownKeys, key]), visible: { ...baseVisible, [key]: true } }),
       },
     });
   };

@@ -280,9 +280,9 @@ export function MedicalRecordForm() {
   useEffect(() => {
     const ownPetId = record.data?.pet_id;
     if (isEditing && ownPetId && ownPetId !== petId) {
-      navigate(`/pets/${ownPetId}/medical-records/${recordId}`, { replace: true });
+      navigate(`/pets/${ownPetId}/medical-records/${recordId}`, { replace: true, state: location.state });
     }
-  }, [isEditing, record.data?.pet_id, petId, recordId, navigate]);
+  }, [isEditing, record.data?.pet_id, petId, recordId, navigate, location.state]);
 
   // The kind: from the record being edited, else from the link.
   const kindParam = params.get('kind');
@@ -330,6 +330,7 @@ export function MedicalRecordForm() {
   const title = useWatch({ control, name: 'title' });
   const documentIds = useWatch({ control, name: 'document_ids' });
   const [docsOpen, setDocsOpen] = useState(false);
+  const [dateEdited, setDateEdited] = useState(false);
   const [targetError, setTargetError] = useState<string | null>(null);
   // «От чего» follows a well-known product (Бравекто: блохи и клещи) until the person chooses it themselves.
   const [targetTouched, setTargetTouched] = useState(false);
@@ -899,14 +900,23 @@ export function MedicalRecordForm() {
               <DatePickerField
                 label={DATE_LABELS[kind!] ?? 'Когда сделано'}
                 value={field.value}
-                onChange={field.onChange}
+                onChange={(v) => {
+                  setDateEdited(true);
+                  field.onChange(v);
+                }}
                 onBlur={field.onBlur}
                 onTypedProblem={typedDates.report('date')}
                 refusals={typedDates.refusals}
                 yearsBack={30}
                 yearsForward={0}
                 quick
-                description={error?.message ? <FieldError message={error.message} /> : undefined}
+                description={
+                  error?.message ? (
+                    <FieldError message={error.message} />
+                  ) : !isEditing && !renewId && Boolean(sourceDoc?.document_date) && !dateEdited ? (
+                    'Подставлена дата документа. Если прививку делали в другой день, измените'
+                  ) : undefined
+                }
               />
             )}
           />

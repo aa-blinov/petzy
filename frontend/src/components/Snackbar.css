@@ -92,7 +92,7 @@ body:has(.app-fab) .snackbar {
    snackbars under the top bar so they never intercept «Добавить», «Сохранить», or sheet buttons. */
 body:has(.form-sticky-action) .snackbar:not(.snackbar--update),
 body:has(.md-sheet) .snackbar:not(.snackbar--update) {
-    top: calc(var(--safe-area-top, 0px) + 64px + var(--spacing-sm));
+    top: calc(var(--safe-area-top, 0px) + var(--spacing-xs));
     bottom: auto;
     height: fit-content;
 }

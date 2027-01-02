@@ -477,7 +477,7 @@ export function DocumentsList() {
                             ...((doc.medical_records ?? []).length > 0 && selectedPetId
                               ? [{
                                   label: 'Открыть запись',
-                                  onTrigger: () => navigate(`/pets/${selectedPetId}/medical-records/${doc.medical_records![0].id}`),
+                                  onTrigger: () => navigate(`/pets/${selectedPetId}/medical-records/${doc.medical_records![0].id}`, { state: { fromLabel: 'Документы', fromTab: 'documents' } }),
                                 }]
                               : []),
                             {
@@ -608,7 +608,7 @@ export function DocumentsList() {
                                           className="docs__source"
                                           onClick={(e) => {
                                             e.stopPropagation();
-                                            navigate(`/pets/${selectedPetId}/medical-records/${first.id}`);
+                                            navigate(`/pets/${selectedPetId}/medical-records/${first.id}`, { state: { fromLabel: 'Документы', fromTab: 'documents' } });
                                           }}
                                         >
                                           Из записи: {first.title}
@@ -626,7 +626,7 @@ export function DocumentsList() {
                                           className="docs__action-link"
                                           onClick={(e) => {
                                             e.stopPropagation();
-                                            navigate(`/pets/${selectedPetId}/medical-records/new?kind=vaccination&doc=${doc._id}`);
+                                            navigate(`/pets/${selectedPetId}/medical-records/new?kind=vaccination&doc=${doc._id}`, { state: { fromLabel: 'Документы', fromTab: 'documents' } });
                                           }}
                                         >
                                           Оформить как запись
@@ -650,7 +650,7 @@ export function DocumentsList() {
                                     type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      navigate(`/users/${doc.username}`);
+                                      navigate(`/users/${doc.username}`, { state: { fromLabel: 'Документы', fromTab: 'documents' } });
                                     }}
                                     style={{
                                       display: 'inline-flex',
@@ -860,8 +860,8 @@ export function DocumentsList() {
         document.body,
       )}
 
-      {/* The same round «+» as the feed's and the card's, at the bottom under the thumb. */}
-      <DocumentFab onOpen={() => setAddOpen(true)} />
+      {/* The same round «+» as the feed's and the card's, at the bottom under the thumb. Hidden when empty so there is one primary CTA. */}
+      {documents.length > 0 && <DocumentFab onOpen={() => setAddOpen(true)} />}
       <DocumentSheet visible={addOpen} onClose={() => setAddOpen(false)} />
       {selectedPetId && attachTo && (
         <AttachToRecordSheet visible petId={selectedPetId} documentId={attachTo._id} onClose={() => setAttachTo(null)} />

@@ -59,6 +59,8 @@ export async function logIntakeAsking(
         : `${name}. Приём уже отмечен${who} в ${existing.time}. Записать ещё один?`,
       confirmText: 'Записать ещё',
       cancelText: 'Не записывать',
+      danger: true,
+      safeCancel: true,
     });
     if (!sure) throw new IntakeDeclined();
     return medicationsService.logIntake(medicationId, { ...input, force: true });

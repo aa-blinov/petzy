@@ -381,7 +381,16 @@ export function NextDoseWidget() {
         : nextCourse?.dosage?.trim() || '';
     const sameTimeAsNext = todays.filter((d) => d !== nextDose && d.date === nextDose.date && d.time === nextDose.time).length;
     const minutesUntil = minutesUntilDose(nextDose);
+    const slotReached = nextDose.is_overdue || minutesUntil <= 0;
     const due = nextDose.is_overdue || minutesUntil <= DUE_WINDOW_MINUTES;
+    const headline = nextDoseOut
+        ? 'Приём по расписанию'
+        : slotReached
+            ? 'Пора дать лекарство'
+            : due
+                ? 'Скоро приём'
+                : 'Следующий приём';
+    const urgentHeadline = slotReached && !nextDoseOut;
     const busy = intakeMutation.isPending || syncingAfterMark;
     const pendingKind = intakeMutation.isPending ? intakeMutation.variables?.kind : undefined;
     const otherActive = activeCourses.filter((m) => m._id !== nextDose.medication_id);
@@ -421,11 +430,11 @@ export function NextDoseWidget() {
                             <Pill size={18} strokeWidth={2} style={{ display: 'block' }} />
                         </div>
                         <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: 'var(--text-xs)', color: due ? 'var(--app-accent-deep)' : 'var(--app-text-secondary)', fontWeight: due ? 600 : 500 }}>
-                                {due ? 'Пора дать лекарство' : 'Следующий приём'},{' '}
+                            <div style={{ fontSize: 'var(--text-xs)', color: urgentHeadline ? 'var(--app-accent-deep)' : 'var(--app-text-secondary)', fontWeight: urgentHeadline ? 600 : 500 }}>
+                                {headline},{' '}
                                 {nextDose.carried_over
                                     ? `вчера в ${nextDose.time}`
-                                    : due ? `в ${nextDose.time}` : `сегодня в ${nextDose.time}`}
+                                    : slotReached ? `в ${nextDose.time}` : `сегодня в ${nextDose.time}`}
                                 {nextDoseText ? `, ${nextDoseText}` : ''}
                             </div>
                             <h2
@@ -446,8 +455,8 @@ export function NextDoseWidget() {
                             {todays.length > 1 && (
                                 <div style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>
                                     {sameTimeAsNext > 0
-                                        ? `ещё ${sameTimeAsNext} ${sameTimeAsNext === 1 ? 'лекарство' : 'лекарства'} в это же время, всего сегодня осталось ${todays.length}`
-                                        : `сегодня осталось приёмов: ${todays.length}`}
+                                        ? `Ещё ${sameTimeAsNext} ${sameTimeAsNext === 1 ? 'лекарство' : 'лекарства'} в это же время, всего сегодня осталось ${todays.length}`
+                                        : `Сегодня осталось приёмов: ${todays.length}`}
                                 </div>
                             )}
                         </div>
@@ -489,7 +498,7 @@ export function NextDoseWidget() {
                 <div style={{ marginTop: 'var(--spacing-xs)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
                     <MdButton
                         block
-                        variant={due ? 'filled' : 'tonal'}
+                        variant={urgentHeadline ? 'filled' : 'tonal'}
                         size="normal"
                         onClick={() => void handleMarkDose(nextDose, 'now')}
                         loading={pendingKind === 'now'}
