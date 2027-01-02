@@ -74,7 +74,9 @@ export function ProductPickerSheet({
         .filter((g) => g.items.length > 0),
     [groups, q, cq],
   );
-  const exact = [...earlier, ...groups.flatMap((g) => g.items)].some((name) => norm(name) === q);
+  const exact = [...earlier, ...groups.flatMap((g) => g.items)].some(
+    (name) => norm(name) === q || (cq.length >= 2 && compact(name) === cq),
+  );
   const found = shownEarlier.length + shown.reduce((n, g) => n + g.items.length, 0);
 
   const finish = () => setQuery('');

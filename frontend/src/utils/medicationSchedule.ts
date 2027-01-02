@@ -67,12 +67,12 @@ export function formatMedicationSummary({
       ? `, до ${endedOn.slice(8, 10)}.${endedOn.slice(5, 7)}.${endedOn.slice(0, 4)}`
       : '';
   if (asNeeded) {
-    return `Итого: по ${dosePart} ${unitPart}, по необходимости${endSuffix}`;
+    return `Итого: по ${dosePart}\u00A0${unitPart}, по необходимости${endSuffix}`;
   }
   const freq = formatSummaryFrequency(days);
   const validTimes = [...times].filter((t) => /^\d{2}:\d{2}$/.test(t)).sort();
   if (validTimes.length === 0) {
-    return `Итого: по ${dosePart} ${unitPart}, ${freq}, время не указано${endSuffix}`;
+    return `Итого: по ${dosePart}\u00A0${unitPart}, ${freq}, время не указано${endSuffix}`;
   }
-  return `Итого: по ${dosePart} ${unitPart}, ${freq} в ${validTimes.join(', ')}${endSuffix}`;
+  return `Итого: по ${dosePart}\u00A0${unitPart}, ${freq} в ${validTimes.join(', ')}${endSuffix}`;
 }

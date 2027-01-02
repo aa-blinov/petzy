@@ -124,7 +124,7 @@
 
 .medrec__link {
     display: block;
-    margin: var(--spacing-sm) auto 0;
+    margin: var(--spacing-sm) 0 0 auto;
     padding: 0;
     border: none;
     background: none;

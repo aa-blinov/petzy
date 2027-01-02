@@ -14,6 +14,7 @@ import { recordToInput } from '../utils/documentRecords';
 import { listWords, missingReadiness, readinessChecks } from '../utils/medicalReadiness';
 import { formatDate, hasLife, petBirthDate, petFacts, petIdentity, weightDelta } from '../utils/medicalCardFormat';
 import { toDeviceClock } from '../utils/timezone';
+import { strengthIncludedInName } from '../utils/stock';
 import { pluralRu } from '../utils/relativeTime';
 import { getApiErrorMessage } from '../utils/apiError';
 import { showToast } from '../utils/toast';
@@ -261,7 +262,7 @@ export function CourseRow({ course }: { course: MedicalCardCourse }) {
   return (
     <li className="medcard__row">
       <div className="medcard__row-main">
-        <div className="medcard__row-title">{course.name}{course.strength ? `, ${course.strength}` : ''}</div>
+        <div className="medcard__row-title">{course.name}{course.strength && !strengthIncludedInName(course.name, course.strength) ? `, ${course.strength}` : ''}</div>
         <RowLines lines={lines.filter((l): l is RowLine => !!l && !!l.text)} />
       </div>
       {course.status === 'planned' && <span className="medcard__status medcard__status--none">Ещё не началась</span>}
@@ -1052,18 +1053,20 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
           <>
             <p className="medcard__empty">Прививок и обработок пока нет</p>
             {owner && (
-              <button
-                type="button"
-                className="medcard__link touch-target"
-                onClick={() =>
-                  setKindSheet([
-                    { label: 'Прививка', to: `/pets/${petId}/medical-records/new?kind=vaccination`, icon: Syringe, color: 'green' },
-                    { label: 'Обработка от паразитов', to: `/pets/${petId}/medical-records/new?kind=parasite`, icon: Bug, color: 'orange' },
-                  ])
-                }
-              >
-                Записать прививку или обработку
-              </button>
+              <div className="medcard__block-links">
+                <button
+                  type="button"
+                  className="medcard__link touch-target"
+                  onClick={() =>
+                    setKindSheet([
+                      { label: 'Прививка', to: `/pets/${petId}/medical-records/new?kind=vaccination`, icon: Syringe, color: 'green' },
+                      { label: 'Обработка от паразитов', to: `/pets/${petId}/medical-records/new?kind=parasite`, icon: Bug, color: 'orange' },
+                    ])
+                  }
+                >
+                  Записать прививку или обработку
+                </button>
+              </div>
             )}
           </>
         ) : (

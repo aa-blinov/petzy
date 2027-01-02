@@ -63,5 +63,12 @@ export function stockSummary(med: Medication): StockSummary | null {
   };
 }
 
+/** True when strength (e.g. «50 мг») already appears in the medication name (ignoring spaces and case). */
+export function strengthIncludedInName(name: string, strength?: string | null): boolean {
+  const s = (strength ?? '').toLowerCase().replace(/\s+/g, '');
+  if (!s) return false;
+  return name.toLowerCase().replace(/\s+/g, '').includes(s);
+}
+
 /** How long «Отменить» stays after a dose is marked, ms. */
 export const INTAKE_UNDO_MS = 10000;

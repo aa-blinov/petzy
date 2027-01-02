@@ -7,7 +7,7 @@ import type { ProductGroup } from '../components/ProductPickerSheet';
  */
 export const MEDICINE_GROUPS: ProductGroup[] = [
   { key: 'pain', label: 'Боль и воспаление', items: ['Мелоксидил', 'Метакам', 'Онсиор', 'Римадил', 'Преднизолон'] },
-  { key: 'antibiotic', label: 'Антибиотики', items: ['Синулокс 50мг', 'Синулокс 250мг', 'Доксициклин', 'Амоксиклав', 'Метронидазол'] },
+  { key: 'antibiotic', label: 'Антибиотики', items: ['Синулокс 50 мг', 'Синулокс 250 мг', 'Доксициклин', 'Амоксиклав', 'Метронидазол'] },
   { key: 'nerve', label: 'Нервная система', items: ['Габапентин'] },
   { key: 'stomach', label: 'Желудок и рвота', items: ['Омепразол', 'Фамотидин', 'Церения'] },
   { key: 'joints', label: 'Суставы', items: ['Глюкозамин', 'Хондроитин'] },

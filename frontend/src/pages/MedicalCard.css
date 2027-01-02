@@ -549,9 +549,16 @@
 .medcard__block-links {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: var(--spacing-sm);
     padding: var(--spacing-xs) 0 0;
     border-top: none;
+}
+
+.medcard__block-links .medcard__link,
+.medcard__passport-top .medcard__link {
+    padding: 0 var(--spacing-xs);
+    margin-right: calc(var(--spacing-xs) * -1);
 }
 
 /* Allergies and conditions: what a vet asks first, so it comes first. */

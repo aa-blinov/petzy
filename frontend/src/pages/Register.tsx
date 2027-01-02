@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { MdButton, MdCheckboxField, MdForm, MdFormItem, MdInput } from '../components/md';
@@ -24,7 +24,7 @@ const hintStyle = { fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary
 export function Register() {
   const { register, username: storedUsername } = useAuth();
   const navigate = useNavigate();
-  useEffect(() => {
+  useLayoutEffect(() => {
     dismissTransientSnackbar();
   }, []);
   const [username, setUsername] = useState('');

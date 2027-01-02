@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { MdBottomSheet, MdButton } from './md';
 import { formatScheduleDays } from '../utils/medicationSchedule';
-import { formatAmount, stockSummary } from '../utils/stock';
+import { formatAmount, stockSummary, strengthIncludedInName } from '../utils/stock';
 import { toDeviceClock } from '../utils/timezone';
 import { memberDisplayName } from '../utils/memberDisplay';
 import type { Medication } from '../services/medications.service';
@@ -70,7 +70,7 @@ export function MedicationDetailSheet({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)', fontSize: 'var(--text-sm)', color: 'var(--app-text-primary)', marginBottom: 'var(--spacing-lg)' }}>
               <div>
                 <span style={{ color: 'var(--app-text-secondary)' }}>Доза: </span>
-                {`${medication.strength ? `${medication.strength}, ` : ''}по ${formatAmount(medication.default_dose || 1)}\u00A0${medication.dose_unit || 'шт.'}`}
+                {`${medication.strength && !strengthIncludedInName(medication.name, medication.strength) ? `${medication.strength}, ` : ''}по ${formatAmount(medication.default_dose || 1)}\u00A0${medication.dose_unit || 'шт.'}`}
               </div>
               <div>
                 <span style={{ color: 'var(--app-text-secondary)' }}>Расписание: </span>

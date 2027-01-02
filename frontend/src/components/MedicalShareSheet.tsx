@@ -180,7 +180,7 @@ export function MedicalShareSheet({
               )}
               <div className="shsheet__actions-row">
                 <MdButton block variant="text" neutral onClick={() => window.open(url, '_blank', 'noopener,noreferrer')}>
-                  Открыть как врач
+                  Посмотреть карту
                 </MdButton>
                 <MdButton
                   block

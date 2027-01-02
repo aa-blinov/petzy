@@ -37,7 +37,7 @@ import { showUndo } from '../utils/undo';
 import { deleteMedicationWithUndo, medicationDeleteText } from '../utils/medicationDelete';
 import { getCurrentDate } from '../utils/dateUtils';
 import { refreshMedicationViews } from '../utils/intakeViews';
-import { ALL_WEEKDAYS, newCourseDefaults } from '../utils/medicationDefaults';
+import { ALL_WEEKDAYS, defaultCourseTime, newCourseDefaults } from '../utils/medicationDefaults';
 import { FormPetBadge } from '../components/FormPetBadge';
 import { medicalCardQuery } from '../services/medicalCard.service';
 import { findAllergyConflicts } from '../utils/allergyMatch';
@@ -238,7 +238,7 @@ export function MedicationForm() {
                 default_dose: 1,
                 schedule: {
                     days: course.days,
-                    times: ['08:00'],
+                    times: [defaultCourseTime()],
                 },
                 inventory_enabled: false,
                 inventory_warning_days: 3,
@@ -727,7 +727,7 @@ export function MedicationForm() {
                                         setValue('as_needed', needed, { shouldDirty: true });
                                         if (needed) return;
                                         if ((getValues('schedule.times') ?? []).length === 0) {
-                                            setValue('schedule.times', ['08:00'], { shouldDirty: true });
+                                            setValue('schedule.times', [defaultCourseTime()], { shouldDirty: true });
                                         }
                                         if ((getValues('schedule.days') ?? []).length === 0) {
                                             setValue('schedule.days', [...ALL_WEEKDAYS], { shouldDirty: true });
@@ -914,13 +914,16 @@ export function MedicationForm() {
                             <>
                                 <MdFormHeader>Срок курса</MdFormHeader>
                                 <div className="med-day-presets" role="group" aria-label="Длительность курса">
-                                    {[5, 7, 10, 14].map((days) => (
+                                    {[5, 7, 10, 14].map((days) => {
+                                        const start = watchedStartedOn || getCurrentDate();
+                                        const isSelected = Boolean(watchedEndedOn && watchedEndedOn === addDaysIso(start, days - 1));
+                                        return (
                                         <button
                                             key={days}
                                             type="button"
-                                            className="med-day-preset tap-feedback"
+                                            className={`med-day-preset${isSelected ? ' med-day-preset--active' : ''} tap-feedback`}
+                                            aria-pressed={isSelected}
                                             onClick={() => {
-                                                const start = watchedStartedOn || getCurrentDate();
                                                 if (!watchedStartedOn) setValue('started_on', start, { shouldDirty: true });
                                                 setValue('ended_on', addDaysIso(start, days - 1), { shouldDirty: true, shouldValidate: true });
                                                 window.requestAnimationFrame(() => courseDatesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
@@ -928,10 +931,12 @@ export function MedicationForm() {
                                         >
                                             {`${days} дней`}
                                         </button>
-                                    ))}
+                                        );
+                                    })}
                                     <button
                                         type="button"
-                                        className="med-day-preset tap-feedback"
+                                        className={`med-day-preset${!watchedEndedOn ? ' med-day-preset--active' : ''} tap-feedback`}
+                                        aria-pressed={!watchedEndedOn}
                                         onClick={() => setValue('ended_on', '', { shouldDirty: true, shouldValidate: true })}
                                     >
                                         Без срока

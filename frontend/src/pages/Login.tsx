@@ -8,6 +8,7 @@ import { useAuth } from '../hooks/useAuth';
 import { MdButton, MdForm, MdFormItem, MdInput } from '../components/md';
 import { isAxiosError } from 'axios';
 import { AuthShell } from '../components/AuthShell';
+import { dismissTransientSnackbar } from '../utils/snackbar';
 import { FieldError } from '../components/FieldError';
 import { retryNote, useRetryLock } from '../utils/authForms';
 
@@ -121,7 +122,10 @@ export function Login() {
             variant="outlined"
             type="button"
             disabled={isLoading}
-            onClick={() => navigate('/register')}
+            onClick={() => {
+              dismissTransientSnackbar();
+              navigate('/register');
+            }}
           >
             Создать аккаунт
           </MdButton>

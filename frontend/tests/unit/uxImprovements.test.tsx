@@ -40,16 +40,16 @@ describe('medicationSchedule helpers', () => {
   it('builds live confirmation summaries for scheduled and as-needed courses', () => {
     expect(
       formatMedicationSummary({ dose: 1, unit: 'таб', asNeeded: false, days: [5], times: ['10:00'] }),
-    ).toBe('Итого: по 1 таб, каждую субботу в 10:00');
+    ).toBe('Итого: по 1\u00A0таб, каждую субботу в 10:00');
     expect(
       formatMedicationSummary({ dose: '2,5', unit: 'мл', asNeeded: false, days: [0, 1, 2, 3, 4, 5, 6], times: ['08:00', '20:00'] }),
-    ).toBe('Итого: по 2,5 мл, каждый день в 08:00, 20:00');
+    ).toBe('Итого: по 2,5\u00A0мл, каждый день в 08:00, 20:00');
     expect(
       formatMedicationSummary({ dose: 1, unit: 'капс', asNeeded: true, days: [0], times: [] }),
-    ).toBe('Итого: по 1 капс, по необходимости');
+    ).toBe('Итого: по 1\u00A0капс, по необходимости');
     expect(
       formatMedicationSummary({ dose: 1, unit: 'таб', asNeeded: false, days: [0, 1, 2, 3, 4, 5, 6], times: ['09:00'], endedOn: '2027-01-15' }),
-    ).toBe('Итого: по 1 таб, каждый день в 09:00, до 15.01.2027');
+    ).toBe('Итого: по 1\u00A0таб, каждый день в 09:00, до 15.01.2027');
   });
 });
 

@@ -216,7 +216,7 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
             <span className="display-headline" style={{ minWidth: 0, fontSize: 'var(--text-md)', fontWeight: 500 }}>
               {config.displayName}
             </span>
-            <span className="feed-date" style={{ flexShrink: 0, fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)', fontVariantNumeric: 'tabular-nums' }}>
+            <span className="feed-date" style={{ flexShrink: 0, fontSize: 'var(--text-sm)', color: 'var(--md-sys-color-on-surface-variant)', fontVariantNumeric: 'tabular-nums' }}>
               {shortTime}
             </span>
           </div>

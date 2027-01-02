@@ -29,7 +29,7 @@ import { LoadError } from '../components/LoadError';
 import { UserAvatar } from '../components/UserAvatar';
 import { memberDisplayName } from '../utils/memberDisplay';
 import { hapticFeedback } from '../utils/haptic';
-import { INTAKE_UNDO_MS, formatAmount, isAmountDraft, parseAmount, stockSummary } from '../utils/stock';
+import { INTAKE_UNDO_MS, formatAmount, isAmountDraft, parseAmount, stockSummary, strengthIncludedInName } from '../utils/stock';
 import { confirmZeroStockIntake } from '../utils/zeroStockConfirm';
 import { refreshAfterIntake, refreshMedicationViews } from '../utils/intakeViews';
 import { showUndo } from '../utils/undo';
@@ -680,7 +680,7 @@ export function MedicationsList() {
                                                 fontSize: 'var(--text-sm)',
                                                 color: 'var(--app-text-secondary)',
                                             }}>
-                                                <span>{med.strength ? `${med.strength}` : med.type}</span>
+                                                <span>{med.strength && !strengthIncludedInName(med.name, med.strength) ? med.strength : med.type}</span>
                                                 <span>{`По ${formatAmount(med.default_dose || 1)}\u00A0${med.dose_unit || 'шт.'}`}</span>
                                             </p>
                                         </div>

@@ -831,7 +831,7 @@ export function DocumentsList() {
           </div>
           {fileViewer.url && (
             <iframe
-              src={fileViewer.url}
+              src={fileViewer.url.includes('#') ? fileViewer.url : `${fileViewer.url}#view=FitH`}
               title={fileViewer.title}
               style={{ flex: 1, width: '100%', border: 'none' }}
             />

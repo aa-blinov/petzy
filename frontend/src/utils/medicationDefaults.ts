@@ -6,3 +6,10 @@ export const ALL_WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 export function newCourseDefaults(today: string): { days: number[]; started_on: string } {
   return { days: [...ALL_WEEKDAYS], started_on: today };
 }
+
+/** Default time for a new scheduled course so a course created midday doesn't appear overdue right away. */
+export function defaultCourseTime(now: Date = new Date()): string {
+  const hour = now.getHours();
+  if (hour < 8 || hour >= 23) return '08:00';
+  return `${String(hour + 1).padStart(2, '0')}:00`;
+}

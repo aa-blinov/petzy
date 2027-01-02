@@ -513,6 +513,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    min-height: var(--touch-min);
     padding: 10px 16px;
     border: 1px dashed var(--app-border-color);
     border-radius: var(--radius-sm);

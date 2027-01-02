@@ -87,8 +87,8 @@ export interface MedicationCreate {
 
 /** Examples to start a form from: the name, the form and the strength of the box. The dose is the vet's to set, so none is put in. */
 export const COMMON_MEDICATIONS = [
-    { name: 'Синулокс 50мг', type: 'Таблетка', form_factor: 'tablet', strength: '50 мг', dose_unit: 'таб' },
-    { name: 'Синулокс 250мг', type: 'Таблетка', form_factor: 'tablet', strength: '250 мг', dose_unit: 'таб' },
+    { name: 'Синулокс 50 мг', type: 'Таблетка', form_factor: 'tablet', strength: '50 мг', dose_unit: 'таб' },
+    { name: 'Синулокс 250 мг', type: 'Таблетка', form_factor: 'tablet', strength: '250 мг', dose_unit: 'таб' },
     { name: 'Габапентин', type: 'Капсула', form_factor: 'tablet', strength: '300 мг', dose_unit: 'капс' },
     { name: 'Мелоксидил', type: 'Суспензия', form_factor: 'liquid', strength: '0,5 мг/мл', dose_unit: 'мл' },
     { name: 'Преднизолон', type: 'Таблетка', form_factor: 'tablet', strength: '5 мг', dose_unit: 'таб' },
