@@ -20,7 +20,7 @@
 }
 
 .datefield__chips + .datefield__actions {
-    padding-top: 0;
+    padding-top: var(--spacing-sm);
 }
 
 .datefield__action {
@@ -47,5 +47,5 @@
 }
 
 .datepair .datefield__chips + .datefield__actions {
-    padding-top: 0;
+    padding-top: var(--spacing-sm);
 }

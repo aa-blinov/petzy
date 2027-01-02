@@ -5,6 +5,7 @@
     align-items: center;
     justify-content: center;
     column-gap: var(--spacing-md);
+    row-gap: var(--spacing-xs);
 }
 
 .dose-card__link {

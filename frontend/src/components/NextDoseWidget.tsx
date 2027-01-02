@@ -385,7 +385,7 @@ export function NextDoseWidget() {
     const nextCourse = activeCourses.find((m) => m._id === nextDose.medication_id);
     const nextDoseOut = Boolean(nextCourse?.inventory_enabled && (nextCourse.inventory_current ?? 0) <= 0);
     const nextDoseText = nextCourse?.default_dose
-        ? `${formatAmount(nextCourse.default_dose)}${nextCourse.dose_unit ? ` ${nextCourse.dose_unit}` : ''}`
+        ? `${formatAmount(nextCourse.default_dose)}${nextCourse.dose_unit ? `\u00A0${nextCourse.dose_unit}` : ''}`
         : nextCourse?.dosage?.trim() || '';
     const sameTimeAsNext = todays.filter((d) => d !== nextDose && d.date === nextDose.date && d.time === nextDose.time).length;
     const minutesUntil = minutesUntilDose(nextDose);
@@ -555,7 +555,7 @@ export function NextDoseWidget() {
                     </div>
                 )}
 
-                <div style={{ marginTop: 'var(--spacing-xs)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)' }}>
+                <div style={{ marginTop: 'var(--spacing-sm)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
                     <MdButton
                         block
                         variant={urgentHeadline ? 'filled' : 'tonal'}

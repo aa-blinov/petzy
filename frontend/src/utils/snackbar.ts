@@ -72,6 +72,7 @@ function dismiss(id: number, reason: DismissReason) {
   clearTimer();
   emit();
   ended.onDismiss?.(reason);
+  if (reason === 'timeout' || reason === 'closed') clearAnnouncements();
 }
 
 function durationFor(request: SnackbarRequest, tone: SnackbarTone): number {
@@ -119,9 +120,12 @@ export function closeSnackbar(id: number) {
     lifecycle callback) when entering a new session so a previous session's
     message never appears over onboarding or the feed. */
 export function dismissTransientSnackbar() {
-  if (current && !current.action && !current.onDismiss) {
-    dismiss(current.id, 'closed');
+  if (!current) {
     clearAnnouncements();
+    return;
+  }
+  if (!current.action && !current.onDismiss) {
+    dismiss(current.id, 'closed');
   }
 }
 
