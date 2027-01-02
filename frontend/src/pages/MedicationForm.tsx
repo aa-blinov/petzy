@@ -655,6 +655,7 @@ export function MedicationForm() {
                                             }}
                                             type="text"
                                             inputMode="decimal"
+                                            className="md-input--touch"
                                             style={{ flex: '1 1 48px', minWidth: 44, maxWidth: 80 }}
                                         />
 

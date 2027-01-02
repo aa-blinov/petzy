@@ -438,7 +438,7 @@ export function NextDoseWidget() {
                             <Pill size={18} strokeWidth={2} style={{ display: 'block' }} />
                         </div>
                         <div style={{ minWidth: 0, flex: 1 }}>
-                            <div style={{ fontSize: 'var(--text-xs)', color: urgentHeadline ? 'var(--app-accent-deep)' : 'var(--app-text-secondary)', fontWeight: urgentHeadline ? 600 : 500 }}>
+                            <div style={{ fontSize: 'var(--text-sm)', color: urgentHeadline ? 'var(--app-accent-deep)' : 'var(--app-text-secondary)', fontWeight: urgentHeadline ? 600 : 500 }}>
                                 {headline},{' '}
                                 {nextDose.carried_over
                                     ? `вчера в ${nextDose.time}`
@@ -486,14 +486,14 @@ export function NextDoseWidget() {
                                             alignItems: 'center',
                                             gap: '2px',
                                             flexShrink: 0,
-                                            fontSize: 'var(--text-xs)',
+                                            fontSize: 'var(--text-sm)',
                                             fontWeight: 600,
                                             color: 'var(--app-accent-deep)',
                                             whiteSpace: 'nowrap',
                                         }}
                                     >
                                         О курсе
-                                        <ChevronRight size={15} strokeWidth={2.2} aria-hidden />
+                                        <ChevronRight size={16} strokeWidth={2.2} aria-hidden />
                                     </span>
                                 </button>
                             ) : (
@@ -510,7 +510,7 @@ export function NextDoseWidget() {
                                     {nextDose.name}
                                 </h2>
                             )}
-                            <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: '2px' }}>
+                            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', marginTop: '2px' }}>
                                 {formatLastDoseStatus(nextCourse, username, due, getSelectedPet?.member_names)}
                                 {todays.length > 1 && sameTimeAsNext === 0 ? `, осталось приёмов: ${todays.length}` : ''}
                             </div>
@@ -532,7 +532,7 @@ export function NextDoseWidget() {
                         display: 'flex',
                         alignItems: 'center',
                         gap: 'var(--spacing-xs)',
-                        fontSize: 'var(--text-xs)',
+                        fontSize: 'var(--text-sm)',
                     }}>
                         <TriangleAlert size={15} strokeWidth={2} style={{ display: 'block', flexShrink: 0, color: 'var(--app-warning-text)' }} />
                         <div style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
@@ -555,7 +555,7 @@ export function NextDoseWidget() {
                     </div>
                 )}
 
-                <div style={{ marginTop: 'var(--spacing-xs)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
+                <div style={{ marginTop: 'var(--spacing-xs)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)' }}>
                     <MdButton
                         block
                         variant={urgentHeadline ? 'filled' : 'tonal'}

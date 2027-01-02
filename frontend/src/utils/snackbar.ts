@@ -19,7 +19,7 @@
  * mistake and reach for it.
  */
 
-import { announce } from './announce';
+import { announce, clearAnnouncements } from './announce';
 
 export type SnackbarTone = 'success' | 'error' | 'info';
 /** Why a message ended: its time ran out, its action was pressed, a newer
@@ -121,6 +121,7 @@ export function closeSnackbar(id: number) {
 export function dismissTransientSnackbar() {
   if (current && !current.action && !current.onDismiss) {
     dismiss(current.id, 'closed');
+    clearAnnouncements();
   }
 }
 

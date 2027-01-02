@@ -45,9 +45,9 @@ export function useUnsavedChangesGuard(dirty: boolean): { dialog: ReactNode; rel
       content="То, что вы ввели, пропадёт"
       onClose={() => blocker.reset?.()}
       actions={[
-        // Destructive action first, cancel second: the app's dialog order.
+        // Destructive action first, safe cancel second and visually emphasized.
         { key: 'leave', text: 'Не сохранять', danger: true, onClick: () => blocker.proceed?.() },
-        { key: 'stay', text: 'Остаться', onClick: () => blocker.reset?.() },
+        { key: 'stay', text: 'Остаться', variant: 'tonal', onClick: () => blocker.reset?.() },
       ]}
     />
   );

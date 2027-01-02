@@ -282,9 +282,12 @@ export function PetSummaryCard({
               : {}),
           }}
         >
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "var(--spacing-xs)", minWidth: 0 }}>
           <div
             className="display-headline"
             style={{
+              flex: 1,
+              minWidth: 0,
               fontSize: compact ? "var(--text-lg)" : "var(--text-xl)",
               fontWeight: 700,
               color: "var(--app-text-primary)",
@@ -299,6 +302,18 @@ export function PetSummaryCard({
             }}
           >
             {pet.name}
+          </div>
+          {canShare && (
+            <button
+              type="button"
+              className="pet-summary__share tap-feedback touch-target"
+              aria-label={`Доступ для семьи: ${pet.name}`}
+              onClick={() => setShareOpen(true)}
+            >
+              <Users size={15} strokeWidth={2} style={{ display: "block", flexShrink: 0 }} aria-hidden />
+              <span>{sharedCount > 0 ? `Семья (${sharedCount})` : 'Семья'}</span>
+            </button>
+          )}
           </div>
 
           {/* The line the family put under the name; the pet's own colour reaches the avatar tint and this line. */}
@@ -330,7 +345,6 @@ export function PetSummaryCard({
           <div
             className="pet-summary__meta clamp-3"
             style={{
-              fontSize: "var(--text-sm)",
               color: "var(--app-text-secondary)",
               textTransform: "lowercase",
             }}
@@ -363,7 +377,7 @@ export function PetSummaryCard({
           )}
         </div>
         )}
-        {canShare && (
+        {dense && canShare && (
           <button
             type="button"
             className="pet-summary__share tap-feedback touch-target"

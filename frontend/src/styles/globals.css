@@ -2031,6 +2031,10 @@ md-list-item {
     caret-color: var(--app-primary-fill);
 }
 
+.md-input--touch .md-input__native {
+    min-height: var(--touch-min);
+}
+
 .md-input__native:not([type="date"]) {
     -webkit-appearance: none;
     appearance: none;
@@ -4524,6 +4528,7 @@ html.keyboard-open .look-sticky {
 .feed-meds__main {
     flex: 1;
     min-width: 0;
+    min-height: var(--touch-min);
     display: flex;
     align-items: center;
     gap: var(--spacing-md);
@@ -4665,6 +4670,7 @@ html.keyboard-open .look-sticky {
 }
 
 .pet-summary__meta {
+    font-size: var(--text-sm);
     overflow-wrap: break-word;
     word-break: normal;
     hyphens: auto;

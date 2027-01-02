@@ -11,6 +11,7 @@
 type Politeness = 'polite' | 'assertive';
 
 const regions: Partial<Record<Politeness, HTMLElement>> = {};
+const seq: Record<Politeness, number> = { polite: 0, assertive: 0 };
 
 function region(politeness: Politeness): HTMLElement {
   let el = regions[politeness];
@@ -30,13 +31,23 @@ function region(politeness: Politeness): HTMLElement {
 
 export function announce(message: string, politeness: Politeness = 'polite') {
   const el = region(politeness);
+  const token = ++seq[politeness];
   // Clear first, then write on the next frame: setting the same text
   // twice in a row ("Сохранено", "Сохранено") is not a change, so the
   // second one would stay silent.
   el.textContent = '';
   requestAnimationFrame(() => {
-    el.textContent = message;
+    if (seq[politeness] === token) el.textContent = message;
   });
+}
+
+/** Wipe pending and displayed screen-reader announcements (e.g. when a new session starts). */
+export function clearAnnouncements() {
+  for (const politeness of ['polite', 'assertive'] as const) {
+    seq[politeness] += 1;
+    const el = regions[politeness];
+    if (el) el.textContent = '';
+  }
 }
 
 // Both regions are put on the page at start, not when the first message comes: VoiceOver reliably reads a change in a

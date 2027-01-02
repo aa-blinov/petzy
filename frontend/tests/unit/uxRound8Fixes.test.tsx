@@ -88,11 +88,11 @@ describe('UX Round 8 regression fixes', () => {
 
   it('uses neutral title placeholders in DocumentForm before category selection and for other', async () => {
     renderWithClient(<DocumentForm />, ['/documents/new']);
-    expect(screen.getByPlaceholderText('Например, ветпаспорт или анализ крови')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Паспорт или анализ')).toBeTruthy();
 
     cleanup();
     renderWithClient(<DocumentForm />, ['/documents/new?category=other']);
-    expect(screen.getByPlaceholderText('Например, ветпаспорт или справка')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Паспорт или справка')).toBeTruthy();
 
     cleanup();
     renderWithClient(<DocumentForm />, ['/documents/new?category=vaccination']);

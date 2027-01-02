@@ -770,13 +770,13 @@ export function DocumentForm() {
                   imaging: 'Например, рентген или УЗИ',
                   conclusion: 'Например, заключение врача',
                   insurance: 'Например, полис на год',
-                  other: 'Например, ветпаспорт или справка',
+                  other: 'Паспорт или справка',
                 };
                 return (
                   <MdFormItem label="Название" required description={fieldNote({ error: error?.message, value: field.value, max: 100 })}>
                     <MdInput
                       {...field}
-                      placeholder={titlePlaceholders[categoryValue as DocumentCategory] ?? 'Например, ветпаспорт или анализ крови'}
+                      placeholder={titlePlaceholders[categoryValue as DocumentCategory] ?? 'Паспорт или анализ'}
                       clearable
                       maxLength={100}
                     />

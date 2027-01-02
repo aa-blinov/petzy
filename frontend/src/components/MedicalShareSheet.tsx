@@ -76,6 +76,7 @@ export function MedicalShareSheet({
   const url = made ? shareUrl(made.path) : '';
   // The list is what the limit counts: what the server keeps working, to the day it runs out.
   const active = shares.data?.length ?? 0;
+  const listedShares = (shares.data ?? []).filter((s) => s.id !== made?.share.id);
   const full = active >= MAX_ACTIVE_SHARES;
   const copy = async () => {
     try {
@@ -195,11 +196,15 @@ export function MedicalShareSheet({
           </div>
         )}
 
-        {(shares.data?.length ?? 0) > 0 && (
+        {listedShares.length > 0 && (
           <section className="shsheet__list" aria-label="Действующие ссылки">
-            <h3 className="shsheet__list-title">Действующих ссылок: {active} из {MAX_ACTIVE_SHARES}</h3>
+            <h3 className="shsheet__list-title">
+              {made
+                ? `Другие действующие ссылки: ${listedShares.length} из ${MAX_ACTIVE_SHARES}`
+                : `Действующих ссылок: ${active} из ${MAX_ACTIVE_SHARES}`}
+            </h3>
             <ul>
-              {shares.data!.map((share) => {
+              {listedShares.map((share) => {
                 const who = share.username ? actorLabel(share.username, currentUsername, pet?.member_names) : 'бывший участник';
                 return (
                 <li key={share.id} className="shsheet__item">

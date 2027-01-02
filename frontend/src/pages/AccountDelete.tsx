@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MdButton, MdDialog, MdForm, MdFormItem, MdInput } from '../components/md';
 import { isAxiosError } from 'axios';
 import { accountService, type DeletionPet } from '../services/account.service';
+import { beginSignOut, resetSessionExpired } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { SkeletonList } from '../components/Skeletons';
 import { showToast } from '../utils/toast';
@@ -61,6 +62,7 @@ function PetGroup({ title, note, pets, detail }: {
 /** Настройки → «Удалить аккаунт»: what happens to each pet, then the password. */
 export function AccountDelete() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { username, logout } = useAuth();
   const [password, setPassword] = useState('');
   const [confirmVisible, setConfirmVisible] = useState(false);
@@ -88,6 +90,10 @@ export function AccountDelete() {
   const remove = async () => {
     setBusy(true);
     try {
+      // Stop background queries before deleting the account so no in-flight refetch
+      // races deletion and triggers 401 errors in the console.
+      beginSignOut();
+      void queryClient.cancelQueries();
       await accountService.deleteAccount(password);
       clearOnboardingState(username);
       setConfirmVisible(false);
@@ -99,6 +105,7 @@ export function AccountDelete() {
       showToast.success('Аккаунт удалён', { duration: 3000 });
       await logout();
     } catch (err) {
+      resetSessionExpired();
       setConfirmVisible(false);
       if (isAxiosError(err) && !err.response) {
         // The request left and no answer came back: the deletion may well
