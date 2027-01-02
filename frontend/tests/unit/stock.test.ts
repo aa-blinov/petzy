@@ -78,10 +78,12 @@ describe('stockSummary', () => {
     expect(stockSummary(medication({ inventory_current: undefined }))).toBeNull()
   })
 
-  it('нулевой остаток говорит, что лекарство кончилось', () => {
+  it('нулевой остаток говорит, что по учёту ноль', () => {
     const summary = stockSummary(medication({ inventory_current: 0 }))
-    expect(summary?.amount).toBe('Закончилось')
+    expect(summary?.amount).toBe('По учёту 0 доз')
+    expect(summary?.flag).toBe('пора купить')
     expect(summary?.tone).toBe('out')
+    expect(stockSummary(medication({ inventory_current: 0, dose_unit: 'таб' }))?.amount).toBe('По учёту 0 таб')
   })
 
   it('остаток и единица стоят рядом', () => {

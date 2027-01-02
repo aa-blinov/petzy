@@ -231,6 +231,14 @@ export function Settings() {
               onClick={() => navigate('/pets')}
             />
             <SettingsRow
+              icon={<Link2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Ссылки на медкарту"
+              description="Общие ссылки на медкарты по всем питомцам: отозвать может любой, у кого есть доступ к питомцу"
+              chevron
+              onIntent={intent('/settings/medical-links')}
+              onClick={() => navigate('/settings/medical-links')}
+            />
+            <SettingsRow
               icon={<Bell size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Напоминания"
               description={
@@ -301,7 +309,7 @@ export function Settings() {
             <SettingsRow
               icon={<HeartPulse size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Данные для врача"
-              description={petRowText('Всё, что врач спросит о выбранном питомце')}
+              description={petRowText('Анкета медкарты: аллергии, хроника, чип и клиники')}
               {...petRow(`/pets/${selectedPetId}/medical-profile`)}
             />
             <SettingsRow
@@ -325,16 +333,8 @@ export function Settings() {
             <SettingsRow
               icon={<SlidersHorizontal size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Значения по умолчанию"
-              description={petRowText('Запомненные поля форм: корм, дозы и другое')}
+              description={petRowText('Автоподстановка в формах записей: корм, порции и другое')}
               {...petRow('/form-defaults')}
-            />
-            <SettingsRow
-              icon={<Link2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Ссылки на медкарту"
-              description="Общие ссылки на медкарты по всем питомцам: отозвать может любой, у кого есть доступ к питомцу"
-              chevron
-              onIntent={intent('/settings/medical-links')}
-              onClick={() => navigate('/settings/medical-links')}
             />
             <SettingsRow
               icon={<Download size={18} strokeWidth={2} style={{ display: 'block' }} />}

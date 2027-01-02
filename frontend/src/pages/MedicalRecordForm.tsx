@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { drawableImage, isHeicFile } from '../utils/drawableImage';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -56,6 +56,7 @@ import './MedicalRecordForm.css';
 import './MedicalCard.css';
 import { ChoiceChip } from '../components/ChoiceChips';
 import { RequiredLabel } from '../components/RequiredLabel';
+import { FormPetBadge } from '../components/FormPetBadge';
 
 /** A file added in the form: a photo or a PDF, up to the size the Documents accept. */
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -220,6 +221,7 @@ function ownCourseGroup(courses: { name: string; is_active: boolean; course_stat
 export function MedicalRecordForm() {
   const { id: petId, recordId } = useParams<{ id: string; recordId?: string }>();
   const [params] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { pets, selectedPetId, selectPet } = usePet();
@@ -782,9 +784,16 @@ export function MedicalRecordForm() {
             </h1>
           </div>
           {pet && (
-            <p className="medrec__pet">
-              Питомец: <strong className="pet-name" style={{ color: 'var(--app-text-primary)' }}>{pet.name}</strong>
-            </p>
+            <FormPetBadge
+              pet={pet}
+              fallbackName={pet.name}
+              canSwitch={!isEditing && !fromId && !docId && !renewId}
+              className="medrec__pet form-pet-byline"
+              onSelect={(p) => {
+                selectPet(p);
+                navigate(`/pets/${p._id}/medical-records/new${location.search}`, { replace: true });
+              }}
+            />
           )}
         </div>
 

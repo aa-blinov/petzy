@@ -35,6 +35,7 @@ import { NoPetState } from '../components/NoPetState';
 import { ChevronDown, PawPrint } from 'lucide-react';
 import { onInvalidSubmit } from '../utils/formErrors';
 import { wallDate, wallTime } from '../utils/timezone';
+import { FormPetBadge } from '../components/FormPetBadge';
 import './HealthRecordForm.css';
 
 function normalizeRecordData(data: HealthRecord, fields: FormFieldType[]) {
@@ -113,7 +114,7 @@ export function HealthRecordForm() {
   const { type, id } = useParams<{ type: string; id?: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { pets, selectedPetId, selectedPetName, getSelectedPet, isFetched: petsFetched, isError: petsError, refetchPets } = usePet();
+  const { pets, selectedPetId, selectedPetName, getSelectedPet, selectPet, isFetched: petsFetched, isError: petsError, refetchPets } = usePet();
   const queryClient = useQueryClient();
   const { eventTypesByKey, isLoading: eventTypesLoading } = useEventTypes();
 
@@ -322,9 +323,13 @@ export function HealthRecordForm() {
 
   const {
     handleSubmit,
+    setValue,
     formState: { isSubmitting, isDirty, errors },
     reset
   } = methods;
+  useEffect(() => {
+    if (!isEditing && selectedPetId) setValue('pet_id', selectedPetId);
+  }, [isEditing, selectedPetId, setValue]);
   const { dialog: leaveDialog, release } = useUnsavedChangesGuard(isDirty);
   // A date typed in digits that is unfinished or impossible is not in the form's value: saving would keep the older date in silence.
   const typedDates = useTypedDateProblems();
@@ -710,9 +715,16 @@ export function HealthRecordForm() {
         {hasByline && (
           <div className="safe-area-padding" style={{ margin: 'var(--spacing-xs) 0 var(--spacing-md)', color: 'var(--app-text-secondary)', fontSize: 'var(--text-sm)' }}>
             {petName && (
-              <p style={{ margin: 0 }}>
-                Питомец: <strong className="pet-name" style={{ color: 'var(--app-text-primary)' }}>{petName}</strong>
-              </p>
+              <FormPetBadge
+                pet={isEditing ? pets.find((p) => p._id === recordPetId) : getSelectedPet}
+                fallbackName={petName}
+                canSwitch={!isEditing}
+                className="form-pet-byline form-pet-byline--nested"
+                onSelect={(p) => {
+                  selectPet(p);
+                  setValue('pet_id', p._id);
+                }}
+              />
             )}
             {isEditing && recordedBy && (
               <p style={{ margin: petName ? 'var(--spacing-2xs)' : 0 }}>

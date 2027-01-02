@@ -1,8 +1,16 @@
 /* The quiet steps under the main «Дали сейчас» of the dose card: text, not a second button. */
+.dose-card__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: var(--spacing-md);
+}
+
 .dose-card__link {
     align-self: center;
     min-height: var(--touch-min);
-    padding: 0 var(--spacing-md);
+    padding: 0 var(--spacing-sm);
     border: none;
     background: none;
     color: var(--app-accent-deep);
@@ -23,4 +31,40 @@
     line-height: 1.25;
     color: var(--app-text-secondary);
     text-align: center;
+}
+
+.feed-meds__compact-row {
+    width: 100%;
+    min-height: var(--touch-min);
+    margin-top: var(--spacing-xs);
+    padding: var(--spacing-xs) 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    border: none;
+    border-top: 1px solid var(--app-divider-color);
+    background: transparent;
+    color: var(--app-text-secondary);
+    font: inherit;
+    font-size: var(--text-xs);
+    text-align: left;
+    cursor: pointer;
+}
+
+.feed-meds__compact-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.feed-meds__compact-all {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--app-accent-deep);
+    font-weight: 600;
+    white-space: nowrap;
 }

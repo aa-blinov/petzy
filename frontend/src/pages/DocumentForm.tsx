@@ -13,7 +13,7 @@ import { useForm, useWatch, Controller, type FieldErrors } from 'react-hook-form
 import { isAxiosError } from 'axios';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Archive, FileText, Image as ImageIcon, Upload } from 'lucide-react';
+import { Archive, ChevronDown, FileText, Image as ImageIcon, Upload } from 'lucide-react';
 import {
   documentsService,
   documentDeleteText,
@@ -45,6 +45,7 @@ import { takePendingDocumentFile } from '../utils/pendingDocumentFile';
 import { drawableImage } from '../utils/drawableImage';
 import { DatePickerField } from '../components/DatePickerField';
 import { useTypedDateProblems } from '../hooks/useTypedDateProblems';
+import { FormPetBadge } from '../components/FormPetBadge';
 import './DocumentForm.css';
 
 const ALL_CATEGORY_OPTIONS = (Object.entries(DOCUMENT_CATEGORY_LABELS) as [DocumentCategory, string][]).map(
@@ -84,12 +85,13 @@ export function DocumentForm() {
   const presetCategory = presetParam in DOCUMENT_CATEGORY_LABELS ? presetParam : '';
   const isEditing = !!id;
   const navigate = useNavigate();
-  const { selectedPetId, selectedPetName, getSelectedPet } = usePet();
+  const { pets, selectedPetId, selectedPetName, getSelectedPet, selectPet } = usePet();
   const petName = getSelectedPet?.name || selectedPetName;
   const queryClient = useQueryClient();
 
   // «Прикрепить к записи»: the sheet of the pet's records, and the record being let go of (so its button waits).
   const [attachOpen, setAttachOpen] = useState(false);
+  const [expiresOpen, setExpiresOpen] = useState(false);
   const [detaching, setDetaching] = useState<string | null>(null);
   const refreshLinks = useRefreshAfterLink(selectedPetId);
   // The file itself isn't a react-hook-form field — it's a one-shot pick:
@@ -155,6 +157,7 @@ export function DocumentForm() {
   // the latter is what the React Compiler flags as an "incompatible
   // library" API and opts the whole component out of memoization for.
   const categoryValue = useWatch({ control, name: 'category' });
+  const watchedExpires = useWatch({ control, name: 'expires_at' });
   const isImaging = categoryValue === 'imaging';
   // An archive goes straight to storage (up to 500 MB); photos and PDFs,
   // scans included, take the ordinary upload.
@@ -464,9 +467,13 @@ export function DocumentForm() {
         </h1>
       </div>
       {petName && (
-        <p style={{ margin: 'var(--spacing-xs) 0 0', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
-          Питомец: <strong className="pet-name" style={{ color: 'var(--app-text-primary)' }}>{petName}</strong>
-        </p>
+        <FormPetBadge
+          pet={isEditing ? pets.find((p) => p._id === document?.pet_id) : getSelectedPet}
+          fallbackName={petName}
+          canSwitch={!isEditing}
+          className="form-pet-byline form-pet-byline--inline"
+          onSelect={(p) => selectPet(p)}
+        />
       )}
     </div>
   );
@@ -755,31 +762,43 @@ export function DocumentForm() {
               control={control}
               render={({ field }) => (
                 <MdFormItem label="Заметка" layout="vertical" description={fieldNote({ value: field.value, max: 500, always: true })}>
-                  <MdTextArea {...field} placeholder="Необязательно" rows={3} maxLength={500} />
+                  <MdTextArea {...field} placeholder="Необязательно" rows={2} maxLength={500} />
                 </MdFormItem>
               )}
             />
 
-            <Controller
-              name="expires_at"
-              control={control}
-              render={({ field }) => (
-                <DatePickerField
-                  label="Действует до"
-                  value={field.value ?? ''}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  onTypedProblem={typedDates.report('expires_at')}
-                  refusals={typedDates.refusals}
-                  // The server takes a date up to ten years ahead (validate_expires_at); an expired one can be logged for the record.
-                  yearsBack={2}
-                  yearsForward={10}
-                  clearLabel="Убрать срок действия"
-                  placeholder="Не указано"
-                  description="Например, для страховки или ветпаспорта"
-                />
-              )}
-            />
+            {!isEditing && !expiresOpen && !watchedExpires && !errors.expires_at && !typedDates.blocked ? (
+              <button
+                type="button"
+                className="form-disclosure tap-feedback"
+                aria-expanded={false}
+                onClick={() => setExpiresOpen(true)}
+              >
+                <span>Срок действия (для страховки или ветпаспорта)</span>
+                <ChevronDown size={18} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
+              </button>
+            ) : (
+              <Controller
+                name="expires_at"
+                control={control}
+                render={({ field }) => (
+                  <DatePickerField
+                    label="Действует до"
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    onTypedProblem={typedDates.report('expires_at')}
+                    refusals={typedDates.refusals}
+                    // The server takes a date up to ten years ahead (validate_expires_at); an expired one can be logged for the record.
+                    yearsBack={2}
+                    yearsForward={10}
+                    clearLabel="Убрать срок действия"
+                    placeholder="Не указано"
+                    description="Например, для страховки или ветпаспорта"
+                  />
+                )}
+              />
+            )}
 
             {isEditing && document && selectedPetId && (
               <>

@@ -1,10 +1,12 @@
 import { weightRangeByYear } from '../utils/weightRanges';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { MdBottomSheet } from '../components/md';
-import { AlertTriangle, Bug, CheckCircle2, Clock, Copy, Download, Loader2, Minus, Phone, Plus, Scissors, ShieldAlert, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Bug, CheckCircle2, Clock, Copy, Download, Loader2, Minus, Pencil, Phone, Plus, Scissors, ShieldAlert, Stethoscope, Syringe, type LucideIcon } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AddSheet, AddTile, AddTiles } from '../components/AddSheet';
+import { PetImage } from '../components/PetImage';
+import { getSpecies } from '../utils/species';
 import { PARASITE_TARGET_LABELS, medicalRecordsService, type MedicalKind, type MedicalRecord } from '../services/medicalRecords.service';
 import { VISIT_CHECKS, VISIT_CHECK_LABELS, type MedicalCard as Card, type MedicalCardCourse, type MedicalCardVaccination, type MedicalClinic, type VisitPrep } from '../services/medicalCard.service';
 import { DOCUMENT_CATEGORY_LABELS, type DocumentCategory } from '../services/documents.service';
@@ -345,6 +347,9 @@ function Passport({
   bloodType,
   canCopy,
   onEdit,
+  showPetHeader = false,
+  petPhoto,
+  petSpecies,
 }: {
   pet: Card['pet'];
   weight: Card['weight'];
@@ -352,10 +357,14 @@ function Passport({
   bloodType: string | null;
   canCopy: boolean;
   onEdit?: () => void;
+  showPetHeader?: boolean;
+  petPhoto?: string | null;
+  petSpecies?: string | null;
 }) {
   const identity = petIdentity(pet);
   const facts = petFacts(pet);
   const birthDate = petBirthDate(pet);
+  const SpeciesIcon = getSpecies(petSpecies ?? pet.species ?? undefined).icon;
   const copyChip = async () => {
     try {
       await navigator.clipboard.writeText(chip ?? '');
@@ -369,11 +378,30 @@ function Passport({
       <div className="medcard__passport-body">
         <div className="medcard__passport-top">
           <div style={{ minWidth: 0, flex: 1 }}>
+            {showPetHeader && (
+              <div className="medcard__passport-head">
+                <span className="medcard__passport-avatar" aria-hidden>
+                  {petPhoto ? (
+                    <PetImage
+                      src={petPhoto}
+                      alt=""
+                      size={44}
+                      species={petSpecies ?? pet.species ?? undefined}
+                      style={{ width: 44, height: 44, borderRadius: 'var(--radius-md)' }}
+                    />
+                  ) : (
+                    <SpeciesIcon size={22} strokeWidth={1.8} />
+                  )}
+                </span>
+                <span className="medcard__passport-name">{pet.name}</span>
+              </div>
+            )}
             {identity && <div className="medcard__pet-facts">{identity}</div>}
             {facts && <div className="medcard__pet-more">{facts}</div>}
           </div>
           {onEdit && (
             <button type="button" className="medcard__link medcard__link--quiet touch-target" onClick={onEdit} style={{ flexShrink: 0, marginTop: 0 }}>
+              <Pencil size={13} strokeWidth={2} aria-hidden />
               Изменить
             </button>
           )}
@@ -422,6 +450,8 @@ interface OverdueItem {
   id: string;
   title: string;
   text: string;
+  prevDate?: string;
+  targetLabel?: string;
   kind: 'vaccination' | 'parasite';
   /** The record to record again, none for a certificate kept as a document. */
   recordId: string | null;
@@ -436,7 +466,16 @@ function overdueItems(card: Card, hidden: ReadonlySet<string>): OverdueItem[] {
   const overdue = card.overdue_records ?? (['vaccination', 'parasite'] as const).flatMap((kind) => card.records[kind]);
   for (const r of overdue) {
     if ((r.kind === 'vaccination' || r.kind === 'parasite') && r.status === 'overdue' && !r.superseded && !hidden.has(r._id)) {
-      items.push({ id: r._id, title: r.title, text: recordStatusText('overdue', r.days_left).toLowerCase(), kind: r.kind, recordId: r._id, days: r.days_left ?? 0 });
+      items.push({
+        id: r._id,
+        title: r.title,
+        text: recordStatusText('overdue', r.days_left).toLowerCase(),
+        prevDate: r.date ? formatDate(r.date) : undefined,
+        targetLabel: r.kind === 'parasite' && r.target ? PARASITE_TARGET_LABELS[r.target].toLowerCase() : undefined,
+        kind: r.kind,
+        recordId: r._id,
+        days: r.days_left ?? 0,
+      });
     }
   }
   for (const v of card.vaccinations) {
@@ -464,6 +503,8 @@ function AttentionZone({ items, canAct, shared, petId }: { items: OverdueItem[];
               : 'Отметить сделанную прививку'
             : 'Оформить как запись';
           const prefix = item.kind === 'parasite' ? 'Просрочена обработка' : 'Просрочена прививка';
+          const rawDetail = [item.targetLabel, item.prevDate ? `сделано ${item.prevDate}` : null, item.text].filter(Boolean).join(', ');
+          const detail = rawDetail ? rawDetail.charAt(0).toUpperCase() + rawDetail.slice(1) : item.text;
           const to = item.recordId
             ? `/pets/${petId}/medical-records/new?kind=${item.kind}&from=${item.recordId}`
             : `/pets/${petId}/medical-records/new?kind=vaccination&doc=${item.certId}`;
@@ -472,7 +513,7 @@ function AttentionZone({ items, canAct, shared, petId }: { items: OverdueItem[];
               <AlertTriangle size={20} strokeWidth={2.2} aria-hidden className="medcard__attention-icon" />
               <div className="medcard__attention-body">
                 <div className="medcard__attention-title">{`${prefix}: ${item.title}`}</div>
-                <div className="medcard__attention-text">{item.text}</div>
+                <div className="medcard__attention-text">{detail}</div>
                 {canAct && (
                   <a className="medcard__attention-link" href={to}>
                     {action}
@@ -564,6 +605,7 @@ function DocSection({
           <div className="medcard__block-links">
             {links.map((link) => (
               <button key={link.label} type="button" className="medcard__link medcard__link--quiet touch-target" onClick={link.onClick}>
+                {link.label === 'Изменить' && <Pencil size={13} strokeWidth={2} aria-hidden />}
                 {link.label}
               </button>
             ))}
@@ -732,17 +774,47 @@ export interface CardDocumentProps {
   /** Under the passport: what the page is and how fresh it is. */
   afterPassport?: ReactNode;
   /** The pet's photo, when the app knows it. */
+  /** The pet's photo and species, shown in the owner view passport header. */
+  petPhoto?: string | null;
+  petSpecies?: string | null;
   /** The copy opened by a link: it says who may put right what is overdue. */
   shared?: boolean;
 }
 
-export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, handoverBlocked, saving, afterPassport, shared }: CardDocumentProps) {
+const MEDCARD_ANCHORS = [
+  { id: 'medcard-risks', label: 'Главное' },
+  { id: 'medcard-meds', label: 'Лекарства' },
+  { id: 'medcard-prevention', label: 'Прививки' },
+  { id: 'medcard-visits', label: 'Визиты' },
+  { id: 'medcard-documents', label: 'Анализы' },
+  { id: 'medcard-clinic', label: 'Клиника' },
+] as const;
+
+export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies, navigate, onPdf, handoverBlocked, saving, afterPassport, shared }: CardDocumentProps) {
   const [kindSheet, setKindSheet] = useState<null | KindOption[]>(null);
   const [recordsSheet, setRecordsSheet] = useState<null | MedicalKind[]>(null);
   const [weightSheet, setWeightSheet] = useState(false);
+  const [activeAnchor, setActiveAnchor] = useState<string>(MEDCARD_ANCHORS[0].id);
   const items = overdueItems(card, hidden);
   // A co-owner may fill the card in too; only a guest by a link may not.
   const canAct = owner || card.can_edit;
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const sections = MEDCARD_ANCHORS.map((a) => document.getElementById(a.id)).filter((el): el is HTMLElement => el !== null);
+    if (sections.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target?.id) setActiveAnchor(visible[0].target.id);
+      },
+      { rootMargin: '-140px 0px -60% 0px', threshold: 0 },
+    );
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [petId]);
 
   const prevention = [...card.records.vaccination, ...card.records.parasite].filter((r) => !hidden.has(r._id)).sort((a, b) => urgencyRank(a) - urgencyRank(b));
   const visits = [...card.records.visit, ...card.records.procedure].filter((r) => !hidden.has(r._id)).sort((a, b) => urgencyRank(a) - urgencyRank(b));
@@ -779,6 +851,9 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, hand
         chip={card.profile.chip_number ?? null}
         bloodType={card.profile.blood_type ?? null}
         canCopy={owner}
+        showPetHeader={owner && !shared}
+        petPhoto={petPhoto}
+        petSpecies={petSpecies}
         onEdit={owner ? () => navigate(profileTo) : undefined}
       />
 
@@ -801,23 +876,23 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, hand
       {!shared && <ReadinessBlock card={card} petId={petId} canAct={canAct} navigate={navigate} />}
 
       <nav className="medcard__anchors" aria-label="Разделы медкарты">
-        {[
-          { id: 'medcard-risks', label: 'Главное' },
-          { id: 'medcard-meds', label: 'Лекарства' },
-          { id: 'medcard-prevention', label: 'Прививки' },
-          { id: 'medcard-visits', label: 'Визиты' },
-          { id: 'medcard-documents', label: 'Анализы' },
-          { id: 'medcard-clinic', label: 'Клиника' },
-        ].map((anchor) => (
-          <button
-            key={anchor.id}
-            type="button"
-            className="medcard__anchor tap-feedback"
-            onClick={() => document.getElementById(anchor.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-          >
-            {anchor.label}
-          </button>
-        ))}
+        {MEDCARD_ANCHORS.map((anchor) => {
+          const active = activeAnchor === anchor.id;
+          return (
+            <button
+              key={anchor.id}
+              type="button"
+              className={`medcard__anchor tap-feedback${active ? ' medcard__anchor--active' : ''}`}
+              aria-current={active ? 'true' : undefined}
+              onClick={() => {
+                setActiveAnchor(anchor.id);
+                document.getElementById(anchor.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            >
+              {anchor.label}
+            </button>
+          );
+        })}
       </nav>
 
       {/* What could harm comes first: allergies and conditions are read before anything else on the card. */}

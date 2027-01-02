@@ -81,11 +81,15 @@
 }
 
 .medcard__anchors {
+    position: sticky;
+    top: calc(var(--safe-area-top) + 56px);
+    z-index: 4;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-xs);
-    padding: 2px 0;
+    padding: var(--spacing-xs) 0;
+    background: var(--pet-scene-bg, var(--app-page-background));
 }
 
 .medcard__anchor {
@@ -101,6 +105,41 @@
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
+}
+
+.medcard__anchor--active {
+    background: var(--md-sys-color-secondary-container);
+    border-color: transparent;
+    color: var(--md-sys-color-on-secondary-container);
+    font-weight: 600;
+}
+
+.medcard__passport-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-xs);
+}
+
+.medcard__passport-avatar {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--app-accent-soft);
+    color: var(--app-accent-deep);
+}
+
+.medcard__passport-name {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--app-text-primary);
+    overflow-wrap: anywhere;
 }
 
 .medcard__passport-body {
@@ -413,7 +452,7 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
 .medcard__section {
     padding-top: var(--spacing-lg);
     border-top: 1px solid var(--md-sys-color-outline-variant);
-    scroll-margin-top: calc(var(--safe-area-top) + 76px);
+    scroll-margin-top: calc(var(--safe-area-top) + 150px);
 }
 
 .medcard__block {
@@ -471,6 +510,7 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
     min-height: var(--touch-min);
     display: inline-flex;
     align-items: center;
+    gap: 4px;
     padding: 0;
     border: none;
     background: none;

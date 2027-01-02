@@ -9,7 +9,7 @@ import { getApiErrorMessage } from '../utils/apiError';
 import { useNavigate } from 'react-router-dom';
 import { MdButton } from './md';
 import './NextDoseWidget.css';
-import { Check, Droplets, Pill, Syringe, TriangleAlert } from 'lucide-react';
+import { Check, ChevronRight, Droplets, Pill, Syringe, TriangleAlert } from 'lucide-react';
 import { medicationsListQuery, medicationsService, upcomingDosesQuery, type Medication, type UpcomingDose } from '../services/medications.service';
 import { useAuth } from '../hooks/useAuth';
 import { useSession } from '../hooks/useSession';
@@ -50,7 +50,7 @@ function activeMedMeta(med: Medication): { text: string; tone: 'normal' | 'warni
         ? `По ${formatAmount(med.default_dose)}${med.dose_unit ? ` ${med.dose_unit}` : ''}`
         : med.dosage?.trim() || '';
     if (med.inventory_enabled && (med.inventory_current ?? 0) <= 0) {
-        return { text: [dose, 'закончилось'].filter(Boolean).join(', '), tone: 'danger' };
+        return { text: [dose, 'по учёту 0'].filter(Boolean).join(', '), tone: 'danger' };
     }
     if (med.inventory_low) {
         return { text: [dose, 'заканчивается'].filter(Boolean).join(', '), tone: 'warning' };
@@ -434,21 +434,33 @@ export function NextDoseWidget() {
                         loading={pendingKind === 'now'}
                         disabled={busy}
                     >
-                        Дали сейчас
+                        {nextDoseText ? `Дали сейчас (${nextDoseText})` : 'Дали сейчас'}
                     </MdButton>
                     <p className="dose-card__undo-hint">
-                        Если отметили по ошибке, запись можно сразу отменить
+                        {nextDoseOut
+                            ? 'Отметить можно и при нуле в учёте, запись легко отменить'
+                            : 'Если отметили по ошибке, запись можно сразу отменить'}
                     </p>
-                    {minutesUntil < 0 && (
+                    <div className="dose-card__links">
+                        {minutesUntil < 0 && (
+                            <button
+                                type="button"
+                                className="dose-card__link touch-target"
+                                onClick={() => intakeMutation.mutate({ dose: nextDose, kind: 'scheduled' })}
+                                disabled={busy}
+                            >
+                                {pendingKind === 'scheduled' ? 'Отмечаем…' : `Дали вовремя, в ${nextDose.time}${nextDose.carried_over ? ' вчера' : ''}`}
+                            </button>
+                        )}
                         <button
                             type="button"
                             className="dose-card__link touch-target"
-                            onClick={() => intakeMutation.mutate({ dose: nextDose, kind: 'scheduled' })}
+                            onClick={() => navigate(`/medications?log=${nextDose.medication_id}`)}
                             disabled={busy}
                         >
-                            {pendingKind === 'scheduled' ? 'Отмечаем…' : `Дали вовремя, в ${nextDose.time}${nextDose.carried_over ? ' вчера' : ''}`}
+                            Другое время / доза
                         </button>
-                    )}
+                    </div>
                     {due && (
                         <div style={{ marginTop: 'var(--spacing-xs)', paddingTop: 'var(--spacing-xs)', borderTop: '1px solid var(--app-divider-color)' }}>
                             <MdButton
@@ -465,17 +477,19 @@ export function NextDoseWidget() {
                     )}
                 </div>
             {otherActive.length > 0 && (
-                <ActiveMedicationsCard
-                    embedded
-                    title="Другие препараты"
-                    meds={otherActive}
-                    allDone={false}
-                    pendingIds={pendingIds}
-                    busyMedId={busyMedId}
-                    onOpenList={() => navigate('/medications')}
-                    onRestock={(id) => navigate(`/medications?restock=${id}`)}
-                    onQuickGive={(med) => quickGiveMutation.mutate(med)}
-                />
+                <button
+                    type="button"
+                    className="feed-meds__compact-row tap-feedback"
+                    onClick={() => navigate('/medications')}
+                >
+                    <span className="feed-meds__compact-text">
+                        {`Ещё в курсе: ${otherActive.map((m) => m.name).join(', ')}`}
+                    </span>
+                    <span className="feed-meds__compact-all">
+                        {`Все (${activeCourses.length})`}
+                        <ChevronRight size={15} strokeWidth={2.2} aria-hidden />
+                    </span>
+                </button>
             )}
         </div>
     );

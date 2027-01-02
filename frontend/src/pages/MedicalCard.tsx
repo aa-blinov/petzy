@@ -116,6 +116,7 @@ export function MedicalCard() {
 
   const checks = readinessChecks(card, id!);
   const doneCount = checks.filter((c) => c.done).length;
+  const activePet = pets.find((p) => p._id === id);
   // The two ways to hand the card over: the file, and a link that opens with no sign-in. They
   // stand under the passport, the same place as on the copy a vet opens: the file is downloaded
   // before the visit, and the link is given when the vet asks. On a card that is still nearly
@@ -127,18 +128,23 @@ export function MedicalCard() {
   return (
     <div className="page-container">
       <div className="max-width-container safe-area-padding">
-        <div className="screen-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--spacing-sm)', marginBottom: 'var(--space-screen-head)' }}>
-          <h1 className="screen-title screen-title--display display-headline">Медкарта</h1>
-          <button
-            type="button"
-            className="medcard__share-btn tap-feedback touch-target"
-            aria-label="Показать врачу"
-            disabled={!canHandOver}
-            onClick={() => setShareOpen(true)}
-          >
-            <Share2 size={16} strokeWidth={2} aria-hidden />
-            <span>Показать врачу</span>
-          </button>
+        <div style={{ marginBottom: 'var(--space-screen-head)' }}>
+          <div className="screen-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--spacing-sm)' }}>
+            <h1 className="screen-title screen-title--display display-headline">Медкарта</h1>
+            <button
+              type="button"
+              className="medcard__share-btn tap-feedback touch-target"
+              aria-label="Показать врачу"
+              disabled={!canHandOver}
+              onClick={() => setShareOpen(true)}
+            >
+              <Share2 size={16} strokeWidth={2} aria-hidden />
+              <span>Показать врачу</span>
+            </button>
+          </div>
+          <p className="screen-subtitle">
+            История для врача: прививки, обработки от паразитов, визиты, аллергии и анализы
+          </p>
         </div>
 
         <AppPullToRefresh onRefresh={() => query.refetch()}>
@@ -147,6 +153,8 @@ export function MedicalCard() {
             petId={id!}
             hidden={hidden}
             owner
+            petPhoto={activePet?.photo_url}
+            petSpecies={activePet?.species}
             navigate={(to) => navigate(to)}
             saving={saving}
             onPdf={downloadPdf}

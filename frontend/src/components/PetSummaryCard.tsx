@@ -371,7 +371,7 @@ export function PetSummaryCard({
             onClick={() => setShareOpen(true)}
           >
             <Users size={15} strokeWidth={2} style={{ display: "block", flexShrink: 0 }} aria-hidden />
-            <span>{sharedCount > 0 ? `Семья (${sharedCount})` : 'Семья'}</span>
+            <span>{sharedCount > 0 ? `Семья (${sharedCount})` : 'Пригласить'}</span>
           </button>
         )}
       </div>

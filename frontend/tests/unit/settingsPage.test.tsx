@@ -119,6 +119,7 @@ describe('Settings', () => {
     const mainHeading = screen.getByRole('heading', { name: 'Питомцы и напоминания' });
     const mainSection = mainHeading.closest('section')!;
     expect(within(mainSection).getByText('Мои питомцы')).toBeTruthy();
+    expect(within(mainSection).getByText('Ссылки на медкарту')).toBeTruthy();
     expect(within(mainSection).getByText('Напоминания')).toBeTruthy();
     expect(within(mainSection).getByText('Тема оформления')).toBeTruthy();
 
@@ -126,13 +127,14 @@ describe('Settings', () => {
     const petSection = petHeading.closest('section')!;
     expect(within(petSection).getByText('Рекс')).toBeTruthy();
     expect(within(petSection).getByText('Данные для врача')).toBeTruthy();
+    expect(within(petSection).getByText('Анкета медкарты: аллергии, хроника, чип и клиники')).toBeTruthy();
     expect(within(petSection).getByText('Кнопки в меню «+»')).toBeTruthy();
     expect(within(petSection).getByText('Какие записи показывать и в каком порядке')).toBeTruthy();
     expect(within(petSection).getByText('Свои типы записей')).toBeTruthy();
     expect(within(petSection).getByText('Создать свой вид записи с нужными полями')).toBeTruthy();
     expect(within(petSection).getByText('Значения по умолчанию')).toBeTruthy();
-    expect(within(petSection).getByText('Запомненные поля форм: корм, дозы и другое')).toBeTruthy();
-    expect(within(petSection).getByText('Ссылки на медкарту')).toBeTruthy();
+    expect(within(petSection).getByText('Автоподстановка в формах записей: корм, порции и другое')).toBeTruthy();
+    expect(within(petSection).queryByText('Ссылки на медкарту')).toBeNull();
     expect(within(petSection).getByText('Экспорт записей')).toBeTruthy();
     expect(within(petSection).getByText('Оформление питомца')).toBeTruthy();
 

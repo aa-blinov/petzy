@@ -1432,6 +1432,7 @@ class PetResponse(BaseModel):
     shared_with: Optional[List[str]] = None
     # Invited, not yet accepted. Only the owner sees them.
     share_invites: Optional[List[str]] = None
+    member_names: Optional[Dict[str, str]] = Field(None, description="Отображаемые имена участников доступа по логину")
     created_at: Optional[str] = None
     updated_at: Optional[str] = Field(
         None, description="Когда карточка питомца последний раз менялась: UTC, до секунды"

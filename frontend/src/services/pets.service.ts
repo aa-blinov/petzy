@@ -39,6 +39,8 @@ export interface Pet {
   shared_with?: string[];
   /** Invited, not yet accepted. Present for the owner only. */
   share_invites?: string[];
+  /** Display names resolved by login for the visible owner, co-owners and (owner only) pending invites. */
+  member_names?: Record<string, string>;
   created_at?: string;
   current_user_is_owner?: boolean;
   latest_weight?: number | null;

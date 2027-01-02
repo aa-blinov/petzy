@@ -175,12 +175,15 @@ export function PetSharePanel({ pet }: { pet: Pet }) {
           <p className="pshare__hint">Пока никто. Питомец виден только вам</p>
         ) : (
           <ul>
-            {people.map(({ username, status }) => (
+            {people.map(({ username, status }) => {
+              const display = pet.member_names?.[username]?.trim();
+              const label = display && display !== username ? `${display} (${username})` : username;
+              return (
               <li key={username} className="pshare__item">
                 <span className="pshare__who">
                   <UserAvatar username={username} size={28} />
                   <span>
-                    <span className="pshare__name">{username}</span>
+                    <span className="pshare__name">{label}</span>
                     <span className="pshare__status">
                       {SHARE_STATUS_LABEL[status]}
                       {status === 'member' && username === pet.next_owner ? ', станет владельцем, если вы удалите аккаунт' : ''}
@@ -197,7 +200,8 @@ export function PetSharePanel({ pet }: { pet: Pet }) {
                   Убрать
                 </button>
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </section>

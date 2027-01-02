@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, Pill, SlidersHorizontal, Stethoscope } from 'lucide-react';
+import { ChevronDown, FileText, Pill, SlidersHorizontal, Stethoscope } from 'lucide-react';
 
 import { buildTiles, byTileOrder, isTileShown } from '../utils/tilesConfig';
 import { buildEventDisplayConfigs } from '../utils/eventDisplay';
@@ -15,6 +15,7 @@ import { usePetTilesSettings } from '../hooks/usePetTilesSettings';
 import { usePet } from '../hooks/usePet';
 import { loadHealthRecordForm, loadMedicalRecordForm, loadPetEvents } from '../utils/routePrefetch';
 import { AddLink, AddSheet, AddTile, AddTiles } from './AddSheet';
+import { FormPetBadge } from './FormPetBadge';
 
 interface QuickAddSheetProps {
   visible: boolean;
@@ -23,7 +24,7 @@ interface QuickAddSheetProps {
 
 export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
   const navigate = useNavigate();
-  const { selectedPetId, selectedPetName, getSelectedPet } = usePet();
+  const { selectedPetId, selectedPetName, getSelectedPet, selectPet } = usePet();
   const { tilesSettings } = usePetTilesSettings(selectedPetId);
   const { eventTypes } = useEventTypes();
   const displayConfigs = useMemo(() => buildEventDisplayConfigs(eventTypes), [eventTypes]);
@@ -74,8 +75,18 @@ export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
     <AddSheet
       visible={visible}
       onClose={close}
-      subtitle={selectedPetName ? `Питомец: ${selectedPetName}` : undefined}
+      maxHeight="85vh"
     >
+      {selectedPetName && (
+        <FormPetBadge
+          pet={getSelectedPet}
+          fallbackName={selectedPetName}
+          canSwitch
+          inlinePicker
+          className="form-pet-byline form-pet-byline--sheet"
+          onSelect={(p) => selectPet(p)}
+        />
+      )}
       {tiles.length === 0 && (
         // Every tile is hidden in the settings: said, with the way back, not an empty sheet.
         <div className="addsheet__note">
@@ -117,6 +128,16 @@ export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
                 }}
               >
                 Прививка, визит или обработка
+              </AddLink>
+              <AddLink
+                icon={FileText}
+                trailing="chevron"
+                onClick={() => {
+                  close();
+                  navigate('/documents/new');
+                }}
+              >
+                Документ или анализ
               </AddLink>
             </div>
           )}

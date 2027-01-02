@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { MdBottomSheet, MdButton } from './md';
 import { usePet } from '../hooks/usePet';
 import { alertText, usePetAlerts } from '../hooks/usePetAlerts';
-import { ArrowLeft, Check, ChevronDown } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Check, ChevronDown } from 'lucide-react';
 import { hapticFeedback } from '../utils/haptic';
 import { PetImage } from './PetImage';
 import { getSpecies, speciesLabel } from '../utils/species';
@@ -59,7 +59,8 @@ export function Navbar() {
   // With one pet there is no switcher to mark; with several, something overdue on a pet that is not chosen is
   // shown on the switcher (a dot) and, once it is open, on that pet (in words).
   const alerts = usePetAlerts(pets, pets.length >= 2 && !hiddenPage);
-  const otherAlertCount = pets.filter((pet) => pet._id !== selectedPetId && Boolean(alertText(alerts.get(pet._id)))).length;
+  const otherAlertPets = pets.filter((pet) => pet._id !== selectedPetId && Boolean(alertText(alerts.get(pet._id))));
+  const otherAlertCount = otherAlertPets.length;
   const elsewhere = otherAlertCount > 0;
 
   const handlePetSelect = (pet: Pet) => {
@@ -131,9 +132,29 @@ export function Navbar() {
   );
 
   const rightContent = !showPetSwitcher ? null : (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'flex-end', height: '100%', minWidth: 0, maxWidth: '100%' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end', height: '100%', minWidth: 0, maxWidth: '100%' }}>
       {selectedPetName && isFetched && (canSwitchPet || PET_SCOPED_PATH.test(location.pathname)) && (
         <>
+          {canSwitchPet && elsewhere && (
+            <button
+              type="button"
+              className="app-navbar__other-alert tap-feedback touch-target"
+              onClick={() => {
+                hapticFeedback('light');
+                setPickerVisible(true);
+              }}
+              aria-label={
+                otherAlertPets.length === 1
+                  ? `У питомца ${otherAlertPets[0].name} есть просроченное, выбрать питомца`
+                  : `У других питомцев (${otherAlertPets.length}) есть просроченное, выбрать питомца`
+              }
+            >
+              <AlertTriangle size={13} strokeWidth={2.2} aria-hidden style={{ flexShrink: 0 }} />
+              <span className="app-navbar__other-alert-name">
+                {otherAlertPets.length === 1 ? otherAlertPets[0].name : `Ещё ${otherAlertPets.length}`}
+              </span>
+            </button>
+          )}
           <button
             type="button"
             className={`app-navbar__pet tap-feedback touch-target${canSwitchPet ? '' : ' app-navbar__pet--static'}`}
@@ -145,7 +166,7 @@ export function Navbar() {
                   }
                 : undefined
             }
-            aria-label={canSwitchPet ? `${selectedPetName}, сменить питомца${elsewhere ? ', у другого питомца есть просроченное' : ''}` : selectedPetName}
+            aria-label={canSwitchPet ? `${selectedPetName}, сменить питомца` : selectedPetName}
           >
             {canSwitchPet && getSelectedPet && (
               <span className="app-navbar__pet-avatar" aria-hidden>
@@ -163,12 +184,6 @@ export function Navbar() {
               </span>
             )}
             <span className="app-navbar__pet-name">{selectedPetName}</span>
-            {canSwitchPet && elsewhere && (
-              <span className="app-navbar__pet-other" aria-hidden>
-                <span className="app-navbar__pet-dot" />
-                <span>{`ещё ${otherAlertCount}`}</span>
-              </span>
-            )}
             {canSwitchPet && <ChevronDown size={15} strokeWidth={2.2} aria-hidden style={{ color: 'var(--md-sys-color-on-surface-variant)', flexShrink: 0 }} />}
           </button>
 

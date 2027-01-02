@@ -133,7 +133,7 @@ describe('NextDoseWidget active medications block', () => {
     expect(screen.getByText('Мелоксидил')).toBeTruthy();
     expect(screen.getByText('По 2,5 мл, по необходимости')).toBeTruthy();
     expect(screen.getByText('Дронтал Плюс')).toBeTruthy();
-    expect(screen.getByText('По 1 таб, закончилось')).toBeTruthy();
+    expect(screen.getByText('По 1 таб, по учёту 0')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Дали сейчас: Мелоксидил' }));
@@ -148,7 +148,7 @@ describe('NextDoseWidget active medications block', () => {
     });
   });
 
-  it('shows «Другие препараты» beneath the due dose card without duplicating the due course', async () => {
+  it('shows a compact «Ещё в курсе» row beneath the due dose card without duplicating the due course', async () => {
     const today = formatDate(new Date());
     const dueDose: UpcomingDose = {
       medication_id: 'm-due',
@@ -164,6 +164,8 @@ describe('NextDoseWidget active medications block', () => {
       makeMed({
         _id: 'm-due',
         name: 'Синулокс',
+        default_dose: 1,
+        dose_unit: 'таб',
         as_needed: false,
         schedule: { days: [0, 1, 2, 3, 4, 5, 6], times: ['10:00'] },
         scheduled_today: true,
@@ -176,8 +178,10 @@ describe('NextDoseWidget active medications block', () => {
 
     expect(await screen.findByText('Пора дать лекарство')).toBeTruthy();
     expect(screen.getByText('Синулокс')).toBeTruthy();
-    expect(screen.getByText('Другие препараты')).toBeTruthy();
-    expect(screen.getByText('Мелоксидил')).toBeTruthy();
+    expect(screen.getByText('Дали сейчас (1 таб)')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Другое время / доза' })).toBeTruthy();
+    expect(screen.getByText('Ещё в курсе: Мелоксидил')).toBeTruthy();
+    expect(screen.getByText('Все (2)')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Дали сейчас: Синулокс' })).toBeNull();
   });
 
@@ -210,6 +214,7 @@ describe('NextDoseWidget active medications block', () => {
     renderWidget();
 
     expect(await screen.findByText('По учёту 0 таб, пора купить')).toBeTruthy();
+    expect(screen.getByText('Отметить можно и при нуле в учёте, запись легко отменить')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
   });
 });

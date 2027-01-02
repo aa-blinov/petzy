@@ -76,7 +76,7 @@ export function PushOffNotice() {
   };
 
   return (
-    <div className="tonal-notice" role="note" style={{ display: 'grid', gap: 'var(--spacing-xs)' }}>
+    <div className="tonal-notice" role="note" style={{ display: 'grid', gap: 'var(--spacing-xs)', padding: state === 'denied' ? 'var(--spacing-sm) var(--spacing-md)' : undefined }}>
       <div style={{ display: 'flex', gap: 'var(--spacing-sm)', alignItems: 'flex-start', color: 'var(--app-text-primary)' }}>
         <BellOff size={18} strokeWidth={2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
         <span style={{ flex: 1, minWidth: 0 }}>

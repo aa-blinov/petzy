@@ -383,6 +383,19 @@ export function MedicationsList() {
             return params;
         }, { replace: true });
     };
+    const logId = searchParams.get('log');
+    useEffect(() => {
+        if (!logId || isLoading) return;
+        const med = medications.find((m) => m._id === logId);
+        if (!med) return;
+        handleLogIntake(med);
+        setSearchParams((params) => {
+            params.delete('log');
+            return params;
+        }, { replace: true });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [logId, isLoading, medications]);
+
     const onChosenPet = !!restockId && medications.some((m) => m._id === restockId);
     useEffect(() => {
         if (!restockId) return;
@@ -489,19 +502,17 @@ export function MedicationsList() {
     };
 
     return (
-        <div className="page-container fab-page" style={{ paddingBottom: '112px' }}>
+        <div className="page-container fab-page">
             <div className="max-width-container">
-                <div className="safe-area-padding" style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginBottom: 'var(--space-screen-head)',
-                }}>
+                <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
                     <div className="screen-head">
                       <h1 className="screen-title screen-title--display display-headline">
                           Лекарства
                       </h1>
                     </div>
+                    <p className="screen-subtitle">
+                      Курсы, регулярные препараты и остатки. Прививки и сезонные обработки ведутся в Медкарте
+                    </p>
                 </div>
 
                 <AppPullToRefresh onRefresh={() => refetch()}>
@@ -574,7 +585,7 @@ export function MedicationsList() {
                                 }}
                             >
                                 <div
-                                    style={{ padding: 'var(--spacing-lg) 0' }}
+                                    style={{ padding: 'var(--spacing-md) 0' }}
                                     onPointerEnter={() => void loadMedicationForm().catch(() => undefined)}
                                     onPointerDown={() => void loadMedicationForm().catch(() => undefined)}
                                 >
@@ -766,6 +777,11 @@ export function MedicationsList() {
                                             >
                                                 {awaitingSend(med) ? 'Не отправлено' : doneToday(med) ? 'На сегодня всё' : `Дали сейчас (${formatAmount(med.default_dose || 1)} ${med.dose_unit || ''})`}
                                             </MdButton>
+                                            {!doneToday(med) && !awaitingSend(med) && stockSummary(med)?.tone === 'out' && (
+                                                <p className="dose-card__undo-hint" style={{ marginTop: 'var(--spacing-xs)' }}>
+                                                    Отметить можно и при нуле в учёте, запись легко отменить
+                                                </p>
+                                            )}
                                             <div className="med-card__aside-row" onClick={(e) => e.stopPropagation()}>
                                                 {!doneToday(med) && (
                                                     <>

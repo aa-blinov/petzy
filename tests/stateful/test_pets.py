@@ -78,6 +78,60 @@ class TestPetManagement:
         assert response.status_code == 200
         assert response.get_json()["pets"][0]["latest_weight"] == 4.8
 
+    def test_get_pets_and_detail_include_member_names_respecting_visibility(
+        self, client, mock_db, regular_user_token, admin_token, test_pet
+    ):
+        """member_names maps visible member logins to full_name and hides invite names from non-owners."""
+        pet_id = str(test_pet["_id"])
+        mock_db["users"].update_one({"username": "testuser"}, {"$set": {"full_name": " Анна Владелица "}})
+        mock_db["users"].insert_one(
+            {
+                "username": "coowner_user",
+                "password": password_hash_for(b"pass12345"),
+                "full_name": "Иван Семья",
+                "is_admin": False,
+            }
+        )
+        mock_db["users"].insert_one(
+            {
+                "username": "invited_user",
+                "password": password_hash_for(b"pass12345"),
+                "full_name": "Мария Приглашённая",
+                "is_admin": False,
+            }
+        )
+        mock_db["pets"].update_one(
+            {"_id": test_pet["_id"]},
+            {"$set": {"shared_with": ["coowner_user", "admin"], "share_invites": ["invited_user"]}},
+        )
+
+        # Owner sees owner, co-owner, and pending invite display names in list and detail.
+        owner_list = client.get("/api/pets", headers={"Authorization": f"Bearer {regular_user_token}"})
+        assert owner_list.status_code == 200
+        owner_pet = owner_list.get_json()["pets"][0]
+        assert owner_pet["member_names"] == {
+            "testuser": "Анна Владелица",
+            "coowner_user": "Иван Семья",
+        } | ({"admin": owner_pet["member_names"]["admin"]} if "admin" in owner_pet["member_names"] else {}) | {
+            "invited_user": "Мария Приглашённая"
+        }
+
+        owner_detail = client.get(f"/api/pets/{pet_id}", headers={"Authorization": f"Bearer {regular_user_token}"})
+        assert owner_detail.status_code == 200
+        assert owner_detail.get_json()["pet"]["member_names"]["invited_user"] == "Мария Приглашённая"
+
+        # Non-owner co-owner does NOT receive invite display names.
+        coowner_list = client.get("/api/pets", headers={"Authorization": f"Bearer {admin_token}"})
+        assert coowner_list.status_code == 200
+        shared_view = next(p for p in coowner_list.get_json()["pets"] if p["_id"] == pet_id)
+        assert shared_view["member_names"]["testuser"] == "Анна Владелица"
+        assert shared_view["member_names"]["coowner_user"] == "Иван Семья"
+        assert "invited_user" not in shared_view["member_names"]
+
+        coowner_detail = client.get(f"/api/pets/{pet_id}", headers={"Authorization": f"Bearer {admin_token}"})
+        assert coowner_detail.status_code == 200
+        assert "invited_user" not in coowner_detail.get_json()["pet"]["member_names"]
+
     def test_get_pets_only_accessible_pets(self, client, mock_db, regular_user_token, test_pet, admin_pet):
         """Test that users only see their own pets and shared pets."""
         response = client.get("/api/pets", headers={"Authorization": f"Bearer {regular_user_token}"})

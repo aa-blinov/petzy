@@ -110,6 +110,38 @@ def _store_pet_photo(photo_file, owner_username: str, pet_id) -> str:
 _INLINE_PHOTO_TYPES = {"image/webp", "image/jpeg", "image/png", "image/gif"}
 
 
+def _member_display_names(pets: list[dict]) -> dict[str, str]:
+    """Resolve display names (full_name) for owners, co-owners, and visible invites in one query."""
+    usernames: set[str] = set()
+    for pet in pets:
+        owner = pet.get("owner")
+        if isinstance(owner, str) and owner:
+            usernames.add(owner)
+        for login in pet.get("shared_with") or []:
+            if isinstance(login, str) and login:
+                usernames.add(login)
+        if pet.get("current_user_is_owner"):
+            for login in pet.get("share_invites") or []:
+                if isinstance(login, str) and login:
+                    usernames.add(login)
+    if not usernames:
+        return {}
+    cursor = app.db["users"].find({"username": {"$in": list(usernames)}}, {"username": 1, "full_name": 1})
+    return {
+        doc["username"]: doc["full_name"].strip()
+        for doc in cursor
+        if isinstance(doc.get("username"), str) and isinstance(doc.get("full_name"), str) and doc["full_name"].strip()
+    }
+
+
+def _attach_member_names(pet: dict, names: dict[str, str]) -> None:
+    """Attach only the display names relevant to this pet's visible members."""
+    keys = {pet.get("owner")} | set(pet.get("shared_with") or [])
+    if pet.get("current_user_is_owner"):
+        keys |= set(pet.get("share_invites") or [])
+    pet["member_names"] = {u: names[u] for u in keys if isinstance(u, str) and u in names}
+
+
 def _expose_next_owner(pet: dict, username: str) -> None:
     """To the owner only: who becomes the owner if they delete their account (the first of the family still able to sign in)."""
     if pet.get("owner") == username:
@@ -221,6 +253,10 @@ def get_pets():
         pet = convert_objectid_to_str(pet)
 
         processed_pets.append(pet)
+
+    member_names = _member_display_names(processed_pets)
+    for pet in processed_pets:
+        _attach_member_names(pet, member_names)
 
     return jsonify({"pets": processed_pets})
 
@@ -394,6 +430,7 @@ def _pet_view(pet: dict, username: str) -> dict:
     if not pet["current_user_is_owner"]:
         pet.pop("share_invites", None)
     _expose_next_owner(pet, username)
+    _attach_member_names(pet, _member_display_names([pet]))
 
     # Ensure tiles_settings is present (use default if missing)
     pet["tiles_settings"] = get_tiles_settings(pet)

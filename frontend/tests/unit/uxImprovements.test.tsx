@@ -80,8 +80,8 @@ describe('AuthShell subtitle', () => {
   });
 });
 
-describe('Navbar cross-pet alert dot', () => {
-  it('shows a visible dot on the pet switcher when another pet has overdue medical items', () => {
+describe('Navbar cross-pet alert badge', () => {
+  it('shows a separate named alert button beside the clean active pet switcher for one other pet', () => {
     mockUsePet.mockReturnValue({
       pets: [
         { _id: 'p1', name: 'Рекс', species: 'dog', owner: 'demo', current_user_is_owner: true },
@@ -106,8 +106,46 @@ describe('Navbar cross-pet alert dot', () => {
       </QueryClientProvider>,
     );
 
-    const switcher = screen.getByRole('button', { name: /Рекс, сменить питомца/ });
-    expect(switcher.querySelector('.app-navbar__pet-dot')).not.toBeNull();
-    expect(switcher.querySelector('.app-navbar__pet-other')?.textContent).toBe('ещё 1');
+    const switcher = screen.getByRole('button', { name: 'Рекс, сменить питомца' });
+    expect(switcher.querySelector('.app-navbar__pet-dot')).toBeNull();
+    expect(switcher.querySelector('.app-navbar__pet-other')).toBeNull();
+
+    const alertBtn = screen.getByRole('button', { name: 'У питомца Мурзик есть просроченное, выбрать питомца' });
+    expect(alertBtn.textContent).toBe('Мурзик');
+    fireEvent.click(alertBtn);
+    expect(screen.getByText('Выбрать питомца')).toBeTruthy();
+  });
+
+  it('shows «Ещё N» on the separate alert button when multiple other pets have overdue items', () => {
+    mockUsePet.mockReturnValue({
+      pets: [
+        { _id: 'p1', name: 'Рекс', species: 'dog', owner: 'demo', current_user_is_owner: true },
+        { _id: 'p2', name: 'Мурзик', species: 'cat', owner: 'demo', current_user_is_owner: true },
+        { _id: 'p3', name: 'Барсик', species: 'cat', owner: 'demo', current_user_is_owner: true },
+      ],
+      selectedPetId: 'p1',
+      selectedPetName: 'Рекс',
+      getSelectedPet: { _id: 'p1', name: 'Рекс', species: 'dog', owner: 'demo', current_user_is_owner: true },
+      selectPet: vi.fn(),
+      isFetched: true,
+    });
+    mockUsePetAlerts.mockReturnValue(
+      new Map([
+        ['p2', { vaccination: false, parasite: true, medication: false }],
+        ['p3', { vaccination: true, parasite: false, medication: false }],
+      ]),
+    );
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/']}>
+          <Navbar />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    const alertBtn = screen.getByRole('button', { name: 'У других питомцев (2) есть просроченное, выбрать питомца' });
+    expect(alertBtn.textContent).toBe('Ещё 2');
   });
 });

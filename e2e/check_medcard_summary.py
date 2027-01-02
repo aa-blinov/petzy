@@ -67,9 +67,10 @@ async def main():
             str(born),
         )
         check(
-            "the name is written once: the bar names the pet, the passport does not repeat it",
+            "the passport shows the pet's name and avatar so the owner sees whose card is open",
             "Рекс" in await pg.locator(".app-navbar").inner_text()
-            and "Рекс" not in await pg.locator(".medcard__passport").inner_text(),
+            and "Рекс" in await pg.locator(".medcard__passport").inner_text()
+            and await pg.locator(".medcard__passport-avatar").count() == 1,
             (
                 await pg.locator(".app-navbar").inner_text()
                 + " || "

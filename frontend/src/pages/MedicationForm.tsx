@@ -38,6 +38,20 @@ import { deleteMedicationWithUndo, medicationDeleteText } from '../utils/medicat
 import { getCurrentDate } from '../utils/dateUtils';
 import { refreshMedicationViews } from '../utils/intakeViews';
 import { ALL_WEEKDAYS, newCourseDefaults } from '../utils/medicationDefaults';
+import { FormPetBadge } from '../components/FormPetBadge';
+import { getPushSubscriptionState, initialPushState, type PushSupportState } from '../utils/pushNotifications';
+
+function addDaysIso(isoDate: string, days: number): string {
+    const base = /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : getCurrentDate();
+    const [y, m, d] = base.split('-').map(Number);
+    const next = new Date(y, m - 1, d + days);
+    return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+}
+
+function formatShortRu(isoDate: string): string {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate;
+    return `${isoDate.slice(8, 10)}.${isoDate.slice(5, 7)}.${isoDate.slice(0, 4)}`;
+}
 
 /** A typed amount («0,5» or «0.5») for zod; '' is «not set». */
 const amount = (v: unknown) => (v === '' || v === undefined || v === null ? null : typeof v === 'string' ? v.replace(',', '.') : v);
@@ -147,7 +161,7 @@ export function MedicationForm() {
     const { id } = useParams<{ id: string }>();
     const isEditing = !!id;
     const navigate = useNavigate();
-    const { pets, selectedPetId, selectedPetName, selectPet, isFetched: petsFetched } = usePet();
+    const { pets, selectedPetId, selectedPetName, getSelectedPet, selectPet, isFetched: petsFetched } = usePet();
     const queryClient = useQueryClient();
     const [typePickerVisible, setTypePickerVisible] = useState(false);
     const [showCustomType, setShowCustomType] = useState(false);
@@ -161,6 +175,17 @@ export function MedicationForm() {
     const [timePickerVisible, setTimePickerVisible] = useState(false);
     const [unitPickerVisible, setUnitPickerVisible] = useState(false);
     const [moreOpen, setMoreOpen] = useState(false);
+    const [coursePeriodOpen, setCoursePeriodOpen] = useState(false);
+    const [pushState, setPushState] = useState<PushSupportState | null>(initialPushState);
+
+    useEffect(() => {
+        if (isEditing) return;
+        let live = true;
+        getPushSubscriptionState().then((s) => live && setPushState(s)).catch(() => live && setPushState(null));
+        return () => {
+            live = false;
+        };
+    }, [isEditing]);
 
     // Time picker columns
     const hours = Array.from({ length: 24 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i.toString().padStart(2, '0') }));
@@ -253,9 +278,12 @@ export function MedicationForm() {
     const typedDose = parseAmount(String(watchedDefaultDose)) ?? 0;
     const doseLooksLikeStrength = (watchedDoseUnit ?? '') in PIECES_WORD && typedDose > 5;
     const asNeeded = useWatch({ control, name: 'as_needed' });
+    const watchedName = useWatch({ control, name: 'name' });
     const watchedTimes = useWatch({ control, name: 'schedule.times' });
     const watchedDays = useWatch({ control, name: 'schedule.days' });
     const watchedCurrent = useWatch({ control, name: 'inventory_current' });
+    const watchedStartedOn = useWatch({ control, name: 'started_on' });
+    const watchedEndedOn = useWatch({ control, name: 'ended_on' });
     // «Хватит примерно на 6 дней», live as the stock or schedule changes.
     const stockPreview = (() => {
         const current = parseAmount(String(watchedCurrent ?? ''));
@@ -526,9 +554,13 @@ export function MedicationForm() {
                     </div>
                 </div>
                 {selectedPetName && (
-                    <p className="safe-area-padding" style={{ margin: 'var(--spacing-xs) 0 var(--spacing-md)', color: 'var(--app-text-secondary)' }}>
-                        Питомец: <strong className="pet-name" style={{ color: 'var(--app-text-primary)' }}>{selectedPetName}</strong>
-                    </p>
+                    <FormPetBadge
+                        pet={coursePet ?? getSelectedPet}
+                        fallbackName={selectedPetName}
+                        canSwitch={!isEditing}
+                        className="safe-area-padding form-pet-byline"
+                        onSelect={(p) => selectPet(p)}
+                    />
                 )}
 
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -574,6 +606,8 @@ export function MedicationForm() {
                                             <span style={{ color: 'var(--app-warning-text)' }}>
                                                 {formatAmount(typedDose)} {watchedDoseUnit} за раз? Если это миллиграммы с упаковки, впишите их в «Дозировка», а здесь укажите, сколько {PIECES_WORD[watchedDoseUnit ?? ''] ?? 'штук'} давать
                                             </span>
+                                        ) : !isEditing && !dirtyFields.default_dose ? (
+                                            'Укажите дозу из назначения врача'
                                         ) : undefined
                                     }
                                 >
@@ -670,6 +704,29 @@ export function MedicationForm() {
                             ) : (
                             <>
                             <div style={{ marginBottom: 'var(--spacing-lg)' }}>
+                                <div className="med-day-presets" role="group" aria-label="Быстрый выбор дней">
+                                    <button
+                                        type="button"
+                                        className="med-day-preset tap-feedback"
+                                        onClick={() => setValue('schedule.days', [...ALL_WEEKDAYS], { shouldDirty: true, shouldValidate: true })}
+                                    >
+                                        Каждый день
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="med-day-preset tap-feedback"
+                                        onClick={() => setValue('schedule.days', [0, 1, 2, 3, 4], { shouldDirty: true, shouldValidate: true })}
+                                    >
+                                        Будни
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="med-day-preset tap-feedback"
+                                        onClick={() => setValue('schedule.days', [], { shouldDirty: true, shouldValidate: true })}
+                                    >
+                                        Сбросить
+                                    </button>
+                                </div>
                                 <Controller
                                     name="schedule.days"
                                     control={control}
@@ -765,8 +822,107 @@ export function MedicationForm() {
                             />
                             </>
                             )}
-                            <p className="med-summary-line" role="status">{scheduleSummary}</p>
+                            {!isEditing && !(watchedName ?? '').trim() ? (
+                                <p className="med-summary-line med-summary-line--muted" role="status">
+                                    Сверьте дозу, дни и время с назначением врача
+                                </p>
+                            ) : (
+                                <p className="med-summary-line" role="status">{scheduleSummary}</p>
+                            )}
+                            {!isEditing && !asNeeded && (pushState === 'off' || pushState === 'denied') && (
+                                <p className="med-push-note" role="note">
+                                    Напоминания на этом телефоне сейчас не придут: включить можно в Настройках
+                                </p>
+                            )}
                         </MdFormItem>
+
+                        {!isEditing && !coursePeriodOpen && !errors.started_on && !errors.ended_on && !watchedEndedOn ? (
+                            <div className="form-when-summary" style={{ marginTop: 'var(--spacing-xs)' }}>
+                                <div className="form-when-summary__body">
+                                    <span className="form-when-summary__label">Срок курса</span>
+                                    <span className="form-when-summary__value">
+                                        {watchedStartedOn === getCurrentDate()
+                                            ? 'С сегодня, без даты окончания'
+                                            : watchedStartedOn
+                                                ? `С ${formatShortRu(watchedStartedOn)}, без окончания`
+                                                : 'Без ограничения'}
+                                    </span>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="form-when-summary__action tap-feedback"
+                                    onClick={() => setCoursePeriodOpen(true)}
+                                >
+                                    Задать срок
+                                </button>
+                            </div>
+                        ) : (
+                            <>
+                                <MdFormHeader>Срок курса</MdFormHeader>
+                                <div className="med-day-presets" role="group" aria-label="Длительность курса" style={{ padding: '0 var(--spacing-md)' }}>
+                                    {[5, 7, 10, 14].map((days) => (
+                                        <button
+                                            key={days}
+                                            type="button"
+                                            className="med-day-preset tap-feedback"
+                                            onClick={() => {
+                                                const start = watchedStartedOn || getCurrentDate();
+                                                if (!watchedStartedOn) setValue('started_on', start, { shouldDirty: true });
+                                                setValue('ended_on', addDaysIso(start, days - 1), { shouldDirty: true, shouldValidate: true });
+                                            }}
+                                        >
+                                            {`${days} дней`}
+                                        </button>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        className="med-day-preset tap-feedback"
+                                        onClick={() => setValue('ended_on', '', { shouldDirty: true, shouldValidate: true })}
+                                    >
+                                        Без срока
+                                    </button>
+                                </div>
+                                <div className="datepair">
+                                    <Controller
+                                        name="started_on"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <DatePickerField
+                                                label="Начало"
+                                                value={field.value ?? ''}
+                                                onChange={field.onChange}
+                                                onBlur={field.onBlur}
+                                                onTypedProblem={typedDates.report('started_on')}
+                                                refusals={typedDates.refusals}
+                                                yearsBack={5}
+                                                yearsForward={1}
+                                                clearLabel="Убрать дату начала"
+                                                placeholder="Не указано"
+                                            />
+                                        )}
+                                    />
+                                    <Controller
+                                        name="ended_on"
+                                        control={control}
+                                        render={({ field, fieldState: { error } }) => (
+                                            <DatePickerField
+                                                label="Окончание"
+                                                value={field.value ?? ''}
+                                                onChange={field.onChange}
+                                                onBlur={field.onBlur}
+                                                onTypedProblem={typedDates.report('ended_on')}
+                                                refusals={typedDates.refusals}
+                                                yearsBack={5}
+                                                yearsForward={1}
+                                                clearLabel="Убрать дату окончания"
+                                                placeholder="Не указано"
+                                                description={error?.message ? <FieldError message={error.message} /> : 'Последний день курса: в этот день приёмы ещё предлагаются, со следующего нет'}
+                                            />
+                                        )}
+                                    />
+                                </div>
+                            </>
+                        )}
 
                         {!isEditing && (
                             <button
@@ -775,7 +931,7 @@ export function MedicationForm() {
                                 aria-expanded={showMore}
                                 onClick={() => setMoreOpen((v) => !v)}
                             >
-                                <span>Дополнительно (форма, остаток, курс, врач, заметка)</span>
+                                <span>Дополнительно (форма, дозировка, остаток, врач, заметка)</span>
                                 <ChevronDown size={18} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
                             </button>
                         )}
@@ -989,45 +1145,6 @@ export function MedicationForm() {
                                 </MdFormItem>
                             )}
                         />
-                        <div className="datepair">
-                        <Controller
-                            name="started_on"
-                            control={control}
-                            render={({ field }) => (
-                                <DatePickerField
-                                    label="Начало"
-                                    value={field.value ?? ''}
-                                    onChange={field.onChange}
-                                    onBlur={field.onBlur}
-                                    onTypedProblem={typedDates.report('started_on')}
-                                    refusals={typedDates.refusals}
-                                    yearsBack={5}
-                                    yearsForward={1}
-                                    clearLabel="Убрать дату начала"
-                                    placeholder="Не указано"
-                                />
-                            )}
-                        />
-                        <Controller
-                            name="ended_on"
-                            control={control}
-                            render={({ field, fieldState: { error } }) => (
-                                <DatePickerField
-                                    label="Окончание"
-                                    value={field.value ?? ''}
-                                    onChange={field.onChange}
-                                    onBlur={field.onBlur}
-                                    onTypedProblem={typedDates.report('ended_on')}
-                                    refusals={typedDates.refusals}
-                                    yearsBack={5}
-                                    yearsForward={1}
-                                    clearLabel="Убрать дату окончания"
-                                    placeholder="Не указано"
-                                    description={error?.message ? <FieldError message={error.message} /> : 'Последний день курса: в этот день приёмы ещё предлагаются, со следующего нет'}
-                                />
-                            )}
-                        />
-                        </div>
                         <Controller
                             name="comment"
                             control={control}

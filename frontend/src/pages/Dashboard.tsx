@@ -241,7 +241,7 @@ export function Dashboard() {
   return (
     <>
       {/* ─── Main scrollable content ─── */}
-      <div className="page-container" style={{ paddingBottom: '96px' }}>
+      <div className="page-container fab-page">
         <div className="max-width-container">
           {/* The feed has no visible title (the tab says where you are),
               but a screen reader still needs the page's h1. */}
