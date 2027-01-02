@@ -361,7 +361,10 @@ export function PetSummaryCard({
               onClick={() => navigate(`/pets/${pet._id}/edit`)}
               style={{
                 alignSelf: "flex-start",
-                marginTop: "-4px",
+                display: "inline-flex",
+                alignItems: "center",
+                minHeight: "var(--touch-min)",
+                marginTop: "-6px",
                 padding: 0,
                 border: "none",
                 background: "none",

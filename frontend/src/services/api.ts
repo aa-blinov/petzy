@@ -89,6 +89,11 @@ export function beginSignOut() {
   sessionExpired = true;
 }
 
+/** True while an explicit sign-out or account deletion is tearing down the session. */
+export function isSigningOut(): boolean {
+  return sessionExpired;
+}
+
 /**
  * Wipe every piece of the signed-in user's identity we keep outside
  * httpOnly cookies.
@@ -205,6 +210,10 @@ api.interceptors.response.use(
     // Already signing out; let useAuth.logout() finish its own cleanup
     // rather than triggering a second, competing sign-out here.
     if (url.includes('/auth/logout')) {
+      return Promise.reject(error);
+    }
+
+    if (sessionExpired) {
       return Promise.reject(error);
     }
 

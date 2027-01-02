@@ -538,7 +538,7 @@ export function NextDoseWidget() {
                         <div style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
                             {nextDoseOut ? (
                                 <div style={{ fontWeight: 600, color: 'var(--app-warning-text)' }}>
-                                    {nextCourse?.dose_unit ? `По дневнику осталось 0 ${nextCourse.dose_unit}` : 'По дневнику осталось 0'}
+                                    {nextCourse?.dose_unit ? `По дневнику осталось 0\u00A0${nextCourse.dose_unit}` : 'По дневнику осталось 0'}
                                 </div>
                             ) : (
                                 <span>Заканчивается, пора купить</span>

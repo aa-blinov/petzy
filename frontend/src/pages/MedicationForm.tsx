@@ -646,7 +646,7 @@ export function MedicationForm() {
                                         ) : undefined
                                     }
                                 >
-                                    <div style={{ display: 'flex', gap: 'var(--spacing-sm)', alignItems: 'center' }}>
+                                    <div style={{ display: 'flex', gap: 'var(--spacing-xs)', alignItems: 'center' }}>
                                         <MdInput
                                             onBlur={field.onBlur}
                                             value={field.value?.toString()}
@@ -656,12 +656,12 @@ export function MedicationForm() {
                                             type="text"
                                             inputMode="decimal"
                                             className="md-input--touch"
-                                            style={{ flex: '1 1 48px', minWidth: 44, maxWidth: 80 }}
+                                            style={{ flex: '1 1 44px', minWidth: 44, maxWidth: 80 }}
                                         />
 
-                                        <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--app-border-color)', margin: '0 var(--spacing-xs)' }} />
+                                        <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--app-border-color)', flexShrink: 0 }} />
 
-                                        <div style={{ flex: '0 0 auto', minWidth: 76 }}>
+                                        <div style={{ flex: '0 0 auto', minWidth: 56 }}>
                                             <Controller
                                                 name="dose_unit"
                                                 control={control}

@@ -817,7 +817,7 @@ export function MedicationsList() {
                                                             <>
                                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', fontSize: 'var(--text-sm)', fontWeight: 600, color: toneColor }}>
                                                                     <TriangleAlert size={15} strokeWidth={2} aria-hidden style={{ color: 'var(--app-warning-text)', flexShrink: 0 }} />
-                                                                    <span>{`По дневнику осталось 0 ${med.dose_unit || 'доз'}`}</span>
+                                                                    <span>{`По дневнику осталось 0\u00A0${med.dose_unit || 'доз'}`}</span>
                                                                 </div>
                                                                 {stock.flag && (
                                                                     <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>
@@ -852,7 +852,7 @@ export function MedicationsList() {
                                     {(med.course_status ? med.course_status === 'active' : med.is_active) && (
                                         // Logging a dose is its own action, not a tap on the card
                                         // (a disabled button's click must not open the form either).
-                                        <div style={{ marginTop: 'var(--spacing-xs)' }} onClick={(e) => e.stopPropagation()}>
+                                        <div style={{ marginTop: 'var(--spacing-md)' }} onClick={(e) => e.stopPropagation()}>
                                             <MdButton
                                                 block
                                                 variant={doneToday(med) || awaitingSend(med) ? 'outlined' : pastSlotToday(med) ? 'filled' : 'tonal'}

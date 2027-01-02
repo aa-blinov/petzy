@@ -79,9 +79,9 @@ function barMessage(): string {
 }
 
 /** Put the bar up if there is something to offer and the slot is free. */
-function showBar(): void {
+function showBar(force = false): void {
   if (barId !== null || queue.length === 0) return;
-  if (getSnackbar()) return; // another message holds it: tried again when it ends
+  if (!force && getSnackbar()) return; // passive re-show waits until another message ends
   showSnackbar({
     message: barMessage(),
     tone: 'success',
@@ -120,7 +120,7 @@ export function deleteWithUndo({ id, path, message, failure, onUndo, onDeleted }
     updateSnackbar(barId, { message: barMessage() });
     return;
   }
-  showBar();
+  showBar(true);
 }
 
 async function sendQueue(): Promise<void> {

@@ -550,7 +550,7 @@ html[data-prefers-color-scheme='dark'] .pill-icon--feed {
 }
 
 .flat-list .swipeable-row--menu-visible .swipeable-row__menu {
-    right: -8px;
+    right: 0;
 }
 
 /* Flat unboxed Settings group */
@@ -792,7 +792,7 @@ button.setting-row {
 
 .setting-row__description {
     margin-top: 2px;
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     color: var(--app-text-secondary);
     line-height: 1.4;
 }
@@ -4426,7 +4426,7 @@ html.keyboard-open .look-sticky {
     background: var(--app-warning-soft);
     color: var(--app-warning-text);
     font: inherit;
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     font-weight: 500;
     text-align: left;
     cursor: pointer;
@@ -5052,4 +5052,75 @@ div:has(> .md-form-item:not(.form-item--plain)) + div > .md-form-item--horizonta
     color: var(--app-text-primary);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+}
+
+@media (max-height: 600px) and (max-width: 1023px) {
+    :root {
+        --page-padding-top: calc(var(--safe-area-top) + 56px);
+        --page-padding-bottom: calc(var(--safe-area-bottom) + 72px);
+        --space-screen-head: var(--spacing-xs);
+    }
+
+    .app-navbar {
+        height: 52px;
+    }
+
+    .route-progress {
+        top: calc(var(--safe-area-top) + 52px);
+    }
+
+    .bottom-tab-bar-container {
+        height: calc(64px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app-tab-bar {
+        height: 64px;
+    }
+
+    .screen-head {
+        min-height: 1.5rem;
+    }
+
+    .screen-title {
+        font-size: var(--text-xl);
+        line-height: 1.5rem;
+    }
+
+    .form-pet-byline--compact {
+        margin: 0;
+    }
+
+    .form-pet-byline--inline {
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .md-form-header {
+        margin-top: var(--spacing-xs);
+        padding-bottom: 2px;
+    }
+
+    .md-form-item:not(.form-item--plain) {
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .md-form-item:not(.form-item--plain) .md-form-item__field {
+        min-height: 52px;
+        padding-block: var(--spacing-xs);
+    }
+
+    .md-form-item.form-item--plain {
+        padding-block: var(--spacing-xs);
+    }
+
+    .md-form-item__label {
+        margin-bottom: 2px;
+    }
+
+    .med-day-presets {
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .md-input--touch .md-input__native {
+        min-height: var(--touch-min);
+    }
 }

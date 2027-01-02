@@ -7,7 +7,7 @@ import { authService } from '../services/auth.service';
 function isSessionUnauthenticatedError(error: unknown): boolean {
   return error instanceof Error && error.name === 'SessionUnauthenticatedError';
 }
-import { httpStatus } from '../services/api';
+import { httpStatus, isSigningOut } from '../services/api';
 
 export const SESSION_QUERY_KEY = ['session'] as const;
 
@@ -28,7 +28,7 @@ export function canPrefetchAuthData(
   isAuthenticated: boolean | undefined,
   hint: boolean = hasStoredSessionHint(),
 ): boolean {
-  if (isLoginPage || isAuthenticated === false) return false;
+  if (isSigningOut() || isLoginPage || isAuthenticated === false) return false;
   if (isAuthenticated === true) return true;
   return hint;
 }

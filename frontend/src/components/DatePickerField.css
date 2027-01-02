@@ -24,8 +24,8 @@
 }
 
 .datefield__action {
-    --md-text-button-container-height: 32px;
-    --md-filled-tonal-button-container-height: 32px;
+    --md-text-button-container-height: 44px;
+    --md-filled-tonal-button-container-height: 44px;
     --md-text-button-leading-space: 4px;
     --md-text-button-trailing-space: 8px;
     --md-text-button-with-leading-icon-leading-space: 4px;

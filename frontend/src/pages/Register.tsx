@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { MdButton, MdCheckboxField, MdForm, MdFormItem, MdInput } from '../components/md';
 import { useAuth } from '../hooks/useAuth';
 import { authService } from '../services/auth.service';
 import { AuthShell } from '../components/AuthShell';
+import { dismissTransientSnackbar } from '../utils/snackbar';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
 import { FieldError } from '../components/FieldError';
@@ -23,6 +24,9 @@ const hintStyle = { fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary
 export function Register() {
   const { register, username: storedUsername } = useAuth();
   const navigate = useNavigate();
+  useEffect(() => {
+    dismissTransientSnackbar();
+  }, []);
   const [username, setUsername] = useState('');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');

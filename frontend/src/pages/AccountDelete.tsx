@@ -93,7 +93,7 @@ export function AccountDelete() {
       // Stop background queries before deleting the account so no in-flight refetch
       // races deletion and triggers 401 errors in the console.
       beginSignOut();
-      void queryClient.cancelQueries();
+      await queryClient.cancelQueries();
       await accountService.deleteAccount(password);
       clearOnboardingState(username);
       setConfirmVisible(false);

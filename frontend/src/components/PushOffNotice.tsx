@@ -80,7 +80,7 @@ export function PushOffNotice() {
 
   return (
     <div className="tonal-notice" role="note" style={{ display: 'grid', gap: state === 'denied' ? '2px' : 'var(--spacing-xs)', padding: state === 'denied' ? '6px var(--spacing-sm)' : undefined }}>
-      <div style={{ display: 'flex', gap: 'var(--spacing-sm)', alignItems: 'flex-start', color: 'var(--app-text-primary)', fontSize: state === 'denied' ? 'var(--text-xs)' : undefined, lineHeight: state === 'denied' ? 1.35 : undefined }}>
+      <div style={{ display: 'flex', gap: 'var(--spacing-sm)', alignItems: 'flex-start', color: 'var(--app-text-primary)', fontSize: state === 'denied' ? 'var(--text-sm)' : undefined, lineHeight: state === 'denied' ? 1.35 : undefined }}>
         <BellOff size={18} strokeWidth={2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
         <span style={{ flex: 1, minWidth: 0 }}>
           {state === 'off' && 'Напоминания о приёмах выключены на этом телефоне: лекарство не напомнит о себе'}

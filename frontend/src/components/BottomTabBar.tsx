@@ -2,6 +2,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, FileHeart, FileText, Pill, SlidersHorizontal } from 'lucide-react';
 import { usePet } from '../hooks/usePet';
+import { useSession } from '../hooks/useSession';
+import { isSigningOut } from '../services/api';
 import { medicalCardService } from '../services/medicalCard.service';
 import { activeTabForPath, type TabKey } from '../utils/navigation';
 import { isPublicPage } from '../utils/publicPages';
@@ -26,6 +28,7 @@ export function BottomTabBar() {
   const { pathname, state } = useLocation();
   const fromTab = (state as { fromTab?: TabKey } | null)?.fromTab;
   const { selectedPetId } = usePet();
+  const { isAuthenticated } = useSession();
   const queryClient = useQueryClient();
   const hidden = isPublicPage(pathname) || pathname === '/welcome' || pathname === '/oauth/authorize';
   // Something overdue on the chosen pet's card: a dot on the tab, so that it is seen without opening the card. Under the
@@ -33,7 +36,7 @@ export function BottomTabBar() {
   const alerts = useQuery({
     queryKey: ['medical-card', selectedPetId, 'alerts'],
     queryFn: () => medicalCardService.alerts(selectedPetId!),
-    enabled: !!selectedPetId && !hidden,
+    enabled: !!selectedPetId && !hidden && isAuthenticated === true && !isSigningOut(),
     staleTime: 120_000,
     // A dose becomes overdue with time, not with a change anyone makes.
     refetchInterval: 300_000,
