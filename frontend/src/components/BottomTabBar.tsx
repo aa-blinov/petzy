@@ -56,11 +56,18 @@ export function BottomTabBar() {
           // No pet chosen yet: the card has nobody to open, the list of pets is where one is added.
           const to = key === 'medical' ? (selectedPetId ? `/pets/${selectedPetId}/medical-card` : '/medical-card') : fixed;
           const current = activeTab === key;
+          const statusSuffix =
+            key === 'medical' && overdue
+              ? 'есть просроченное'
+              : key === 'medications' && doseLate
+                ? 'есть неотмеченный приём'
+                : '';
           return (
             <li key={key}>
               <Link
                 to={to}
                 aria-current={current ? 'page' : undefined}
+                aria-label={statusSuffix ? `${title}, ${statusSuffix}` : undefined}
                 onPointerEnter={() => prefetchRoute(to, queryClient, selectedPetId)}
                 onPointerDown={() => prefetchRoute(to, queryClient, selectedPetId)}
                 onFocus={() => prefetchRoute(to, queryClient, selectedPetId)}
@@ -79,8 +86,6 @@ export function BottomTabBar() {
                   {((key === 'medical' && overdue) || (key === 'medications' && doseLate)) && <span className="app-tab-bar__dot" />}
                 </span>
                 <span className="app-tab-bar__title">{title}</span>
-                {key === 'medical' && overdue && <span className="sr-only">, есть просроченное</span>}
-                {key === 'medications' && doseLate && <span className="sr-only">, есть неотмеченный приём</span>}
               </Link>
             </li>
           );

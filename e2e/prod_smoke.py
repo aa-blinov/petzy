@@ -60,7 +60,7 @@ async def main() -> int:
         pg.on("pageerror", lambda e: errors.append(str(e)))
         await pg.goto(BASE + "/login")
         await pg.get_by_label("Логин").fill(USER)
-        await pg.get_by_label("Пароль").fill(PASSWORD)
+        await pg.get_by_label("Пароль", exact=True).fill(PASSWORD)
         await pg.get_by_role("button", name="Войти").click()
         await pg.wait_for_url(lambda u: "/login" not in u, timeout=20000)
         check("signed in", "/login" not in pg.url, pg.url)

@@ -14,6 +14,16 @@ import { isPublicPage } from '../utils/publicPages';
 import { petAccentAttr, petLookOf } from '../utils/petLook';
 import { prefetchPetData, prefetchRoute, prefetchRouteCode } from '../utils/routePrefetch';
 
+function petShareLine(pet: Pet): string | null {
+  const display = (login: string) => pet.member_names?.[login] || login;
+  if (pet.current_user_is_owner === false) {
+    return pet.owner ? `Доступ открыл: ${display(pet.owner)}` : null;
+  }
+  const members = pet.shared_with ?? [];
+  if (members.length === 0) return null;
+  return `Семья: ${members.map(display).join(', ')}`;
+}
+
 export function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -221,6 +231,9 @@ export function Navbar() {
                         <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                           <span className="clamp-2" style={{ fontSize: 'var(--text-md)', fontWeight: 500, color: 'var(--md-sys-color-on-surface)' }}>{pet.name}</span>
                           <span className="truncate" style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>{pet.breed || speciesLabel(pet.species) || 'Питомец'}</span>
+                          {petShareLine(pet) && (
+                            <span className="truncate" style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>{petShareLine(pet)}</span>
+                          )}
                           {alertText(alerts.get(pet._id)) && (
                             <span style={{ fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--app-danger-text)' }}>{alertText(alerts.get(pet._id))}</span>
                           )}

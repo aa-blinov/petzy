@@ -468,7 +468,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
                 >
                   Сбросить оформление
                 </button>
-                <p style={{ ...hint, margin: 0 }}>Уберёт также подпись и кадрирование фото</p>
+                <p style={{ ...hint, margin: 0 }}>Уберёт также подпись и обрезку фото</p>
               </>
             )}
 
@@ -629,7 +629,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
         visible={askReset}
         title="Сбросить оформление?"
         aria-label="Сбросить оформление?"
-        content="Уберутся подпись, цвет, шрифт, рамка, фон и кадрирование фото. Пока не сохранено, закрытие экрана вернёт всё как было"
+        content="Уберутся подпись, цвет, шрифт, рамка, фон и обрезка фото. Пока не сохранено, закрытие экрана вернёт всё как было"
         onClose={() => setAskReset(false)}
         actions={[
           // Destructive action first, cancel second: the app's dialog order.

@@ -214,7 +214,7 @@ export function Register() {
           // it isn't a guess, the list is the server's.
           description={commonPassword
             ? <FieldError message={COMMON_PASSWORD_NOTE} />
-            : below('password', passwordError, 'От 8 символов, 3 разных знака (например, kotik2026)')}
+            : below('password', passwordError, 'От 8 символов, от 3 разных символов (например, kotik2026)')}
         >
           <MdInput
             type="password"

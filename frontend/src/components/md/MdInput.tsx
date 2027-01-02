@@ -1,5 +1,5 @@
 import React, { forwardRef, useImperativeHandle, useRef, useState, type CSSProperties } from 'react';
-import { X } from 'lucide-react';
+import { Eye, EyeOff, X } from 'lucide-react';
 import { useMdFormItem } from './mdFormContext';
 
 export interface MdInputRef {
@@ -80,6 +80,7 @@ export const MdInput = forwardRef<MdInputRef, MdInputProps>(function MdInput(
   const ctx = useMdFormItem();
   const resolvedId = id ?? ctx?.inputId;
   const [uncontrolledEmpty, setUncontrolledEmpty] = useState(!defaultValue);
+  const [passwordVisible, setPasswordVisible] = useState(false);
 
   useImperativeHandle(ref, () => ({
     focus() {
@@ -93,9 +94,12 @@ export const MdInput = forwardRef<MdInputRef, MdInputProps>(function MdInput(
     },
   }));
 
+  const isPassword = type === 'password';
+  const resolvedType = isPassword && passwordVisible ? 'text' : type;
   const isEmpty = value !== undefined ? value === '' : uncontrolledEmpty;
   const isBlank = !placeholder && isEmpty;
   const showClear = Boolean(clearable && !disabled && !readOnly && value);
+  const showPasswordToggle = isPassword && !disabled && !readOnly;
   const rootClass = ['md-input', isBlank ? 'md-input--blank' : '', className ?? ''].filter(Boolean).join(' ');
 
   return (
@@ -105,7 +109,7 @@ export const MdInput = forwardRef<MdInputRef, MdInputProps>(function MdInput(
         id={resolvedId}
         name={name}
         className="md-input__native"
-        type={type}
+        type={resolvedType}
         inputMode={inputMode}
         enterKeyHint={enterKeyHint}
         autoComplete={autoComplete}
@@ -151,6 +155,22 @@ export const MdInput = forwardRef<MdInputRef, MdInputProps>(function MdInput(
           }}
         >
           <X size={16} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      )}
+      {showPasswordToggle && (
+        <button
+          type="button"
+          className="md-input__toggle"
+          aria-label={passwordVisible ? 'Скрыть пароль' : 'Показать пароль'}
+          aria-pressed={passwordVisible}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => setPasswordVisible((prev) => !prev)}
+        >
+          {passwordVisible ? (
+            <EyeOff size={18} strokeWidth={2} aria-hidden="true" />
+          ) : (
+            <Eye size={18} strokeWidth={2} aria-hidden="true" />
+          )}
         </button>
       )}
     </div>

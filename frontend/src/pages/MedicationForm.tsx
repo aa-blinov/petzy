@@ -750,13 +750,16 @@ export function MedicationForm() {
                                 {errors.schedule?.days?.message && <FieldError message={errors.schedule.days.message} />}
                             </div>
 
-                            {timeFields.map((timeField: { id: string }, index) => (
-                                <div key={timeField.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                            {timeFields.map((timeField: { id: string }, index) => {
+                                const isLastTime = index === timeFields.length - 1;
+                                return (
+                                <div key={timeField.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: isLastTime ? 0 : '8px' }}>
                                     <button
                                         type="button"
                                         style={{
                                             position: 'relative',
                                             flex: 1,
+                                            minWidth: 0,
                                             cursor: 'pointer',
                                             background: 'transparent',
                                             border: 'none',
@@ -805,16 +808,19 @@ export function MedicationForm() {
                                             <Trash2 size={20} strokeWidth={2} aria-hidden />
                                         </MdIconButton>
                                     )}
+                                    {isLastTime && (
+                                        <MdButton
+                                            variant="text"
+                                            size="small"
+                                            onClick={() => appendTime(nextFreeTime(watchedTimes))}
+                                            style={{ flexShrink: 0, whiteSpace: 'nowrap', minHeight: 'var(--touch-min)' }}
+                                        >
+                                            + Время
+                                        </MdButton>
+                                    )}
                                 </div>
-                            ))}
-                            <MdButton
-                                variant="text"
-                                size="small"
-                                onClick={() => appendTime(nextFreeTime(watchedTimes))}
-                                style={{ marginTop: 0, minHeight: 'var(--touch-min)' }}
-                            >
-                                + Время
-                            </MdButton>
+                                );
+                            })}
                             {(errors.schedule?.times?.message || errors.schedule?.times?.root?.message) && (
                                 <FieldError message={errors.schedule?.times?.message || errors.schedule?.times?.root?.message} />
                             )}
@@ -850,13 +856,15 @@ export function MedicationForm() {
                             )}
                             {!isEditing && !asNeeded && (pushState === 'off' || pushState === 'denied') && (
                                 <p className="med-push-note" role="note">
-                                    Напоминания выключены: включить можно в Настройках
+                                    {pushState === 'denied'
+                                        ? 'Напоминания заблокированы в браузере'
+                                        : 'Напоминания выключены: включить можно в Настройках'}
                                 </p>
                             )}
                         </MdFormItem>
 
                         {!isEditing && !coursePeriodOpen && !errors.started_on && !errors.ended_on && !watchedEndedOn ? (
-                            <div className="form-when-summary" style={{ marginTop: 'var(--spacing-xs)' }}>
+                            <div className="form-when-summary" style={{ marginTop: 0 }}>
                                 <div className="form-when-summary__body">
                                     <span className="form-when-summary__label">Срок курса</span>
                                     <span className="form-when-summary__value">

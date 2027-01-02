@@ -26,7 +26,7 @@ async def main():
         await pg.get_by_label("Логин").fill("demo")
         from common import DEMO_PASSWORD
 
-        await pg.get_by_label("Пароль").fill(DEMO_PASSWORD)
+        await pg.get_by_label("Пароль", exact=True).fill(DEMO_PASSWORD)
         await pg.get_by_role("button", name="Войти").click()
         await pg.wait_for_url(lambda u: "/form/weight" in u, timeout=10000)
         await pg.get_by_label("Вес (кг)").wait_for(timeout=8000)

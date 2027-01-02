@@ -34,14 +34,11 @@ import { loadLogin, prefetchRoute } from '../utils/routePrefetch';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../hooks/useAuth';
 import { useAdmin } from '../hooks/useAdmin';
-import { PetImage } from '../components/PetImage';
 import { SettingsRow } from '../components/SettingsRow';
 import { Segmented } from '../components/Segmented';
 import { ExportModal, ALL_TYPES } from '../components/ExportModal';
 import { AppPullToRefresh } from '../components/AppPullToRefresh';
 import { usePet } from '../hooks/usePet';
-import { petAccentAttr, petLookOf } from '../utils/petLook';
-import { getSpecies } from '../utils/species';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
 import {
@@ -107,26 +104,8 @@ export function Settings() {
         ? {}
         : { chevron: true, onClick: () => navigate('/pets'), onIntent: intent('/pets') };
 
-  const SelectedSpeciesIcon = getSelectedPet ? getSpecies(getSelectedPet.species).icon : null;
   const petBadge = getSelectedPet ? (
     <span className="settings-pet-badge">
-      <span
-        className="settings-pet-badge__avatar"
-        aria-hidden
-        {...petAccentAttr(petLookOf(getSelectedPet))}
-      >
-        {getSelectedPet.photo_url ? (
-          <PetImage
-            src={getSelectedPet.photo_url}
-            alt=""
-            size={20}
-            species={getSelectedPet.species}
-            style={{ width: 20, height: 20, borderRadius: 'var(--radius-round)' }}
-          />
-        ) : (
-          SelectedSpeciesIcon && <SelectedSpeciesIcon size={13} strokeWidth={2} aria-hidden />
-        )}
-      </span>
       <span className="settings-pet-badge__name">{selectedPetName}</span>
     </span>
   ) : undefined;

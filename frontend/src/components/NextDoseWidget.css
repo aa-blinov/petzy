@@ -1,4 +1,4 @@
-/* The quiet steps under the main «Дали сейчас» of the dose card: text, not a second button. */
+/* The quiet steps under the main «Отметить приём» of the dose card: text, not a second button. */
 .dose-card__links {
     display: flex;
     flex-wrap: wrap;
@@ -28,8 +28,8 @@
 .feed-meds__compact-row {
     width: 100%;
     min-height: var(--touch-min);
-    margin-top: var(--spacing-xs);
-    padding: var(--spacing-xs) 0 0;
+    margin-top: 0;
+    padding: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;

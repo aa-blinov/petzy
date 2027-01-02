@@ -59,7 +59,7 @@ function todayProgress(med: Medication): string {
     const extra = open.length === 0 ? (med.intakes_today ?? 0) - total : 0;
     const doneCount = total - open.length;
     if (doneCount === 0 && total <= 1 && missed.length === 0 && next) {
-        return `Запланировано сегодня в ${next}`;
+        return `Сегодня в ${next}, ещё не отмечено`;
     }
     if (doneCount === 0 && total <= 1 && missed.length > 0) {
         return [
@@ -585,7 +585,7 @@ export function MedicationsList() {
                                 }}
                             >
                                 <div
-                                    style={{ padding: 'var(--spacing-md) 0' }}
+                                    style={{ padding: 'var(--spacing-sm) 0' }}
                                     onPointerEnter={() => void loadMedicationForm().catch(() => undefined)}
                                     onPointerDown={() => void loadMedicationForm().catch(() => undefined)}
                                 >

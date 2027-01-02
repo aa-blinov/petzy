@@ -98,6 +98,9 @@ export function MedicalShareSheet({
             <MdButton block variant="tonal" size="large" icon={<Download size={18} strokeWidth={2.2} />} loading={saving} disabled={saving} onClick={onPdf}>
               Скачать PDF
             </MdButton>
+            <p className="shsheet__note" style={{ marginTop: 'var(--spacing-xs)', marginBottom: 0 }}>
+              PDF сохранит сводку карты в один файл без прикреплённых анализов
+            </p>
           </div>
         )}
 

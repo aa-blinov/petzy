@@ -833,10 +833,13 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
   const firstTime = cardHasNoRecords(card);
   const hasRisks = card.profile.allergies.length > 0 || card.profile.allergies_none_known || card.profile.conditions.length > 0 || !!card.pet.health_notes;
 
+  const showAllergyStrip = card.profile.allergies.length > 0;
+  const visibleAnchors = showAllergyStrip
+    ? MEDCARD_ANCHORS.filter((anchor) => anchor.id !== 'medcard-risks')
+    : MEDCARD_ANCHORS;
+
   return (
     <div className="medcard medcard--document">
-      <AttentionZone items={items} canAct={canAct} shared={!!shared} petId={petId} />
-
       <Passport
         pet={card.pet}
         weight={weight}
@@ -849,7 +852,7 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
         onEdit={owner ? () => navigate(profileTo) : undefined}
       />
 
-      {card.profile.allergies.length > 0 && (
+      {showAllergyStrip && (
         <button
           type="button"
           className="medcard__allergy-strip tap-feedback"
@@ -862,6 +865,8 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
           <ChevronRight size={15} strokeWidth={2.2} aria-hidden style={{ flexShrink: 0 }} />
         </button>
       )}
+
+      <AttentionZone items={items} canAct={canAct} shared={!!shared} petId={petId} />
 
       {/* An untouched copy by a link says so in this same line: a second lead paragraph
           below would duplicate the element the card's gaps are measured on. */}
@@ -882,7 +887,7 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
       {!shared && <ReadinessBlock card={card} petId={petId} canAct={canAct} navigate={navigate} />}
 
       <nav className="medcard__anchors" aria-label="Разделы медкарты">
-        {MEDCARD_ANCHORS.map((anchor) => (
+        {visibleAnchors.map((anchor) => (
           <button
             key={anchor.id}
             type="button"

@@ -56,6 +56,14 @@ function formatLastDoseStatus(course: Medication | undefined, currentUsername: s
     return `Сегодня не отмечено, прошлый раз ${when}`;
 }
 
+function formatOtherMed(med: Medication): string {
+    if (!med.last_taken_at) return med.name;
+    const local = toDeviceClock(med.last_taken_at, med.last_taken_tz);
+    const datePart = local.slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return med.name;
+    return `${med.name} (${datePart.slice(8, 10)}.${datePart.slice(5, 7)})`;
+}
+
 function MedFormIcon({ factor }: { factor?: Medication['form_factor'] }) {
     if (factor === 'liquid') return <Droplets size={18} strokeWidth={2} style={{ display: 'block' }} aria-hidden />;
     if (factor === 'injection') return <Syringe size={18} strokeWidth={2} style={{ display: 'block' }} aria-hidden />;
@@ -67,7 +75,7 @@ function activeMedMeta(med: Medication): { text: string; tone: 'normal' | 'warni
         ? `По ${formatAmount(med.default_dose)}${med.dose_unit ? ` ${med.dose_unit}` : ''}`
         : med.dosage?.trim() || '';
     if (med.inventory_enabled && (med.inventory_current ?? 0) <= 0) {
-        return { text: [dose, 'осталось 0'].filter(Boolean).join(', '), tone: 'danger' };
+        return { text: [dose, 'по записям 0'].filter(Boolean).join(', '), tone: 'danger' };
     }
     if (med.inventory_low) {
         return { text: [dose, 'заканчивается'].filter(Boolean).join(', '), tone: 'warning' };
@@ -359,7 +367,7 @@ export function NextDoseWidget() {
     const otherActive = activeCourses.filter((m) => m._id !== nextDose.medication_id);
 
     return (
-        <div className="card-soft" style={{ padding: 'var(--spacing-sm) var(--spacing-md)' }}>
+        <div className="card-soft" style={{ padding: otherActive.length > 0 ? 'var(--spacing-sm) var(--spacing-md) 0' : 'var(--spacing-sm) var(--spacing-md) var(--spacing-xs)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--spacing-md)' }}>
                     <div style={{ display: 'flex', gap: 'var(--spacing-md)', minWidth: 0 }}>
                         <div
@@ -416,36 +424,36 @@ export function NextDoseWidget() {
 
                 {nextDose.inventory_warning && (
                     <div style={{
-                        marginTop: '6px',
-                        backgroundColor: 'var(--app-danger-soft)',
-                        color: 'var(--app-danger-text)',
-                        padding: 'var(--spacing-xs) var(--spacing-md)',
+                        marginTop: '4px',
+                        backgroundColor: 'var(--md-sys-color-surface-container-high)',
+                        color: 'var(--app-text-secondary)',
+                        padding: 'var(--spacing-xs) var(--spacing-sm)',
                         borderRadius: 'var(--radius-sm)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: 'var(--spacing-sm)',
                         fontSize: 'var(--text-xs)',
                     }}>
-                        <TriangleAlert size={16} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} />
+                        <TriangleAlert size={15} strokeWidth={2} style={{ display: 'block', flexShrink: 0, color: 'var(--app-warning-text)' }} />
                         <span style={{ flex: 1 }}>
                             {nextDoseOut
                                 ? nextCourse?.dose_unit
-                                    ? `Осталось 0 ${nextCourse.dose_unit}, пора купить`
-                                    : 'Осталось 0, пора купить'
+                                    ? `По записям 0 ${nextCourse.dose_unit}, приём отметится`
+                                    : 'По записям 0, приём отметится'
                                 : 'Заканчивается, пора купить'}
                         </span>
                         <button
                             type="button"
                             className="touch-target"
                             onClick={() => navigate(`/medications?restock=${nextDose.medication_id}`)}
-                            style={{ border: 'none', background: 'transparent', color: 'inherit', font: 'inherit', fontWeight: 500, textDecoration: 'underline', padding: 'var(--spacing-xs)', whiteSpace: 'nowrap' }}
+                            style={{ border: 'none', background: 'transparent', color: 'var(--app-accent-deep)', font: 'inherit', fontWeight: 600, textDecoration: 'underline', padding: 'var(--spacing-xs)', whiteSpace: 'nowrap' }}
                         >
                             Обновить остаток
                         </button>
                     </div>
                 )}
 
-                <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)' }}>
+                <div style={{ marginTop: '4px', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
                     <MdButton
                         block
                         variant={due ? 'filled' : 'tonal'}
@@ -477,7 +485,7 @@ export function NextDoseWidget() {
                         </button>
                     </div>
                     {due && (
-                        <div style={{ marginTop: 'var(--spacing-xs)', paddingTop: 'var(--spacing-xs)', borderTop: '1px solid var(--app-divider-color)' }}>
+                        <div style={{ marginTop: 0, paddingTop: '2px', borderTop: '1px solid var(--app-divider-color)' }}>
                             <MdButton
                                 variant="text"
                                 neutral
@@ -498,7 +506,7 @@ export function NextDoseWidget() {
                     onClick={() => navigate('/medications')}
                 >
                     <span className="feed-meds__compact-text">
-                        {`Другие препараты: ${otherActive.map((m) => m.name).join(', ')}`}
+                        {`Другие: ${otherActive.map(formatOtherMed).join(', ')}`}
                     </span>
                     <span className="feed-meds__compact-all">
                         {`Все лекарства (${activeCourses.length})`}

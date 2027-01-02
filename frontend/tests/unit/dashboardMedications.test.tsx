@@ -133,7 +133,7 @@ describe('NextDoseWidget active medications block', () => {
     expect(screen.getByText('Мелоксидил')).toBeTruthy();
     expect(screen.getByText('По 2,5 мл, по необходимости')).toBeTruthy();
     expect(screen.getByText('Дронтал Плюс')).toBeTruthy();
-    expect(screen.getByText('По 1 таб, осталось 0')).toBeTruthy();
+    expect(screen.getByText('По 1 таб, по записям 0')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Отметить приём: Мелоксидил' }));
@@ -148,7 +148,7 @@ describe('NextDoseWidget active medications block', () => {
     });
   });
 
-  it('shows a compact «Другие препараты» row beneath the due dose card without duplicating the due course', async () => {
+  it('shows a compact «Другие» row beneath the due dose card with last intake date without duplicating the due course', async () => {
     const today = formatDate(new Date());
     const dueDose: UpcomingDose = {
       medication_id: 'm-due',
@@ -171,7 +171,12 @@ describe('NextDoseWidget active medications block', () => {
         scheduled_today: true,
         open_slots_today: ['10:00'],
       }),
-      makeMed({ _id: 'm-other', name: 'Мелоксидил', as_needed: true }),
+      makeMed({
+        _id: 'm-other',
+        name: 'Мелоксидил',
+        as_needed: true,
+        last_taken_at: '2026-12-27 12:00',
+      }),
     ]);
 
     renderWidget();
@@ -181,12 +186,12 @@ describe('NextDoseWidget active medications block', () => {
     expect(screen.getByText('Сегодня ещё не отмечено')).toBeTruthy();
     expect(screen.getByText('Отметить приём (1 таб)')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Другое время / доза' })).toBeTruthy();
-    expect(screen.getByText('Другие препараты: Мелоксидил')).toBeTruthy();
+    expect(screen.getByText('Другие: Мелоксидил (27.12)')).toBeTruthy();
     expect(screen.getByText('Все лекарства (2)')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Отметить приём: Синулокс' })).toBeNull();
   });
 
-  it('reports out-of-stock consistently on the due dose card when inventory_current is 0', async () => {
+  it('reports out-of-stock calmly on the due dose card when inventory_current is 0', async () => {
     const today = formatDate(new Date());
     getUpcomingMock.mockResolvedValue([
       {
@@ -214,7 +219,7 @@ describe('NextDoseWidget active medications block', () => {
 
     renderWidget();
 
-    expect(await screen.findByText('Осталось 0 таб, пора купить')).toBeTruthy();
+    expect(await screen.findByText('По записям 0 таб, приём отметится')).toBeTruthy();
     expect(screen.queryByText(/при нуле в учёте/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
   });

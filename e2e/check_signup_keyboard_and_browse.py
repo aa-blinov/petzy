@@ -70,7 +70,7 @@ async def browse_first(pg, username: str) -> None:
 async def delete_account(pg, username: str) -> None:
     await pg.goto(BASE + "/settings/delete-account")
     await settle(pg)
-    await pg.get_by_label("Пароль").fill(DEMO_PASSWORD)
+    await pg.get_by_label("Пароль", exact=True).fill(DEMO_PASSWORD)
     await pg.get_by_role("button", name="Удалить аккаунт").click()
     await pg.wait_for_timeout(1000)
     dialog = pg.locator("md-dialog[open]")

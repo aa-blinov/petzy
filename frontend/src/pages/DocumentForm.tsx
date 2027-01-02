@@ -562,7 +562,7 @@ export function DocumentForm() {
                   ) : (
                     <Upload size={18} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} />
                   )}
-                  {/* A file name is cut with an ellipsis, the prompt «Снять фото или выбрать PDF» wraps: it is the main action of the form. */}
+                  {/* A file name is cut with an ellipsis, the prompt «Снять или выбрать фото, PDF» wraps: it is the main action of the form. */}
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: file || isEditing ? 'nowrap' : 'normal', textAlign: 'left' }}>
                     {file
                       ? file.name
@@ -570,7 +570,7 @@ export function DocumentForm() {
                         ? (document?.original_filename ?? '')
                         : isImaging
                           ? 'Выбрать снимки'
-                          : 'Снять фото или выбрать PDF'}
+                          : 'Снять или выбрать фото, PDF'}
                   </span>
                   {shownFileSize > 0 && (
                     <span

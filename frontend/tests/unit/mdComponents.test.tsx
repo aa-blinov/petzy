@@ -640,6 +640,25 @@ describe('@material/web React wrappers', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('toggles password visibility in MdInput', () => {
+    const { container } = render(
+      <MdInput type="password" value="secret123" clearable onChange={vi.fn()} />,
+    );
+    const input = container.querySelector('input')!;
+    const toggle = container.querySelector<HTMLButtonElement>('.md-input__toggle')!;
+    expect(input.type).toBe('password');
+    expect(toggle.getAttribute('aria-label')).toBe('Показать пароль');
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(toggle);
+    expect(input.type).toBe('text');
+    expect(toggle.getAttribute('aria-label')).toBe('Скрыть пароль');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+
+    fireEvent.click(toggle);
+    expect(input.type).toBe('password');
+  });
+
   it('ignores Enter in MdSearchBar during IME composition', () => {
     const onSearch = vi.fn();
     const { container } = render(
