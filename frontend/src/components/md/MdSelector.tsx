@@ -66,7 +66,7 @@ export function MdSelector<T extends string | number>({
           aria-label={option.ariaLabel}
           selected={value.includes(option.value)}
           compact={compact}
-          fill={Boolean(columns && !compact)}
+          fill={Boolean(columns)}
           onClick={() => toggle(option.value)}
         />
       ))}

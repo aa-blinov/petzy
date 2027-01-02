@@ -13,6 +13,7 @@ import { goBack } from '../utils/navigation';
 import { FieldError } from '../components/FieldError';
 import { onInvalidSubmit } from '../utils/formErrors';
 import { deletionSummary } from '../utils/accountDeletion';
+import { clearOnboardingState } from '../utils/onboarding';
 
 /** The push subscription dies with the account on the server; drop this
     browser's copy too, so it doesn't sit there subscribed to nothing. */
@@ -88,6 +89,7 @@ export function AccountDelete() {
     setBusy(true);
     try {
       await accountService.deleteAccount(password);
+      clearOnboardingState(username);
       setConfirmVisible(false);
       // Off the screen at once: the account is gone, and a form that is still
       // asking for its password a second longer reads as if it weren't. The

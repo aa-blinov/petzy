@@ -40,6 +40,7 @@ import { ExportModal, ALL_TYPES } from '../components/ExportModal';
 import { AppPullToRefresh } from '../components/AppPullToRefresh';
 import { usePet } from '../hooks/usePet';
 import { showToast } from '../utils/toast';
+import { closeSnackbar, getSnackbar } from '../utils/snackbar';
 import { getApiErrorMessage } from '../utils/apiError';
 import {
   getPushSubscriptionState,
@@ -70,6 +71,11 @@ function Group({ title, badge, first = false, children }: { title: string; badge
 
 export function Settings() {
   const navigate = useNavigate();
+  const openHelp = () => {
+    const openBar = getSnackbar();
+    if (openBar && !openBar.action && !openBar.onDismiss) closeSnackbar(openBar.id);
+    navigate('/help');
+  };
   const queryClient = useQueryClient();
   const { pets, selectedPetId, selectedPetName, getSelectedPet, isLoading: petsLoading } = usePet();
   const [exportVisible, setExportVisible] = useState(false);
@@ -212,7 +218,7 @@ export function Settings() {
             <button
               type="button"
               className="screen-head__action tap-feedback"
-              onClick={() => navigate('/help')}
+              onClick={openHelp}
               onPointerEnter={intent('/help')}
               onPointerDown={intent('/help')}
             >
@@ -481,7 +487,7 @@ export function Settings() {
               label="Справка"
               chevron
               onIntent={intent('/help')}
-              onClick={() => navigate('/help')}
+              onClick={openHelp}
             />
             <SettingsRow
               icon={<Compass size={18} strokeWidth={2} style={{ display: 'block' }} />}

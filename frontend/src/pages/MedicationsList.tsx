@@ -12,6 +12,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MdBottomSheet, MdButton, MdDialog, MdInput, MdSearchBar } from '../components/md';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Clock, Pill, Droplets, Syringe, Pencil, Plus, SkipForward, Trash2, TriangleAlert } from 'lucide-react';
+import { MedicationDetailSheet } from '../components/MedicationDetailSheet';
 import { formatScheduleDays } from '../utils/medicationSchedule';
 import { medicationsListQuery, medicationsService, type IntakeInput, type Medication } from '../services/medications.service';
 import { IntakeDeclined, logIntakeAsking } from '../utils/duplicateIntake';
@@ -241,7 +242,7 @@ export function MedicationsList() {
     });
 
     const intakeMutation = useMutation({
-        mutationFn: ({ id, dose, when, skipped, slot }: { id: string; dose?: number; when: IntakeWhen; skipped?: boolean; slot?: string | null }) => {
+        mutationFn: ({ id, dose, when, skipped, slot }: { id: string; dose?: number; when: IntakeWhen; skipped?: boolean; slot?: string | null; wasOut?: boolean }) => {
             // «По расписанию»: the slot picked is the one that closes, however late the dose is marked.
             const input: IntakeInput = { ...when, dose_taken: dose, skipped, ...(slot ? { slot_date: nowWhen().date, slot_time: slot } : {}) };
             return logIntakeAsking(
@@ -252,7 +253,7 @@ export function MedicationsList() {
               owner,
             );
         },
-        onSuccess: ({ id, ran_out, queued }, { id: medId, skipped, when }) => {
+        onSuccess: ({ id, ran_out, queued }, { id: medId, skipped, when, wasOut }) => {
             if (queued) {
                 showToast.info('Нет связи. Отметка сохранена на телефоне и отправится сама');
                 return;
@@ -267,7 +268,9 @@ export function MedicationsList() {
                 message: skipped
                     ? `${name}: приём пропущен`
                     : ran_out
-                        ? `${name}: принято, лекарство закончилось. Обновите остаток`
+                        ? wasOut
+                            ? `${name}: приём отмечен, по дневнику остаток 0`
+                            : `${name}: принято, лекарство закончилось. Обновите остаток`
                         : atNow
                             ? `${name}: приём отмечен`
                             : `${name}: отмечено, дали ${whenPhrase(when)}`,
@@ -361,7 +364,13 @@ export function MedicationsList() {
         hapticFeedback('light');
         // The dose closes the slot whose time has come and nothing closed (as the dose widget on the feed does), not the one that is
         // nearest in time: given late for the morning, it must not close the evening one and silence its reminder.
-        intakeMutation.mutate({ id: med._id, dose: med.default_dose || 1, when: nowWhen(), slot: pastSlotToday(med) });
+        intakeMutation.mutate({
+            id: med._id,
+            dose: med.default_dose || 1,
+            when: nowWhen(),
+            slot: pastSlotToday(med),
+            wasOut: Boolean(med.inventory_enabled && (med.inventory_current ?? 0) <= 0),
+        });
     };
 
     const confirmLogIntake = () => {
@@ -371,7 +380,13 @@ export function MedicationsList() {
             showToast.failure('Укажите, сколько дали');
             return;
         }
-        intakeMutation.mutate({ id: logIntakeDialog.medication._id, dose, when: chosenWhen(), slot: logIntakeDialog.choice === 'slot' ? logIntakeDialog.slot : null });
+        intakeMutation.mutate({
+            id: logIntakeDialog.medication._id,
+            dose,
+            when: chosenWhen(),
+            slot: logIntakeDialog.choice === 'slot' ? logIntakeDialog.slot : null,
+            wasOut: Boolean(logIntakeDialog.medication.inventory_enabled && (logIntakeDialog.medication.inventory_current ?? 0) <= 0),
+        });
         setLogIntakeDialog(prev => ({ ...prev, visible: false }));
     };
 
@@ -1029,102 +1044,12 @@ export function MedicationsList() {
                     )}
             </MdBottomSheet>
 
-            <MdBottomSheet
-                visible={Boolean(detailMed)}
+            <MedicationDetailSheet
+                medication={detailMed}
+                pet={getSelectedPet}
+                currentUsername={currentUsername}
                 onClose={() => setDetailMed(null)}
-                maxHeight="85vh"
-                label={detailMed?.name ?? 'О лекарстве'}
-            >
-                {detailMed && (() => {
-                    const stock = stockSummary(detailMed);
-                    const period = coursePeriod(detailMed);
-                    const isSharedPet = (getSelectedPet?.shared_with?.length ?? 0) > 0 || getSelectedPet?.current_user_is_owner === false;
-                    const whoMarked =
-                        detailMed.last_taken_by === currentUsername && isSharedPet
-                            ? ' (вы)'
-                            : detailMed.last_taken_by && detailMed.last_taken_by !== currentUsername
-                                ? ` (${memberDisplayName(detailMed.last_taken_by, getSelectedPet?.member_names)})`
-                                : '';
-                    return (
-                        <>
-                            <h2 className="md-sheet__title">{detailMed.name}</h2>
-                            <p className="md-sheet__subtitle">Просмотр назначения. Чтобы поменять дозу или расписание, нажмите «Изменить курс»</p>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)', fontSize: 'var(--text-sm)', color: 'var(--app-text-primary)', marginBottom: 'var(--spacing-lg)' }}>
-                                <div>
-                                    <span style={{ color: 'var(--app-text-secondary)' }}>Доза: </span>
-                                    {detailMed.strength ? `${detailMed.strength}, ` : ''}по {formatAmount(detailMed.default_dose || 1)} {detailMed.dose_unit || 'шт.'}
-                                </div>
-                                <div>
-                                    <span style={{ color: 'var(--app-text-secondary)' }}>Расписание: </span>
-                                    {isAsNeeded(detailMed)
-                                        ? 'По необходимости'
-                                        : `${formatScheduleDays(detailMed.schedule.days)}${detailMed.schedule.times.length > 0 ? ` в ${detailMed.schedule.times.join(', ')}` : ''}`}
-                                </div>
-                                {detailMed.purpose && (
-                                    <div>
-                                        <span style={{ color: 'var(--app-text-secondary)' }}>От чего: </span>
-                                        {detailMed.purpose}
-                                    </div>
-                                )}
-                                {detailMed.prescribed_by && (
-                                    <div>
-                                        <span style={{ color: 'var(--app-text-secondary)' }}>Назначил: </span>
-                                        {detailMed.prescribed_by}
-                                    </div>
-                                )}
-                                {period && (
-                                    <div>
-                                        <span style={{ color: 'var(--app-text-secondary)' }}>Срок курса: </span>
-                                        {period}
-                                    </div>
-                                )}
-                                {detailMed.comment && (
-                                    <div>
-                                        <span style={{ color: 'var(--app-text-secondary)' }}>Заметка: </span>
-                                        {detailMed.comment}
-                                    </div>
-                                )}
-                                {stock && (
-                                    <div>
-                                        <span style={{ color: 'var(--app-text-secondary)' }}>Остаток: </span>
-                                        {stock.amount}
-                                    </div>
-                                )}
-                                {detailMed.last_taken_at && (
-                                    <div>
-                                        <span style={{ color: 'var(--app-text-secondary)' }}>Последний приём: </span>
-                                        {formatRelativeTime(toDeviceClock(detailMed.last_taken_at, detailMed.last_taken_tz).replace(' ', 'T'))}
-                                        {whoMarked}
-                                    </div>
-                                )}
-                                {detailMed.username && detailMed.username !== currentUsername && (
-                                    <div>
-                                        <span style={{ color: 'var(--app-text-secondary)' }}>Кто добавил курс: </span>
-                                        {memberDisplayName(detailMed.username, getSelectedPet?.member_names)}
-                                    </div>
-                                )}
-                            </div>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
-                                <MdButton block variant="tonal" size="large" onClick={() => setDetailMed(null)}>
-                                    Закрыть
-                                </MdButton>
-                                <MdButton
-                                    block
-                                    variant="outlined"
-                                    size="large"
-                                    onClick={() => {
-                                        const id = detailMed._id;
-                                        setDetailMed(null);
-                                        navigate(`/medications/${id}/edit`);
-                                    }}
-                                >
-                                    Изменить курс
-                                </MdButton>
-                            </div>
-                        </>
-                    );
-                })()}
-            </MdBottomSheet>
+            />
 
             <IntakeTimePicker
                 visible={whenPickerVisible}

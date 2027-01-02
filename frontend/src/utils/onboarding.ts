@@ -63,3 +63,12 @@ export function hadPets(username: string | null): boolean {
     return false;
   }
 }
+
+export function clearOnboardingState(username: string | null): void {
+  try {
+    localStorage.removeItem(key(username));
+    localStorage.removeItem(hadKey(username));
+  } catch {
+    // Private mode / blocked storage.
+  }
+}

@@ -6,6 +6,7 @@ import { eventTypesService } from '../services/eventTypes.service';
 import { petsService } from '../services/pets.service';
 import { beginSignOut, clearApiCaches, clearLocalAuthState, resetSessionExpired } from '../services/api';
 import { clearStashedPet } from '../utils/sessionDraft';
+import { clearOnboardingState } from '../utils/onboarding';
 import { currentPushEndpoint, unsubscribeBeforeSignOut } from '../utils/pushNotifications';
 import { loadDashboard, loadLogin } from '../utils/routePrefetch';
 import { SESSION_QUERY_KEY, useSession } from './useSession';
@@ -71,10 +72,12 @@ export function useAuth() {
   const register = async (data: RegisterRequest) => {
     try {
       await authService.register(data);
+      const normalized = data.username.trim().toLowerCase();
+      clearOnboardingState(normalized);
       clearStashedPet();
       clearLocalAuthState();
       // Stored lowercase by the server.
-      await startSession(data.username.trim().toLowerCase());
+      await startSession(normalized);
     } catch (error) {
       writeStoredUsername(null);
       throw error;

@@ -44,7 +44,7 @@ export function SharedMedicalCard() {
     // Telling them apart matters: the first asks the owner for a new link, the second only asks to try again.
     const dead = [403, 404].includes(httpStatus(query.error) ?? 0);
     return (
-      <div className="page-container">
+      <div className="page-container" style={{ paddingTop: 'calc(var(--safe-area-top) + var(--spacing-lg))', paddingBottom: 'calc(var(--safe-area-bottom) + var(--spacing-xl))' }}>
         <div className="max-width-container safe-area-padding">
           {dead ? (
             <EmptyState heading="h1" icon={FileHeart} title="Ссылка не действует" description="Она закончилась или её отозвали. Попросите владельца питомца прислать новую" />
@@ -65,7 +65,7 @@ export function SharedMedicalCard() {
   const shared = query.data;
   if (!shared) {
     return (
-      <div className="page-container">
+      <div className="page-container" style={{ paddingTop: 'calc(var(--safe-area-top) + var(--spacing-lg))', paddingBottom: 'calc(var(--safe-area-bottom) + var(--spacing-xl))' }}>
         <div className="max-width-container safe-area-padding" aria-busy="true">
           <MedicalCardSkeleton lines={6} />
         </div>
@@ -90,16 +90,19 @@ export function SharedMedicalCard() {
   const made = new Date(`${card.generated_at.slice(0, 10)}T00:00:00`).toLocaleDateString('ru-RU');
 
   return (
-    <div className="page-container">
+    <div className="page-container" style={{ paddingTop: 'calc(var(--safe-area-top) + var(--spacing-lg))', paddingBottom: 'calc(var(--safe-area-bottom) + var(--spacing-xl))' }}>
       <div className="max-width-container safe-area-padding">
         {/* The patient is the title: a page opened from a message names who it is about before anything else.
             And what the page is, once, over the name: the copy has no bar to name the pet, so the name
             stands in the title, and the kind of document says itself above it. */}
-        <div className="screen-head" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-          <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--app-accent-deep)', marginBottom: 'var(--spacing-xs)' }}>
-            Медкарта
+        <div className="screen-head" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', marginBottom: 'var(--spacing-md)' }}>
+          <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--app-accent-deep)', marginBottom: 'var(--spacing-2xs)' }}>
+            Медкарта, только для чтения
           </div>
           <h1 className="screen-title screen-title--display display-headline">{card.pet.name}</h1>
+          <p className="medcard__stamp medcard__stamp--top" style={{ marginTop: 'var(--spacing-xs)' }}>
+            Только для чтения. Собрано из записей питомца на {made}. Ссылка действует до {ends}
+          </p>
         </div>
         <CardDocument
           card={card}
@@ -115,12 +118,6 @@ export function SharedMedicalCard() {
           navigate={() => undefined}
           onPdf={() => void downloadPdf()}
           saving={saving}
-          afterPassport={
-            <>
-              {/* How old the data is, and until when the page lives, where a vet sees it with what is overdue. */}
-              <p className="medcard__stamp medcard__stamp--top">Только для чтения. Собрано из записей питомца на {made}. Ссылка действует до {ends}</p>
-            </>
-          }
         />
         {/* What this page is, once, at the end: a copy. The way back into the app is only for the person who has a session. */}
         <p className="medcard__hint">

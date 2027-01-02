@@ -20,6 +20,7 @@ import { toDeviceClock } from '../utils/timezone';
 import { useHiddenRecords } from '../utils/deferredDelete';
 import { usePendingIntakes } from '../utils/offlineIntakes';
 import { memberDisplayName } from '../utils/memberDisplay';
+import { MedicationDetailSheet } from './MedicationDetailSheet';
 
 /**
  * Today's next dose and active medications on the feed. Only today's doses
@@ -222,6 +223,7 @@ export function NextDoseWidget() {
     const pendingIntakes = usePendingIntakes();
     const pendingIds = useMemo(() => new Set(pendingIntakes.map((i) => i.medicationId)), [pendingIntakes]);
     const [syncingAfterMark, setSyncingAfterMark] = useState(false);
+    const [detailMed, setDetailMed] = useState<Medication | null>(null);
     const { data: allUpcoming = [], isLoading } = useQuery({
         ...upcomingDosesQuery(selectedPetId ?? ''),
         enabled: !!selectedPetId,
@@ -231,7 +233,7 @@ export function NextDoseWidget() {
 
     const intakeMutation = useMutation({
         onMutate: () => { lastOwnMark.current = Date.now(); },
-        mutationFn: ({ dose, kind }: { dose: UpcomingDose; kind: IntakeKind }) => {
+        mutationFn: ({ dose, kind }: { dose: UpcomingDose; kind: IntakeKind; wasOut?: boolean }) => {
             const now = new Date();
             const nowDate = formatDate(now);
             const nowTime = formatTime(now);
@@ -242,7 +244,7 @@ export function NextDoseWidget() {
             const at = slotIsPast ? { date: dose.date, time: dose.time } : { date: nowDate, time: nowTime };
             return logIntakeAsking(dose.medication_id, dose.name, { ...at, ...slot, skipped: kind === 'skip' }, selectedPetName ?? undefined, owner);
         },
-        onSuccess: ({ id, ran_out, queued }, { dose, kind }) => {
+        onSuccess: ({ id, ran_out, queued }, { dose, kind, wasOut }) => {
             if (queued) {
                 showToast.info('Нет связи. Отметка сохранена на телефоне и отправится сама');
                 return;
@@ -253,7 +255,9 @@ export function NextDoseWidget() {
                 kind === 'skip'
                     ? `${dose.name}: приём пропущен`
                     : ran_out
-                        ? `${dose.name}: принято, лекарство закончилось. Обновите остаток`
+                        ? wasOut
+                            ? `${dose.name}: приём отмечен, по дневнику остаток 0`
+                            : `${dose.name}: принято, лекарство закончилось. Обновите остаток`
                         : kind === 'scheduled'
                             ? `${dose.name}: отмечено, дали в ${dose.time}${dose.carried_over ? ' вчера' : ''}`
                             : -minutesUntilDose(dose) > DUE_WINDOW_MINUTES
@@ -295,10 +299,13 @@ export function NextDoseWidget() {
                 return;
             }
             void refreshAfterIntake(queryClient);
+            const wasOut = Boolean(med.inventory_enabled && (med.inventory_current ?? 0) <= 0);
             showUndo({
                 duration: INTAKE_UNDO_MS,
                 message: ran_out
-                    ? `${med.name}: принято, лекарство закончилось. Обновите остаток`
+                    ? wasOut
+                        ? `${med.name}: приём отмечен, по дневнику остаток 0`
+                        : `${med.name}: принято, лекарство закончилось. Обновите остаток`
                     : `${med.name}: приём отмечен`,
                 onUndo: async () => {
                     await medicationsService.deleteIntake(id);
@@ -407,7 +414,7 @@ export function NextDoseWidget() {
             });
             if (!confirmed) return;
         }
-        intakeMutation.mutate({ dose, kind });
+        intakeMutation.mutate({ dose, kind, wasOut: nextDoseOut });
     };
 
     return (
@@ -438,18 +445,51 @@ export function NextDoseWidget() {
                                     : slotReached ? `в ${nextDose.time}` : `сегодня в ${nextDose.time}`}
                                 {nextDoseText ? `, ${nextDoseText}` : ''}
                             </div>
-                            <h2
-                                className="clamp-2"
-                                style={{
-                                    margin: '2px 0 0',
-                                    fontSize: 'var(--text-lg)',
-                                    fontWeight: 700,
-                                    color: 'var(--app-text-primary)',
-                                    overflowWrap: 'anywhere',
-                                }}
-                            >
-                                {nextDose.name}
-                            </h2>
+                            {nextCourse ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setDetailMed(nextCourse)}
+                                    aria-label={`Подробнее о лекарстве ${nextDose.name}`}
+                                    style={{
+                                        display: 'block',
+                                        width: '100%',
+                                        minHeight: 'var(--touch-min)',
+                                        padding: '2px 0',
+                                        margin: '-2px 0',
+                                        background: 'none',
+                                        border: 'none',
+                                        textAlign: 'left',
+                                        cursor: 'pointer',
+                                        font: 'inherit',
+                                    }}
+                                >
+                                    <h2
+                                        className="clamp-2"
+                                        style={{
+                                            margin: 0,
+                                            fontSize: 'var(--text-lg)',
+                                            fontWeight: 700,
+                                            color: 'var(--app-text-primary)',
+                                            overflowWrap: 'anywhere',
+                                        }}
+                                    >
+                                        {nextDose.name}
+                                    </h2>
+                                </button>
+                            ) : (
+                                <h2
+                                    className="clamp-2"
+                                    style={{
+                                        margin: '2px 0 0',
+                                        fontSize: 'var(--text-lg)',
+                                        fontWeight: 700,
+                                        color: 'var(--app-text-primary)',
+                                        overflowWrap: 'anywhere',
+                                    }}
+                                >
+                                    {nextDose.name}
+                                </h2>
+                            )}
                             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: '2px' }}>
                                 {formatLastDoseStatus(nextCourse, username, due, getSelectedPet?.member_names)}
                                 {todays.length > 1 && sameTimeAsNext === 0 ? `, осталось приёмов: ${todays.length}` : ''}
@@ -554,6 +594,12 @@ export function NextDoseWidget() {
                     </span>
                 </button>
             )}
+            <MedicationDetailSheet
+                medication={detailMed}
+                pet={getSelectedPet}
+                currentUsername={username}
+                onClose={() => setDetailMed(null)}
+            />
         </div>
     );
 }

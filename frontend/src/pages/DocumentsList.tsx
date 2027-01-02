@@ -396,7 +396,7 @@ export function DocumentsList() {
         {(documents.length > 0 || Boolean(searchQuery)) && (
           <div className="safe-area-padding" style={{ marginBottom: presentCategories.length >= 2 && !isLoading && documents.length > 0 ? 'var(--spacing-sm)' : 'var(--space-section)' }}>
             <MdSearchBar
-              placeholder="Название, запись, диагноз, клиника"
+              placeholder="Название, запись, клиника"
               value={searchQuery}
               onChange={setSearchQuery}
               onClear={() => setSearchQuery('')}

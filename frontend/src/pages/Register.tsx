@@ -17,7 +17,7 @@ import { COMMON_PASSWORD_NOTE, passwordProblem, useCommonPassword } from '../uti
 const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
 
 const labelStyle = { color: 'var(--app-text-primary)', fontWeight: 500 } as const;
-const legalLinkStyle = { color: 'var(--app-accent-deep)', fontWeight: 500, display: 'inline-block', padding: '11px 0', margin: '-11px 0' } as const;
+const legalLinkStyle = { color: 'var(--app-accent-deep)', fontWeight: 500, fontSize: 'var(--text-sm)', display: 'inline-flex', alignItems: 'center', minHeight: 'var(--touch-min)' } as const;
 const hintStyle = { fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', lineHeight: 1.4 } as const;
 
 export function Register() {
@@ -267,30 +267,29 @@ export function Register() {
             disabled={isLoading}
           >
             <span style={{ color: 'var(--app-text-primary)' }}>
-              Даю{' '}
-              <a
-                href="/consent"
-                target="_blank"
-                rel="noopener"
-                onClick={e => e.stopPropagation()}
-                style={legalLinkStyle}
-                aria-label="согласие на обработку персональных данных, откроется в новой вкладке"
-              >
-                согласие на обработку персональных данных
-              </a>{' '}
-              на условиях{' '}
-              <a
-                href="/privacy"
-                target="_blank"
-                rel="noopener"
-                onClick={e => e.stopPropagation()}
-                style={legalLinkStyle}
-                aria-label="политики конфиденциальности, откроется в новой вкладке"
-              >
-                политики конфиденциальности
-              </a>
+              Даю согласие на обработку персональных данных на условиях политики конфиденциальности
             </span>
           </MdCheckboxField>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', paddingLeft: '36px', marginTop: 'var(--spacing-2xs)' }}>
+            <a
+              href="/consent"
+              target="_blank"
+              rel="noopener"
+              style={legalLinkStyle}
+              aria-label="Согласие на обработку персональных данных, откроется в новой вкладке"
+            >
+              Согласие на обработку персональных данных
+            </a>
+            <a
+              href="/privacy"
+              target="_blank"
+              rel="noopener"
+              style={legalLinkStyle}
+              aria-label="Политика конфиденциальности, откроется в новой вкладке"
+            >
+              Политика конфиденциальности
+            </a>
+          </div>
         </MdFormItem>
       </MdForm>
       {leaveDialog}
