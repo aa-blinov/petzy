@@ -52,7 +52,7 @@ function formatLastDoseStatus(
     const timePart = local.slice(11, 16);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart) || !timePart) return due ? 'Сегодня ещё не отмечено' : 'Приёмов ещё не было';
     if ((course.intakes_today ?? 0) > 0) {
-        const byOther = course.last_taken_by && course.last_taken_by !== currentUsername ? `, отметил ${memberDisplayName(course.last_taken_by, memberNames)}` : '';
+        const byOther = course.last_taken_by && course.last_taken_by !== currentUsername ? ` (${memberDisplayName(course.last_taken_by, memberNames)})` : '';
         return `Сегодня отмечено в ${timePart}${byOther}`;
     }
     const yesterdayDate = new Date();
@@ -89,7 +89,7 @@ function MedFormIcon({ factor }: { factor?: Medication['form_factor'] }) {
     return <Pill size={18} strokeWidth={2} style={{ display: 'block' }} aria-hidden />;
 }
 
-function activeMedMeta(med: Medication): { text: string; tone: 'normal' | 'warning' | 'danger' } {
+function activeMedMeta(med: Medication, allDone = false): { text: string; tone: 'normal' | 'warning' | 'danger' } {
     const dose = med.default_dose
         ? `По ${formatAmount(med.default_dose)}${med.dose_unit ? ` ${med.dose_unit}` : ''}`
         : med.dosage?.trim() || '';
@@ -101,7 +101,7 @@ function activeMedMeta(med: Medication): { text: string; tone: 'normal' | 'warni
     }
     const asNeeded = med.as_needed ?? med.schedule.times.length === 0;
     if (asNeeded) {
-        return { text: [dose, 'по необходимости'].filter(Boolean).join(', '), tone: 'normal' };
+        return { text: [dose, allDone ? 'по необходимости (если нужно)' : 'по необходимости'].filter(Boolean).join(', '), tone: 'normal' };
     }
     if (med.open_slots_today?.length) {
         return { text: [dose, `сегодня в ${med.open_slots_today[0]}`].filter(Boolean).join(', '), tone: 'normal' };
@@ -154,7 +154,8 @@ function ActiveMedicationsCard({
             )}
             <div className="feed-meds__list">
                 {shown.map((med) => {
-                    const meta = activeMedMeta(med);
+                    const meta = activeMedMeta(med, allDone);
+                    const isAsNeededMed = med.as_needed ?? med.schedule.times.length === 0;
                     const isPending = pendingIds.has(med._id);
                     const isEmpty = med.inventory_enabled && (med.inventory_current ?? 0) <= 0;
                     const busy = busyMedId === med._id;
@@ -188,7 +189,7 @@ function ActiveMedicationsCard({
                             ) : (
                                 <button
                                     type="button"
-                                    className="feed-meds__action touch-target"
+                                    className={`feed-meds__action${allDone && isAsNeededMed ? ' feed-meds__action--outlined' : ''} touch-target`}
                                     aria-label={`Отметить приём: ${med.name}`}
                                     disabled={busy}
                                     onClick={() => onQuickGive(med)}
@@ -324,7 +325,7 @@ export function NextDoseWidget() {
             void queryClient.fetchQuery({ ...medicationsListQuery(selectedPetId), staleTime: 0 }).then((meds) => {
                 const med = meds.find((m) => m._id === was.medication_id);
                 if (med?.last_taken_by && med.last_taken_by !== username && med.last_taken_at) {
-                    showToast.info(`${was.name}: приём в ${toDeviceClock(med.last_taken_at, med.last_taken_tz).slice(11, 16)} уже отметил ${memberDisplayName(med.last_taken_by, memberNames)}`);
+                    showToast.info(`${was.name}: приём в ${toDeviceClock(med.last_taken_at, med.last_taken_tz).slice(11, 16)} уже отмечен (${memberDisplayName(med.last_taken_by, memberNames)})`);
                 }
             }).catch(() => undefined);
         }
@@ -451,12 +452,11 @@ export function NextDoseWidget() {
                             </h2>
                             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: '2px' }}>
                                 {formatLastDoseStatus(nextCourse, username, due, getSelectedPet?.member_names)}
+                                {todays.length > 1 && sameTimeAsNext === 0 ? `, осталось приёмов: ${todays.length}` : ''}
                             </div>
-                            {todays.length > 1 && (
+                            {todays.length > 1 && sameTimeAsNext > 0 && (
                                 <div style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>
-                                    {sameTimeAsNext > 0
-                                        ? `Ещё ${sameTimeAsNext} ${sameTimeAsNext === 1 ? 'лекарство' : 'лекарства'} в это же время, всего сегодня осталось ${todays.length}`
-                                        : `Сегодня осталось приёмов: ${todays.length}`}
+                                    {`Ещё ${sameTimeAsNext} ${sameTimeAsNext === 1 ? 'лекарство' : 'лекарства'} в это же время, всего сегодня осталось ${todays.length}`}
                                 </div>
                             )}
                         </div>
@@ -465,7 +465,7 @@ export function NextDoseWidget() {
 
                 {nextDose.inventory_warning && (
                     <div style={{
-                        marginTop: 'var(--spacing-xs)',
+                        marginTop: 'var(--spacing-2xs)',
                         padding: 0,
                         background: 'transparent',
                         color: 'var(--app-text-secondary)',
@@ -488,7 +488,7 @@ export function NextDoseWidget() {
                             type="button"
                             className="touch-target"
                             onClick={() => navigate(`/medications?restock=${nextDose.medication_id}`)}
-                            style={{ border: 'none', background: 'transparent', color: 'var(--app-accent-deep)', font: 'inherit', fontWeight: 600, textDecoration: 'underline', padding: 0, whiteSpace: 'nowrap', flexShrink: 0, minHeight: 'var(--touch-min)' }}
+                            style={{ border: 'none', background: 'transparent', color: 'var(--app-accent-deep)', font: 'inherit', fontWeight: 600, textDecoration: 'underline', padding: 0, margin: '-8px 0', whiteSpace: 'nowrap', flexShrink: 0, minHeight: 'var(--touch-min)' }}
                         >
                             Обновить остаток
                         </button>

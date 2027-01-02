@@ -32,6 +32,7 @@ import { INTAKE_UNDO_MS, formatAmount, isAmountDraft, parseAmount, stockSummary 
 import { confirmZeroStockIntake } from '../utils/zeroStockConfirm';
 import { refreshAfterIntake, refreshMedicationViews } from '../utils/intakeViews';
 import { showUndo } from '../utils/undo';
+import { closeSnackbar, getSnackbar } from '../utils/snackbar';
 import { SwipeableRow } from '../components/SwipeableRow';
 import { IntakeTimePicker } from '../components/IntakeTimePicker';
 import { minutesAgo, nowWhen, whenLabel, whenPhrase, yesterdayEvening, type IntakeWhen } from '../utils/intakeWhen';
@@ -311,6 +312,10 @@ export function MedicationsList() {
 
     const handleLogIntake = (med: Medication) => {
         hapticFeedback('light');
+        const openBar = getSnackbar();
+        if (openBar && openBar.tone !== 'error' && !openBar.onDismiss) {
+            closeSnackbar(openBar.id);
+        }
         setLogIntakeDialog({
             visible: true,
             medication: med,
@@ -698,7 +703,7 @@ export function MedicationsList() {
                                             <div style={{ marginBottom: '2px' }}>
                                                 <span>
                                                     Сегодня давали: {med.intakes_today} {pluralRu(med.intakes_today ?? 0, 'раз', 'раза', 'раз')}
-                                                    {markedTodayByOther(med, currentUsername) && `, отметил: ${memberDisplayName(med.last_taken_by, getSelectedPet?.member_names)}`}
+                                                    {markedTodayByOther(med, currentUsername) && `, ${memberDisplayName(med.last_taken_by, getSelectedPet?.member_names)}`}
                                                 </span>
                                             </div>
                                         )}
@@ -713,12 +718,12 @@ export function MedicationsList() {
                                             const isSharedPet = (getSelectedPet?.shared_with?.length ?? 0) > 0 || getSelectedPet?.current_user_is_owner === false;
                                             const whoMarked =
                                                 med.last_taken_by === currentUsername && isSharedPet
-                                                    ? ', отметили вы'
+                                                    ? ' (вы)'
                                                     : med.last_taken_by && med.last_taken_by !== currentUsername
-                                                        ? `, отметил ${memberDisplayName(med.last_taken_by, getSelectedPet?.member_names)}`
+                                                        ? ` (${memberDisplayName(med.last_taken_by, getSelectedPet?.member_names)})`
                                                         : '';
                                             return (
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: '2px', color: 'var(--app-text-secondary)' }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: '4px', fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--app-text-primary)' }}>
                                                     <span>
                                                         Последний приём: {formatRelativeTime(toDeviceClock(med.last_taken_at, med.last_taken_tz).replace(' ', 'T'))}
                                                         {whoMarked}
@@ -758,7 +763,7 @@ export function MedicationsList() {
                                                 }}
                                             >
                                                 <UserAvatar username={med.username} fullName={memberDisplayName(med.username, getSelectedPet?.member_names)} size={16} />
-                                                Курс добавил: {memberDisplayName(med.username, getSelectedPet?.member_names)}
+                                                Автор курса: {memberDisplayName(med.username, getSelectedPet?.member_names)}
                                             </button>
                                         )}
 

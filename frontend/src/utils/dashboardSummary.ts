@@ -39,6 +39,9 @@ export function buildPetSummaryStats(
   const tracksWalk =
     todayWalks.length > 0 ||
     (pet.tiles_settings?.visible?.walk !== false && (pet.species === 'собака' || pet.species === 'dog'));
+  const todayLitter = todayItems.filter((item) => item.record_type === 'litter');
+  const isCat = pet.species === 'кошка' || pet.species === 'кот' || pet.species === 'cat';
+  const tracksLitter = todayLitter.length > 0 || (pet.tiles_settings?.visible?.litter !== false && isCat);
 
   let secondStat: PetSummaryStat;
   if (tracksWalk) {
@@ -58,6 +61,17 @@ export function buildPetSummaryStats(
       actionPath: '/form/walk',
       ariaLabel: 'Записать выгул',
       ...(walkEmpty ? { empty: true } : {}),
+    };
+  } else if (tracksLitter) {
+    const litterEmpty = todayLitter.length === 0;
+    secondStat = {
+      label: litterEmpty ? 'Сегодня нет' : 'Лоток сегодня',
+      value: litterEmpty
+        ? 'Лоток'
+        : `${todayLitter.length} ${pluralRu(todayLitter.length, 'раз', 'раза', 'раз')}`,
+      actionPath: '/form/litter',
+      ariaLabel: 'Записать смену лотка',
+      ...(litterEmpty ? { empty: true } : {}),
     };
   } else {
     secondStat = {

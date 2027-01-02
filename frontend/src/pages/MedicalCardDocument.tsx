@@ -601,7 +601,7 @@ function ReadinessBlock({ card, petId, canAct, handoverBlocked, navigate }: { ca
       ) : (
         <>
           <p className="medcard__ready-hint" style={{ color: 'var(--app-success-text)', fontWeight: 500 }}>
-            Ссылка и PDF уже открыты в «Показать врачу» и внизу карты
+            В «Показать врачу» уже можно создать ссылку или скачать PDF
           </p>
           <p className="medcard__ready-hint">Для полноты добавьте: {listWords(missing.map((c) => c.label.toLowerCase()))}</p>
         </>

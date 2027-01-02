@@ -46,7 +46,7 @@
 }
 
 md-filter-chip.choice-chip {
-    --md-filter-chip-container-height: 36px;
+    --md-filter-chip-container-height: var(--touch-min);
     --md-filter-chip-leading-space: 12px;
     --md-filter-chip-trailing-space: 12px;
     --md-filter-chip-with-leading-icon-leading-space: 8px;
@@ -62,7 +62,7 @@ md-filter-chip.choice-chip {
 }
 
 .choice-chips--grid md-filter-chip.choice-chip {
-    --md-filter-chip-container-height: 40px;
+    --md-filter-chip-container-height: var(--touch-min);
 }
 
 @media (max-width: 359px) {

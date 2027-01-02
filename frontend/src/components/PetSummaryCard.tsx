@@ -378,10 +378,10 @@ export function PetSummaryCard({
 
       {hasStats && stats && (
         <div className="pet-summary__strip">
-          {stats.map((stat) =>
+          {stats.map((stat, index) =>
             stat.actionPath ? (
               <button
-                key={stat.label}
+                key={`${stat.actionPath ?? 'info'}-${index}`}
                 type="button"
                 className={`pet-summary__stat pet-summary__stat--interactive tap-feedback${stat.empty ? ' pet-summary__stat--empty' : ''}`}
                 aria-label={stat.ariaLabel ?? stat.label}
@@ -395,7 +395,7 @@ export function PetSummaryCard({
                 <span className="pet-summary__stat-label">{stat.label}</span>
               </button>
             ) : (
-              <div key={stat.label} className="pet-summary__stat">
+              <div key={`${stat.actionPath ?? 'info'}-${index}`} className="pet-summary__stat">
                 <span className="pet-summary__stat-val">{stat.value}</span>
                 <span className="pet-summary__stat-label">{stat.label}</span>
               </div>

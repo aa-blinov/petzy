@@ -205,10 +205,20 @@ export function Settings() {
       <div className="max-width-container">
         <AppPullToRefresh onRefresh={() => refetchAccount()}>
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
-          <div className="screen-head">
+          <div className="screen-head" style={{ justifyContent: 'space-between', gap: 'var(--spacing-sm)' }}>
             <h1 className="screen-title screen-title--display display-headline">
               Настройки
             </h1>
+            <button
+              type="button"
+              className="screen-head__action tap-feedback"
+              onClick={() => navigate('/help')}
+              onPointerEnter={intent('/help')}
+              onPointerDown={intent('/help')}
+            >
+              <CircleHelp size={16} strokeWidth={2} aria-hidden style={{ display: 'block', flexShrink: 0 }} />
+              <span>Справка</span>
+            </button>
           </div>
         </div>
 

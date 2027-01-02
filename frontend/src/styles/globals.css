@@ -2102,8 +2102,8 @@ select:-webkit-autofill::first-line {
 .md-input__toggle {
     position: relative;
     flex-shrink: 0;
-    width: 28px;
-    height: 28px;
+    width: var(--touch-min);
+    height: var(--touch-min);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2113,7 +2113,7 @@ select:-webkit-autofill::first-line {
     color: var(--app-text-secondary);
     cursor: pointer;
     padding: 0;
-    margin-left: 6px;
+    margin: -8px -10px -8px 0;
 }
 
 .md-input__toggle::after {
@@ -2738,6 +2738,7 @@ html.keyboard-open .md-sheet__content {
    overlay then sat under the navbar and tab bar. */
 .route-transition {
     width: 100%;
+    overflow-x: clip;
 }
 
 .route-transition--tab {
@@ -3015,8 +3016,8 @@ md-fab.app-fab {
     position: fixed;
     right: max(16px, calc((100vw - var(--content-max-width)) / 2 + var(--spacing-lg)));
     /* 16px above the 80px navigation bar. */
-    --md-fab-container-height: 48px;
-    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    --md-fab-container-height: 44px;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
     z-index: 200;
     translate: 0 var(--vv-shift, 0px);
     --md-fab-primary-container-color: var(--app-primary-fill);
@@ -3825,6 +3826,10 @@ html.keyboard-open .form-sticky-action {
     cursor: pointer;
 }
 
+.form-pet-pill:not(.form-pet-pill--static) {
+    min-height: var(--touch-min);
+}
+
 .form-pet-pill--static {
     border-color: transparent;
     padding-right: 10px;
@@ -4278,15 +4283,18 @@ html.keyboard-open .look-sticky {
 
 .pet-summary__stat {
     min-width: 0;
+    min-height: var(--touch-min);
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
     gap: var(--spacing-2xs);
+    padding-top: 2px;
 }
 
 .pet-summary__stat--interactive {
     min-height: var(--touch-min);
-    justify-content: center;
-    padding: 0;
+    justify-content: flex-start;
+    padding: 2px 0 0;
     border: none;
     background: transparent;
     color: inherit;

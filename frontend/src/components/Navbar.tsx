@@ -25,7 +25,7 @@ function petShareLine(pet: Pet): string | null {
         : count === 1
           ? ', видите вы и владелец'
           : '';
-    return `Доступ открыл: ${display(pet.owner)}${scope}`;
+    return `Владелец: ${display(pet.owner)}${scope}`;
   }
   const members = pet.shared_with ?? [];
   if (members.length === 0) return null;

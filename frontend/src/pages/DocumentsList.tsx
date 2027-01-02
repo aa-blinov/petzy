@@ -669,7 +669,7 @@ export function DocumentsList() {
                                     }}
                                   >
                                     <UserAvatar username={doc.username} fullName={memberDisplayName(doc.username, getSelectedPet?.member_names)} size={16} />
-                                    Добавил: {memberDisplayName(doc.username, getSelectedPet?.member_names)}
+                                    Автор: {memberDisplayName(doc.username, getSelectedPet?.member_names)}
                                   </button>
                                 )}
                               </div>

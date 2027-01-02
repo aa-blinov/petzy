@@ -440,7 +440,7 @@ function PetCard({
             </div>
             {pet.current_user_is_owner === false && pet.owner && (
               <div style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                {`Доступ открыл: ${pet.member_names?.[pet.owner]?.trim() || pet.owner}`}
+                {`Владелец: ${pet.member_names?.[pet.owner]?.trim() || pet.owner}`}
               </div>
             )}
             {pet.current_user_is_owner && pet.shared_with && pet.shared_with.length > 0 && (

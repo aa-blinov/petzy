@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Plus } from 'lucide-react';
 
@@ -9,11 +10,23 @@ import { MdFabElement } from './md';
     stepping aside on a scroll down. `popup`: it opens a sheet and not a screen. */
 export function Fab({ label, text, onClick, onIntent, popup = false }: { label: string; text?: string; onClick: () => void; onIntent?: () => void; popup?: boolean }) {
   const away = useFabAway();
+  const [compact, setCompact] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 359px)').matches
+      : false,
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(max-width: 359px)');
+    const onChange = (e: MediaQueryListEvent) => setCompact(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
   return createPortal(
     <MdFabElement
       variant="primary"
       className={`app-fab${away ? ' app-fab--away' : ''}`}
-      label={text}
+      label={compact ? undefined : text}
       aria-label={label}
       aria-haspopup={popup ? 'dialog' : undefined}
       onClick={onClick}

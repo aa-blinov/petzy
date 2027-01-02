@@ -1,3 +1,7 @@
+.prodpick-sheet .md-sheet__card {
+    min-height: 85vh;
+}
+
 .prodpick__search {
     position: sticky;
     top: 0;

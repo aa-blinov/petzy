@@ -179,16 +179,12 @@ export function Dashboard() {
     const pad = (n: number) => n.toString().padStart(2, '0');
     const toIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-    if (dateStr === toIso(today)) return 'Сегодня';
-    if (dateStr === toIso(yesterday)) return 'Вчера';
-    if (dateStr === toIso(dayBefore)) return 'Позавчера';
+    const ddmmyyyy = `${parts[2]}.${parts[1]}.${parts[0]}`;
+    if (dateStr === toIso(today)) return `Сегодня, ${ddmmyyyy}`;
+    if (dateStr === toIso(yesterday)) return `Вчера, ${ddmmyyyy}`;
+    if (dateStr === toIso(dayBefore)) return `Позавчера, ${ddmmyyyy}`;
 
-    const parsed = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    if (!Number.isNaN(parsed.getTime()) && Number(parts[0]) === today.getFullYear()) {
-      return parsed.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
-    }
-
-    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    return ddmmyyyy;
   };
 
   // A brand-new account lands here with nothing to show: send it through

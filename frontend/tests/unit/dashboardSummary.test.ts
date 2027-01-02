@@ -27,7 +27,7 @@ describe('buildPetSummaryStats', () => {
     ]);
   });
 
-  it('uses today record count instead of walk for cats with no walks', () => {
+  it('uses interactive litter stat for cats with no walks', () => {
     const items: HealthRecord[] = [
       makeRecord({ _id: '1', record_type: 'feeding', date_time: '2027-01-01 09:00', fields: {} }),
       makeRecord({ _id: '2', record_type: 'litter', date_time: '2027-01-01 10:00', fields: {} }),
@@ -35,7 +35,7 @@ describe('buildPetSummaryStats', () => {
 
     expect(buildPetSummaryStats({ species: 'кошка', latest_weight: 4.6 }, items, '2027-01-01')).toEqual([
       { label: 'Кормление сегодня', value: '1 раз', actionPath: '/form/feeding', ariaLabel: 'Записать кормление' },
-      { label: 'Записей сегодня', value: '2 записи' },
+      { label: 'Лоток сегодня', value: '1 раз', actionPath: '/form/litter', ariaLabel: 'Записать смену лотка' },
       { label: 'Вес', value: '4,6 кг', actionPath: '/form/weight', ariaLabel: 'Записать вес' },
     ]);
   });
@@ -48,8 +48,18 @@ describe('buildPetSummaryStats', () => {
     ]);
   });
 
-  it('shows «Пока нет» for empty non-walk daily count', () => {
+  it('shows interactive empty litter state for cats with no records today', () => {
     expect(buildPetSummaryStats({ species: 'кошка' }, [], '2027-01-01')[1]).toEqual({
+      label: 'Сегодня нет',
+      value: 'Лоток',
+      actionPath: '/form/litter',
+      ariaLabel: 'Записать смену лотка',
+      empty: true,
+    });
+  });
+
+  it('shows «Пока нет» for empty non-dog/non-cat daily count', () => {
+    expect(buildPetSummaryStats({ species: 'хомяк' }, [], '2027-01-01')[1]).toEqual({
       label: 'Записей сегодня',
       value: 'Пока нет',
       empty: true,

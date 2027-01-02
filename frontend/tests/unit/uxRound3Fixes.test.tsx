@@ -183,7 +183,7 @@ describe('Round 3 UX fixes', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Ссылка и PDF уже открыты в «Показать врачу» и внизу карты')).toBeTruthy();
+    expect(screen.getByText('В «Показать врачу» уже можно создать ссылку или скачать PDF')).toBeTruthy();
     expect(screen.getByText(/Для полноты добавьте:/)).toBeTruthy();
     expect(screen.queryByText(/Чтобы открыть «Показать врачу»/)).toBeNull();
   });

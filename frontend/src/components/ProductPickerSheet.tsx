@@ -88,7 +88,7 @@ export function ProductPickerSheet({
   };
 
   return (
-    <MdBottomSheet visible={visible} onClose={close} maxHeight="85vh" label={title}>
+    <MdBottomSheet visible={visible} onClose={close} maxHeight="85vh" label={title} className="prodpick-sheet">
       <h2 className="md-sheet__title">{title}</h2>
         <div className="prodpick__search">
           <MdSearchBar ref={search} placeholder={placeholder} value={query} onChange={setQuery} onClear={() => setQuery('')} onSearch={enter} aria-label={title} />
