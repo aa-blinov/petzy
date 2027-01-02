@@ -110,7 +110,9 @@ FORMS = [
 FIELDS = """() => {
   // Non-input rows (.form-item--plain: switches, checkboxes, chips, species tiles, photos, action buttons)
   // sit on the flat transparent surface instead of taking the outlined text field treatment.
-  const items = [...document.querySelectorAll('.md-form-item:not(.form-item--plain) .md-form-item__field, .md-input.input-row')];
+  // Paired date containers (.datepair) hold the single 12px M3 outline; their inner rows stay unboxed.
+  const items = [...document.querySelectorAll('.md-form-item:not(.form-item--plain) .md-form-item__field, .md-input.input-row, .datepair')]
+    .filter((el) => el.matches('.datepair') || !el.closest('.datepair'));
   if (!items.length) return null;
   const bad = items.filter((el) => {
     const cs = getComputedStyle(el);
