@@ -589,3 +589,40 @@ def test_medical_share_validates_allowed_days():
     petzy.answer("POST", f"/api/pets/{PET_ID}/medical-card/shares", status=201, body={"id": RECORD_ID, "token": "t"})
     result = _call(petzy, tools.create_medical_share, pet_id=PET_ID, days=7)
     assert result["id"] == RECORD_ID
+    last = petzy.requests[-1]
+    assert (last.method, last.url.path, json.loads(last.content)) == (
+        "POST",
+        f"/api/pets/{PET_ID}/medical-card/shares",
+        {"days": 7},
+    )
+
+    petzy_docs = FakePetzy()
+    petzy_docs.answer(
+        "POST", f"/api/pets/{PET_ID}/medical-card/shares", status=201, body={"id": RECORD_ID, "token": "t"}
+    )
+    _call(petzy_docs, tools.create_medical_share, pet_id=PET_ID, days=7, include_documents=True)
+    last_docs = petzy_docs.requests[-1]
+    assert (last_docs.method, last_docs.url.path, json.loads(last_docs.content)) == (
+        "POST",
+        f"/api/pets/{PET_ID}/medical-card/shares",
+        {"days": 7, "include_documents": True},
+    )
+
+
+def test_update_document_accepts_and_clears_document_date():
+    petzy = FakePetzy()
+    petzy.answer("PUT", f"/api/documents/{RECORD_ID}", body={"success": True})
+    _call(petzy, tools.update_document, document_id=RECORD_ID, document_date="2026-12-20")
+    last = petzy.requests[-1]
+    assert (last.method, last.url.path, json.loads(last.content)) == (
+        "PUT",
+        f"/api/documents/{RECORD_ID}",
+        {"document_date": "2026-12-20"},
+    )
+    _call(petzy, tools.update_document, document_id=RECORD_ID, document_date="")
+    last_clear = petzy.requests[-1]
+    assert (last_clear.method, last_clear.url.path, json.loads(last_clear.content)) == (
+        "PUT",
+        f"/api/documents/{RECORD_ID}",
+        {"document_date": ""},
+    )

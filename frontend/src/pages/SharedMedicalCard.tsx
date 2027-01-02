@@ -107,6 +107,11 @@ export function SharedMedicalCard() {
           hidden={NO_HIDDEN}
           owner={false}
           shared
+          sharedDocumentUrl={
+            shared.include_documents && token
+              ? (docId) => medicalShareService.documentUrl(token, docId)
+              : undefined
+          }
           navigate={() => undefined}
           onPdf={() => void downloadPdf()}
           saving={saving}

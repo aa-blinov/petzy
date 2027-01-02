@@ -142,9 +142,6 @@ export function MedicalCard() {
               <span>Показать врачу</span>
             </button>
           </div>
-          <p className="screen-subtitle">
-            История для врача: прививки, обработки от паразитов, визиты, аллергии и анализы
-          </p>
         </div>
 
         <AppPullToRefresh onRefresh={() => query.refetch()}>

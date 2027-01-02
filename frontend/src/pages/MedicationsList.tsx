@@ -28,6 +28,7 @@ import { LoadError } from '../components/LoadError';
 import { UserAvatar } from '../components/UserAvatar';
 import { hapticFeedback } from '../utils/haptic';
 import { INTAKE_UNDO_MS, formatAmount, isAmountDraft, parseAmount, stockSummary } from '../utils/stock';
+import { confirmZeroStockIntake } from '../utils/zeroStockConfirm';
 import { refreshAfterIntake, refreshMedicationViews } from '../utils/intakeViews';
 import { showUndo } from '../utils/undo';
 import { SwipeableRow } from '../components/SwipeableRow';
@@ -314,10 +315,21 @@ export function MedicationsList() {
     };
 
     // «Дали сейчас»: written at once with the course's own dose, the bar takes it back; the dialog is for the rest.
-    const logNow = (med: Medication) => {
+    const logNow = async (med: Medication) => {
         // The same tap twice (a finger that lands twice) must not write two doses: the button waits a moment, and a dose given
         // on purpose again is a few seconds away (or goes through «Другое время или доза»).
         if (justGiven.includes(med._id)) return;
+        if (med.inventory_enabled && (med.inventory_current ?? 0) <= 0) {
+            const doseText = `${formatAmount(med.default_dose || 1)}${med.dose_unit ? ` ${med.dose_unit}` : ''}`;
+            const confirmed = await confirmZeroStockIntake({
+                petName: selectedPetName,
+                medName: med.name,
+                doseText,
+                timeText: formatTime(new Date()),
+                unit: med.dose_unit,
+            });
+            if (!confirmed) return;
+        }
         setJustGiven((ids) => [...ids, med._id]);
         window.setTimeout(() => setJustGiven((ids) => ids.filter((id) => id !== med._id)), 3000);
         hapticFeedback('light');
@@ -522,9 +534,6 @@ export function MedicationsList() {
                         </button>
                       )}
                     </div>
-                    <p className="screen-subtitle">
-                      Курсы и регулярные приёмы. Календарь прививок и сезонных обработок ведётся в Медкарте
-                    </p>
                 </div>
 
                 <AppPullToRefresh onRefresh={() => refetch()}>
@@ -796,7 +805,7 @@ export function MedicationsList() {
                                                 block
                                                 variant={doneToday(med) || awaitingSend(med) ? 'outlined' : pastSlotToday(med) ? 'filled' : 'tonal'}
                                                 neutral={doneToday(med) || awaitingSend(med)}
-                                                onClick={() => logNow(med)}
+                                                onClick={() => void logNow(med)}
                                                 loading={intakeMutation.isPending && intakeMutation.variables?.id === med._id}
                                                 disabled={doneToday(med) || justGiven.includes(med._id) || awaitingSend(med)}
                                                 aria-label={

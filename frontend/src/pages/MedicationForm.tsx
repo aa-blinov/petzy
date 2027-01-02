@@ -40,7 +40,6 @@ import { refreshMedicationViews } from '../utils/intakeViews';
 import { ALL_WEEKDAYS, newCourseDefaults } from '../utils/medicationDefaults';
 import { FormPetBadge } from '../components/FormPetBadge';
 import { medicalCardQuery } from '../services/medicalCard.service';
-import { getPushSubscriptionState, initialPushState, type PushSupportState } from '../utils/pushNotifications';
 
 function addDaysIso(isoDate: string, days: number): string {
     const base = /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : getCurrentDate();
@@ -177,17 +176,6 @@ export function MedicationForm() {
     const [unitPickerVisible, setUnitPickerVisible] = useState(false);
     const [moreOpen, setMoreOpen] = useState(false);
     const [coursePeriodOpen, setCoursePeriodOpen] = useState(false);
-    const [pushState, setPushState] = useState<PushSupportState | null>(initialPushState);
-    const [pushHowOpen, setPushHowOpen] = useState(false);
-
-    useEffect(() => {
-        if (isEditing) return;
-        let live = true;
-        getPushSubscriptionState().then((s) => live && setPushState(s)).catch(() => live && setPushState(null));
-        return () => {
-            live = false;
-        };
-    }, [isEditing]);
 
     // Time picker columns
     const hours = Array.from({ length: 24 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i.toString().padStart(2, '0') }));
@@ -861,42 +849,8 @@ export function MedicationForm() {
                             />
                             </>
                             )}
-                            {!isEditing && !(watchedName ?? '').trim() ? (
-                                <p className="med-summary-line med-summary-line--muted" role="status" style={{ padding: '4px var(--spacing-sm)', fontSize: 'var(--text-xs)' }}>
-                                    Сверьте дозу, дни и время с назначением врача
-                                </p>
-                            ) : (
+                            {(isEditing || (watchedName ?? '').trim()) && (
                                 <p className="med-summary-line" role="status" style={{ padding: '4px var(--spacing-sm)', fontSize: 'var(--text-xs)' }}>{scheduleSummary}</p>
-                            )}
-                            {!isEditing && !asNeeded && (pushState === 'off' || pushState === 'denied') && (
-                                <div className="med-push-note" role="note">
-                                    {pushState === 'denied' ? (
-                                        <>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', flexWrap: 'wrap' }}>
-                                                <span>Напоминания отключены в браузере</span>
-                                                <button
-                                                    type="button"
-                                                    className="form-disclosure tap-feedback touch-target"
-                                                    aria-expanded={pushHowOpen}
-                                                    onClick={() => setPushHowOpen((v) => !v)}
-                                                    style={{ width: 'auto', minHeight: 24, padding: 0, fontSize: 'var(--text-xs)', fontWeight: 600, flexShrink: 0, whiteSpace: 'nowrap' }}
-                                                >
-                                                    <span>Как включить</span>
-                                                    <ChevronDown size={14} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
-                                                </button>
-                                            </div>
-                                            {pushHowOpen && (
-                                                <ul style={{ margin: 'var(--spacing-2xs) 0 0', paddingLeft: '16px', fontSize: 'var(--text-xs)', lineHeight: 1.4, color: 'var(--app-text-secondary)' }}>
-                                                    <li>Android (Chrome): значок настроек слева от адреса, «Разрешения», «Уведомления», «Разрешить»</li>
-                                                    <li>iPhone (Safari): «Настройки» телефона, «Уведомления», «Petzy», «Допуск уведомлений»</li>
-                                                    <li>Компьютер: значок замка в адресной строке, «Уведомления», «Разрешить»</li>
-                                                </ul>
-                                            )}
-                                        </>
-                                    ) : (
-                                        'Напоминания выключены: включить можно в Настройках'
-                                    )}
-                                </div>
                             )}
                         </MdFormItem>
 

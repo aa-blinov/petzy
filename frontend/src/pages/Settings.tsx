@@ -204,7 +204,7 @@ export function Settings() {
             <SettingsRow
               icon={<PawPrint size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Мои питомцы"
-              description={!petsLoading && pets.length === 0 ? 'Добавьте первого питомца' : 'Список питомцев, добавление и доступ для семьи'}
+              description={!petsLoading && pets.length === 0 ? 'Добавьте первого питомца' : 'Питомцы и доступ для семьи'}
               chevron
               onIntent={intent('/pets')}
               onClick={() => navigate('/pets')}
@@ -226,10 +226,10 @@ export function Settings() {
                     ? 'На iPhone напоминания работают, когда Petzy добавлен на экран «Домой». Добавьте его оттуда и включите напоминания здесь'
                     : 'Этот браузер не поддерживает напоминания. Они придут в другое приложение, если оно установлено'
                   : pushState === 'denied'
-                    ? 'Отключены в браузере. Разрешите их для Petzy в настройках браузера или телефона'
+                    ? 'Отключены в браузере'
                     : pushState === 'on'
                       ? 'Включены: лекарства, прививки и документы'
-                      : 'Лекарства, прививки, документы и показатели'
+                      : 'Лекарства, прививки и документы'
               }
               control={
                 <MdSwitch
@@ -276,14 +276,14 @@ export function Settings() {
               description={
                 getSelectedPet && getSelectedPet.current_user_is_owner === false
                   ? 'Меняет только владелец питомца'
-                  : petRowText('Что показывать в меню «Записать» и в каком порядке')
+                  : petRowText('Порядок и состав меню')
               }
               {...(getSelectedPet && getSelectedPet.current_user_is_owner === false ? {} : petRow('/pet-events'))}
             />
             <SettingsRow
               icon={<Sparkles size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Свои типы записей"
-              description="Создать свой вид записи с нужными полями"
+              description="Свои виды и поля"
               chevron
               onIntent={intent('/event-types')}
               onClick={() => navigate('/event-types')}
@@ -291,7 +291,7 @@ export function Settings() {
             <SettingsRow
               icon={<SlidersHorizontal size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Значения по умолчанию"
-              description={petRowText('Запомненные значения в формах: корм, порции и другое')}
+              description={petRowText('Корм, порции и другое')}
               {...petRow('/form-defaults')}
             />
             <SettingsRow
@@ -307,7 +307,7 @@ export function Settings() {
             <SettingsRow
               icon={<Palette size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Оформление питомца"
-              description={petRowText('Цвет, шрифт, рамка и фон. Видно всей семье')}
+              description={petRowText('Цвет, шрифт, рамка и фон')}
               {...petRow('/pet-look')}
             />
           </Group>
@@ -363,7 +363,6 @@ export function Settings() {
             <SettingsRow
               icon={<KeyRound size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Пароль"
-              description="Сменить пароль для входа"
               chevron
               onIntent={intent('/settings/password')}
               onClick={() => navigate('/settings/password')}
@@ -377,7 +376,7 @@ export function Settings() {
               aria-expanded={advancedOpen}
               onClick={() => setAdvancedOpen((v) => !v)}
             >
-              <span>Дополнительно (доступ для ассистентов)</span>
+              <span>Дополнительно</span>
               <ChevronDown size={18} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
             </button>
             {advancedOpen && (
@@ -413,7 +412,6 @@ export function Settings() {
             <SettingsRow
               icon={<CircleHelp size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Справка"
-              description="Ответы на вопросы и описание экранов"
               chevron
               onIntent={intent('/help')}
               onClick={() => navigate('/help')}
@@ -421,7 +419,6 @@ export function Settings() {
             <SettingsRow
               icon={<Compass size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Знакомство с Petzy"
-              description="Показать вводные экраны снова"
               chevron
               onIntent={intent('/welcome?replay=1')}
               onClick={() => navigate('/welcome?replay=1')}
@@ -429,7 +426,6 @@ export function Settings() {
             <SettingsRow
               icon={<ShieldCheck size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Политика конфиденциальности"
-              description="Как хранятся и обрабатываются данные"
               chevron
               onIntent={intent('/privacy')}
               onClick={() => navigate('/privacy')}
@@ -454,7 +450,6 @@ export function Settings() {
               <SettingsRow
                 icon={<Trash2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
                 label="Удалить аккаунт"
-                description="Удалить профиль и связанные данные"
                 danger
                 chevron
                 onIntent={intent('/settings/delete-account')}

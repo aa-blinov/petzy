@@ -38,6 +38,7 @@ export interface ScanCreateInput {
   pet_id: string;
   title: string;
   note?: string;
+  document_date?: string;
   expires_at?: string;
   file: File;
   onProgress?: (fraction: number) => void;
@@ -111,6 +112,8 @@ export interface PetDocument {
   category: DocumentCategory;
   title: string;
   note?: string;
+  /** "YYYY-MM-DD", optional date of the document or lab result itself. */
+  document_date?: string | null;
   /** "YYYY-MM-DD", when this document (a vaccination cert, an insurance
    *  policy, etc.) stops being valid. Optional — not every category has
    *  one (lab results, conclusions usually don't). */
@@ -221,6 +224,7 @@ export interface DocumentCreateInput {
   category: DocumentCategory;
   title: string;
   note?: string;
+  document_date?: string;
   expires_at?: string;
   /** The zone the file is added in, so «Добавлен <дата>» reads the same for everyone. */
   tz?: string;
@@ -233,6 +237,7 @@ export interface DocumentUpdateInput {
   category?: DocumentCategory;
   title?: string;
   note?: string;
+  document_date?: string;
   expires_at?: string;
 }
 
@@ -270,6 +275,7 @@ export const documentsService = {
     formData.append('category', data.category);
     formData.append('title', data.title);
     if (data.note) formData.append('note', data.note);
+    if (data.document_date) formData.append('document_date', data.document_date);
     if (data.expires_at) formData.append('expires_at', data.expires_at);
     if (data.tz) formData.append('tz', data.tz);
     formData.append('upload_id', id);
@@ -331,6 +337,7 @@ export const documentsService = {
     const response = await api.post<{ message: string; id: string }>(`/documents/scans/${slot.upload_id}/complete`, {
       title: data.title,
       note: data.note || undefined,
+      document_date: data.document_date || undefined,
       expires_at: data.expires_at || undefined,
     });
     return response.data.id;

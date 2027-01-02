@@ -16,13 +16,13 @@ def _source(name: str) -> str:
 class TestTheLinkSettingsWording:
     def test_the_settings_row_says_the_links_are_shared(self):
         settings = _source("Settings.tsx")
-        assert "Общие ссылки на медкарты" in settings
+        assert "Ссылки для врача по всем питомцам" in settings
         # The old text said the links were the person's own: «Кому вы дали доступ к карте».
         assert "Кому вы дали доступ" not in settings
 
     def test_the_row_says_who_may_use_them(self):
         settings = _source("Settings.tsx")
-        row = next(line for line in settings.splitlines() if "Общие ссылки на медкарты" in line)
+        row = next(line for line in settings.splitlines() if "Ссылки для врача по всем питомцам" in line)
         assert "любой, у кого есть доступ к питомцу" in row
 
     def test_the_page_says_a_link_is_opened_by_anyone_who_has_it(self):

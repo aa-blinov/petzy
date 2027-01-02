@@ -15,8 +15,11 @@ def _auth(token):
     return {"Authorization": f"Bearer {token}"}
 
 
-def _make(client, token, pet, days=7):
-    return client.post(f"/api/pets/{pet['_id']}/medical-card/shares", json={"days": days}, headers=_auth(token))
+def _make(client, token, pet, days=7, include_documents=False):
+    body = {"days": days}
+    if include_documents:
+        body["include_documents"] = True
+    return client.post(f"/api/pets/{pet['_id']}/medical-card/shares", json=body, headers=_auth(token))
 
 
 @pytest.mark.health
@@ -162,3 +165,69 @@ class TestTakingItBack:
         )
         assert wrong.status_code == 404
         assert client.get(f"/api/shared/medical-card/{made['token']}").status_code == 200
+
+
+@pytest.mark.health
+class TestSharedDocuments:
+    def _insert_doc(self, mock_db, s3_storage, pet_id, category, raw=b"%PDF-1.4 sample", scan=False):
+        from web.helpers import store_file
+
+        file_id = store_file("testuser", str(pet_id), "documents", raw, "application/pdf", ".pdf")
+        doc = {
+            "pet_id": str(pet_id),
+            "username": "testuser",
+            "category": category,
+            "title": f"Doc {category}",
+            "original_filename": f"{category}.pdf",
+            "content_type": "application/pdf",
+            "file_size": len(raw),
+            "file_id": file_id,
+        }
+        if scan:
+            doc["scan"] = True
+        return str(mock_db["documents"].insert_one(doc).inserted_id)
+
+    def test_files_are_closed_by_default(self, client, mock_db, s3_storage, regular_user_token, test_pet):
+        lab_id = self._insert_doc(mock_db, s3_storage, test_pet["_id"], "lab_result")
+        made = _make(client, regular_user_token, test_pet).get_json()
+        assert made["share"]["include_documents"] is False
+        card_body = client.get(f"/api/shared/medical-card/{made['token']}").get_json()
+        assert card_body["include_documents"] is False
+        assert client.get(f"/api/shared/medical-card/{made['token']}/documents/{lab_id}").status_code == 404
+
+    def test_enabled_link_exposes_only_recent_analyses_and_conclusions(
+        self, client, mock_db, s3_storage, regular_user, regular_user_token, test_pet
+    ):
+        lab_id = self._insert_doc(mock_db, s3_storage, test_pet["_id"], "lab_result", b"%PDF-1.4 lab")
+        conc_id = self._insert_doc(mock_db, s3_storage, test_pet["_id"], "conclusion", b"%PDF-1.4 conc")
+        ins_id = self._insert_doc(mock_db, s3_storage, test_pet["_id"], "insurance")
+        vax_id = self._insert_doc(mock_db, s3_storage, test_pet["_id"], "vaccination")
+        scan_id = self._insert_doc(mock_db, s3_storage, test_pet["_id"], "lab_result", scan=True)
+        other_pet = (
+            mock_db["pets"]
+            .insert_one({"name": "Другой", "owner": regular_user["username"], "shared_with": []})
+            .inserted_id
+        )
+        other_lab_id = self._insert_doc(mock_db, s3_storage, other_pet, "lab_result")
+
+        made = _make(client, regular_user_token, test_pet, include_documents=True).get_json()
+        token = made["token"]
+        assert made["share"]["include_documents"] is True
+        assert client.get(f"/api/shared/medical-card/{token}").get_json()["include_documents"] is True
+
+        for ok_id, expected in ((lab_id, b"%PDF-1.4 lab"), (conc_id, b"%PDF-1.4 conc")):
+            res = client.get(f"/api/shared/medical-card/{token}/documents/{ok_id}")
+            assert res.status_code == 200 and res.data == expected
+            assert res.mimetype == "application/pdf"
+            assert "noindex" in res.headers["X-Robots-Tag"]
+            assert res.headers["Referrer-Policy"] == "no-referrer"
+            assert res.headers["Cache-Control"] == "private, no-store"
+
+        for blocked_id in (ins_id, vax_id, scan_id, other_lab_id, "bad-id"):
+            assert client.get(f"/api/shared/medical-card/{token}/documents/{blocked_id}").status_code == 404
+
+        client.delete(
+            f"/api/pets/{test_pet['_id']}/medical-card/shares/{made['share']['id']}",
+            headers=_auth(regular_user_token),
+        )
+        assert client.get(f"/api/shared/medical-card/{token}/documents/{lab_id}").status_code == 404

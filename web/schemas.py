@@ -2985,6 +2985,7 @@ class DocumentCreate(PetIdQuery):
     category: str = Field(..., description="Категория документа")
     title: str = Field(..., min_length=1, max_length=100)
     note: Optional[str] = Field(None, max_length=500)
+    document_date: Optional[str] = Field(None, description="Дата документа или анализа (YYYY-MM-DD), необязательна")
     expires_at: Optional[str] = Field(
         None, description="Срок действия (YYYY-MM-DD) для прививок, страховки и т.п., необязателен"
     )
@@ -2998,6 +2999,11 @@ class DocumentCreate(PetIdQuery):
     @classmethod
     def title_without_spaces(cls, v):
         return _title_without_spaces(v)
+
+    @field_validator("document_date")
+    @classmethod
+    def validate_document_date(cls, v):
+        return validate_date_logic(v, allow_future=False)
 
     @field_validator("expires_at")
     @classmethod
@@ -3065,7 +3071,13 @@ class ScanUploadComplete(BaseModel):
         return _title_without_spaces(v)
 
     note: Optional[str] = Field(None, max_length=500)
+    document_date: Optional[str] = Field(None, description="Дата документа или анализа (YYYY-MM-DD), необязательна")
     expires_at: Optional[str] = Field(None, description="Срок действия (YYYY-MM-DD)")
+
+    @field_validator("document_date")
+    @classmethod
+    def validate_document_date(cls, v):
+        return validate_date_logic(v, allow_future=False)
 
     @field_validator("expires_at")
     @classmethod
@@ -3100,6 +3112,7 @@ class DocumentUpdate(BaseModel):
     category: Optional[str] = None
     title: Optional[str] = Field(None, min_length=1, max_length=100)
     note: Optional[str] = Field(None, max_length=500)
+    document_date: Optional[str] = Field(None, description="Дата документа или анализа (YYYY-MM-DD)")
     expires_at: Optional[str] = Field(None, description="Срок действия (YYYY-MM-DD)")
 
     @field_validator("category")
@@ -3111,6 +3124,11 @@ class DocumentUpdate(BaseModel):
     @classmethod
     def title_without_spaces(cls, v):
         return _title_without_spaces(v)
+
+    @field_validator("document_date")
+    @classmethod
+    def validate_document_date(cls, v):
+        return validate_date_logic(v, allow_future=False)
 
     @field_validator("expires_at")
     @classmethod
@@ -3162,6 +3180,7 @@ class DocumentItem(BaseModel):
     category: str
     title: str
     note: Optional[str] = None
+    document_date: Optional[str] = None
     expires_at: Optional[str] = None
     original_filename: str
     content_type: str
@@ -4214,7 +4233,8 @@ class MedicalShareCreate(BaseModel):
     """A link to the card for a vet: how long it works."""
 
     days: Literal[1, 7, 30] = Field(7, description="Сколько дней ссылка открывает карту: 1, 7 или 30")
-    model_config = ConfigDict(json_schema_extra={"example": {"days": 7}})
+    include_documents: bool = Field(False, description="Открыть врачу прикреплённые файлы анализов и заключений")
+    model_config = ConfigDict(json_schema_extra={"example": {"days": 7, "include_documents": False}})
 
 
 class MedicalShareItem(BaseModel):
@@ -4222,6 +4242,7 @@ class MedicalShareItem(BaseModel):
     username: str = Field(description="Кто создал ссылку; пусто, если его аккаунт удалён")
     created_at: str = Field(description="Когда создана, UTC, ISO 8601")
     expires_at: str = Field(description="До какого момента работает, UTC, ISO 8601")
+    include_documents: bool = Field(False, description="Открыты ли прикреплённые файлы анализов и заключений")
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
@@ -4229,6 +4250,7 @@ class MedicalShareItem(BaseModel):
                 "username": "demo",
                 "created_at": "2026-10-03T07:52:00.123456Z",
                 "expires_at": "2026-10-10T07:52:00.123456Z",
+                "include_documents": False,
             }
         }
     )
@@ -4442,6 +4464,9 @@ class SharedMedicalCardResponse(BaseModel):
 
     card: MedicalCardData
     expires_at: str
+    include_documents: bool = Field(
+        False, description="Открыты ли прикреплённые файлы анализов и заключений по этой ссылке"
+    )
     # Whose card this is, and only for the person who owns it or has access: with it the page offers a way back to the
     # app, without it the link stays a copy. Without a session this is null, so a vet opening the link learns nothing
     # about who they got it from.

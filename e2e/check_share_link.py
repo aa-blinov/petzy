@@ -2,7 +2,7 @@
 
 import asyncio
 
-from common import BASE, async_playwright, check, login, new_page, summary, settle
+from common import BASE, api, async_playwright, check, login, new_page, summary, settle
 
 
 async def main():
@@ -88,6 +88,32 @@ async def main():
             "a revoked link says so and shows nothing",
             "Ссылка не действует" in await vet.inner_text("body") and "Нобивак" not in await vet.inner_text("body"),
         )
+        # opt-in attached analysis/conclusion files
+        docs = (await api(pg, "GET", f"/documents?pet_id={rex}"))["json"]["documents"]
+        lab_doc = next((d for d in docs if d["category"] in ("lab_result", "conclusion")), None)
+        ins_doc = next((d for d in docs if d["category"] == "insurance"), None)
+        if lab_doc:
+            await pg.get_by_text("Файлы анализов и заключений", exact=True).click()
+            await settle(pg, 150)
+            await pg.get_by_role("button", name="Создать ссылку").click()
+            await settle(pg, 150)
+            url_docs = await pg.get_by_test_id("share-url").inner_text()
+            token_docs = url_docs.rsplit("/", 1)[-1]
+            await vet.goto(url_docs)
+            await settle(vet)
+            doc_link = vet.locator(f'a[href*="/documents/{lab_doc["_id"]}"]')
+            check("with the toggle on, analysis rows link to the file", await doc_link.count() == 1)
+            lab_res = await vet.request.get(f"{BASE}/api/shared/medical-card/{token_docs}/documents/{lab_doc['_id']}")
+            check("and the analysis file opens with no sign-in", lab_res.status == 200, str(lab_res.status))
+            if ins_doc:
+                ins_res = await vet.request.get(
+                    f"{BASE}/api/shared/medical-card/{token_docs}/documents/{ins_doc['_id']}"
+                )
+                check("while insurance stays closed (404)", ins_res.status == 404, str(ins_res.status))
+            await pg.get_by_role("button", name="Отозвать").first.click()
+            await settle(pg, 150)
+            gone_res = await vet.request.get(f"{BASE}/api/shared/medical-card/{token_docs}/documents/{lab_doc['_id']}")
+            check("and revoking closes the analysis file too", gone_res.status == 404, str(gone_res.status))
         await ctx2.close()
         check("no horizontal scroll", await pg.evaluate("document.documentElement.scrollWidth - innerWidth") == 0)
         await b.close()

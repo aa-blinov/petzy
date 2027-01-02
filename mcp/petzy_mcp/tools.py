@@ -809,11 +809,18 @@ async def list_medical_shares(api: PetzyClient, *, pet_id: Any) -> dict[str, Any
     return _compact(await api.get(f"/api/pets/{pet_id}/medical-card/shares"))
 
 
-async def create_medical_share(api: PetzyClient, *, pet_id: Any, days: Any = 7) -> dict[str, Any]:
+async def create_medical_share(
+    api: PetzyClient, *, pet_id: Any, days: Any = 7, include_documents: Any = False
+) -> dict[str, Any]:
     pet_id = _pet_id(pet_id)
     if isinstance(days, bool) or days not in SHARE_DAYS:
         raise PetzyError(BAD_SHARE_DAYS)
-    return _compact(await api.post(f"/api/pets/{pet_id}/medical-card/shares", {"days": days}))
+    if not isinstance(include_documents, bool):
+        raise PetzyError("include_documents передаётся как true или false")
+    body: dict[str, Any] = {"days": days}
+    if include_documents:
+        body["include_documents"] = True
+    return _compact(await api.post(f"/api/pets/{pet_id}/medical-card/shares", body))
 
 
 async def revoke_medical_share(api: PetzyClient, *, pet_id: Any, share_id: Any) -> dict[str, Any]:
@@ -857,6 +864,7 @@ async def update_document(
     title: Any = None,
     category: Any = None,
     note: Any = None,
+    document_date: Any = None,
     expires_at: Any = None,
 ) -> dict[str, Any]:
     doc_id = _object_id(document_id, BAD_RECORD_ID)
@@ -864,6 +872,8 @@ async def update_document(
     _put_opt(body, "title", title)
     _put_opt(body, "category", category)
     _put_opt(body, "note", note)
+    if document_date is not None:
+        body["document_date"] = "" if document_date == "" else _date(document_date)
     if expires_at is not None:
         body["expires_at"] = "" if expires_at == "" else _date(expires_at)
     if not body:

@@ -957,9 +957,14 @@ def build_server(
         ctx: Context,
         pet_id: Annotated[str, Field(description="Номер питомца из list_pets, 24 символа")],
         days: Annotated[int, Field(description="Срок действия: 1, 7 или 30 дней")] = 7,
+        include_documents: Annotated[
+            bool, Field(description="Открыть врачу файлы анализов и заключений (по умолчанию выключено)")
+        ] = False,
     ) -> CallToolResult:
         return await run_tool(
-            ctx, lambda api: tools.create_medical_share(api, pet_id=pet_id, days=days), "medical:write"
+            ctx,
+            lambda api: tools.create_medical_share(api, pet_id=pet_id, days=days, include_documents=include_documents),
+            "medical:write",
         )
 
     @server.tool(
@@ -1008,7 +1013,7 @@ def build_server(
         return await run_tool(ctx, lambda api: tools.get_document(api, document_id=document_id), "documents:read")
 
     @server.tool(
-        description="Обновляет название, категорию, заметку или срок действия документа (пустая строка сбрасывает срок).",
+        description="Обновляет название, категорию, заметку, дату документа или срок действия (пустая строка сбрасывает дату).",
         annotations=IDEMPOTENT_WRITE,
         structured_output=False,
     )
@@ -1018,12 +1023,21 @@ def build_server(
         title: Annotated[str | None, Field(description="Название")] = None,
         category: Annotated[str | None, Field(description="Категория")] = None,
         note: Annotated[str | None, Field(description="Заметка")] = None,
+        document_date: Annotated[
+            str | None, Field(description="Дата документа или анализа ГГГГ-ММ-ДД или пустая строка")
+        ] = None,
         expires_at: Annotated[str | None, Field(description="Дата окончания ГГГГ-ММ-ДД или пустая строка")] = None,
     ) -> CallToolResult:
         return await run_tool(
             ctx,
             lambda api: tools.update_document(
-                api, document_id=document_id, title=title, category=category, note=note, expires_at=expires_at
+                api,
+                document_id=document_id,
+                title=title,
+                category=category,
+                note=note,
+                document_date=document_date,
+                expires_at=expires_at,
             ),
             "documents:write",
         )

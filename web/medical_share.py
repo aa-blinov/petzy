@@ -21,9 +21,10 @@ from flask_pydantic_spec import Request, Response
 
 import web.app as app  # db, logger
 from web.app import api, limiter
+from web.documents import content_disposition
 from web.errors import error_response
-from web.helpers import check_pet_access, get_pet_and_validate, utc_iso
-from web.medical_card import _today, build_medical_card
+from web.helpers import check_pet_access, get_pet_and_validate, load_image_variant, utc_iso
+from web.medical_card import RECENT_DOCUMENT_CATEGORIES, _recent_documents, _today, build_medical_card
 from web.schemas import (
     ErrorResponse,
     MedicalCardQuery,
@@ -60,6 +61,7 @@ def _item(share: dict) -> dict:
         "username": share.get("username") or "",
         "created_at": utc_iso(share["created_at"]),
         "expires_at": utc_iso(share["expires_at"]),
+        "include_documents": bool(share.get("include_documents", False)),
     }
 
 
@@ -92,6 +94,7 @@ def create_share(pet_id):
     if shares.count_documents({"pet_id": pet_id, **_active(now)}) >= MAX_ACTIVE_SHARES:
         return error_response("validation_error", "Слишком много действующих ссылок. Отзовите ненужные")
     days = request.context.body.days  # type: ignore[attr-defined]
+    include_documents = bool(request.context.body.include_documents)  # type: ignore[attr-defined]
     token = secrets.token_urlsafe(32)
     doc = {
         "pet_id": pet_id,
@@ -101,6 +104,7 @@ def create_share(pet_id):
         "expires_at": now + timedelta(days=days),
         "purge_at": now + timedelta(days=days) + KEEP_AFTER_END,
         "revoked_at": None,
+        "include_documents": include_documents,
     }
     doc["_id"] = shares.insert_one(doc).inserted_id
     response = jsonify({"share": _item(doc), "token": token, "path": f"/share/medical/{token}"})
@@ -223,7 +227,11 @@ def get_shared_card(token):
         return error_response("not_found")
     today = _today(request.context.query.tz)  # type: ignore[attr-defined]
     card = build_medical_card(pet, "", today)
-    body = {"card": card, "expires_at": utc_iso(share["expires_at"])}
+    body = {
+        "card": card,
+        "expires_at": utc_iso(share["expires_at"]),
+        "include_documents": bool(share.get("include_documents", False)),
+    }
     username = _signed_in_user()
     if username and check_pet_access(str(pet["_id"]), username):
         body["pet_id"] = str(pet["_id"])
@@ -260,4 +268,46 @@ def get_shared_card_pdf(token):
     response.headers["Content-Type"] = "application/pdf"
     response.headers["Content-Disposition"] = f"attachment; filename*=UTF-8''{quote(filename)}"
     response.headers["Access-Control-Expose-Headers"] = "Content-Disposition"
+    return _private(response)
+
+
+@medical_share_bp.route("/api/shared/medical-card/<token>/documents/<doc_id>", methods=["GET"])
+@limiter.limit(PUBLIC_LIMIT)
+@api.validate(
+    resp=Response(HTTP_200=None, HTTP_404=ErrorResponse),
+    tags=["pets"],
+)
+def get_shared_card_document(token, doc_id):
+    """Serve an analysis or conclusion file attached to a shared medical card link.
+
+    Only links created with ``include_documents`` enabled expose files, and only the recent non-scan
+    analyses and conclusions listed on the card itself (never insurance, certificates, scans or other pets' files).
+    Returns 404 ``not_found`` when disabled, out of scope, malformed, revoked or expired.
+    """
+    pet, share = _shared_pet(token)
+    if not pet or not share or not share.get("include_documents"):
+        return error_response("not_found")
+    try:
+        oid = ObjectId(doc_id)
+    except Exception:
+        return error_response("not_found")
+    pet_id = str(pet["_id"])
+    allowed_ids = {d["id"] for d in _recent_documents(pet_id)}
+    if doc_id not in allowed_ids:
+        return error_response("not_found")
+    doc = app.db.documents.find_one({"_id": oid, "pet_id": pet_id})
+    if not doc or doc.get("scan") or doc.get("category") not in RECENT_DOCUMENT_CATEGORIES:
+        return error_response("not_found")
+    try:
+        data, content_type = load_image_variant(doc["file_id"], None, None, doc.get("content_type"))
+    except Exception as e:
+        app.logger.error(f"Shared document fetch failed: pet_id={pet_id}, doc_id={doc_id}, error={e}", exc_info=True)
+        return error_response("upload_error")
+    is_inline = content_type.startswith("image/") or content_type == "application/pdf"
+    disposition = "inline" if is_inline else "attachment"
+    response = make_response(data)
+    response.headers.set("Content-Type", content_type)
+    response.headers.set(
+        "Content-Disposition", content_disposition(disposition, doc["original_filename"], content_type)
+    )
     return _private(response)

@@ -133,17 +133,17 @@ describe('Settings', () => {
     expect(within(petSection).getByText('Данные для врача')).toBeTruthy();
     expect(within(petSection).getByText('Анкета медкарты: аллергии, хроника, чип и клиники')).toBeTruthy();
     expect(within(petSection).getByText('Кнопки в меню «+»')).toBeTruthy();
-    expect(within(petSection).getByText('Что показывать в меню «Записать» и в каком порядке')).toBeTruthy();
+    expect(within(petSection).getByText('Порядок и состав меню')).toBeTruthy();
     expect(within(petSection).getByText('Свои типы записей')).toBeTruthy();
-    expect(within(petSection).getByText('Создать свой вид записи с нужными полями')).toBeTruthy();
+    expect(within(petSection).getByText('Свои виды и поля')).toBeTruthy();
     expect(within(petSection).getByText('Значения по умолчанию')).toBeTruthy();
-    expect(within(petSection).getByText('Запомненные значения в формах: корм, порции и другое')).toBeTruthy();
+    expect(within(petSection).getByText('Корм, порции и другое')).toBeTruthy();
     expect(within(petSection).queryByText('Ссылки на медкарту')).toBeNull();
     expect(within(petSection).getByText('Экспорт записей')).toBeTruthy();
     expect(within(petSection).getByText('Оформление питомца')).toBeTruthy();
 
     expect(screen.queryByText('Доступ для ассистентов')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Дополнительно (доступ для ассистентов)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Дополнительно' }));
     expect(screen.getByText('Доступ для ассистентов')).toBeTruthy();
     expect(screen.getByText('Подключить внешнего ИИ-помощника')).toBeTruthy();
 

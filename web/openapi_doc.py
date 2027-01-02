@@ -106,7 +106,7 @@ API дневника здоровья питомцев Petzy: питомцы, з
 
 - **Момент, который ввёл человек** (`date_time` записи и приёма, `last_taken_at` назначения, `date` в статистике): ISO 8601 с часами, которые ввели, и смещением их зоны, например `2026-10-18T08:12:00+05:00`. Зона записи названа в `tz`, IANA-именем вроде `Asia/Almaty`. Часы устройства получаются из момента, часы записи показываются как введены. У записи, сохранённой до того, как зона стала храниться, `tz` равен `null`, смещение `+00:00`, а часы показаны как введены.
 - **Момент, который ставит сервер** (`created_at`, `updated_at`, `deleted_at`, `sync_at`, срок токена или ссылки): UTC до секунды с `Z`, например `2026-10-18T03:12:33Z`.
-- **Календарная дата** (`date`, `birth_date`, `started_on`, `next_due`, `expires_at` документа): `YYYY-MM-DD`, без времени и пояса. **Время суток** (`time`, расписание приёмов): `HH:MM`, без даты и пояса.
+- **Календарная дата** (`date`, `birth_date`, `started_on`, `next_due`, `document_date`, `expires_at` документа): `YYYY-MM-DD`, без времени и пояса. **Время суток** (`time`, расписание приёмов): `HH:MM`, без даты и пояса.
 
 Запись ленты и приём пишутся с `date`, `time` и `tz`: зона обязательна. `tz` не из IANA-списка отвечает 422 `validation_error`. Правка записи без времени зону не требует. Документы (кроме сканов) принимают `tz` как и раньше.
 
@@ -131,7 +131,7 @@ API дневника здоровья питомцев Petzy: питомцы, з
 
 1. `POST /api/documents/scans` с `{"pet_id", "filename", "size"}` вернёт `upload_url`, `upload_id` и `content_type`.
 2. `PUT` файла на `upload_url` с заголовками `Content-Type: <content_type>` и точным `Content-Length`. Ссылка живёт от 15 минут до часа, в зависимости от размера.
-3. `POST /api/documents/scans/{upload_id}/complete` с `{"title", "note", "expires_at"}` создаёт документ.
+3. `POST /api/documents/scans/{upload_id}/complete` с `{"title", "note", "document_date", "expires_at"}` создаёт документ.
 
 `GET /api/documents/{id}/file` для скана отвечает редиректом 302 на временную ссылку хранилища.
 
@@ -213,6 +213,7 @@ PUBLIC = {
     ("get", "/api/version"),
     ("get", "/api/shared/medical-card/{token}"),
     ("get", "/api/shared/medical-card/{token}/pdf"),
+    ("get", "/api/shared/medical-card/{token}/documents/{doc_id}"),
 }
 
 # What a person can ask for before the answer is 429, in the words of the limit. The numbers
@@ -236,6 +237,7 @@ RATE_LIMITS = {
     ("post", "/api/images/preview"): "120 в час с одного адреса",
     ("get", "/api/shared/medical-card/{token}"): "60 в минуту с одного адреса",
     ("get", "/api/shared/medical-card/{token}/pdf"): "60 в минуту с одного адреса",
+    ("get", "/api/shared/medical-card/{token}/documents/{doc_id}"): "60 в минуту с одного адреса",
     ("get", "/api/users/search"): "30 в минуту на одного пользователя",
 }
 
@@ -338,6 +340,7 @@ def finish_spec(spec: dict) -> dict:
                     "category": {"type": "string", "description": "Категория (vaccination, lab_result, …)"},
                     "title": {"type": "string", "maxLength": 100},
                     "note": {"type": "string", "maxLength": 500},
+                    "document_date": {"type": "string", "format": "date"},
                     "expires_at": {"type": "string", "format": "date"},
                     "tz": {"type": "string", "description": "IANA-зона устройства (Asia/Almaty)"},
                     "upload_id": {"type": "string", "description": "32 hex: по нему загрузку можно отменить"},
@@ -422,6 +425,23 @@ def finish_spec(spec: dict) -> dict:
             },
         }
         document_file["responses"]["302"] = {"description": "Скан: редирект на временную ссылку хранилища"}
+    shared_doc = op("get", "/api/shared/medical-card/{token}/documents/{doc_id}")
+    if shared_doc:
+        shared_doc["responses"]["200"] = {
+            "description": "Файл анализа или заключения, открытый по ссылке для врача",
+            "content": {
+                "image/webp": {"schema": _BINARY},
+                "image/jpeg": {"schema": _BINARY},
+                "image/png": {"schema": _BINARY},
+                "image/heic": {"schema": _BINARY},
+                "image/heif": {"schema": _BINARY},
+                "application/pdf": {"schema": _BINARY},
+            },
+        }
+        shared_doc["responses"]["404"] = {
+            "description": "Ссылка не действует, файлы не открыты для этой ссылки, или документ недоступен (`not_found`, `upload_error`)",
+            **error_schema,
+        }
     for path in ("/api/pets/{pet_id}/medical-card/pdf", "/api/shared/medical-card/{token}/pdf"):
         pdf = op("get", path)
         if pdf:
@@ -614,6 +634,7 @@ NOTHING_TO_VALIDATE = {
     ("get", "/api/users/{username}"),
     ("post", "/api/documents/uploads/{upload_id}/cancel"),
     ("get", "/api/documents/storage"),
+    ("get", "/api/shared/medical-card/{token}/documents/{doc_id}"),
 }
 
 # Bodies above 16 MB stop at the server before the view (MAX_CONTENT_LENGTH): 413, not the view's own 422.

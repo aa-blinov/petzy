@@ -279,9 +279,6 @@ export function Register() {
               >
                 политики конфиденциальности
               </a>
-              <span style={{ display: 'block', color: 'var(--app-text-secondary)', fontSize: 'var(--text-xs)', marginTop: 2 }}>
-                Документы откроются в новой вкладке, заполненные поля сохранятся
-              </span>
             </span>
           </MdCheckboxField>
         </MdFormItem>

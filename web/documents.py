@@ -229,6 +229,7 @@ def _serialize_document(
     # Where a file sits in the bucket is ours to know, not the client's.
     doc.pop("file_id", None)
     # A row written before the field existed has none, and the answer needs a date either way.
+    doc.setdefault("document_date", None)
     created_at = doc.get("created_at")
     if isinstance(created_at, datetime):
         created_at = utc_iso(created_at)
@@ -295,6 +296,7 @@ def create_document():
             "category": data.category,
             "title": data.title,
             "note": data.note or "",
+            "document_date": data.document_date,
             "expires_at": data.expires_at,
             "file_id": file_id,
             "original_filename": prepared["original_filename"],
@@ -460,6 +462,7 @@ def complete_scan_upload(upload_id):
             "category": SCAN_CATEGORY,
             "title": data.title,
             "note": data.note or "",
+            "document_date": data.document_date,
             "expires_at": data.expires_at,
             "file_id": slot["key"],
             # Downloaded through a signed redirect, never streamed by us.

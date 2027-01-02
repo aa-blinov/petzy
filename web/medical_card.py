@@ -302,7 +302,8 @@ def _recent_documents(pet_id: str) -> list[dict]:
         doc_id = str(doc["_id"])
         created = _as_date_str(doc.get("created_at")) or ""
         linked_dates = [r["date"] for r in refs.get(doc_id, []) if r.get("date")]
-        effective = max(linked_dates) if linked_dates else created
+        explicit = (doc.get("document_date") or "").strip()
+        effective = explicit or (max(linked_dates) if linked_dates else created)
         items.append(
             (
                 effective,

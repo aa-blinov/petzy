@@ -9,6 +9,7 @@ export interface MedicalShare {
   username: string;
   created_at: string;
   expires_at: string;
+  include_documents?: boolean;
 }
 
 export interface CreatedShare {
@@ -20,8 +21,11 @@ export interface CreatedShare {
 
 /** A link to the card for a vet: read-only, with an end, taken back at once. */
 export const medicalShareService = {
-  async create(petId: string, days: 1 | 7 | 30): Promise<CreatedShare> {
-    const response = await api.post<CreatedShare>(`/pets/${petId}/medical-card/shares`, { days });
+  async create(petId: string, days: 1 | 7 | 30, includeDocuments = false): Promise<CreatedShare> {
+    const response = await api.post<CreatedShare>(`/pets/${petId}/medical-card/shares`, {
+      days,
+      include_documents: includeDocuments,
+    });
     return response.data;
   },
   async list(petId: string): Promise<MedicalShare[]> {
@@ -32,9 +36,12 @@ export const medicalShareService = {
     await api.delete(`/pets/${petId}/medical-card/shares/${shareId}`);
   },
   /** What the vet opens: the card and when the link ends. No sign-in. */
-  async open(token: string): Promise<{ card: MedicalCard; expires_at: string; pet_id?: string }> {
-    const response = await api.get<{ card: MedicalCard; expires_at: string; pet_id?: string }>(`/shared/medical-card/${encodeURIComponent(token)}`, { params: { tz: deviceTimeZone() } });
+  async open(token: string): Promise<{ card: MedicalCard; expires_at: string; include_documents?: boolean; pet_id?: string }> {
+    const response = await api.get<{ card: MedicalCard; expires_at: string; include_documents?: boolean; pet_id?: string }>(`/shared/medical-card/${encodeURIComponent(token)}`, { params: { tz: deviceTimeZone() } });
     return response.data;
+  },
+  documentUrl(token: string, docId: string): string {
+    return `/api/shared/medical-card/${encodeURIComponent(token)}/documents/${encodeURIComponent(docId)}`;
   },
   async downloadPdf(token: string, petName: string): Promise<boolean> {
     const response = await api.get(`/shared/medical-card/${encodeURIComponent(token)}/pdf`, { params: { tz: deviceTimeZone() }, responseType: 'blob' });

@@ -3,7 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatDate, formatTime } from '../utils/dateUtils';
 import { refreshAfterIntake } from '../utils/intakeViews';
 import { showUndo } from '../utils/undo';
-import { INTAKE_UNDO_MS } from '../utils/stock';
+import { INTAKE_UNDO_MS, formatAmount } from '../utils/stock';
+import { confirmZeroStockIntake } from '../utils/zeroStockConfirm';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
 import { useNavigate } from 'react-router-dom';
@@ -18,7 +19,6 @@ import { usePet } from '../hooks/usePet';
 import { toDeviceClock } from '../utils/timezone';
 import { useHiddenRecords } from '../utils/deferredDelete';
 import { usePendingIntakes } from '../utils/offlineIntakes';
-import { formatAmount } from '../utils/stock';
 
 /**
  * Today's next dose and active medications on the feed. Only today's doses
@@ -378,6 +378,20 @@ export function NextDoseWidget() {
     const busy = intakeMutation.isPending || syncingAfterMark;
     const pendingKind = intakeMutation.isPending ? intakeMutation.variables?.kind : undefined;
     const otherActive = activeCourses.filter((m) => m._id !== nextDose.medication_id);
+    const handleMarkDose = async (dose: UpcomingDose, kind: IntakeKind) => {
+        if (kind !== 'skip' && nextDoseOut) {
+            const timeText = kind === 'scheduled' ? dose.time : formatTime(new Date());
+            const confirmed = await confirmZeroStockIntake({
+                petName: selectedPetName,
+                medName: dose.name,
+                doseText: nextDoseText || undefined,
+                timeText,
+                unit: nextCourse?.dose_unit,
+            });
+            if (!confirmed) return;
+        }
+        intakeMutation.mutate({ dose, kind });
+    };
 
     return (
         <div className="card-soft" style={{ padding: otherActive.length > 0 ? 'var(--spacing-sm) var(--spacing-md) 0' : 'var(--spacing-sm) var(--spacing-md) var(--spacing-xs)' }}>
@@ -448,12 +462,9 @@ export function NextDoseWidget() {
                         <TriangleAlert size={15} strokeWidth={2} style={{ display: 'block', flexShrink: 0, color: 'var(--app-warning-text)' }} />
                         <div style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
                             {nextDoseOut ? (
-                                <>
-                                    <div style={{ fontWeight: 600, color: 'var(--app-warning-text)' }}>
-                                        {nextCourse?.dose_unit ? `Осталось 0 ${nextCourse.dose_unit}` : 'Осталось 0'}
-                                    </div>
-                                    <div>Приём запишется, остаток будет 0</div>
-                                </>
+                                <div style={{ fontWeight: 600, color: 'var(--app-warning-text)' }}>
+                                    {nextCourse?.dose_unit ? `Осталось 0 ${nextCourse.dose_unit}` : 'Осталось 0'}
+                                </div>
                             ) : (
                                 <span>Заканчивается, пора купить</span>
                             )}
@@ -474,7 +485,7 @@ export function NextDoseWidget() {
                         block
                         variant={due ? 'filled' : 'tonal'}
                         size="normal"
-                        onClick={() => intakeMutation.mutate({ dose: nextDose, kind: 'now' })}
+                        onClick={() => void handleMarkDose(nextDose, 'now')}
                         loading={pendingKind === 'now'}
                         disabled={busy}
                     >
@@ -485,7 +496,7 @@ export function NextDoseWidget() {
                             <button
                                 type="button"
                                 className="dose-card__link touch-target"
-                                onClick={() => intakeMutation.mutate({ dose: nextDose, kind: 'scheduled' })}
+                                onClick={() => void handleMarkDose(nextDose, 'scheduled')}
                                 disabled={busy}
                             >
                                 {pendingKind === 'scheduled' ? 'Отмечаем…' : `Дали вовремя, в ${nextDose.time}${nextDose.carried_over ? ' вчера' : ''}`}

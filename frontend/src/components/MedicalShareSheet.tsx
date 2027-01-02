@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
-import { MdBottomSheet, MdButton } from './md';
+import { MdBottomSheet, MdButton, MdSwitch } from './md';
 
 import { getApiErrorMessage } from '../utils/apiError';
 import { formatShareEnd as formatEnd, medicalShareService, shareUrl, type CreatedShare } from '../services/medicalShare.service';
@@ -47,11 +47,12 @@ export function MedicalShareSheet({
 }) {
   const queryClient = useQueryClient();
   const [days, setDays] = useState<'1' | '7' | '30'>('7');
+  const [includeDocuments, setIncludeDocuments] = useState(false);
   const [made, setMade] = useState<CreatedShare | null>(null);
 
   const shares = useQuery({ queryKey: ['medical-shares', petId], queryFn: () => medicalShareService.list(petId), enabled: visible && canShareLink });
   const create = useMutation({
-    mutationFn: () => medicalShareService.create(petId, Number(days) as 1 | 7 | 30),
+    mutationFn: () => medicalShareService.create(petId, Number(days) as 1 | 7 | 30, includeDocuments),
     onSuccess: (result) => {
       setMade(result);
       void queryClient.invalidateQueries({ queryKey: ['medical-shares', petId] });
@@ -89,6 +90,7 @@ export function MedicalShareSheet({
   };
   const close = () => {
     setMade(null);
+    setIncludeDocuments(false);
     onClose();
   };
 
@@ -96,16 +98,12 @@ export function MedicalShareSheet({
     <MdBottomSheet visible={visible} onClose={close} maxHeight="85vh" label="Показать врачу">
       <h2 className="md-sheet__title">Показать врачу</h2>
         <FormPetBadge pet={pet} fallbackName={petName} canSwitch={false} className="form-pet-byline form-pet-byline--sheet" />
-        <p className="shsheet__lead" style={{ marginTop: 0 }}>Скачайте PDF или создайте ссылку для чтения карты без входа</p>
 
         {onPdf && (
           <div className="shsheet__group">
             <MdButton block variant="tonal" size="large" icon={<Download size={18} strokeWidth={2.2} />} loading={saving} disabled={saving} onClick={onPdf}>
               Скачать PDF
             </MdButton>
-            <p className="shsheet__note" style={{ marginTop: 'var(--spacing-xs)', marginBottom: 0 }}>
-              PDF сохранит сводку карты в один файл без прикреплённых файлов
-            </p>
           </div>
         )}
 
@@ -115,11 +113,23 @@ export function MedicalShareSheet({
             <div className="shsheet__group" style={{ marginTop: 'var(--spacing-xs)' }}>
               <Segmented label="Сколько действует ссылка" value={days} options={DAYS.map((d) => ({ value: d.value, label: d.label }))} onChange={setDays} />
             </div>
-            <ul className="shsheet__bullets">
-              <li>Откроет любой по ссылке, только для чтения и без входа</li>
-              <li>Внутри: аллергии, лекарства, прививки, визиты и список анализов, без вложенных файлов и страховки</li>
-              <li>Ссылку отправляете сами; отключить можно здесь или в Настройках</li>
-            </ul>
+            <div className="shsheet__toggle" onClick={() => setIncludeDocuments((v) => !v)}>
+              <div className="shsheet__toggle-body">
+                <div className="shsheet__toggle-title" id="share-include-docs-label">Файлы анализов и заключений</div>
+              </div>
+              <span onClick={(e) => e.stopPropagation()}>
+                <MdSwitch
+                  aria-labelledby="share-include-docs-label"
+                  checked={includeDocuments}
+                  onChange={setIncludeDocuments}
+                />
+              </span>
+            </div>
+            <p className="shsheet__note" style={{ marginTop: 'var(--spacing-sm)', marginBottom: 'var(--spacing-md)' }}>
+              {includeDocuments
+                ? 'Откроет любой по ссылке, без входа, только для чтения, с файлами анализов, без страховки'
+                : 'Откроет любой по ссылке, без входа, только для чтения, без вложенных файлов и страховки'}
+            </p>
             {active > 0 && (
               <p className="shsheet__note">
                 Активных ссылок: {active} из {MAX_ACTIVE_SHARES}
@@ -135,7 +145,7 @@ export function MedicalShareSheet({
         {canShareLink && made && (
           <div className="shsheet__made" role="group" aria-label="Новая ссылка">
             <p className="shsheet__url" data-testid="share-url">{url}</p>
-            <p className="shsheet__note">Действует до {formatEnd(made.share.expires_at)}. Адрес показан один раз: потом его не восстановить, можно только сделать новую ссылку</p>
+            <p className="shsheet__note">Действует до {formatEnd(made.share.expires_at)}. Адрес показан один раз</p>
             <div className="shsheet__actions">
               <MdButton block size="large" onClick={() => void copy()}>
                 Скопировать
@@ -157,7 +167,12 @@ export function MedicalShareSheet({
                 <li key={share.id} className="shsheet__item">
                   <span>
                     До {formatEnd(share.expires_at)}
-                    {share.username && <span className="shsheet__by">Кто: {share.username}</span>}
+                    {(share.username || share.include_documents) && (
+                      <span className="shsheet__by">
+                        {share.username ? `Кто: ${share.username}` : ''}
+                        {share.include_documents ? `${share.username ? ', ' : ''}с файлами анализов` : ''}
+                      </span>
+                    )}
                   </span>
                   <MdButton size="small" danger loading={revoke.isPending && revoke.variables === share.id} onClick={() => revoke.mutate(share.id)}>
                     Отозвать

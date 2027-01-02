@@ -132,9 +132,6 @@ export function Help() {
               Справка
             </h1>
           </div>
-          <p style={{ margin: 'var(--spacing-xs) 0 0 0', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
-            Ответы на частые вопросы и как устроены основные экраны
-          </p>
         </div>
         <div className="safe-area-padding">
           <div style={{ marginBottom: 'var(--space-section)' }}>

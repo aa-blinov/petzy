@@ -235,8 +235,9 @@ export function DocumentsList() {
   const effectiveCategory: 'all' | DocumentCategory =
     activeCategory !== 'all' && presentCategories.includes(activeCategory) ? activeCategory : 'all';
 
-  // The day a file belongs to: the day of the visit or the shot that holds it, else the day it was added. Newest first.
-  const documentDay = (doc: PetDocument) => doc.medical_records?.[0]?.date ?? documentLocalStamp(doc).slice(0, 10);
+  // The day a file belongs to: explicit document_date, else the linked visit/shot date, else the day it was added. Newest first.
+  const documentDay = (doc: PetDocument) =>
+    doc.document_date || doc.medical_records?.[0]?.date || documentLocalStamp(doc).slice(0, 10);
 
   // Sections replace the old category filter — with the handful of
   // documents a pet typically has, always showing every category beats
@@ -389,9 +390,6 @@ export function DocumentsList() {
               Документы
             </h1>
           </div>
-          <p style={{ margin: 'var(--spacing-xs) 0 0', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', lineHeight: 1.4 }}>
-            Фото и PDF анализов, паспортов и справок. Файлы из визитов и прививок попадают сюда автоматически
-          </p>
         </div>
 
         <div className="safe-area-padding" style={{ marginBottom: presentCategories.length >= 2 && !isLoading && documents.length > 0 ? 'var(--spacing-sm)' : 'var(--space-section)' }}>
@@ -632,6 +630,7 @@ export function DocumentsList() {
                                     fontVariantNumeric: 'tabular-nums',
                                   }}
                                 >
+                                  {doc.document_date && <span>От {formatDate(doc.document_date)}</span>}
                                   <span>Добавлен {formatDocumentAdded(documentLocalStamp(doc))}</span>
                                   {doc.file_size > 0 && <span>{formatFileSize(doc.file_size)}</span>}
                                 </p>

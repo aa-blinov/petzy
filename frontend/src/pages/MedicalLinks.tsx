@@ -127,7 +127,10 @@ export function MedicalLinks() {
                     <li key={share.id} className="medlinks__item">
                       <span>
                         До {formatShareEnd(share.expires_at)}
-                        <span className="medlinks__by">Кто: {share.username ? nameOf(share.username) : 'бывший участник'}, {formatShareEnd(share.created_at)}</span>
+                        <span className="medlinks__by">
+                          Кто: {share.username ? nameOf(share.username) : 'бывший участник'}, {formatShareEnd(share.created_at)}
+                          {share.include_documents ? ', с файлами анализов' : ''}
+                        </span>
                       </span>
                       <button
                         type="button"

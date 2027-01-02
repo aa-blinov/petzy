@@ -56,6 +56,7 @@ const documentSchema = z.object({
   category: z.string().min(1, 'Выберите категорию'),
   title: z.string().min(1, 'Введите название').max(100, 'Не длиннее 100 символов'),
   note: z.string().max(500, 'Не длиннее 500 символов').optional(),
+  document_date: z.string().optional(),
   expires_at: z.string().optional(),
 });
 
@@ -147,9 +148,10 @@ export function DocumentForm() {
           category: cachedDocEntry.data.category,
           title: cachedDocEntry.data.title,
           note: cachedDocEntry.data.note || '',
+          document_date: cachedDocEntry.data.document_date || '',
           expires_at: cachedDocEntry.data.expires_at || '',
         }
-      : { category: presetCategory, title: '', note: '', expires_at: '' },
+      : { category: presetCategory, title: '', note: '', document_date: '', expires_at: '' },
   });
   // Typed text or a chosen file is unsaved until «Добавить» / «Сохранить».
   const { dialog: leaveDialog, release } = useUnsavedChangesGuard(isDirty || file !== null);
@@ -260,7 +262,13 @@ export function DocumentForm() {
 
   // The form is filled once per document so attaching it or a background refresh cannot wipe edits.
   const savedFields = document
-    ? JSON.stringify({ category: document.category, title: document.title, note: document.note || '', expires_at: document.expires_at || '' })
+    ? JSON.stringify({
+        category: document.category,
+        title: document.title,
+        note: document.note || '',
+        document_date: document.document_date || '',
+        expires_at: document.expires_at || '',
+      })
     : '';
   useEffect(() => {
     if (document && savedFields && initializedDocId.current !== document._id) {
@@ -281,6 +289,7 @@ export function DocumentForm() {
         category: data.category as DocumentCategory,
         title: data.title,
         note: data.note,
+        document_date: data.document_date || undefined,
         expires_at: data.expires_at || undefined,
         // The zone the file is added in: «Добавлен <дата>» is then read the
         // same way by everyone who opens the list, not on each phone's clock.
@@ -336,6 +345,7 @@ export function DocumentForm() {
         pet_id: selectedPetId!,
         title: data.title,
         note: data.note,
+        document_date: data.document_date || undefined,
         expires_at: data.expires_at || undefined,
         file: file!,
         onProgress: setUploadProgress,
@@ -373,6 +383,7 @@ export function DocumentForm() {
         category: data.category as DocumentCategory,
         title: data.title,
         note: data.note,
+        document_date: data.document_date ?? '',
         // Always the current form value, including '' — unlike create
         // (where an empty value just means "don't set one"), update has
         // to be able to clear an expiry date that was set before (a
@@ -514,7 +525,7 @@ export function DocumentForm() {
         {pageHead}
 
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <MdForm layout="horizontal" mode="card" style={{ '--prefix-width': '7em' } as React.CSSProperties}>
+          <MdForm layout="horizontal" mode="card" style={{ '--prefix-width': '8.2em' } as React.CSSProperties}>
             <MdFormItem
               className="form-item--plain"
               layout="vertical"
@@ -734,32 +745,7 @@ export function DocumentForm() {
                     errors.category?.message ? (
                       <FieldError message={errors.category.message} />
                     ) : field.value === 'vaccination' && !isEditing ? (
-                      'Срок следующей прививки и напоминание появятся, когда оформите её записью в медкарте. Предложим это после сохранения'
-                    ) : !isEditing ? (
-                      <>
-                        <span>Файл сохранится в «Документах». Чтобы обновить срок прививки или добавить визит, запишите их в «Медкарте»</span>
-                        {selectedPetId && (
-                          <button
-                            type="button"
-                            onClick={() => navigate(`/pets/${selectedPetId}/medical-records/new`)}
-                            style={{
-                              display: 'block',
-                              marginTop: '2px',
-                              padding: 0,
-                              border: 'none',
-                              background: 'none',
-                              color: 'var(--app-accent-deep)',
-                              font: 'inherit',
-                              fontWeight: 500,
-                              minHeight: 32,
-                              textAlign: 'left',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            Записать прививку или визит в медкарте
-                          </button>
-                        )}
-                      </>
+                      'Срок и напоминание о прививке задаются в медкарте'
                     ) : undefined
                   }
                   onChange={(next) => {
@@ -785,6 +771,25 @@ export function DocumentForm() {
             />
 
             <Controller
+              name="document_date"
+              control={control}
+              render={({ field }) => (
+                <DatePickerField
+                  label="Дата документа"
+                  value={field.value ?? ''}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  onTypedProblem={typedDates.report('document_date')}
+                  refusals={typedDates.refusals}
+                  yearsBack={20}
+                  yearsForward={0}
+                  clearLabel="Убрать дату документа"
+                  placeholder="Не указано"
+                />
+              )}
+            />
+
+            <Controller
               name="note"
               control={control}
               render={({ field }) => (
@@ -801,7 +806,7 @@ export function DocumentForm() {
                 aria-expanded={false}
                 onClick={() => setExpiresOpen(true)}
               >
-                <span>Срок действия (для страховки или ветпаспорта)</span>
+                <span>Срок действия</span>
                 <ChevronDown size={18} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
               </button>
             ) : (

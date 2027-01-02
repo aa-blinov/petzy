@@ -10,6 +10,7 @@ import { formatDate } from '../../src/utils/dateUtils';
 const logIntakeAskingMock = vi.fn();
 const getListMock = vi.fn();
 const getUpcomingMock = vi.fn();
+const mdConfirmMock = vi.fn();
 
 vi.mock('../../src/hooks/usePet', () => ({
   usePet: () => ({ selectedPetId: 'pet-1', selectedPetName: 'Рекс' }),
@@ -30,6 +31,14 @@ vi.mock('../../src/utils/deferredDelete', () => ({
 vi.mock('../../src/utils/offlineIntakes', () => ({
   usePendingIntakes: () => [],
 }));
+
+vi.mock('../../src/components/md', async () => {
+  const actual = await vi.importActual<typeof import('../../src/components/md')>('../../src/components/md');
+  return {
+    ...actual,
+    mdConfirm: (...args: unknown[]) => mdConfirmMock(...args),
+  };
+});
 
 vi.mock('../../src/utils/duplicateIntake', async () => {
   const actual = await vi.importActual<typeof import('../../src/utils/duplicateIntake')>(
@@ -297,9 +306,22 @@ describe('NextDoseWidget active medications block', () => {
     renderWidget();
 
     expect(await screen.findByText('Осталось 0 таб')).toBeTruthy();
-    expect(screen.getByText('Приём запишется, остаток будет 0')).toBeTruthy();
+    expect(screen.queryByText('Приём запишется с подтверждением')).toBeNull();
     expect(screen.queryByText(/при нуле в учёте/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
+
+    mdConfirmMock.mockResolvedValueOnce(false);
+    fireEvent.click(screen.getByText('Отметить приём сейчас (1 таб)'));
+    await waitFor(() => {
+      expect(mdConfirmMock).toHaveBeenCalledTimes(1);
+    });
+    expect(logIntakeAskingMock).not.toHaveBeenCalled();
+
+    mdConfirmMock.mockResolvedValueOnce(true);
+    fireEvent.click(screen.getByText('Отметить приём сейчас (1 таб)'));
+    await waitFor(() => {
+      expect(logIntakeAskingMock).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('shows calm last-intake status instead of «Сегодня не отмечено» before the scheduled slot is due', async () => {

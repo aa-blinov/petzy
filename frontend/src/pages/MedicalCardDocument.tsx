@@ -795,6 +795,8 @@ export interface CardDocumentProps {
   petSpecies?: string | null;
   /** The copy opened by a link: it says who may put right what is overdue. */
   shared?: boolean;
+  /** When the owner enabled attached files on a vet share link, returns the read-only URL for an analysis/conclusion. */
+  sharedDocumentUrl?: (docId: string) => string;
 }
 
 const MEDCARD_ANCHORS = [
@@ -806,7 +808,7 @@ const MEDCARD_ANCHORS = [
   { id: 'medcard-clinic', label: 'Клиника' },
 ] as const;
 
-export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies, navigate, onPdf, handoverBlocked, saving, afterPassport, shared }: CardDocumentProps) {
+export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies, navigate, onPdf, handoverBlocked, saving, afterPassport, shared, sharedDocumentUrl }: CardDocumentProps) {
   const [kindSheet, setKindSheet] = useState<null | KindOption[]>(null);
   const [recordsSheet, setRecordsSheet] = useState<null | MedicalKind[]>(null);
   const [weightSheet, setWeightSheet] = useState(false);
@@ -1103,6 +1105,25 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
                       <ChevronRight size={16} strokeWidth={2} aria-hidden style={{ color: 'var(--app-text-tertiary)', flexShrink: 0, marginTop: 2 }} />
                     </span>
                   </button>
+                ) : sharedDocumentUrl ? (
+                  <a
+                    href={sharedDocumentUrl(d.id)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="medcard__row-button"
+                    aria-label={`${d.title}, открыть документ`}
+                    style={{ textDecoration: 'none', color: 'inherit' }}
+                  >
+                    <span className="medcard__row-top">
+                      <span className="medcard__row-main">
+                        <span className="medcard__row-title" style={{ display: 'block' }}>{d.title}</span>
+                        <span className="medcard__row-sub" style={{ display: 'block' }}>
+                          {DOCUMENT_CATEGORY_LABELS[d.category as DocumentCategory] ?? 'Документ'}, {formatDate(d.added)}
+                        </span>
+                      </span>
+                      <ChevronRight size={16} strokeWidth={2} aria-hidden style={{ color: 'var(--app-text-tertiary)', flexShrink: 0, marginTop: 2 }} />
+                    </span>
+                  </a>
                 ) : (
                   <div className="medcard__row-main">
                     <div className="medcard__row-title">{d.title}</div>

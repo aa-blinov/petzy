@@ -673,3 +673,53 @@ class TestWhatCanBeFiled:
         )
         doc = mock_db["documents"].find_one({"_id": ObjectId(created)})
         assert (doc["category"], doc["title"]) == ("insurance", "Полис")
+
+    def test_document_date_create_validate_clear_and_card_priority(
+        self, client, mock_db, regular_user_token, test_pet, s3_storage
+    ):
+        headers = {"Authorization": f"Bearer {regular_user_token}"}
+        # Future date is rejected
+        future = self._post(client, regular_user_token, test_pet, category="lab_result", document_date="2099-01-01")
+        assert future.status_code == 422
+        bad = self._post(client, regular_user_token, test_pet, category="lab_result", document_date="2026-9-1")
+        assert bad.status_code == 422
+
+        created = self._post(
+            client,
+            regular_user_token,
+            test_pet,
+            category="lab_result",
+            title="Анализ крови",
+            document_date="2025-11-10",
+        )
+        assert created.status_code == 201
+        doc_id = created.get_json()["id"]
+        assert (
+            client.get(f"/api/documents/{doc_id}", headers=headers).get_json()["document"]["document_date"]
+            == "2025-11-10"
+        )
+
+        # Link to a medical record with a different date: explicit document_date wins in medical card
+        mock_db["medical_records"].insert_one(
+            {
+                "pet_id": str(test_pet["_id"]),
+                "kind": "visit",
+                "date": "2026-01-05",
+                "title": "Осмотр",
+                "document_ids": [doc_id],
+            }
+        )
+        card = client.get(f"/api/pets/{test_pet['_id']}/medical-card?tz=UTC", headers=headers).get_json()["card"]
+        assert card["documents"][0]["added"] == "2025-11-10"
+
+        # Update and then clear document_date -> card falls back to linked record date
+        assert (
+            client.put(f"/api/documents/{doc_id}", json={"document_date": "2025-12-01"}, headers=headers).status_code
+            == 200
+        )
+        card = client.get(f"/api/pets/{test_pet['_id']}/medical-card?tz=UTC", headers=headers).get_json()["card"]
+        assert card["documents"][0]["added"] == "2025-12-01"
+
+        assert client.put(f"/api/documents/{doc_id}", json={"document_date": ""}, headers=headers).status_code == 200
+        card = client.get(f"/api/pets/{test_pet['_id']}/medical-card?tz=UTC", headers=headers).get_json()["card"]
+        assert card["documents"][0]["added"] == "2026-01-05"

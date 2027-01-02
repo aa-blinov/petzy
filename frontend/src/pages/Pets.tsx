@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MdDialog, MdImageViewer } from '../components/md';
 import { AppPullToRefresh } from '../components/AppPullToRefresh';
-import { Pencil, Trash2, Cat, LogOut, Users } from 'lucide-react';
+import { Check, Pencil, Trash2, Cat, LogOut, Users } from 'lucide-react';
 import { type Pet } from '../services/pets.service';
 import { petWeightSummaryQuery, type EventListResponse, type TimelinePage } from '../services/healthRecords.service';
 import type { MedicalCard } from '../services/medicalCard.service';
@@ -80,11 +80,6 @@ export function Pets() {
               Мои питомцы
             </h1>
           </div>
-          <p style={{ margin: 'var(--spacing-xs) 0 0', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
-            {pets.length >= 2
-              ? 'Нажмите на питомца, чтобы изменить анкету, или «Выбрать» для переключения'
-              : 'Нажмите на питомца, чтобы изменить имя, фото или породу'}
-          </p>
         </div>
 
         <div className="safe-area-padding">
@@ -121,8 +116,10 @@ export function Pets() {
                   isSelected={pets.length >= 2 && pet._id === selectedPetId}
                   canSelect={pets.length >= 2}
                   onSelect={() => {
-                    selectPet(pet);
-                    showToast.success(`Выбран питомец: ${pet.name}`);
+                    if (pet._id !== selectedPetId) {
+                      selectPet(pet);
+                      showToast.success(`Выбран питомец: ${pet.name}`);
+                    }
                   }}
                   onEdit={() => handleEditPet(pet)}
                   onDelete={() => handleDeleteClick(pet)}
@@ -305,17 +302,28 @@ function PetCard({
         tabIndex={0}
         className="card-soft card-soft--interactive"
         {...petAccentAttr(look)}
-        aria-label={`Изменить питомца ${pet.name}`}
-        style={{ padding: 'var(--spacing-lg) 0', cursor: 'pointer', width: '100%', font: 'inherit', color: 'inherit', textAlign: 'left' }}
+        aria-label={canSelect ? (isSelected ? `Выбранный питомец ${pet.name}` : `Выбрать питомца ${pet.name}`) : `Изменить питомца ${pet.name}`}
+        aria-pressed={canSelect ? isSelected : undefined}
+        style={{
+          padding: 'var(--spacing-lg) 0',
+          cursor: 'pointer',
+          width: '100%',
+          font: 'inherit',
+          color: 'inherit',
+          textAlign: 'left',
+          borderRadius: 'var(--radius-md)',
+          background: isSelected ? 'var(--md-sys-color-surface-container-low)' : undefined,
+        }}
         onPointerEnter={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
         onPointerDown={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
         onFocus={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
-        onClick={onEdit}
+        onClick={canSelect ? onSelect : onEdit}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            onEdit();
+            if (canSelect) onSelect();
+            else onEdit();
           }
         }}
       >
@@ -395,9 +403,12 @@ function PetCard({
               }}
             >
               <span>{pet.name}</span>
-              {isSelected ? (
+              {isSelected && (
                 <span
                   style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
                     fontSize: 'var(--text-xs)',
                     fontWeight: 600,
                     lineHeight: 1.2,
@@ -407,33 +418,10 @@ function PetCard({
                     borderRadius: 'var(--radius-pill)',
                   }}
                 >
+                  <Check size={12} strokeWidth={2.5} aria-hidden />
                   Выбран
                 </span>
-              ) : canSelect ? (
-                <button
-                  type="button"
-                  className="tap-feedback touch-target"
-                  aria-label={`Выбрать питомца ${pet.name}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelect();
-                  }}
-                  style={{
-                    fontSize: 'var(--text-xs)',
-                    fontWeight: 600,
-                    lineHeight: 1.2,
-                    color: 'var(--app-accent-deep)',
-                    background: 'var(--md-sys-color-surface-container-lowest)',
-                    border: '1px solid var(--md-sys-color-outline-variant)',
-                    padding: '2px 10px',
-                    borderRadius: 'var(--radius-pill)',
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
-                  }}
-                >
-                  Выбрать
-                </button>
-              ) : null}
+              )}
             </div>
             <div
               style={{
@@ -462,22 +450,35 @@ function PetCard({
                 {`Доступ у: ${pet.shared_with.map((u) => pet.member_names?.[u]?.trim() || u).join(', ')}`}
               </div>
             )}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', marginTop: 'var(--spacing-xs)', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="pet-summary__share tap-feedback touch-target"
+                aria-label={`Изменить питомца ${pet.name}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEdit();
+                }}
+              >
+                <Pencil size={14} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} aria-hidden />
+                <span>Изменить</span>
+              </button>
+              {pet.current_user_is_owner && (
+                <button
+                  type="button"
+                  className="pet-summary__share tap-feedback touch-target"
+                  aria-label={`Доступ для семьи: ${pet.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onShare();
+                  }}
+                >
+                  <Users size={15} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} aria-hidden />
+                  <span>Семья</span>
+                </button>
+              )}
+            </div>
           </div>
-          {pet.current_user_is_owner && (
-            <button
-              type="button"
-              className="pet-summary__share tap-feedback touch-target"
-              aria-label={`Доступ для семьи: ${pet.name}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                onShare();
-              }}
-              style={{ alignSelf: 'center', marginRight: 'var(--spacing-xs)' }}
-            >
-              <Users size={15} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} aria-hidden />
-              <span>Семья</span>
-            </button>
-          )}
         </div>
       </div>
     </SwipeableRow>
