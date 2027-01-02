@@ -2037,6 +2037,7 @@ md-list-item {
 
 .md-input--touch .md-input__native {
     min-height: var(--touch-min);
+    margin-block: -4.5px;
 }
 
 .md-input__native:not([type="date"]) {
@@ -5106,10 +5107,6 @@ div:has(> .md-form-item:not(.form-item--plain)) + div > .md-form-item--horizonta
         line-height: 1.5rem;
     }
 
-    .form-pet-byline--compact {
-        margin: 0;
-    }
-
     .form-pet-byline--inline {
         margin-bottom: var(--spacing-xs);
     }
@@ -5121,15 +5118,6 @@ div:has(> .md-form-item:not(.form-item--plain)) + div > .md-form-item--horizonta
 
     .md-form-item:not(.form-item--plain) {
         margin-bottom: var(--spacing-xs);
-    }
-
-    .md-form-item:not(.form-item--plain) .md-form-item__field {
-        min-height: 48px;
-        padding-block: var(--spacing-xs);
-    }
-
-    .md-form-item.form-item--plain {
-        padding-block: var(--spacing-xs);
     }
 
     .md-form-item__label {

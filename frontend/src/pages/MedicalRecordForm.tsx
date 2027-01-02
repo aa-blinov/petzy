@@ -198,7 +198,7 @@ function PushNote() {
   };
   // A row of its own, under the date: a button inside the row that opens the date picker would be a control in a control.
   return (
-    <MdFormItem className="form-item--plain">
+    <MdFormItem className="form-item--plain" layout="vertical">
       <span className="record-push-note" role="note">
         {state === 'off' && (
           <>

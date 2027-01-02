@@ -45,7 +45,7 @@ async def main():
             await settle(pg, 150)
             await pg.get_by_role("option", name="Другое").click()
             await settle(pg, 150)
-            await pg.get_by_placeholder("Например, анализ крови").fill("Большой файл")
+            await pg.get_by_placeholder("Название документа").fill("Большой файл")
             await pg.locator("#document-file-input").set_input_files(
                 files=[{"name": "большой.pdf", "mimeType": "application/pdf", "buffer": BIG_PDF}]
             )
