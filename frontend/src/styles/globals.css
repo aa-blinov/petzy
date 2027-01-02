@@ -1746,17 +1746,17 @@ md-filter-chip {
 }
 
 .selector-chips--compact {
-    gap: 4px;
+    gap: 2px;
 }
 
 md-filter-chip.md-filter-chip--compact {
-    width: auto;
-    min-width: 0;
-    justify-self: center;
-    --md-filter-chip-container-height: 36px;
-    --md-filter-chip-leading-space: 12px;
-    --md-filter-chip-trailing-space: 12px;
-    --md-filter-chip-with-leading-icon-leading-space: 12px;
+    width: 100%;
+    min-width: var(--touch-min);
+    justify-self: stretch;
+    --md-filter-chip-container-height: var(--touch-min);
+    --md-filter-chip-leading-space: 6px;
+    --md-filter-chip-trailing-space: 6px;
+    --md-filter-chip-with-leading-icon-leading-space: 6px;
     --md-filter-chip-icon-label-space: 0px;
     --md-filter-chip-icon-size: 0px;
     --md-filter-chip-label-text-size: var(--text-xs);
@@ -1769,11 +1769,16 @@ md-filter-chip.md-filter-chip--compact {
     --md-filter-chip-selected-leading-icon-color: transparent;
 }
 
-@media (max-width: 359px) {
-    md-filter-chip.md-filter-chip--compact {
-        --md-filter-chip-leading-space: 8px;
-        --md-filter-chip-trailing-space: 8px;
-        --md-filter-chip-with-leading-icon-leading-space: 8px;
+@media (max-width: 375px) {
+    .selector-chips--compact.md-selector--grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-xs);
+    }
+
+    .selector-chips--compact.md-selector--grid md-filter-chip.md-filter-chip--compact {
+        width: auto;
+        flex: 0 0 auto;
     }
 }
 
@@ -1804,11 +1809,12 @@ md-list-item {
 /* MD3 Search Bar (pill, 48px tall, surface-container-high fill) */
 .md-search-bar {
     --input-autofill-bg: var(--md-sys-color-surface-container-high);
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--spacing-sm);
     height: 48px;
-    padding: 0 var(--spacing-md) 0 var(--spacing-lg);
+    padding: 0 44px 0 var(--spacing-lg);
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-sys-color-surface-container-high);
     border: 1px solid transparent;
@@ -1849,7 +1855,10 @@ md-list-item {
 }
 
 .md-search-bar__clear {
-    position: relative;
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
@@ -3712,7 +3721,7 @@ html.keyboard-open .form-sticky-action {
 }
 
 .med-day-preset {
-    min-height: 36px;
+    min-height: var(--touch-min);
     padding: 0 var(--spacing-md);
     border: 1px solid var(--md-sys-color-outline-variant);
     border-radius: var(--md-sys-shape-corner-full);

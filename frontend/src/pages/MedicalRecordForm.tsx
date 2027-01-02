@@ -652,7 +652,7 @@ export function MedicalRecordForm() {
         void confirmWithProgress(
           queryClient,
           petId!,
-          'Запись добавлена',
+          'Запись добавлена в медкарту',
           repeating ? { label: 'Ещё одну', run: () => navigate(`/pets/${petId}/medical-records/new?${again.toString()}`) } : undefined,
           {
             before,

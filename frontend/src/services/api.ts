@@ -107,6 +107,10 @@ export function clearLocalAuthState() {
     // «Настройки форм» belong to the account now; the next user on this
     // device mustn't get (or upload as theirs) the previous one's.
     localStorage.removeItem('formDefaults');
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('local-storage-change', { detail: { key: 'selectedPetId', value: null } }));
+      window.dispatchEvent(new CustomEvent('local-storage-change', { detail: { key: 'selectedPetName', value: null } }));
+    }
   } catch {
     /* localStorage may be unavailable (private mode) — ignore */
   }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useMemo, type ReactNode } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { MdButton } from '../components/md';
-import { AlertTriangle, ChevronRight, ListFilter, PawPrint, Notebook } from 'lucide-react';
+import { AlertTriangle, ChevronRight, ListFilter, PawPrint, Notebook, Plus } from 'lucide-react';
 import { medicalCardService } from '../services/medicalCard.service';
 
 import { buildEventDisplayConfigs } from '../utils/eventDisplay';
@@ -19,7 +19,7 @@ import { HistoryFilterSheet, type HistoryFilterOption } from '../components/Hist
 import { Segmented } from '../components/Segmented';
 import { useHiddenRecords } from '../utils/deferredDelete';
 import { uniqueById } from '../utils/uniqueById';
-import { Fab } from '../components/Fab';
+import { useFabAway } from '../hooks/useFabAway';
 import { DashboardSkeleton, FeedListSkeleton } from '../components/Skeletons';
 import { NextDoseWidget } from '../components/NextDoseWidget';
 import { PendingIntakesNotice } from '../components/PendingIntakesNotice';
@@ -68,6 +68,7 @@ export function Dashboard() {
   const [filterSheetVisible, setFilterSheetVisible] = useState(false);
   // After the first week the pet's card is one line: the history starts higher for someone who knows the card by heart.
   const [denseCard] = useState(readDenseFeedCard);
+  const fabAway = useFabAway();
   const invites = usePetInvites();
   const alerts = useQuery({
     queryKey: ['medical-card', selectedPetId, 'alerts'],
@@ -252,15 +253,25 @@ export function Dashboard() {
   return (
     <>
       {/* ─── Main scrollable content ─── */}
-      <div className="page-container fab-page">
+      <div className="page-container">
         <div className="max-width-container">
-          {/* The feed has no visible title (the tab says where you are),
-              but a screen reader still needs the page's h1. */}
-          <h1 className="sr-only">Лента</h1>
           <AppPullToRefresh onRefresh={() => refetch()}>
 
           {/* Timeline Content */}
           <div className="safe-area-padding" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
+            <div className="screen-head" style={{ justifyContent: 'space-between', gap: 'var(--spacing-sm)' }}>
+              <h1 className="screen-title screen-title--display display-headline">Лента</h1>
+              <button
+                type="button"
+                className={`screen-head__action app-fab${fabAway ? ' app-fab--away' : ''} tap-feedback`}
+                aria-label="Добавить запись"
+                aria-haspopup="dialog"
+                onClick={() => setActionSheetVisible(true)}
+              >
+                <Plus size={18} strokeWidth={2.4} aria-hidden style={{ display: 'block', flexShrink: 0 }} />
+                <span>Записать</span>
+              </button>
+            </div>
             <PendingInvites />
             {/* Pet at-a-glance summary */}
             {getSelectedPet && (
@@ -299,7 +310,7 @@ export function Dashboard() {
               <EmptyState
                 icon={Notebook}
                 title="Лента пока пуста"
-                description="Кормления, вес, лекарства и прививки появятся здесь, как только вы их добавите"
+                description="Кормления, вес, прогулки и приёмы лекарств появятся здесь. Прививки и визиты хранятся в разделе «Медкарта»"
                 // The round «+» is right there and does the same thing. The button is here anyway:
                 // an empty state that only says what to do elsewhere leaves someone who does not
                 // see the corner (or cannot press it) with nothing to press.
@@ -416,11 +427,6 @@ export function Dashboard() {
 
         </div>
       </div>
-
-      {/* The round «+» is the one every list has (components/Fab): in a portal, and stepping aside on a scroll down, so that it
-          does not stand over the time and the arrow of the cards it passes. A real button: a keyboard or a screen reader adds a
-          record with it too. */}
-      <Fab label="Добавить запись" text="Записать" onClick={() => setActionSheetVisible(true)} popup />
 
       {/* Add Record — quick-add grid */}
       <QuickAddSheet

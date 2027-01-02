@@ -151,7 +151,7 @@ export function MedicalShareSheet({
                   : 'откроет любой по ссылке, без входа, только для чтения, без вложенных файлов и страховки'}
               </div>
             </div>
-            {active > 0 && (
+            {full && (
               <p className="shsheet__note">
                 Активных ссылок: {active} из {MAX_ACTIVE_SHARES}
                 {full ? ', отзовите ненужные, чтобы создать новую' : ''}

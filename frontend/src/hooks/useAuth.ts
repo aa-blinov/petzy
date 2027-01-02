@@ -5,6 +5,7 @@ import { authService } from '../services/auth.service';
 import { eventTypesService } from '../services/eventTypes.service';
 import { petsService } from '../services/pets.service';
 import { beginSignOut, clearApiCaches, clearLocalAuthState, resetSessionExpired } from '../services/api';
+import { clearStashedPet } from '../utils/sessionDraft';
 import { currentPushEndpoint, unsubscribeBeforeSignOut } from '../utils/pushNotifications';
 import { loadDashboard, loadLogin } from '../utils/routePrefetch';
 import { SESSION_QUERY_KEY, useSession } from './useSession';
@@ -70,6 +71,8 @@ export function useAuth() {
   const register = async (data: RegisterRequest) => {
     try {
       await authService.register(data);
+      clearStashedPet();
+      clearLocalAuthState();
       // Stored lowercase by the server.
       await startSession(data.username.trim().toLowerCase());
     } catch (error) {
@@ -145,6 +148,7 @@ export function useAuth() {
       // interceptor's sign-out path clears. Leaving the pet behind meant
       // the next user on this device booted pointed at the previous
       // user's pet.
+      clearStashedPet();
       clearLocalAuthState();
       // React Query's cache is not the only copy — the service worker
       // holds one per /api/* response too.

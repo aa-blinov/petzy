@@ -17,7 +17,7 @@ import { COMMON_PASSWORD_NOTE, passwordProblem, useCommonPassword } from '../uti
 const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
 
 const labelStyle = { color: 'var(--app-text-primary)', fontWeight: 500 } as const;
-const legalLinkStyle = { color: 'var(--app-accent-deep)', fontWeight: 500 } as const;
+const legalLinkStyle = { color: 'var(--app-accent-deep)', fontWeight: 500, display: 'inline-block', padding: '11px 0', margin: '-11px 0' } as const;
 const hintStyle = { fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', lineHeight: 1.4 } as const;
 
 export function Register() {

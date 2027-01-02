@@ -25,6 +25,10 @@ const STALE_MS = 12 * 60 * 60 * 1000;
  *  always did), and it is given back only to the same login. */
 let keptPet: { login: string; petId: string; petName: string | null; savedAt: number } | null = null;
 
+export function clearStashedPet(): void {
+  keptPet = null;
+}
+
 export function stashPetBeforeSignOut(): void {
   try {
     const login = localStorage.getItem('petzy:auth:username');

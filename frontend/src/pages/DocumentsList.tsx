@@ -650,6 +650,7 @@ export function DocumentsList() {
                                 {doc.username && doc.username !== currentUsername && (
                                   <button
                                     type="button"
+                                    className="touch-target"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       navigate(`/users/${doc.username}`, { state: { fromLabel: 'Документы', fromTab: 'documents' } });
@@ -658,7 +659,8 @@ export function DocumentsList() {
                                       display: 'inline-flex',
                                       alignItems: 'center',
                                       gap: 'var(--spacing-sm)',
-                                      marginTop: '4px',
+                                      minHeight: 'var(--touch-min)',
+                                      margin: '-6px 0',
                                       background: 'none',
                                       border: 'none',
                                       padding: 0,

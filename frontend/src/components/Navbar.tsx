@@ -19,13 +19,9 @@ function petShareLine(pet: Pet): string | null {
   if (pet.current_user_is_owner === false) {
     if (!pet.owner) return null;
     const count = pet.shared_with?.length ?? 0;
-    const scope =
-      count > 1
-        ? `, всего участников: ${count + 1}`
-        : count === 1
-          ? ', видите вы и владелец'
-          : '';
-    return `Владелец: ${display(pet.owner)}${scope}`;
+    if (count === 1) return `Дневник видите вы и ${display(pet.owner)}`;
+    if (count > 1) return `Владелец: ${display(pet.owner)}, всего участников: ${count + 1}`;
+    return `Владелец: ${display(pet.owner)}`;
   }
   const members = pet.shared_with ?? [];
   if (members.length === 0) return null;

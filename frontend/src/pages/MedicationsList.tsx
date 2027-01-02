@@ -192,6 +192,7 @@ export function MedicationsList() {
     const isEnded = (m: Medication) => (m.course_status ? m.course_status === 'ended' : !m.is_active);
     const endedCount = orderedMedications.filter(isEnded).length;
     const [showEnded, setShowEnded] = useState(false);
+    const [detailMed, setDetailMed] = useState<Medication | null>(null);
     const [search, setSearch] = useState('');
     const needle = search.trim().toLowerCase();
     const shownMedications = useMemo(
@@ -621,10 +622,10 @@ export function MedicationsList() {
                                     onTrigger: () => handleDelete(med),
                                 }}
                             >
-                            {/* Tap opens the edit form, swipe edits or deletes. */}
+                            {/* Tap opens the read-only course view; swipe or menu edits or deletes. */}
                             <div
                                 className="card-soft card-soft--interactive"
-                                onClick={() => navigate(`/medications/${med._id}/edit`)}
+                                onClick={() => setDetailMed(med)}
                                 style={{
                                     padding: 0,
                                     cursor: 'pointer',
@@ -745,6 +746,7 @@ export function MedicationsList() {
                                         {med.username && med.username !== currentUsername && (
                                             <button
                                                 type="button"
+                                                className="touch-target"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     navigate(`/users/${med.username}`, { state: { fromLabel: 'Лекарства', fromTab: 'medications' } });
@@ -753,7 +755,8 @@ export function MedicationsList() {
                                                     display: 'inline-flex',
                                                     alignItems: 'center',
                                                     gap: 'var(--spacing-sm)',
-                                                    marginBottom: 'var(--spacing-sm)',
+                                                    minHeight: 'var(--touch-min)',
+                                                    margin: '-10px 0 0',
                                                     background: 'none',
                                                     border: 'none',
                                                     padding: 0,
@@ -763,7 +766,7 @@ export function MedicationsList() {
                                                 }}
                                             >
                                                 <UserAvatar username={med.username} fullName={memberDisplayName(med.username, getSelectedPet?.member_names)} size={16} />
-                                                Автор курса: {memberDisplayName(med.username, getSelectedPet?.member_names)}
+                                                Кто добавил курс: {memberDisplayName(med.username, getSelectedPet?.member_names)}
                                             </button>
                                         )}
 
@@ -1024,6 +1027,103 @@ export function MedicationsList() {
                             </div>
                         </div>
                     )}
+            </MdBottomSheet>
+
+            <MdBottomSheet
+                visible={Boolean(detailMed)}
+                onClose={() => setDetailMed(null)}
+                maxHeight="85vh"
+                label={detailMed?.name ?? 'О лекарстве'}
+            >
+                {detailMed && (() => {
+                    const stock = stockSummary(detailMed);
+                    const period = coursePeriod(detailMed);
+                    const isSharedPet = (getSelectedPet?.shared_with?.length ?? 0) > 0 || getSelectedPet?.current_user_is_owner === false;
+                    const whoMarked =
+                        detailMed.last_taken_by === currentUsername && isSharedPet
+                            ? ' (вы)'
+                            : detailMed.last_taken_by && detailMed.last_taken_by !== currentUsername
+                                ? ` (${memberDisplayName(detailMed.last_taken_by, getSelectedPet?.member_names)})`
+                                : '';
+                    return (
+                        <>
+                            <h2 className="md-sheet__title">{detailMed.name}</h2>
+                            <p className="md-sheet__subtitle">Просмотр назначения. Чтобы поменять дозу или расписание, нажмите «Изменить курс»</p>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)', fontSize: 'var(--text-sm)', color: 'var(--app-text-primary)', marginBottom: 'var(--spacing-lg)' }}>
+                                <div>
+                                    <span style={{ color: 'var(--app-text-secondary)' }}>Доза: </span>
+                                    {detailMed.strength ? `${detailMed.strength}, ` : ''}по {formatAmount(detailMed.default_dose || 1)} {detailMed.dose_unit || 'шт.'}
+                                </div>
+                                <div>
+                                    <span style={{ color: 'var(--app-text-secondary)' }}>Расписание: </span>
+                                    {isAsNeeded(detailMed)
+                                        ? 'По необходимости'
+                                        : `${formatScheduleDays(detailMed.schedule.days)}${detailMed.schedule.times.length > 0 ? ` в ${detailMed.schedule.times.join(', ')}` : ''}`}
+                                </div>
+                                {detailMed.purpose && (
+                                    <div>
+                                        <span style={{ color: 'var(--app-text-secondary)' }}>От чего: </span>
+                                        {detailMed.purpose}
+                                    </div>
+                                )}
+                                {detailMed.prescribed_by && (
+                                    <div>
+                                        <span style={{ color: 'var(--app-text-secondary)' }}>Назначил: </span>
+                                        {detailMed.prescribed_by}
+                                    </div>
+                                )}
+                                {period && (
+                                    <div>
+                                        <span style={{ color: 'var(--app-text-secondary)' }}>Срок курса: </span>
+                                        {period}
+                                    </div>
+                                )}
+                                {detailMed.comment && (
+                                    <div>
+                                        <span style={{ color: 'var(--app-text-secondary)' }}>Заметка: </span>
+                                        {detailMed.comment}
+                                    </div>
+                                )}
+                                {stock && (
+                                    <div>
+                                        <span style={{ color: 'var(--app-text-secondary)' }}>Остаток: </span>
+                                        {stock.amount}
+                                    </div>
+                                )}
+                                {detailMed.last_taken_at && (
+                                    <div>
+                                        <span style={{ color: 'var(--app-text-secondary)' }}>Последний приём: </span>
+                                        {formatRelativeTime(toDeviceClock(detailMed.last_taken_at, detailMed.last_taken_tz).replace(' ', 'T'))}
+                                        {whoMarked}
+                                    </div>
+                                )}
+                                {detailMed.username && detailMed.username !== currentUsername && (
+                                    <div>
+                                        <span style={{ color: 'var(--app-text-secondary)' }}>Кто добавил курс: </span>
+                                        {memberDisplayName(detailMed.username, getSelectedPet?.member_names)}
+                                    </div>
+                                )}
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
+                                <MdButton block variant="tonal" size="large" onClick={() => setDetailMed(null)}>
+                                    Закрыть
+                                </MdButton>
+                                <MdButton
+                                    block
+                                    variant="outlined"
+                                    size="large"
+                                    onClick={() => {
+                                        const id = detailMed._id;
+                                        setDetailMed(null);
+                                        navigate(`/medications/${id}/edit`);
+                                    }}
+                                >
+                                    Изменить курс
+                                </MdButton>
+                            </div>
+                        </>
+                    );
+                })()}
             </MdBottomSheet>
 
             <IntakeTimePicker

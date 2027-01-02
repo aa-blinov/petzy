@@ -14,7 +14,7 @@
 
 .docs__cat-chip {
     flex-shrink: 0;
-    min-height: 36px;
+    min-height: var(--touch-min);
     padding: 0 var(--spacing-md);
     border: 1px solid var(--md-sys-color-outline-variant);
     border-radius: var(--radius-pill);
