@@ -92,10 +92,10 @@ function MedFormIcon({ factor }: { factor?: Medication['form_factor'] }) {
 
 function activeMedMeta(med: Medication, allDone = false): { text: string; tone: 'normal' | 'warning' | 'danger' } {
     const dose = med.default_dose
-        ? `По ${formatAmount(med.default_dose)}${med.dose_unit ? ` ${med.dose_unit}` : ''}`
+        ? `По ${formatAmount(med.default_dose)}${med.dose_unit ? `\u00A0${med.dose_unit}` : ''}`
         : med.dosage?.trim() || '';
     if (med.inventory_enabled && (med.inventory_current ?? 0) <= 0) {
-        return { text: [dose, 'остаток 0'].filter(Boolean).join(', '), tone: 'warning' };
+        return { text: [dose, 'остаток\u00A00'].filter(Boolean).join(', '), tone: 'warning' };
     }
     if (med.inventory_low) {
         return { text: [dose, 'заканчивается'].filter(Boolean).join(', '), tone: 'warning' };
@@ -256,7 +256,7 @@ export function NextDoseWidget() {
                     ? `${dose.name}: приём пропущен`
                     : ran_out
                         ? wasOut
-                            ? `${dose.name}: приём отмечен, по дневнику остаток 0`
+                            ? `${dose.name}: приём отмечен, по дневнику остаток\u00A00`
                             : `${dose.name}: принято, лекарство закончилось. Обновите остаток`
                         : kind === 'scheduled'
                             ? `${dose.name}: отмечено, дали в ${dose.time}${dose.carried_over ? ' вчера' : ''}`
@@ -304,7 +304,7 @@ export function NextDoseWidget() {
                 duration: INTAKE_UNDO_MS,
                 message: ran_out
                     ? wasOut
-                        ? `${med.name}: приём отмечен, по дневнику остаток 0`
+                        ? `${med.name}: приём отмечен, по дневнику остаток\u00A00`
                         : `${med.name}: принято, лекарство закончилось. Обновите остаток`
                     : `${med.name}: приём отмечен`,
                 onUndo: async () => {
@@ -538,7 +538,7 @@ export function NextDoseWidget() {
                         <div style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
                             {nextDoseOut ? (
                                 <div style={{ fontWeight: 600, color: 'var(--app-warning-text)' }}>
-                                    {nextCourse?.dose_unit ? `По дневнику осталось 0\u00A0${nextCourse.dose_unit}` : 'По дневнику осталось 0'}
+                                    {nextCourse?.dose_unit ? `По дневнику осталось 0\u00A0${nextCourse.dose_unit}` : 'По дневнику осталось\u00A00'}
                                 </div>
                             ) : (
                                 <span>Заканчивается, пора купить</span>

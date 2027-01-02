@@ -250,7 +250,7 @@ export function CourseRow({ course }: { course: MedicalCardCourse }) {
     return `Последний приём: ${formatDate(day)} в ${time}`;
   })();
   const lines: (RowLine | null)[] = [
-    { text: [course.dose_text, course.schedule_text ? lowerFirst(course.schedule_text) : null].filter(Boolean).join(', '), tier: 'key' },
+    { text: [course.dose_text ? course.dose_text.replace(/(\d)\s+(\S)/g, '$1\u00A0$2') : null, course.schedule_text ? lowerFirst(course.schedule_text) : null].filter(Boolean).join(', '), tier: 'key' },
     course.purpose ? { label: 'От чего', text: course.purpose, tier: 'fact' } : null,
     course.prescribed_by ? { label: 'Назначил', text: course.prescribed_by, tier: 'body' } : null,
     course.comment ? { text: course.comment, tier: 'body' } : null,

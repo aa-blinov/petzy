@@ -269,7 +269,7 @@ export function MedicationsList() {
                     ? `${name}: приём пропущен`
                     : ran_out
                         ? wasOut
-                            ? `${name}: приём отмечен, по дневнику остаток 0`
+                            ? `${name}: приём отмечен, по дневнику остаток\u00A00`
                             : `${name}: принято, лекарство закончилось. Обновите остаток`
                         : atNow
                             ? `${name}: приём отмечен`
@@ -349,7 +349,7 @@ export function MedicationsList() {
         // on purpose again is a few seconds away (or goes through «Другое время или доза»).
         if (justGiven.includes(med._id)) return;
         if (med.inventory_enabled && (med.inventory_current ?? 0) <= 0) {
-            const doseText = `${formatAmount(med.default_dose || 1)}${med.dose_unit ? ` ${med.dose_unit}` : ''}`;
+            const doseText = `${formatAmount(med.default_dose || 1)}${med.dose_unit ? `\u00A0${med.dose_unit}` : ''}`;
             const confirmed = await confirmZeroStockIntake({
                 petName: selectedPetName,
                 medName: med.name,
@@ -414,7 +414,7 @@ export function MedicationsList() {
         onSuccess: (current, { id }) => {
             queryClient.invalidateQueries({ queryKey: ['medications'] });
             const med = medications.find((m) => m._id === id);
-            showToast.success(`Остаток обновлён: ${formatAmount(current)} ${med?.dose_unit || 'доз'}`);
+            showToast.success(`Остаток обновлён: ${formatAmount(current)}\u00A0${med?.dose_unit || 'доз'}`);
         },
         onError: (err: unknown) => {
             showToast.failure(getApiErrorMessage(err, 'Не удалось обновить остаток'));
@@ -681,7 +681,7 @@ export function MedicationsList() {
                                                 color: 'var(--app-text-secondary)',
                                             }}>
                                                 <span>{med.strength ? `${med.strength}` : med.type}</span>
-                                                <span>По {formatAmount(med.default_dose || 1)} {med.dose_unit || 'шт.'}</span>
+                                                <span>{`По ${formatAmount(med.default_dose || 1)}\u00A0${med.dose_unit || 'шт.'}`}</span>
                                             </p>
                                         </div>
                                     </div>
@@ -868,7 +868,7 @@ export function MedicationsList() {
                                                             : `Отметить приём: ${med.name}`
                                                 }
                                             >
-                                                {awaitingSend(med) ? 'Не отправлено' : doneToday(med) ? 'На сегодня всё' : `Отметить приём сейчас (${formatAmount(med.default_dose || 1)} ${med.dose_unit || ''})`}
+                                                {awaitingSend(med) ? 'Не отправлено' : doneToday(med) ? 'На сегодня всё' : `Отметить приём сейчас (${formatAmount(med.default_dose || 1)}${med.dose_unit ? `\u00A0${med.dose_unit}` : ''})`}
                                             </MdButton>
                                             <div className="med-card__aside-row" onClick={(e) => e.stopPropagation()}>
                                                 {!doneToday(med) && (
@@ -1066,7 +1066,7 @@ export function MedicationsList() {
                     restock.medication && (
                         <div style={{ textAlign: 'center' }}>
                             <div style={{ marginBottom: 'var(--spacing-lg)', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
-                                {restock.medication.name}: сейчас {formatAmount(Math.max(0, restock.medication.inventory_current ?? 0))} {restock.medication.dose_unit || 'доз'}
+                                {restock.medication.name}: сейчас {formatAmount(Math.max(0, restock.medication.inventory_current ?? 0))}{'\u00A0'}{restock.medication.dose_unit || 'доз'}
                             </div>
                             <div style={{ fontSize: 'var(--text-lg)', fontWeight: 500, marginBottom: 'var(--spacing-lg)' }}>
                                 Сколько добавили?

@@ -18,7 +18,7 @@ export async function confirmZeroStockIntake({
 }: ZeroStockConfirmInput): Promise<boolean> {
   const lead = petName ? `${petName}: вы` : 'Вы';
   const dose = doseText ? ` (${doseText})` : '';
-  const content = `${lead} уже дали ${medName}${dose}? По дневнику остаток 0 ${unit || 'доз'}, но приём в ${timeText} запишется, а остаток можно обновить позже`;
+  const content = `${lead} уже дали ${medName}${dose}? По дневнику остаток\u00A00\u00A0${unit || 'доз'}, но приём в ${timeText} запишется, а остаток можно обновить позже`;
   return mdConfirm({
     title: 'Остаток 0',
     'aria-label': 'Остаток 0',

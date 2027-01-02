@@ -70,7 +70,7 @@ export function MedicationDetailSheet({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)', fontSize: 'var(--text-sm)', color: 'var(--app-text-primary)', marginBottom: 'var(--spacing-lg)' }}>
               <div>
                 <span style={{ color: 'var(--app-text-secondary)' }}>Доза: </span>
-                {medication.strength ? `${medication.strength}, ` : ''}по {formatAmount(medication.default_dose || 1)} {medication.dose_unit || 'шт.'}
+                {`${medication.strength ? `${medication.strength}, ` : ''}по ${formatAmount(medication.default_dose || 1)}\u00A0${medication.dose_unit || 'шт.'}`}
               </div>
               <div>
                 <span style={{ color: 'var(--app-text-secondary)' }}>Расписание: </span>
@@ -105,7 +105,7 @@ export function MedicationDetailSheet({
               {stock && (
                 <div>
                   <span style={{ color: 'var(--app-text-secondary)' }}>Остаток по дневнику: </span>
-                  {`${formatAmount(Math.max(0, medication.inventory_current ?? 0))} ${medication.dose_unit || 'доз'}`}
+                  {`${formatAmount(Math.max(0, medication.inventory_current ?? 0))}\u00A0${medication.dose_unit || 'доз'}`}
                 </div>
               )}
               {medication.last_taken_at && (

@@ -13,7 +13,10 @@ export interface ProductGroup {
   items: string[];
 }
 
-const norm = (text: string) => text.toLowerCase().replace(/\s+/g, ' ').trim();
+const norm = (text: string) => text.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+const compact = (text: string) => norm(text).replace(/[\s-]+/g, '');
+const matchesText = (candidate: string, q: string, cq: string) =>
+  norm(candidate).includes(q) || (cq.length >= 2 && compact(candidate).includes(cq));
 
 /**
  * One list to search, for a vaccine or a treatment: a field to type in, the names that fit below it, grouped by what they are
@@ -51,6 +54,7 @@ export function ProductPickerSheet({
   const [query, setQuery] = useState('');
   const search = useRef<MdSearchBarRef>(null);
   const q = norm(query);
+  const cq = compact(query);
 
   // The cursor is in the field when the sheet has come up: the list is for whoever does not want to type it all.
   useEffect(() => {
@@ -59,16 +63,16 @@ export function ProductPickerSheet({
     return () => window.clearTimeout(timer);
   }, [visible]);
 
-  const shownEarlier = useMemo(() => earlier.filter((name) => !q || norm(name).includes(q)), [earlier, q]);
+  const shownEarlier = useMemo(() => earlier.filter((name) => !q || matchesText(name, q, cq)), [earlier, q, cq]);
   const shown = useMemo(
     () =>
       groups
         .map((g) => {
-          const groupMatches = !!q && (norm(g.label).includes(q) || norm(g.detail ?? '').includes(q));
-          return { ...g, items: q && !groupMatches ? g.items.filter((name) => norm(name).includes(q)) : g.items };
+          const groupMatches = !!q && (matchesText(g.label, q, cq) || matchesText(g.detail ?? '', q, cq));
+          return { ...g, items: q && !groupMatches ? g.items.filter((name) => matchesText(name, q, cq)) : g.items };
         })
         .filter((g) => g.items.length > 0),
-    [groups, q],
+    [groups, q, cq],
   );
   const exact = [...earlier, ...groups.flatMap((g) => g.items)].some((name) => norm(name) === q);
   const found = shownEarlier.length + shown.reduce((n, g) => n + g.items.length, 0);

@@ -195,6 +195,7 @@ export function MedicationForm() {
         return undefined;
     }, [isEditing, id, queryClient]);
     const initializedMedId = useRef<string | null>(null);
+    const courseDatesRef = useRef<HTMLDivElement>(null);
     const { control, handleSubmit, reset, setValue, getValues, formState: { errors, isDirty, dirtyFields } } = useForm<MedicationFormInput, unknown, MedicationFormData>({
         // onInvalidSubmit scrolls to and focuses the first error in page order;
         // RHF's own focus picked the first registered ref instead.
@@ -922,6 +923,7 @@ export function MedicationForm() {
                                                 const start = watchedStartedOn || getCurrentDate();
                                                 if (!watchedStartedOn) setValue('started_on', start, { shouldDirty: true });
                                                 setValue('ended_on', addDaysIso(start, days - 1), { shouldDirty: true, shouldValidate: true });
+                                                window.requestAnimationFrame(() => courseDatesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
                                             }}
                                         >
                                             {`${days} дней`}
@@ -935,7 +937,7 @@ export function MedicationForm() {
                                         Без срока
                                     </button>
                                 </div>
-                                <div className="datepair">
+                                <div className="datepair" ref={courseDatesRef}>
                                     <Controller
                                         name="started_on"
                                         control={control}

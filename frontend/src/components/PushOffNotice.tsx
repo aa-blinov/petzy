@@ -167,7 +167,7 @@ export function PushOffNotice() {
                 className="form-disclosure tap-feedback touch-target"
                 aria-expanded={otherPlatformsOpen}
                 onClick={() => setOtherPlatformsOpen((v) => !v)}
-                style={{ width: 'auto', minHeight: 'var(--touch-min)', padding: 0, fontSize: 'var(--text-xs)' }}
+                style={{ width: 'auto', minHeight: 'var(--touch-min)', padding: 0, fontSize: 'var(--text-sm)' }}
               >
                 <span>Для других устройств</span>
                 <ChevronDown size={14} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
@@ -176,8 +176,8 @@ export function PushOffNotice() {
                 <div style={{ display: 'grid', gap: 'var(--spacing-xs)' }}>
                   {platformHelp.others.map((guide) => (
                     <div key={guide.id}>
-                      <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--app-text-secondary)' }}>{guide.title}</div>
-                      <ol style={{ margin: '2px 0 0', paddingLeft: '18px', fontSize: 'var(--text-xs)', lineHeight: 1.45, color: 'var(--app-text-secondary)' }}>
+                      <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--app-text-secondary)' }}>{guide.title}</div>
+                      <ol style={{ margin: '2px 0 0', paddingLeft: '18px', fontSize: 'var(--text-sm)', lineHeight: 1.45, color: 'var(--app-text-secondary)' }}>
                         {guide.steps.map((step) => (
                           <li key={step}>{step}</li>
                         ))}

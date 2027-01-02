@@ -1976,6 +1976,10 @@ md-list-item {
     overflow: hidden;
 }
 
+.md-form-item__control:has(.md-input) {
+    overflow: visible;
+}
+
 .md-form-item__extra {
     flex-shrink: 0;
     display: flex;
@@ -2243,7 +2247,7 @@ md-dialog.md-dialog {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: var(--spacing-xs);
+    gap: var(--spacing-sm);
 }
 
 .md-dialog__action {
@@ -3229,6 +3233,12 @@ md-switch {
 .legal-page__body a {
     color: var(--app-accent-deep);
     font-weight: 500;
+}
+
+.legal-page__body a:not([href^='#']) {
+    padding-block: 12px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
 }
 
 .legal-page__version {
