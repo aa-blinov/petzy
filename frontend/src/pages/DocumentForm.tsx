@@ -776,7 +776,7 @@ export function DocumentForm() {
                   yearsForward={10}
                   clearLabel="Убрать срок действия"
                   placeholder="Не указано"
-                  description="Например, для прививок и страховки"
+                  description="Например, для страховки или ветпаспорта"
                 />
               )}
             />

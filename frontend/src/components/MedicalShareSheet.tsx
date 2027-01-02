@@ -91,7 +91,7 @@ export function MedicalShareSheet({
   return (
     <MdBottomSheet visible={visible} onClose={close} maxHeight="85vh" label="Показать врачу">
       <h2 className="md-sheet__title">Показать врачу</h2>
-        <p className="shsheet__lead">Скачайте PDF или создайте ссылку для чтения карты {petName} без входа</p>
+        <p className="shsheet__lead">Скачайте PDF или создайте ссылку для чтения карты питомца {petName} без входа</p>
 
         {onPdf && (
           <div className="shsheet__group">

@@ -59,7 +59,7 @@ function todayProgress(med: Medication): string {
     const extra = open.length === 0 ? (med.intakes_today ?? 0) - total : 0;
     const doneCount = total - open.length;
     if (doneCount === 0 && total <= 1 && missed.length === 0 && next) {
-        return `Сегодня в ${next}, ещё не отмечено`;
+        return `Запланировано сегодня в ${next}`;
     }
     if (doneCount === 0 && total <= 1 && missed.length > 0) {
         return [

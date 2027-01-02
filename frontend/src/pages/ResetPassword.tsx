@@ -129,7 +129,7 @@ export function ResetPassword() {
           label={<span style={{ fontWeight: 500 }}>Новый пароль</span>}
           description={shows('password') && passwordError
             ? <FieldError message={passwordError} />
-            : <span style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)' }}>От 8 символов, минимум 3 разных знака (например, kot2026)</span>}
+            : <span style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)' }}>От 8 символов, минимум 3 разных знака (например, kotik2026)</span>}
         >
           <MdInput type="password" value={password} onChange={setPassword} onBlur={touch('password')} placeholder="Новый пароль" clearable autoComplete="new-password" disabled={isLoading} maxLength={PASSWORD_MAX} />
         </MdFormItem>
