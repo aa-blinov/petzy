@@ -76,8 +76,8 @@ export function PushOffNotice() {
   };
 
   return (
-    <div className="tonal-notice" role="note" style={{ display: 'grid', gap: state === 'denied' ? '2px' : 'var(--spacing-xs)', padding: state === 'denied' ? 'var(--spacing-xs) var(--spacing-md)' : undefined }}>
-      <div style={{ display: 'flex', gap: 'var(--spacing-sm)', alignItems: 'flex-start', color: 'var(--app-text-primary)', fontSize: state === 'denied' ? 'var(--text-sm)' : undefined, lineHeight: state === 'denied' ? 1.35 : undefined }}>
+    <div className="tonal-notice" role="note" style={{ display: 'grid', gap: state === 'denied' ? '2px' : 'var(--spacing-xs)', padding: state === 'denied' ? '6px var(--spacing-sm)' : undefined }}>
+      <div style={{ display: 'flex', gap: 'var(--spacing-sm)', alignItems: 'flex-start', color: 'var(--app-text-primary)', fontSize: state === 'denied' ? 'var(--text-xs)' : undefined, lineHeight: state === 'denied' ? 1.35 : undefined }}>
         <BellOff size={18} strokeWidth={2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
         <span style={{ flex: 1, minWidth: 0 }}>
           {state === 'off' && 'Напоминания о приёмах выключены на этом телефоне: лекарство не напомнит о себе'}
@@ -121,17 +121,17 @@ export function PushOffNotice() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', flexWrap: 'wrap' }}>
             <button
               type="button"
-              className="form-disclosure tap-feedback"
+              className="form-disclosure tap-feedback touch-target"
               aria-expanded={howOpen}
               onClick={() => setHowOpen((v) => !v)}
-              style={{ width: 'auto', minHeight: 36, padding: '0 var(--spacing-xs)', fontSize: 'var(--text-sm)' }}
+              style={{ width: 'auto', minHeight: 32, padding: '0 var(--spacing-xs)', fontSize: 'var(--text-xs)' }}
             >
               <span>Как включить</span>
-              <ChevronDown size={16} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
+              <ChevronDown size={15} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
             </button>
             <button
               type="button"
-              className="tap-feedback"
+              className="tap-feedback touch-target"
               disabled={busy}
               onClick={recheck}
               style={{
@@ -139,10 +139,10 @@ export function PushOffNotice() {
                 background: 'transparent',
                 color: 'var(--app-accent-deep)',
                 font: 'inherit',
-                fontSize: 'var(--text-sm)',
+                fontSize: 'var(--text-xs)',
                 fontWeight: 500,
                 padding: '0 var(--spacing-xs)',
-                minHeight: 36,
+                minHeight: 32,
                 cursor: 'pointer',
               }}
             >

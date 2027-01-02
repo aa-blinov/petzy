@@ -99,7 +99,7 @@ export function MedicalShareSheet({
               Скачать PDF
             </MdButton>
             <p className="shsheet__note" style={{ marginTop: 'var(--spacing-xs)', marginBottom: 0 }}>
-              PDF сохранит сводку карты в один файл без прикреплённых анализов
+              PDF сохранит сводку карты в один файл без прикреплённых файлов
             </p>
           </div>
         )}
@@ -110,7 +110,7 @@ export function MedicalShareSheet({
             <div className="shsheet__group" style={{ marginTop: 'var(--spacing-xs)' }}>
               <Segmented label="Сколько действует ссылка" value={days} options={DAYS.map((d) => ({ value: d.value, label: d.label }))} onChange={setDays} />
             </div>
-            <p className="shsheet__note">Ссылку вы отправите сами. По ней откроется вся медкарта с фото и PDF анализов, только для чтения и без входа. Отозвать доступ можно здесь же в любой момент</p>
+            <p className="shsheet__note">Ссылку вы отправите сами. Карту с фото и PDF анализов откроет любой, у кого есть ссылка, только для чтения и без входа. Отозвать доступ можно здесь же в любой момент</p>
             {active > 0 && (
               <p className="shsheet__note">
                 Активных ссылок: {active} из {MAX_ACTIVE_SHARES}

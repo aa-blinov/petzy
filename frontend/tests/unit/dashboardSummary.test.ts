@@ -23,7 +23,7 @@ describe('buildPetSummaryStats', () => {
     expect(buildPetSummaryStats({ species: 'собака', latest_weight: 28.5 }, items, '2027-01-01')).toEqual([
       { label: 'Кормление сегодня', value: '396 г', actionPath: '/form/feeding', ariaLabel: 'Записать кормление' },
       { label: 'Выгул сегодня', value: '45 мин', actionPath: '/form/walk', ariaLabel: 'Записать выгул' },
-      { label: 'Вес, 30.12', value: '29,1 кг', actionPath: '/form/weight', ariaLabel: 'Записать вес' },
+      { label: 'Вес, 30.12.2026', value: '29,1 кг', actionPath: '/form/weight', ariaLabel: 'Записать вес' },
     ]);
   });
 
@@ -42,9 +42,9 @@ describe('buildPetSummaryStats', () => {
 
   it('shows calm empty states when there are no records today and no weight', () => {
     expect(buildPetSummaryStats({ species: 'собака' }, [], '2027-01-01')).toEqual([
-      { label: 'Сегодня нет', value: 'Кормление', actionPath: '/form/feeding', ariaLabel: 'Записать кормление', empty: true },
-      { label: 'Сегодня нет', value: 'Выгул', actionPath: '/form/walk', ariaLabel: 'Записать выгул', empty: true },
-      { label: 'Не записан', value: 'Вес', actionPath: '/form/weight', ariaLabel: 'Записать вес', empty: true },
+      { label: 'Нет записей', value: 'Кормление', actionPath: '/form/feeding', ariaLabel: 'Записать кормление', empty: true },
+      { label: 'Нет записей', value: 'Выгул', actionPath: '/form/walk', ariaLabel: 'Записать выгул', empty: true },
+      { label: 'Нет записей', value: 'Вес', actionPath: '/form/weight', ariaLabel: 'Записать вес', empty: true },
     ]);
   });
 

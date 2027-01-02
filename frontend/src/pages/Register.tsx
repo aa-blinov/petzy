@@ -118,6 +118,7 @@ export function Register() {
       title="Новый аккаунт"
       subtitle="Дневник здоровья питомца: кормления, вес, лекарства и медкарта"
       align="top"
+      hidePrivacyLink
       footer={
         <>
           <MdButton
@@ -162,6 +163,7 @@ export function Register() {
       <MdForm layout="vertical" onFinish={handleSubmit}>
         <MdFormItem
           label={<span style={labelStyle}>Логин</span>}
+          required
           description={below('username', usernameError, 'Латинские буквы и цифры для входа')}
         >
           <MdInput
@@ -177,6 +179,7 @@ export function Register() {
         </MdFormItem>
         <MdFormItem
           label={<span style={labelStyle}>Как к вам обращаться</span>}
+          required
           description={below('name', nameError, 'Видно рядом с вашими записями')}
         >
           <MdInput
@@ -193,6 +196,7 @@ export function Register() {
         {askEmail && (
           <MdFormItem
             label={<span style={labelStyle}>Почта</span>}
+            required
             description={below('email', emailError, 'Чтобы восстановить пароль')}
           >
             <MdInput
@@ -210,6 +214,7 @@ export function Register() {
         )}
         <MdFormItem
           label={<span style={labelStyle}>Пароль</span>}
+          required
           // The server's answer about a guessed password shows right away:
           // it isn't a guess, the list is the server's.
           description={commonPassword
@@ -227,7 +232,7 @@ export function Register() {
             autoComplete="new-password"
           />
         </MdFormItem>
-        <MdFormItem label={<span style={labelStyle}>Пароль ещё раз</span>} description={below('repeat', repeatError)}>
+        <MdFormItem label={<span style={labelStyle}>Пароль ещё раз</span>} required description={below('repeat', repeatError)}>
           <MdInput
             type="password"
             placeholder="Повторите пароль"

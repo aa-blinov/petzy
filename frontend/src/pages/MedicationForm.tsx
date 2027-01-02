@@ -177,6 +177,7 @@ export function MedicationForm() {
     const [moreOpen, setMoreOpen] = useState(false);
     const [coursePeriodOpen, setCoursePeriodOpen] = useState(false);
     const [pushState, setPushState] = useState<PushSupportState | null>(initialPushState);
+    const [pushHowOpen, setPushHowOpen] = useState(false);
 
     useEffect(() => {
         if (isEditing) return;
@@ -855,11 +856,34 @@ export function MedicationForm() {
                                 <p className="med-summary-line" role="status">{scheduleSummary}</p>
                             )}
                             {!isEditing && !asNeeded && (pushState === 'off' || pushState === 'denied') && (
-                                <p className="med-push-note" role="note">
-                                    {pushState === 'denied'
-                                        ? 'Напоминания заблокированы в браузере'
-                                        : 'Напоминания выключены: включить можно в Настройках'}
-                                </p>
+                                <div className="med-push-note" role="note">
+                                    {pushState === 'denied' ? (
+                                        <>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', flexWrap: 'wrap' }}>
+                                                <span>Напоминания заблокированы в браузере</span>
+                                                <button
+                                                    type="button"
+                                                    className="form-disclosure tap-feedback touch-target"
+                                                    aria-expanded={pushHowOpen}
+                                                    onClick={() => setPushHowOpen((v) => !v)}
+                                                    style={{ width: 'auto', minHeight: 24, padding: 0, fontSize: 'var(--text-xs)', fontWeight: 600 }}
+                                                >
+                                                    <span>Как включить</span>
+                                                    <ChevronDown size={14} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
+                                                </button>
+                                            </div>
+                                            {pushHowOpen && (
+                                                <ul style={{ margin: 'var(--spacing-2xs) 0 0', paddingLeft: '16px', fontSize: 'var(--text-xs)', lineHeight: 1.4, color: 'var(--app-text-secondary)' }}>
+                                                    <li>Android (Chrome): значок настроек слева от адреса, «Разрешения», «Уведомления», «Разрешить»</li>
+                                                    <li>iPhone (Safari): «Настройки» телефона, «Уведомления», «Petzy», «Допуск уведомлений»</li>
+                                                    <li>Компьютер: значок замка в адресной строке, «Уведомления», «Разрешить»</li>
+                                                </ul>
+                                            )}
+                                        </>
+                                    ) : (
+                                        'Напоминания выключены: включить можно в Настройках'
+                                    )}
+                                </div>
                             )}
                         </MdFormItem>
 

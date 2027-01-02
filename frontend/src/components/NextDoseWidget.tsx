@@ -61,6 +61,18 @@ function formatLastDoseStatus(course: Medication | undefined, currentUsername: s
     return `Сегодня не отмечено, прошлый раз ${when}`;
 }
 
+function formatOtherMedToday(med: Medication, currentUsername: string | null | undefined): string {
+    if ((med.intakes_today ?? 0) > 0 && med.last_taken_at) {
+        const local = toDeviceClock(med.last_taken_at, med.last_taken_tz);
+        const timePart = local.slice(11, 16);
+        if (timePart) {
+            const byOther = med.last_taken_by && med.last_taken_by !== currentUsername ? `, ${med.last_taken_by}` : '';
+            return `${med.name} (сегодня в ${timePart}${byOther})`;
+        }
+    }
+    return `${med.name} (сегодня не давали)`;
+}
+
 function MedFormIcon({ factor }: { factor?: Medication['form_factor'] }) {
     if (factor === 'liquid') return <Droplets size={18} strokeWidth={2} style={{ display: 'block' }} aria-hidden />;
     if (factor === 'injection') return <Syringe size={18} strokeWidth={2} style={{ display: 'block' }} aria-hidden />;
@@ -72,7 +84,7 @@ function activeMedMeta(med: Medication): { text: string; tone: 'normal' | 'warni
         ? `По ${formatAmount(med.default_dose)}${med.dose_unit ? ` ${med.dose_unit}` : ''}`
         : med.dosage?.trim() || '';
     if (med.inventory_enabled && (med.inventory_current ?? 0) <= 0) {
-        return { text: [dose, 'в учёте 0'].filter(Boolean).join(', '), tone: 'warning' };
+        return { text: [dose, 'остаток 0'].filter(Boolean).join(', '), tone: 'warning' };
     }
     if (med.inventory_low) {
         return { text: [dose, 'заканчивается'].filter(Boolean).join(', '), tone: 'warning' };
@@ -433,8 +445,8 @@ export function NextDoseWidget() {
                         <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {nextDoseOut
                                 ? nextCourse?.dose_unit
-                                    ? `В учёте 0 ${nextCourse.dose_unit}, можно отметить`
-                                    : 'В учёте 0, можно отметить'
+                                    ? `Остаток 0 ${nextCourse.dose_unit}, отметить можно`
+                                    : 'Остаток 0, отметить можно'
                                 : 'Заканчивается, пора купить'}
                         </span>
                         <button
@@ -501,10 +513,12 @@ export function NextDoseWidget() {
                     onClick={() => navigate('/medications')}
                 >
                     <span className="feed-meds__compact-text">
-                        {`Другие: ${otherActive.map((m) => m.name).join(', ')}`}
+                        {otherActive.length === 1
+                            ? `Ещё: ${formatOtherMedToday(otherActive[0], username)}`
+                            : `Ещё лекарства: ${otherActive.map((m) => m.name).join(', ')}`}
                     </span>
                     <span className="feed-meds__compact-all">
-                        {`Все лекарства (${activeCourses.length})`}
+                        {`Все (${activeCourses.length})`}
                         <ChevronRight size={15} strokeWidth={2.2} aria-hidden />
                     </span>
                 </button>

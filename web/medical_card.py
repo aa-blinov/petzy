@@ -22,7 +22,7 @@ from web.app import api
 from web.errors import error_response
 from web.helpers import LIVE_EVENT_FILTER, get_pet_and_validate, local_now, ru_dose_unit, zoned_iso
 from web.medications import has_overdue_dose, is_as_needed
-from web.medical_records import linked_document_ids, normalize_title, pet_records, record_states
+from web.medical_records import document_records, linked_document_ids, normalize_title, pet_records, record_states
 from web.schemas import (
     MEDICAL_KINDS,
     ErrorResponse,
@@ -295,20 +295,28 @@ def _vaccinations(pet_id: str, today: date) -> list[dict]:
 
 
 def _recent_documents(pet_id: str) -> list[dict]:
-    cursor = (
-        app.db.documents.find({"pet_id": pet_id, "category": {"$in": list(RECENT_DOCUMENT_CATEGORIES)}})
-        .sort("created_at", -1)
-        .limit(RECENT_DOCUMENTS)
-    )
-    return [
-        {
-            "id": str(doc["_id"]),
-            "title": doc.get("title", ""),
-            "category": doc.get("category", ""),
-            "added": _as_date_str(doc.get("created_at")) or "",
-        }
-        for doc in cursor
-    ]
+    refs = document_records(pet_id)
+    docs = list(app.db.documents.find({"pet_id": pet_id, "category": {"$in": list(RECENT_DOCUMENT_CATEGORIES)}}))
+    items = []
+    for doc in docs:
+        doc_id = str(doc["_id"])
+        created = _as_date_str(doc.get("created_at")) or ""
+        linked_dates = [r["date"] for r in refs.get(doc_id, []) if r.get("date")]
+        effective = max(linked_dates) if linked_dates else created
+        items.append(
+            (
+                effective,
+                created,
+                {
+                    "id": doc_id,
+                    "title": doc.get("title", ""),
+                    "category": doc.get("category", ""),
+                    "added": effective,
+                },
+            )
+        )
+    items.sort(key=lambda row: (row[0], row[1]), reverse=True)
+    return [row[2] for row in items[:RECENT_DOCUMENTS]]
 
 
 def _profile(pet: dict) -> dict:

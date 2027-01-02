@@ -122,6 +122,36 @@ class TestMedicalCardData:
         assert card["medications"][0]["schedule_text"] == "Ежедневно в 08:00, 20:00"
         assert [d["title"] for d in card["documents"]] == ["Кровь"]  # insurance stays in «Документы»
 
+    def test_recent_document_uses_linked_record_date(self, client, mock_db, regular_user_token, test_pet):
+        pid = str(test_pet["_id"])
+        inserted = mock_db["documents"].insert_one(
+            {
+                "pet_id": pid,
+                "category": "lab_result",
+                "title": "Анализ крови",
+                "created_at": datetime(2026, 12, 31, 12, 0),
+            }
+        )
+        mock_db["medical_records"].insert_one(
+            {
+                "pet_id": pid,
+                "kind": "visit",
+                "title": "Плановый осмотр",
+                "date": "2026-12-21",
+                "document_ids": [str(inserted.inserted_id)],
+            }
+        )
+
+        card = _get(client, regular_user_token, test_pet).get_json()["card"]
+        assert card["documents"] == [
+            {
+                "id": str(inserted.inserted_id),
+                "title": "Анализ крови",
+                "category": "lab_result",
+                "added": "2026-12-21",
+            }
+        ]
+
     def test_vaccination_status_follows_the_expiry_window(self, client, mock_db, regular_user_token, test_pet):
         pid = str(test_pet["_id"])
         today = datetime.now(timezone.utc).date()

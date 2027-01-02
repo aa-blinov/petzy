@@ -212,7 +212,7 @@ export function Settings() {
             <SettingsRow
               icon={<Link2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Ссылки на медкарту"
-              description="Общие ссылки на медкарты по всем питомцам: отозвать может любой, у кого есть доступ к питомцу"
+              description="Ссылки для врача по всем питомцам: отозвать может любой, у кого есть доступ к питомцу"
               chevron
               onIntent={intent('/settings/medical-links')}
               onClick={() => navigate('/settings/medical-links')}
@@ -328,7 +328,7 @@ export function Settings() {
             <SettingsRow
               icon={<Palette size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Оформление питомца"
-              description={petRowText('Цвет, шрифт, рамка и фон карточки')}
+              description={petRowText('Цвет, шрифт, рамка и фон. Видно всей семье')}
               {...petRow('/pet-look')}
             />
           </Group>

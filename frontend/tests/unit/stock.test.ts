@@ -78,12 +78,12 @@ describe('stockSummary', () => {
     expect(stockSummary(medication({ inventory_current: undefined }))).toBeNull()
   })
 
-  it('нулевой остаток говорит, что в учёте ноль и приём можно отметить', () => {
+  it('нулевой остаток говорит, что остаток ноль и отметить можно', () => {
     const summary = stockSummary(medication({ inventory_current: 0 }))
-    expect(summary?.amount).toBe('В учёте 0 доз')
-    expect(summary?.flag).toBe('приём можно отметить')
+    expect(summary?.amount).toBe('Остаток: 0 доз')
+    expect(summary?.flag).toBe('отметить можно')
     expect(summary?.tone).toBe('out')
-    expect(stockSummary(medication({ inventory_current: 0, dose_unit: 'таб' }))?.amount).toBe('В учёте 0 таб')
+    expect(stockSummary(medication({ inventory_current: 0, dose_unit: 'таб' }))?.amount).toBe('Остаток: 0 таб')
   })
 
   it('остаток и единица стоят рядом', () => {

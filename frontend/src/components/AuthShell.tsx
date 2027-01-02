@@ -15,12 +15,14 @@ export function AuthShell({
   subtitle,
   footer,
   align = 'center',
+  hidePrivacyLink = false,
   children,
 }: {
   title?: string;
   subtitle?: string;
   footer?: ReactNode;
   align?: 'center' | 'top';
+  hidePrivacyLink?: boolean;
   children: ReactNode;
 }) {
   const wordmark = (
@@ -92,11 +94,13 @@ export function AuthShell({
           </div>
           {footer && <div className="auth-shell__footer">{footer}</div>}
         </div>
-        <p style={{ margin: 'var(--spacing-md) 0 0', textAlign: 'center', fontSize: 'var(--text-xs)' }}>
-          <Link to="/privacy" className="tap-link" style={{ color: 'var(--app-text-secondary)' }}>
-            Политика конфиденциальности
-          </Link>
-        </p>
+        {!hidePrivacyLink && (
+          <p style={{ margin: 'var(--spacing-md) 0 0', textAlign: 'center', fontSize: 'var(--text-xs)' }}>
+            <Link to="/privacy" className="tap-link" style={{ color: 'var(--app-text-secondary)' }}>
+              Политика конфиденциальности
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

@@ -409,7 +409,7 @@ function PetCard({
               style={{ alignSelf: 'center', marginRight: 'var(--spacing-xs)' }}
             >
               <Users size={15} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} aria-hidden />
-              <span>{pet.shared_with && pet.shared_with.length > 0 ? `Семья (${pet.shared_with.length})` : 'Пригласить'}</span>
+              <span>{pet.shared_with && pet.shared_with.length > 0 ? `Семья (${pet.shared_with.length})` : 'Семья'}</span>
             </button>
           )}
         </div>

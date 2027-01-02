@@ -631,7 +631,7 @@ export function HealthRecordForm() {
   const whenSummary = (() => {
     const rawDate = String(values?.date ?? '');
     const rawTime = String(values?.time ?? '').slice(0, 5);
-    const shortDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? `${rawDate.slice(8, 10)}.${rawDate.slice(5, 7)}` : rawDate;
+    const shortDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? `${rawDate.slice(8, 10)}.${rawDate.slice(5, 7)}.${rawDate.slice(0, 4)}` : rawDate;
     const isNow = rawDate === getCurrentDate() && (!whenChoice || whenChoice.label === 'Сейчас');
     const prefix = whenChoice && whenChoice.date === rawDate && whenChoice.time === rawTime
       ? whenChoice.label

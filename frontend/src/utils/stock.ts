@@ -38,7 +38,7 @@ export function stockSummary(med: Medication): StockSummary | null {
   const unit = med.dose_unit || 'доз';
   const current = med.inventory_current;
   if (current <= 0) {
-    return { amount: `В учёте 0 ${unit}`, lasts: '', flag: 'приём можно отметить', tone: 'out' };
+    return { amount: `Остаток: 0 ${unit}`, lasts: '', flag: 'отметить можно', tone: 'out' };
   }
   const days = med.inventory_days_left;
   let lasts = '';

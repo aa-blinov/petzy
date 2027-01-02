@@ -263,7 +263,7 @@
     is a sheet of its own: the tint is laid over an opaque ground, the way the app lays a tint
     over a card elsewhere, so the pet's pattern does not show through it. */
 .medcard__attention {
-    padding: var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
     border-radius: var(--radius-lg);
     background-color: var(--app-card-background);
     background-image: linear-gradient(rgba(179, 38, 30, 0.06), rgba(179, 38, 30, 0.06));
@@ -288,7 +288,7 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
 .medcard__attention-item {
     display: flex;
     gap: var(--spacing-md);
-    padding: var(--spacing-xs) 0;
+    padding: 4px 0;
 }
 
 .medcard__attention-item + .medcard__attention-item {
