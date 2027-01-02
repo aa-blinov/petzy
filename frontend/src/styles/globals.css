@@ -1166,7 +1166,7 @@ select {
 /* M3 tonal pill pet switcher in the Top App Bar. */
 .app-navbar__pet {
     position: relative;
-    height: 36px;
+    height: var(--touch-min);
     max-width: 100%;
     min-width: 0;
     flex-shrink: 1;
@@ -2170,6 +2170,12 @@ input.md-input__native[type="date"]::-webkit-calendar-picker-indicator {
     inset: 0;
     z-index: 1001;
     pointer-events: none;
+    background: transparent;
+    transition: background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-linear);
+}
+
+.md-dialog-layer--open {
+    background: rgba(0, 0, 0, 0.36);
 }
 
 md-dialog.md-dialog {
@@ -2335,8 +2341,12 @@ html.keyboard-open .md-sheet__content {
 }
 
 .md-sheet__title {
-    margin: 0 0 var(--spacing-md);
-    padding-right: 44px;
+    position: sticky;
+    top: calc(-1 * var(--spacing-xs));
+    z-index: 1;
+    margin: calc(-1 * var(--spacing-xs)) calc(-1 * var(--spacing-md)) var(--spacing-md);
+    padding: var(--spacing-xs) calc(var(--spacing-md) + 44px) var(--spacing-sm) var(--spacing-md);
+    background: var(--md-sys-color-surface-container-low);
     font-size: var(--text-xl);
     font-weight: 600;
     line-height: 1.3;
@@ -3755,6 +3765,20 @@ html.keyboard-open .form-sticky-action {
     line-height: 1.4;
 }
 
+.med-repeat-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+    margin: 0 0 var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    background: var(--app-warning-soft);
+    color: var(--app-warning-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
 .screen-subtitle {
     margin: var(--spacing-xs) 0 0;
     font-size: var(--text-sm);
@@ -4227,7 +4251,7 @@ html.keyboard-open .look-sticky {
 .pet-summary__share {
     flex-shrink: 0;
     align-self: flex-start;
-    min-height: 36px;
+    min-height: var(--touch-min);
     padding: 0 var(--spacing-sm);
     display: inline-flex;
     align-items: center;
@@ -4260,6 +4284,8 @@ html.keyboard-open .look-sticky {
 }
 
 .pet-summary__stat--interactive {
+    min-height: var(--touch-min);
+    justify-content: center;
     padding: 0;
     border: none;
     background: transparent;
@@ -4292,9 +4318,10 @@ html.keyboard-open .look-sticky {
     align-items: center;
     gap: 3px;
     min-width: 0;
+    min-height: 20px;
     font-size: var(--text-md);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 20px;
     color: var(--app-text-primary);
     font-variant-numeric: tabular-nums;
     overflow: hidden;
@@ -4598,6 +4625,13 @@ html.keyboard-open .look-sticky {
 
     .app-navbar__right {
         max-width: 52%;
+    }
+
+    .pet-summary__meta {
+        font-size: var(--text-xs);
+        line-height: 1.3;
+        -webkit-line-clamp: 4;
+        line-clamp: 4;
     }
 
     .pet-summary__stat-val {

@@ -491,6 +491,24 @@ class AuthSessionResponse(BaseModel):
     )
 
 
+class AuthSessionStatusResponse(BaseModel):
+    """Non-401 session probe for cold-start browser checks."""
+
+    authenticated: bool
+    username: str | None = None
+    is_admin: bool = False
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "authenticated": False,
+                "username": None,
+                "is_admin": False,
+            }
+        }
+    )
+
+
 class UserSearchItem(BaseModel):
     """Simple user item for search/autocomplete."""
 

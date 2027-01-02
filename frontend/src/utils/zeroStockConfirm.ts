@@ -25,5 +25,7 @@ export async function confirmZeroStockIntake({
     content,
     confirmText: 'Да, записать приём',
     cancelText: 'Отмена',
+    danger: true,
+    safeCancel: true,
   });
 }

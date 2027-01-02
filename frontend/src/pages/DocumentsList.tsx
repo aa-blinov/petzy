@@ -393,14 +393,16 @@ export function DocumentsList() {
           </div>
         </div>
 
-        <div className="safe-area-padding" style={{ marginBottom: presentCategories.length >= 2 && !isLoading && documents.length > 0 ? 'var(--spacing-sm)' : 'var(--space-section)' }}>
-          <MdSearchBar
-            placeholder="Название, запись, диагноз, клиника"
-            value={searchQuery}
-            onChange={setSearchQuery}
-            onClear={() => setSearchQuery('')}
-          />
-        </div>
+        {(documents.length > 0 || Boolean(searchQuery)) && (
+          <div className="safe-area-padding" style={{ marginBottom: presentCategories.length >= 2 && !isLoading && documents.length > 0 ? 'var(--spacing-sm)' : 'var(--space-section)' }}>
+            <MdSearchBar
+              placeholder="Название, запись, диагноз, клиника"
+              value={searchQuery}
+              onChange={setSearchQuery}
+              onClear={() => setSearchQuery('')}
+            />
+          </div>
+        )}
 
         {presentCategories.length >= 2 && !isLoading && documents.length > 0 && (
           <div className="safe-area-padding docs__cats" role="group" aria-label="Категории документов">

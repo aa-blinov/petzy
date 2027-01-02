@@ -162,8 +162,8 @@ export function Settings() {
       const next = await getPushSubscriptionState();
       setPushState(next);
       if (next === 'on') showToast.success('Напоминания включены');
-      else if (next === 'off') showToast.info('Разрешение открыто. Включите переключатель выше');
-      else if (next === 'denied') showToast.info('Пока всё ещё запрещены в настройках браузера');
+      else if (next === 'off') showToast.info('Разрешение есть. Теперь можно включить напоминания');
+      else if (next === 'denied') showToast.info('Напоминания пока отключены в настройках браузера');
       else showToast.info('Этот браузер не поддерживает напоминания');
     } finally {
       setPushBusy(false);

@@ -40,6 +40,13 @@ export function detectPushPlatform(ua?: string): PushPlatform {
   const source = ua ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
   if (/iphone|ipad|ipod/i.test(source)) return 'ios';
   if (/android/i.test(source)) return 'android';
+  if (
+    ua === undefined &&
+    typeof window !== 'undefined' &&
+    (window.innerWidth <= 768 || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0))
+  ) {
+    return 'android';
+  }
   return 'desktop';
 }
 

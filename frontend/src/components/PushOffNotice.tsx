@@ -62,8 +62,8 @@ export function PushOffNotice() {
       const next = await getPushSubscriptionState();
       setState(next);
       if (next === 'on') showToast.success('Напоминания включены');
-      else if (next === 'off') showToast.info('Разрешение есть, осталось включить напоминания');
-      else showToast.info('Уведомления всё ещё отключены в браузере');
+      else if (next === 'off') showToast.info('Разрешение есть. Теперь можно включить напоминания');
+      else showToast.info('Напоминания пока отключены в настройках браузера');
     } finally {
       setBusy(false);
     }

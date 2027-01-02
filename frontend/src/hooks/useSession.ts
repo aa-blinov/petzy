@@ -3,6 +3,10 @@ import { useLocation } from 'react-router-dom';
 import { isPublicPage } from '../utils/publicPages';
 import { useQuery } from '@tanstack/react-query';
 import { authService } from '../services/auth.service';
+
+function isSessionUnauthenticatedError(error: unknown): boolean {
+  return error instanceof Error && error.name === 'SessionUnauthenticatedError';
+}
 import { httpStatus } from '../services/api';
 
 export const SESSION_QUERY_KEY = ['session'] as const;
@@ -66,16 +70,17 @@ export function useSession() {
     // which is exactly how `enabled: !isLoginPage` on ['pets'] was
     // defeated by usePet() rendering inside the Navbar.
     enabled: !isLoginPage,
-    // A 401 is a final answer, so don't hammer it. Anything else is
-    // worth one more shot before we give up and show a retry.
-    retry: (failureCount, err) => (httpStatus(err) === 401 ? false : failureCount < 1),
+    // Unauthenticated (SessionUnauthenticatedError or 401) is a final answer, so don't hammer it.
+    // Anything else is worth one more shot before we give up and show a retry.
+    retry: (failureCount, err) =>
+      isSessionUnauthenticatedError(err) || httpStatus(err) === 401 ? false : failureCount < 1,
     staleTime: 5 * 60 * 1000,
     gcTime: Infinity,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
   });
 
-  const isUnauthorized = httpStatus(error) === 401;
+  const isUnauthorized = isSessionUnauthenticatedError(error) || httpStatus(error) === 401;
 
   const isAuthenticated = useMemo<boolean | undefined>(() => {
     if (isLoginPage) return false;

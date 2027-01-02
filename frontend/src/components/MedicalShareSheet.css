@@ -83,6 +83,7 @@
 
 .shsheet__list {
     margin-top: var(--spacing-xl);
+    padding-bottom: var(--spacing-md);
 }
 
 .shsheet__list-title {

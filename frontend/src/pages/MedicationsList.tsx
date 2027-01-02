@@ -709,14 +709,23 @@ export function MedicationsList() {
                                             </div>
                                         )}
 
-                                        {med.last_taken_at && (
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: '2px', color: 'var(--app-text-secondary)' }}>
-                                                <span>
-                                                    Последний приём: {formatRelativeTime(toDeviceClock(med.last_taken_at, med.last_taken_tz).replace(' ', 'T'))}
-                                                    {markedTodayByOther(med, currentUsername) && `, отметил: ${memberDisplayName(med.last_taken_by, getSelectedPet?.member_names)}`}
-                                                </span>
-                                            </div>
-                                        )}
+                                        {med.last_taken_at && (() => {
+                                            const isSharedPet = (getSelectedPet?.shared_with?.length ?? 0) > 0 || getSelectedPet?.current_user_is_owner === false;
+                                            const whoMarked =
+                                                med.last_taken_by === currentUsername && isSharedPet
+                                                    ? ', отметили вы'
+                                                    : med.last_taken_by && med.last_taken_by !== currentUsername
+                                                        ? `, отметил ${memberDisplayName(med.last_taken_by, getSelectedPet?.member_names)}`
+                                                        : '';
+                                            return (
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginBottom: '2px', color: 'var(--app-text-secondary)' }}>
+                                                    <span>
+                                                        Последний приём: {formatRelativeTime(toDeviceClock(med.last_taken_at, med.last_taken_tz).replace(' ', 'T'))}
+                                                        {whoMarked}
+                                                    </span>
+                                                </div>
+                                            );
+                                        })()}
 
                                         {med.comment && (
                                             <div style={{ marginTop: 'var(--spacing-2xs)', marginBottom: '2px', color: 'var(--app-text-primary)', fontWeight: 500 }}>
@@ -749,7 +758,7 @@ export function MedicationsList() {
                                                 }}
                                             >
                                                 <UserAvatar username={med.username} fullName={memberDisplayName(med.username, getSelectedPet?.member_names)} size={16} />
-                                                Добавил: {memberDisplayName(med.username, getSelectedPet?.member_names)}
+                                                Курс добавил: {memberDisplayName(med.username, getSelectedPet?.member_names)}
                                             </button>
                                         )}
 
@@ -921,9 +930,18 @@ export function MedicationsList() {
                                 const lastTime = logIntakeDialog.medication.last_taken_at
                                     ? toDeviceClock(logIntakeDialog.medication.last_taken_at, logIntakeDialog.medication.last_taken_tz).slice(11, 16)
                                     : '';
+                                const who =
+                                    logIntakeDialog.medication.last_taken_by === currentUsername
+                                        ? 'вы'
+                                        : logIntakeDialog.medication.last_taken_by
+                                            ? memberDisplayName(logIntakeDialog.medication.last_taken_by, getSelectedPet?.member_names)
+                                            : '';
                                 return (
-                                    <div role="note" style={{ margin: '0 0 var(--spacing-md)', fontSize: 'var(--text-xs)', lineHeight: 1.4, color: 'var(--app-warning-text)' }}>
-                                        {`Сегодня приём уже отмечен${lastTime ? ` в ${lastTime}` : ''}. Запишите, только если дали дополнительно`}
+                                    <div className="med-repeat-notice" role="note">
+                                        <TriangleAlert size={18} strokeWidth={2} aria-hidden style={{ flexShrink: 0, marginTop: 1 }} />
+                                        <span>
+                                            {`Сегодня приём уже отмечен${lastTime ? ` в ${lastTime}` : ''}${who ? ` (${who})` : ''}. Запишите, только если дали дополнительно`}
+                                        </span>
                                     </div>
                                 );
                             })()}
@@ -972,10 +990,21 @@ export function MedicationsList() {
                             </ChoiceChips>
 
                             <div className="intake__actions">
-                                <MdButton block size="large" onClick={confirmLogIntake}>
+                                <MdButton
+                                    block
+                                    size="large"
+                                    variant={doneToday(logIntakeDialog.medication) ? 'outlined' : 'filled'}
+                                    onClick={confirmLogIntake}
+                                >
                                     Записать
                                 </MdButton>
-                                <MdButton block size="large" variant="outlined" neutral onClick={() => setLogIntakeDialog(prev => ({ ...prev, visible: false }))}>
+                                <MdButton
+                                    block
+                                    size="large"
+                                    variant={doneToday(logIntakeDialog.medication) ? 'tonal' : 'outlined'}
+                                    neutral={!doneToday(logIntakeDialog.medication)}
+                                    onClick={() => setLogIntakeDialog(prev => ({ ...prev, visible: false }))}
+                                >
                                     Отмена
                                 </MdButton>
                                 {/* Last, and apart from «Записать»: a skip closes the dose and stops its reminder.

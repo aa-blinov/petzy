@@ -90,11 +90,27 @@ body:has(.app-fab) .snackbar {
 
 /* On forms with a sticky action button or when a bottom sheet is open, place transient
    snackbars under the top bar so they never intercept «Добавить», «Сохранить», or sheet buttons. */
-body:has(.form-sticky-action) .snackbar:not(.snackbar--update),
+body:has(.form-sticky-action) .snackbar:not(.snackbar--update) {
+    top: calc(var(--safe-area-top, 0px) + var(--spacing-xs));
+    bottom: auto;
+    left: auto;
+    right: var(--layout-padding-left, 16px);
+    width: fit-content;
+    max-width: calc(100vw - 144px);
+    margin: 0;
+    height: fit-content;
+}
+
 body:has(.md-sheet) .snackbar:not(.snackbar--update) {
     top: calc(var(--safe-area-top, 0px) + var(--spacing-xs));
     bottom: auto;
     height: fit-content;
+}
+
+@media (max-width: 359px) {
+    body:has(.form-sticky-action) .snackbar:not(.snackbar--update) {
+        max-width: calc(100vw - 124px);
+    }
 }
 
 /* The new-release offer (UpdateBanner.tsx): under the top bar, so it never covers a «Отменить» at the bottom. */

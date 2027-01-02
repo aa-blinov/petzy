@@ -152,7 +152,7 @@ export function MdDialog({
   };
 
   return createPortal(
-    <div className="md-dialog-layer" onClick={(event) => event.stopPropagation()}>
+    <div className={visible ? 'md-dialog-layer md-dialog-layer--open' : 'md-dialog-layer'} onClick={(event) => event.stopPropagation()}>
       <MdDialogEl
         ref={setDialogRef}
         className={className ? `md-dialog ${className}` : 'md-dialog'}

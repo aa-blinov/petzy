@@ -8,6 +8,7 @@ import bcrypt
 from flask import (
     Blueprint,
     jsonify,
+    make_response,
     request,
 )
 from pymongo.errors import DuplicateKeyError
@@ -43,6 +44,7 @@ from web.schemas import (
     AuthRefreshResponse,
     AdminStatusResponse,
     AuthSessionResponse,
+    AuthSessionStatusResponse,
     RegisterRequest,
     RegistrationStatusResponse,
     PasswordCommonCheckResponse,
@@ -454,6 +456,70 @@ def api_session():
     from web.security import is_admin as is_admin_check
 
     return jsonify({"username": username, "is_admin": is_admin_check(username)}), 200
+
+
+@auth_bp.route("/api/auth/session-status", methods=["GET"])
+@api.validate(
+    resp=Response(HTTP_200=AuthSessionStatusResponse),
+    tags=["auth"],
+)
+def api_session_status():
+    """Return current session status without emitting 401 on cold unauthenticated boot.
+
+    Checks the current access cookie or Bearer token and, for browser cookies with a valid
+    refresh cookie, silently rotates the cookies in place and returns the signed-in identity.
+    When no active session exists, responds with HTTP 200 and ``authenticated: false`` so the
+    browser does not log a red 401 network error on the sign-in screen.
+    """
+    from web.security import (
+        _bearer_sent,
+        get_token_from_request,
+        is_active_user,
+        is_admin as is_admin_check,
+        session_is_open,
+        try_refresh_access_token,
+        verify_token,
+    )
+
+    token = get_token_from_request()
+    payload = None
+    new_token = new_refresh_token = None
+
+    if token:
+        payload = verify_token(token, "access")
+        if payload and not session_is_open(payload.get("sid")):
+            payload = None
+
+    if not payload and not _bearer_sent():
+        renewed = try_refresh_access_token()
+        new_token, new_refresh_token = renewed if renewed else (None, None)
+        if new_token:
+            payload = verify_token(new_token, "access")
+            if not payload:
+                new_token = None
+
+    if not payload or not is_active_user(payload.get("username"), payload.get("iat")):
+        return jsonify({"authenticated": False, "username": None, "is_admin": False}), 200
+
+    username = payload.get("username")
+    response = make_response(
+        jsonify({"authenticated": True, "username": username, "is_admin": is_admin_check(username)}),
+        200,
+    )
+    if new_token:
+        set_auth_cookie(
+            response,
+            "access_token",
+            new_token,
+            max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        )
+        set_auth_cookie(
+            response,
+            "refresh_token",
+            new_refresh_token,
+            max_age=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60,
+        )
+    return response
 
 
 @auth_bp.route("/api/auth/check-admin", methods=["GET"])

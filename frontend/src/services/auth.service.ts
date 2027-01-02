@@ -24,6 +24,13 @@ export interface SessionResponse {
   is_admin: boolean;
 }
 
+export class SessionUnauthenticatedError extends Error {
+  constructor() {
+    super('unauthenticated');
+    this.name = 'SessionUnauthenticatedError';
+  }
+}
+
 export interface RegisterRequest {
   username: string;
   password: string;
@@ -92,11 +99,18 @@ export const authService = {
   },
 
   async getSession(): Promise<SessionResponse> {
-    // The app's auth probe. Returns 200 with the signed-in identity, or
-    // 401 when the cookies are dead — and 401 is the only answer that
-    // means "signed out".
-    const response = await api.get<SessionResponse>('/auth/session');
-    return response.data;
+    // Non-401 probe avoids red console errors on cold unauthenticated boot.
+    // Throws SessionUnauthenticatedError when signed out so callers keep the same contract.
+    const response = await api.get<{ authenticated: boolean; username?: string | null; is_admin?: boolean }>(
+      '/auth/session-status',
+    );
+    if (response.data.authenticated && response.data.username) {
+      return {
+        username: response.data.username,
+        is_admin: Boolean(response.data.is_admin),
+      };
+    }
+    throw new SessionUnauthenticatedError();
   },
 
   async refresh(refreshToken: string): Promise<RefreshResponse> {

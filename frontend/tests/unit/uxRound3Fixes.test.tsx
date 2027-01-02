@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MdDialog } from '../../src/components/md/MdDialog';
 import { mdConfirm } from '../../src/components/md/mdConfirm';
 import { BottomTabBar } from '../../src/components/BottomTabBar';
+import { useSession } from '../../src/hooks/useSession';
 import { CardDocument } from '../../src/pages/MedicalCardDocument';
 import { Settings } from '../../src/pages/Settings';
 import { accountService } from '../../src/services/account.service';
+import { authService, SessionUnauthenticatedError } from '../../src/services/auth.service';
 import type { MedicalCard } from '../../src/services/medicalCard.service';
 import { getPushSubscriptionState } from '../../src/utils/pushNotifications';
 
@@ -180,8 +183,30 @@ describe('Round 3 UX fixes', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Карту уже можно скачать в PDF и показать врачу')).toBeTruthy();
+    expect(screen.getByText('Ссылка и PDF уже открыты в «Показать врачу» и внизу карты')).toBeTruthy();
     expect(screen.getByText(/Для полноты добавьте:/)).toBeTruthy();
     expect(screen.queryByText(/Чтобы открыть «Показать врачу»/)).toBeNull();
+  });
+
+  it('adds md-dialog-layer--open scrim modifier when MdDialog is visible', () => {
+    render(<MdDialog visible title="Проверка" content="Тест" />);
+    const layer = document.querySelector('.md-dialog-layer');
+    expect(layer?.classList.contains('md-dialog-layer--open')).toBe(true);
+  });
+
+  it('treats SessionUnauthenticatedError from session-status probe as signed out without 401', async () => {
+    const spy = vi.spyOn(authService, 'getSession').mockRejectedValueOnce(new SessionUnauthenticatedError());
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/']}>{children}</MemoryRouter>
+      </QueryClientProvider>
+    );
+    const { result } = renderHook(() => useSession(), { wrapper });
+    await waitFor(() => {
+      expect(result.current.isAuthenticated).toBe(false);
+    });
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
   });
 });

@@ -322,6 +322,24 @@ class TestSessionProbe:
         response = client.get("/api/auth/session")
         assert response.status_code == 401
 
+    def test_session_status_returns_200_false_when_unauthenticated(self, client):
+        response = client.get("/api/auth/session-status")
+        assert response.status_code == 200
+        assert response.get_json() == {"authenticated": False, "username": None, "is_admin": False}
+
+    def test_session_status_returns_identity_when_authenticated(self, client, mock_db, regular_user_token):
+        response = client.get("/api/auth/session-status", headers={"Authorization": f"Bearer {regular_user_token}"})
+        assert response.status_code == 200
+        assert response.get_json() == {"authenticated": True, "username": "testuser", "is_admin": False}
+
+    def test_session_status_renews_access_cookie_from_refresh_token(self, client, mock_db, admin_refresh_token):
+        client.set_cookie("refresh_token", admin_refresh_token)
+        response = client.get("/api/auth/session-status")
+        assert response.status_code == 200
+        assert response.get_json() == {"authenticated": True, "username": "admin", "is_admin": True}
+        set_cookies = " ".join(response.headers.getlist("Set-Cookie"))
+        assert "access_token=" in set_cookies
+
     def test_session_returns_identity_for_admin(self, client, mock_db, admin_token):
         response = client.get("/api/auth/session", headers={"Authorization": f"Bearer {admin_token}"})
 

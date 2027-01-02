@@ -765,7 +765,7 @@ export function DocumentForm() {
               control={control}
               render={({ field, fieldState: { error } }) => {
                 const titlePlaceholders: Partial<Record<DocumentCategory, string>> = {
-                  vaccination: 'Например, ветпаспорт или прививка',
+                  vaccination: 'Например, ветпаспорт',
                   lab_result: 'Например, анализ крови',
                   imaging: 'Например, рентген или УЗИ',
                   conclusion: 'Например, заключение врача',

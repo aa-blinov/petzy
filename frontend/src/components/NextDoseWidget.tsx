@@ -410,7 +410,7 @@ export function NextDoseWidget() {
     };
 
     return (
-        <div className="card-soft" style={{ padding: otherActive.length > 0 ? 'var(--spacing-sm) var(--spacing-md) 0' : 'var(--spacing-sm) var(--spacing-md) var(--spacing-xs)' }}>
+        <div className="card-soft" style={{ padding: otherActive.length > 0 ? 'var(--spacing-xs) var(--spacing-md) 0' : 'var(--spacing-xs) var(--spacing-md) var(--spacing-2xs)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--spacing-md)' }}>
                     <div style={{ display: 'flex', gap: 'var(--spacing-md)', minWidth: 0 }}>
                         <div
@@ -495,7 +495,7 @@ export function NextDoseWidget() {
                     </div>
                 )}
 
-                <div style={{ marginTop: 'var(--spacing-xs)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
+                <div style={{ marginTop: 'var(--spacing-2xs)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
                     <MdButton
                         block
                         variant={urgentHeadline ? 'filled' : 'tonal'}
@@ -507,7 +507,7 @@ export function NextDoseWidget() {
                         {nextDoseText ? `Отметить приём сейчас (${nextDoseText})` : 'Отметить приём сейчас'}
                     </MdButton>
                     <div className="dose-card__links">
-                        {minutesUntil < 0 && (
+                        {minutesUntil < 0 && !nextDoseOut && (
                             <button
                                 type="button"
                                 className="dose-card__link touch-target"

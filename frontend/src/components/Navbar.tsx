@@ -17,7 +17,15 @@ import { prefetchPetData, prefetchRoute, prefetchRouteCode } from '../utils/rout
 function petShareLine(pet: Pet): string | null {
   const display = (login: string) => pet.member_names?.[login] || login;
   if (pet.current_user_is_owner === false) {
-    return pet.owner ? `Доступ открыл: ${display(pet.owner)}` : null;
+    if (!pet.owner) return null;
+    const count = pet.shared_with?.length ?? 0;
+    const scope =
+      count > 1
+        ? `, всего участников: ${count + 1}`
+        : count === 1
+          ? ', видите вы и владелец'
+          : '';
+    return `Доступ открыл: ${display(pet.owner)}${scope}`;
   }
   const members = pet.shared_with ?? [];
   if (members.length === 0) return null;

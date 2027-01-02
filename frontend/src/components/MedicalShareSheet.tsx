@@ -100,6 +100,7 @@ export function MedicalShareSheet({
       confirmText: 'Отозвать',
       cancelText: 'Оставить',
       danger: true,
+      safeCancel: true,
     });
     if (sure) revoke.mutate(shareId);
   };
@@ -198,7 +199,7 @@ export function MedicalShareSheet({
                       {share.include_documents ? ', с файлами анализов' : ''}
                     </span>
                   </span>
-                  <MdButton size="small" danger loading={revoke.isPending && revoke.variables === share.id} onClick={() => void askRevoke(share.id)}>
+                  <MdButton danger loading={revoke.isPending && revoke.variables === share.id} onClick={() => void askRevoke(share.id)}>
                     Отозвать
                   </MdButton>
                 </li>

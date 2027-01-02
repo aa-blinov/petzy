@@ -328,7 +328,7 @@ export function PetSummaryCard({
               100-character one no longer pushes the card to six lines. */}
           {!compact && (
           <div
-            className="clamp-3"
+            className="pet-summary__meta clamp-3"
             style={{
               fontSize: "var(--text-sm)",
               color: "var(--app-text-secondary)",
@@ -390,11 +390,7 @@ export function PetSummaryCard({
                 <span className="pet-summary__stat-val">
                   {stat.empty && <Plus size={13} strokeWidth={2.4} className="pet-summary__stat-plus" aria-hidden />}
                   <span>{stat.value}</span>
-                  {!stat.empty && (
-                    <span className="pet-summary__stat-plus-badge" aria-hidden>
-                      <Plus size={12} strokeWidth={2.4} className="pet-summary__stat-plus" />
-                    </span>
-                  )}
+                  {!stat.empty && <Plus size={13} strokeWidth={2.4} className="pet-summary__stat-plus pet-summary__stat-plus--quiet" aria-hidden />}
                 </span>
                 <span className="pet-summary__stat-label">{stat.label}</span>
               </button>

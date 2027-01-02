@@ -184,10 +184,8 @@ export function Dashboard() {
     if (dateStr === toIso(dayBefore)) return 'Позавчера';
 
     const parsed = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    if (!Number.isNaN(parsed.getTime())) {
-      return Number(parts[0]) === today.getFullYear()
-        ? parsed.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
-        : parsed.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\s?г\.$/, '');
+    if (!Number.isNaN(parsed.getTime()) && Number(parts[0]) === today.getFullYear()) {
+      return parsed.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
     }
 
     return `${parts[2]}.${parts[1]}.${parts[0]}`;

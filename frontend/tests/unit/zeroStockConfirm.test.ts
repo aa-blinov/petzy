@@ -25,6 +25,8 @@ describe('confirmZeroStockIntake', () => {
         'aria-label': 'Остаток 0',
         confirmText: 'Да, записать приём',
         cancelText: 'Отмена',
+        danger: true,
+        safeCancel: true,
         content: 'Рекс: вы уже дали Дронтал Плюс (1 таб)? По дневнику остаток 0 таб, но приём в 10:05 запишется, а остаток можно обновить позже',
       }),
     );
