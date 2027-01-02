@@ -80,6 +80,7 @@ function ActiveMedicationsCard({
     onOpenList,
     onRestock,
     onQuickGive,
+    embedded = false,
 }: {
     title: string;
     meds: Medication[];
@@ -89,10 +90,12 @@ function ActiveMedicationsCard({
     onOpenList: () => void;
     onRestock: (medId: string) => void;
     onQuickGive: (med: Medication) => void;
+    embedded?: boolean;
 }) {
     const shown = meds.slice(0, MAX_VISIBLE_ACTIVE_MEDS);
+    const Container = embedded ? 'div' : 'section';
     return (
-        <section className="card-soft feed-meds" aria-label={title}>
+        <Container className={embedded ? 'feed-meds feed-meds--embedded' : 'card-soft feed-meds'} aria-label={title}>
             <div className="feed-meds__head">
                 <h2 className="feed-meds__title">{title}</h2>
                 <button type="button" className="feed-meds__all touch-target" onClick={onOpenList}>
@@ -158,7 +161,7 @@ function ActiveMedicationsCard({
                     {`Все препараты (${meds.length})`}
                 </button>
             )}
-        </section>
+        </Container>
     );
 }
 
@@ -339,8 +342,7 @@ export function NextDoseWidget() {
     const otherActive = activeCourses.filter((m) => m._id !== nextDose.medication_id);
 
     return (
-        <>
-            <div className="card-soft" style={{ padding: 'var(--spacing-md)' }}>
+        <div className="card-soft" style={{ padding: 'var(--spacing-sm) var(--spacing-md)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--spacing-md)' }}>
                     <div style={{ display: 'flex', gap: 'var(--spacing-md)', minWidth: 0 }}>
                         <div
@@ -407,8 +409,8 @@ export function NextDoseWidget() {
                         <TriangleAlert size={16} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} />
                         <span style={{ flex: 1 }}>
                             {nextDoseOut
-                                ? `${nextDose.name}: закончилось, пора купить`
-                                : `${nextDose.name} заканчивается, пора купить`}
+                                ? 'Закончилось, пора купить'
+                                : 'Заканчивается, пора купить'}
                         </span>
                         <button
                             type="button"
@@ -425,7 +427,7 @@ export function NextDoseWidget() {
                     <MdButton
                         block
                         variant={due ? 'filled' : 'tonal'}
-                        size="large"
+                        size="normal"
                         onClick={() => intakeMutation.mutate({ dose: nextDose, kind: 'now' })}
                         loading={pendingKind === 'now'}
                         disabled={busy}
@@ -457,10 +459,9 @@ export function NextDoseWidget() {
                         </div>
                     )}
                 </div>
-            </div>
-
             {otherActive.length > 0 && (
                 <ActiveMedicationsCard
+                    embedded
                     title="Другие препараты"
                     meds={otherActive}
                     allDone={false}
@@ -471,6 +472,6 @@ export function NextDoseWidget() {
                     onQuickGive={(med) => quickGiveMutation.mutate(med)}
                 />
             )}
-        </>
+        </div>
     );
 }

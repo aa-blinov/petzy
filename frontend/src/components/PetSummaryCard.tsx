@@ -163,7 +163,7 @@ export function PetSummaryCard({
           display: "flex",
           alignItems: "center",
           gap: dense ? "var(--spacing-sm)" : "var(--spacing-md)",
-          ...(hasStats ? { padding: "12px 14px" } : {}),
+          ...(hasStats ? { padding: "10px 14px" } : {}),
         }}
       >
         {/* A shape frame is a mask, and a mask cuts away any shadow on the element it is on: the outline is drawn by a
