@@ -212,6 +212,7 @@ export function AccountDelete() {
 
         {preview?.can_delete && (
           <MdForm layout="vertical" mode="card" style={{ marginTop: 'var(--spacing-lg)' }}>
+            <input type="text" autoComplete="username" value={username ?? ''} readOnly hidden aria-hidden="true" tabIndex={-1} />
             <MdFormItem label="Пароль" description={asked && !password ? <FieldError message="Введите пароль" /> : 'Чтобы подтвердить, что это вы'}>
               <MdInput
                 id="delete-account-password"

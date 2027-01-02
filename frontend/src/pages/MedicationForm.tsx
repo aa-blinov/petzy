@@ -1282,6 +1282,10 @@ export function MedicationForm() {
                 placeholder="Название лекарства"
                 groups={MEDICINE_GROUPS}
                 earlier={earlierMedicines}
+                warningFor={(name) => {
+                    const hits = findAllergyConflicts(name, petAllergyEntries);
+                    return hits.length > 0 ? `Возможная аллергия: ${hits.map((h) => h.substance).join(', ')}` : null;
+                }}
                 onClose={() => setNamePickerOpen(false)}
                 onPick={(name) => handleNamePick(name)}
             />

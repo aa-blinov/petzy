@@ -305,7 +305,7 @@ describe('NextDoseWidget active medications block', () => {
 
     renderWidget();
 
-    expect(await screen.findByText('Осталось 0 таб')).toBeTruthy();
+    expect(await screen.findByText('По дневнику осталось 0 таб')).toBeTruthy();
     expect(screen.getByText(/Приём по расписанию/)).toBeTruthy();
     expect(screen.queryByText(/Пора дать лекарство/)).toBeNull();
     expect(screen.queryByText('Приём запишется с подтверждением')).toBeNull();

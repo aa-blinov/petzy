@@ -165,7 +165,7 @@ export function MedicalShareSheet({
 
         {canShareLink && made && (
           <div className="shsheet__made" role="group" aria-label="Новая ссылка">
-            <QrCodeSvg value={url} size={176} label="QR-код ссылки для врача" className="shsheet__qr" />
+            <QrCodeSvg value={url} size={128} label="QR-код ссылки для врача" className="shsheet__qr" />
             <p className="shsheet__url" data-testid="share-url">{url}</p>
             <p className="shsheet__note">Действует до {formatEnd(made.share.expires_at)}. Адрес показан один раз, новую ссылку можно создать в любой момент. Все активные ссылки всегда здесь и в разделе «Настройки», пункт «Ссылки на медкарту»</p>
             <div className="shsheet__actions">
@@ -177,9 +177,20 @@ export function MedicalShareSheet({
                   Поделиться
                 </MdButton>
               )}
-              <MdButton block variant="text" neutral onClick={() => window.open(url, '_blank', 'noopener,noreferrer')}>
-                Открыть как врач
-              </MdButton>
+              <div className="shsheet__actions-row">
+                <MdButton block variant="text" neutral onClick={() => window.open(url, '_blank', 'noopener,noreferrer')}>
+                  Открыть как врач
+                </MdButton>
+                <MdButton
+                  block
+                  variant="outlined"
+                  danger
+                  loading={revoke.isPending && revoke.variables === made.share.id}
+                  onClick={() => void askRevoke(made.share.id)}
+                >
+                  Отозвать ссылку
+                </MdButton>
+              </div>
             </div>
           </div>
         )}

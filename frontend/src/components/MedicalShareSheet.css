@@ -37,7 +37,11 @@
 
 
 .shsheet__made {
-    margin-top: var(--spacing-lg);
+    margin-top: var(--spacing-md);
+}
+
+.shsheet__made .shsheet__note {
+    margin: var(--spacing-sm) 0 var(--spacing-md);
 }
 
 .shsheet__preview {
@@ -57,7 +61,7 @@
 
 .shsheet__qr {
     width: fit-content;
-    margin: 0 auto var(--spacing-md);
+    margin: 0 auto var(--spacing-sm);
     padding: var(--spacing-sm);
     border-radius: var(--radius-md);
     background: #ffffff;
@@ -78,7 +82,14 @@
 .shsheet__actions {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-md);
+    gap: var(--spacing-sm);
+}
+
+.shsheet__actions-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--spacing-sm);
+    align-items: center;
 }
 
 .shsheet__list {

@@ -259,7 +259,7 @@ export function Dashboard() {
 
           {/* Timeline Content */}
           <div className="safe-area-padding" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
-            <div className="screen-head" style={{ justifyContent: 'space-between', gap: 'var(--spacing-sm)' }}>
+            <div className="screen-head screen-head--sticky" style={{ justifyContent: 'space-between', gap: 'var(--spacing-sm)' }}>
               <h1 className="screen-title screen-title--display display-headline">Лента</h1>
               <button
                 type="button"

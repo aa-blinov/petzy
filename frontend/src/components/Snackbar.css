@@ -107,6 +107,12 @@ body:has(.md-sheet) .snackbar:not(.snackbar--update) {
     height: fit-content;
 }
 
+body:has(.auth-shell) .snackbar:not(.snackbar--update) {
+    top: calc(var(--safe-area-top, 0px) + var(--spacing-sm));
+    bottom: auto;
+    height: fit-content;
+}
+
 @media (max-width: 359px) {
     body:has(.form-sticky-action) .snackbar:not(.snackbar--update) {
         max-width: calc(100vw - 124px);

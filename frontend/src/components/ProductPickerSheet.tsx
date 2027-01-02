@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { MdBottomSheet, MdSearchBar, type MdSearchBarRef } from './md';
 
 import { LoadingSpinner } from './LoadingSpinner';
@@ -25,6 +26,7 @@ export function ProductPickerSheet({
   placeholder,
   groups,
   earlier,
+  warningFor,
   loading = false,
   failed = false,
   onRetry,
@@ -37,6 +39,8 @@ export function ProductPickerSheet({
   groups: ProductGroup[];
   /** The names this pet already has, newest first. */
   earlier: string[];
+  /** Optional inline warning (for example, an allergy conflict) shown under a matching name. */
+  warningFor?: (name: string) => string | null;
   loading?: boolean;
   failed?: boolean;
   onRetry?: () => void;
@@ -110,13 +114,22 @@ export function ProductPickerSheet({
           <section className="prodpick__group" aria-label="Ранее">
             <h3 className="prodpick__group-title">Ранее у питомца</h3>
             <ul className="prodpick__list">
-              {shownEarlier.map((name) => (
-                <li key={name}>
-                  <button type="button" className="prodpick__row tap-feedback" onClick={() => pick(name, null)}>
-                    {name}
-                  </button>
-                </li>
-              ))}
+              {shownEarlier.map((name) => {
+                const warning = warningFor?.(name);
+                return (
+                  <li key={name}>
+                    <button type="button" className="prodpick__row tap-feedback" onClick={() => pick(name, null)}>
+                      <span>{name}</span>
+                      {warning && (
+                        <span className="prodpick__warning">
+                          <AlertTriangle size={14} strokeWidth={2.2} aria-hidden />
+                          <span>{warning}</span>
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}
@@ -128,24 +141,43 @@ export function ProductPickerSheet({
               {group.detail && <span className="prodpick__detail">{group.detail}</span>}
             </h3>
             <ul className="prodpick__list">
-              {group.items.map((name) => (
-                <li key={`${group.key}-${name}`}>
-                  <button type="button" className="prodpick__row tap-feedback" onClick={() => pick(name, group.key)}>
-                    {name}
-                  </button>
-                </li>
-              ))}
+              {group.items.map((name) => {
+                const warning = warningFor?.(name);
+                return (
+                  <li key={`${group.key}-${name}`}>
+                    <button type="button" className="prodpick__row tap-feedback" onClick={() => pick(name, group.key)}>
+                      <span>{name}</span>
+                      {warning && (
+                        <span className="prodpick__warning">
+                          <AlertTriangle size={14} strokeWidth={2.2} aria-hidden />
+                          <span>{warning}</span>
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ))}
 
         {q && found === 0 && !loading && <p className="prodpick__note">В списке такого нет</p>}
 
-        {q && !exact && (
-          <button type="button" className="prodpick__row prodpick__row--own tap-feedback" onClick={() => pick(query.trim(), null)}>
-            Использовать «{query.trim()}»
-          </button>
-        )}
+        {q && !exact && (() => {
+          const typed = query.trim();
+          const warning = warningFor?.(typed);
+          return (
+            <button type="button" className="prodpick__row prodpick__row--own tap-feedback" onClick={() => pick(typed, null)}>
+              <span>Использовать «{typed}»</span>
+              {warning && (
+                <span className="prodpick__warning prodpick__warning--center">
+                  <AlertTriangle size={14} strokeWidth={2.2} aria-hidden />
+                  <span>{warning}</span>
+                </span>
+              )}
+            </button>
+          );
+        })()}
     </MdBottomSheet>
   );
 }

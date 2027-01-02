@@ -686,7 +686,7 @@ export function MedicationsList() {
                                         </div>
                                     </div>
 
-                                    <div style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', lineHeight: 'var(--line-height-normal)' }}>
+                                    <div style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', lineHeight: 'var(--line-height-normal)' }}>
                                         {med.scheduled_today && med.open_slots_today && (
                                             <div style={{ marginBottom: '4px', fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--app-text-primary)' }}>
                                                 <span>
@@ -817,7 +817,7 @@ export function MedicationsList() {
                                                             <>
                                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', fontSize: 'var(--text-sm)', fontWeight: 600, color: toneColor }}>
                                                                     <TriangleAlert size={15} strokeWidth={2} aria-hidden style={{ color: 'var(--app-warning-text)', flexShrink: 0 }} />
-                                                                    <span>{stock.amount}</span>
+                                                                    <span>{`По дневнику осталось 0 ${med.dose_unit || 'доз'}`}</span>
                                                                 </div>
                                                                 {stock.flag && (
                                                                     <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>

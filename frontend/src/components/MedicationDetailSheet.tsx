@@ -104,8 +104,8 @@ export function MedicationDetailSheet({
               )}
               {stock && (
                 <div>
-                  <span style={{ color: 'var(--app-text-secondary)' }}>Остаток: </span>
-                  {stock.amount}
+                  <span style={{ color: 'var(--app-text-secondary)' }}>Остаток по дневнику: </span>
+                  {`${formatAmount(Math.max(0, medication.inventory_current ?? 0))} ${medication.dose_unit || 'доз'}`}
                 </div>
               )}
               {medication.last_taken_at && (

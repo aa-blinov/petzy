@@ -420,7 +420,7 @@ export function NextDoseWidget() {
     return (
         <div className="card-soft" style={{ padding: otherActive.length > 0 ? 'var(--spacing-xs) var(--spacing-md) 0' : 'var(--spacing-xs) var(--spacing-md) var(--spacing-2xs)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--spacing-md)' }}>
-                    <div style={{ display: 'flex', gap: 'var(--spacing-md)', minWidth: 0 }}>
+                    <div style={{ display: 'flex', gap: 'var(--spacing-md)', minWidth: 0, flex: 1 }}>
                         <div
                             aria-hidden
                             style={{
@@ -437,7 +437,7 @@ export function NextDoseWidget() {
                         >
                             <Pill size={18} strokeWidth={2} style={{ display: 'block' }} />
                         </div>
-                        <div style={{ minWidth: 0 }}>
+                        <div style={{ minWidth: 0, flex: 1 }}>
                             <div style={{ fontSize: 'var(--text-xs)', color: urgentHeadline ? 'var(--app-accent-deep)' : 'var(--app-text-secondary)', fontWeight: urgentHeadline ? 600 : 500 }}>
                                 {headline},{' '}
                                 {nextDose.carried_over
@@ -451,7 +451,10 @@ export function NextDoseWidget() {
                                     onClick={() => setDetailMed(nextCourse)}
                                     aria-label={`Подробнее о лекарстве ${nextDose.name}`}
                                     style={{
-                                        display: 'block',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        gap: 'var(--spacing-xs)',
                                         width: '100%',
                                         minHeight: 'var(--touch-min)',
                                         padding: '2px 0',
@@ -467,6 +470,8 @@ export function NextDoseWidget() {
                                         className="clamp-2"
                                         style={{
                                             margin: 0,
+                                            flex: 1,
+                                            minWidth: 0,
                                             fontSize: 'var(--text-lg)',
                                             fontWeight: 700,
                                             color: 'var(--app-text-primary)',
@@ -475,6 +480,21 @@ export function NextDoseWidget() {
                                     >
                                         {nextDose.name}
                                     </h2>
+                                    <span
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '2px',
+                                            flexShrink: 0,
+                                            fontSize: 'var(--text-xs)',
+                                            fontWeight: 600,
+                                            color: 'var(--app-accent-deep)',
+                                            whiteSpace: 'nowrap',
+                                        }}
+                                    >
+                                        О курсе
+                                        <ChevronRight size={15} strokeWidth={2.2} aria-hidden />
+                                    </span>
                                 </button>
                             ) : (
                                 <h2
@@ -518,7 +538,7 @@ export function NextDoseWidget() {
                         <div style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
                             {nextDoseOut ? (
                                 <div style={{ fontWeight: 600, color: 'var(--app-warning-text)' }}>
-                                    {nextCourse?.dose_unit ? `Осталось 0 ${nextCourse.dose_unit}` : 'Осталось 0'}
+                                    {nextCourse?.dose_unit ? `По дневнику осталось 0 ${nextCourse.dose_unit}` : 'По дневнику осталось 0'}
                                 </div>
                             ) : (
                                 <span>Заканчивается, пора купить</span>
@@ -528,14 +548,14 @@ export function NextDoseWidget() {
                             type="button"
                             className="touch-target"
                             onClick={() => navigate(`/medications?restock=${nextDose.medication_id}`)}
-                            style={{ border: 'none', background: 'transparent', color: 'var(--app-accent-deep)', font: 'inherit', fontWeight: 600, textDecoration: 'underline', padding: 0, margin: '-8px 0', whiteSpace: 'nowrap', flexShrink: 0, minHeight: 'var(--touch-min)' }}
+                            style={{ border: 'none', background: 'transparent', color: 'var(--app-accent-deep)', font: 'inherit', fontWeight: 600, textDecoration: 'underline', padding: 0, whiteSpace: 'nowrap', flexShrink: 0, minHeight: 'var(--touch-min)' }}
                         >
                             Обновить остаток
                         </button>
                     </div>
                 )}
 
-                <div style={{ marginTop: 'var(--spacing-2xs)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
+                <div style={{ marginTop: 'var(--spacing-xs)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
                     <MdButton
                         block
                         variant={urgentHeadline ? 'filled' : 'tonal'}

@@ -115,6 +115,15 @@ export function closeSnackbar(id: number) {
   dismiss(id, 'closed');
 }
 
+/** Dismiss a passive informational or confirmation snackbar (no action and no
+    lifecycle callback) when entering a new session so a previous session's
+    message never appears over onboarding or the feed. */
+export function dismissTransientSnackbar() {
+  if (current && !current.action && !current.onDismiss) {
+    dismiss(current.id, 'closed');
+  }
+}
+
 /** Change the message of the bar that is on screen (the same id). The time
     it had left starts again: this is a new thing to read, not the one that
     was nearly over. Does nothing once the bar has ended. */

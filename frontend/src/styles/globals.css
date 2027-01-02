@@ -830,6 +830,17 @@ button.setting-row {
     min-height: 2rem;
 }
 
+@media (min-height: 650px) {
+    .screen-head--sticky {
+        position: sticky;
+        top: calc(var(--safe-area-top) + 64px);
+        z-index: 15;
+        background: var(--pet-scene-bg, var(--app-page-background));
+        padding-block: var(--spacing-xs);
+        margin-block: calc(var(--spacing-xs) * -1);
+    }
+}
+
 .screen-title {
     margin: 0;
     font-size: var(--text-xxl);
@@ -2113,6 +2124,10 @@ select:-webkit-autofill::first-line {
     width: var(--touch-min);
     height: var(--touch-min);
     transform: translate(-50%, -50%);
+}
+
+.md-input__clear:has(+ .md-input__toggle) {
+    margin-right: 12px;
 }
 
 .md-input__toggle {
@@ -3603,6 +3618,14 @@ html.keyboard-open .form-sticky-action {
     }
 }
 
+@media (max-height: 600px) {
+    .form-sticky-action {
+        position: static;
+        border-top: none;
+        background: none;
+    }
+}
+
 /* The buttons that close a form, stacked: 24px under the fields (as .form-sticky-action), 12px between the buttons. */
 .form-actions {
     display: flex;
@@ -4639,6 +4662,13 @@ html.keyboard-open .look-sticky {
 
 .feed-filter-btn > svg {
     flex-shrink: 0;
+}
+
+.pet-summary__meta {
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: auto;
+    -webkit-hyphens: auto;
 }
 
 @media (max-width: 359px) {

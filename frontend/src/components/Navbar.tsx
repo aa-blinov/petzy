@@ -237,7 +237,7 @@ export function Navbar() {
                           <span className="clamp-2" style={{ fontSize: 'var(--text-md)', fontWeight: 500, color: 'var(--md-sys-color-on-surface)' }}>{pet.name}</span>
                           <span className="truncate" style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>{pet.breed || speciesLabel(pet.species) || 'Питомец'}</span>
                           {petShareLine(pet) && (
-                            <span className="truncate" style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>{petShareLine(pet)}</span>
+                            <span className="truncate" style={{ fontSize: 'var(--text-sm)', color: 'var(--md-sys-color-on-surface-variant)' }}>{petShareLine(pet)}</span>
                           )}
                           {alertText(alerts.get(pet._id)) && (
                             <span style={{ fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--app-warning-text)' }}>{alertText(alerts.get(pet._id))}</span>

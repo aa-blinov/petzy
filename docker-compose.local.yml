@@ -59,6 +59,9 @@ x-local-env: &local-env
   VAPID_PUBLIC_KEY: "BEAFT_kVkSueKANpSxD1htnxIIKLln9mYnYUPHqF1LkASgjesy5mQzNdPKdlrd5gdf2KENSuqrpT_2WfqMpLxuY"
   VAPID_PRIVATE_KEY: "ay_H1xDEhyWhfOJ1rEF67WpPjJdX7z9CpsgQjvyP3zo"
   VAPID_CLAIMS_EMAIL: "dev@example.com"
+  PRIVACY_OPERATOR: "Локальный стенд Petzy"
+  PRIVACY_CONTACT_EMAIL: "support@petzy.local"
+  PRIVACY_SERVER_LOCATION: "Локальный компьютер"
 
 services:
   db:

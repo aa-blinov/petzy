@@ -7,6 +7,7 @@ import { petsService } from '../services/pets.service';
 import { beginSignOut, clearApiCaches, clearLocalAuthState, resetSessionExpired } from '../services/api';
 import { clearStashedPet } from '../utils/sessionDraft';
 import { clearOnboardingState } from '../utils/onboarding';
+import { dismissTransientSnackbar } from '../utils/snackbar';
 import { currentPushEndpoint, unsubscribeBeforeSignOut } from '../utils/pushNotifications';
 import { loadDashboard, loadLogin } from '../utils/routePrefetch';
 import { SESSION_QUERY_KEY, useSession } from './useSession';
@@ -85,6 +86,7 @@ export function useAuth() {
   };
 
   const startSession = async (signedInAs: string) => {
+    dismissTransientSnackbar();
     // Tokens are now in httpOnly cookies.
     writeStoredUsername(signedInAs);
     // A previous expiry latched the interceptor's sign-out guard.
