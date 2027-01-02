@@ -118,7 +118,7 @@ async def main():
         check("the blocks are in the order a vet asks in", titles == BLOCKS, str(titles))
         check(
             "each block adds its own things by the round «+» in its head",
-            await pg.locator(".medcard__add").count() >= 6
+            await pg.locator(".medcard__add").count() >= 5
             and (await pg.locator(".medcard__add").first.get_attribute("aria-label")).startswith("Добавить:"),
             str(await pg.locator(".medcard__add").count()),
         )

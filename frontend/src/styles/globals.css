@@ -568,9 +568,12 @@ html[data-prefers-color-scheme='dark'] .pill-icon--feed {
     align-items: center;
     min-width: 0;
     max-width: 60%;
-    font-size: var(--text-sm);
-    font-weight: 400;
-    color: var(--app-text-tertiary);
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--app-accent-soft);
+    color: var(--app-accent-deep);
+    font-size: var(--text-xs);
+    font-weight: 600;
 }
 
 .settings-pet-badge__name {
@@ -3603,8 +3606,8 @@ html.keyboard-open .form-sticky-action {
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-md);
-    min-height: 52px;
-    padding: var(--spacing-xs) var(--spacing-md);
+    min-height: 44px;
+    padding: 4px var(--spacing-md);
     border-radius: var(--md-sys-shape-corner-medium);
     background: var(--md-sys-color-surface-container-low);
 }
@@ -3734,6 +3737,10 @@ html.keyboard-open .form-sticky-action {
     margin: var(--spacing-xs) 0 var(--spacing-md);
     color: var(--app-text-secondary);
     font-size: var(--text-sm);
+}
+
+.form-pet-byline--compact {
+    margin-bottom: var(--spacing-xs);
 }
 
 .form-pet-byline--nested {
@@ -4297,8 +4304,8 @@ html.keyboard-open .look-sticky {
     padding: var(--spacing-xs) var(--spacing-md);
     border: none;
     border-radius: var(--md-sys-shape-corner-medium);
-    background: var(--app-danger-soft);
-    color: var(--app-danger-text);
+    background: var(--app-warning-soft);
+    color: var(--app-warning-text);
     font: inherit;
     font-size: var(--text-xs);
     font-weight: 500;

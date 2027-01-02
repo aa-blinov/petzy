@@ -160,6 +160,7 @@ export function DocumentsList() {
   const queryClient = useQueryClient();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<'all' | DocumentCategory>('all');
   const [addOpen, setAddOpen] = useState(false);
   const [deleteDialog, setDeleteDialog] = useState<{ visible: boolean; document: PetDocument | null }>({
     visible: false,
@@ -221,6 +222,18 @@ export function DocumentsList() {
     return shown.filter((doc) => matchesDocumentQuery(doc, searchQuery));
   }, [documents, searchQuery, hiddenDocuments]);
 
+  const presentCategories = useMemo(() => {
+    const seen = new Set<DocumentCategory>();
+    for (const doc of documents) {
+      if (hiddenDocuments.has(doc._id)) continue;
+      seen.add(doc.category in DOCUMENT_CATEGORY_LABELS ? doc.category : 'other');
+    }
+    return CATEGORY_ORDER.filter((category) => seen.has(category));
+  }, [documents, hiddenDocuments]);
+
+  const effectiveCategory: 'all' | DocumentCategory =
+    activeCategory !== 'all' && presentCategories.includes(activeCategory) ? activeCategory : 'all';
+
   // The day a file belongs to: the day of the visit or the shot that holds it, else the day it was added. Newest first.
   const documentDay = (doc: PetDocument) => doc.medical_records?.[0]?.date ?? documentLocalStamp(doc).slice(0, 10);
 
@@ -234,6 +247,7 @@ export function DocumentsList() {
     for (const doc of [...searchedDocuments].sort((a, b) => documentDay(b).localeCompare(documentDay(a)))) {
       // A file of a kind this screen does not draw (an old record) is under «Другое», not nowhere.
       const category: DocumentCategory = doc.category in DOCUMENT_CATEGORY_LABELS ? doc.category : 'other';
+      if (effectiveCategory !== 'all' && category !== effectiveCategory) continue;
       const list = byCategory.get(category);
       if (list) list.push(doc);
       else byCategory.set(category, [doc]);
@@ -241,7 +255,7 @@ export function DocumentsList() {
     return CATEGORY_ORDER
       .map((category) => [category, byCategory.get(category) ?? []] as const)
       .filter(([, docs]) => docs.length > 0);
-  }, [searchedDocuments]);
+  }, [searchedDocuments, effectiveCategory]);
 
   // The file is not wiped at the tap: the card goes at once and «Отменить» waits a few seconds (as for a record); the server
   // is asked when that time is up, and a failure says so and brings the card back.
@@ -379,7 +393,7 @@ export function DocumentsList() {
           </p>
         </div>
 
-        <div className="safe-area-padding" style={{ marginBottom: 'var(--space-section)' }}>
+        <div className="safe-area-padding" style={{ marginBottom: presentCategories.length >= 2 && !isLoading && documents.length > 0 ? 'var(--spacing-sm)' : 'var(--space-section)' }}>
           <MdSearchBar
             placeholder="Название, запись, диагноз, клиника"
             value={searchQuery}
@@ -387,6 +401,30 @@ export function DocumentsList() {
             onClear={() => setSearchQuery('')}
           />
         </div>
+
+        {presentCategories.length >= 2 && !isLoading && documents.length > 0 && (
+          <div className="safe-area-padding docs__cats" role="group" aria-label="Категории документов">
+            <button
+              type="button"
+              className={`docs__cat-chip tap-feedback${effectiveCategory === 'all' ? ' docs__cat-chip--active' : ''}`}
+              aria-pressed={effectiveCategory === 'all'}
+              onClick={() => setActiveCategory('all')}
+            >
+              Все
+            </button>
+            {presentCategories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={`docs__cat-chip tap-feedback${effectiveCategory === category ? ' docs__cat-chip--active' : ''}`}
+                aria-pressed={effectiveCategory === category}
+                onClick={() => setActiveCategory(category)}
+              >
+                {DOCUMENT_CATEGORY_LABELS[category]}
+              </button>
+            ))}
+          </div>
+        )}
 
         {isLoading ? (
           <SkeletonList count={3} render={() => <MedicationCardSkeleton />} />
@@ -466,9 +504,19 @@ export function DocumentsList() {
                           }}
                         >
                           <div
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`${doc.title}, ${doc.scan ? 'скачать документ' : 'открыть документ'}`}
                             className="card-soft card-soft--interactive"
                             style={{ padding: 0, cursor: 'pointer' }}
                             onClick={() => handleOpen(doc)}
+                            onKeyDown={(e) => {
+                              if (e.target !== e.currentTarget) return;
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                handleOpen(doc);
+                              }
+                            }}
                           >
                             <div
                               style={{ padding: 'var(--space-row-y) 40px var(--space-row-y) 0', display: 'flex', gap: 'var(--spacing-md)' }}

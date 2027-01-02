@@ -102,44 +102,48 @@ export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
         </div>
       )}
 
+      {tiles.length > 0 && <div className="addsheet__group-label">Ежедневный уход</div>}
       {renderTiles(tiles)}
 
       {/* Secondary actions grouped cleanly beneath a hairline divider with directional cues. */}
       {(selectedPetId || (tiles.length > 0 && (others.length > 0 || isOwner))) && (
         <div className="addsheet__links">
           {selectedPetId && (
-            <div className="addsheet__med-group">
-              <AddLink
-                icon={Pill}
-                trailing="chevron"
-                onClick={() => {
-                  close();
-                  navigate('/medications');
-                }}
-              >
-                Отметить приём лекарства
-              </AddLink>
-              <AddLink
-                icon={Stethoscope}
-                trailing="chevron"
-                onClick={() => {
-                  close();
-                  navigate(`/pets/${selectedPetId}/medical-records/new`);
-                }}
-              >
-                Прививка, визит или обработка
-              </AddLink>
-              <AddLink
-                icon={FileText}
-                trailing="chevron"
-                onClick={() => {
-                  close();
-                  navigate('/documents/new');
-                }}
-              >
-                Фото ветпаспорта, анализ или PDF
-              </AddLink>
-            </div>
+            <>
+              <div className="addsheet__group-label">Здоровье и документы</div>
+              <div className="addsheet__med-group">
+                <AddLink
+                  icon={Pill}
+                  trailing="chevron"
+                  onClick={() => {
+                    close();
+                    navigate('/medications');
+                  }}
+                >
+                  Лекарство: отметить или добавить
+                </AddLink>
+                <AddLink
+                  icon={Stethoscope}
+                  trailing="chevron"
+                  onClick={() => {
+                    close();
+                    navigate(`/pets/${selectedPetId}/medical-records/new`);
+                  }}
+                >
+                  Прививка, визит или обработка
+                </AddLink>
+                <AddLink
+                  icon={FileText}
+                  trailing="chevron"
+                  onClick={() => {
+                    close();
+                    navigate('/documents/new');
+                  }}
+                >
+                  Фото ветпаспорта, анализ или PDF
+                </AddLink>
+              </div>
+            </>
           )}
 
           {tiles.length > 0 && others.length > 0 && !othersOpen && (
@@ -157,7 +161,7 @@ export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
                 navigate('/pet-events');
               }}
             >
-              Настроить типы записей
+              Настроить кнопки в меню «+»
             </AddLink>
           )}
         </div>

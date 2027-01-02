@@ -11,7 +11,7 @@ import { getApiErrorMessage } from '../utils/apiError';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MdBottomSheet, MdButton, MdDialog, MdInput, MdSearchBar } from '../components/md';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Clock, Pill, Droplets, Syringe, Pencil, Plus, SkipForward, Trash2 } from 'lucide-react';
+import { Clock, Pill, Droplets, Syringe, Pencil, Plus, SkipForward, Trash2, TriangleAlert } from 'lucide-react';
 import { formatScheduleDays } from '../utils/medicationSchedule';
 import { medicationsListQuery, medicationsService, type IntakeInput, type Medication } from '../services/medications.service';
 import { IntakeDeclined, logIntakeAsking } from '../utils/duplicateIntake';
@@ -523,7 +523,7 @@ export function MedicationsList() {
                       )}
                     </div>
                     <p className="screen-subtitle">
-                      Курсы, регулярные лекарства и остатки. Календарь прививок и обработок от паразитов ведётся в Медкарте
+                      Курсы и регулярные приёмы. Календарь прививок и сезонных обработок ведётся в Медкарте
                     </p>
                 </div>
 
@@ -744,7 +744,7 @@ export function MedicationsList() {
                                                 <div
                                                     onClick={(e) => e.stopPropagation()}
                                                     style={{
-                                                        marginTop: 'var(--spacing-sm)',
+                                                        marginTop: 'var(--spacing-xs)',
                                                         display: 'flex',
                                                         alignItems: 'center',
                                                         justifyContent: 'space-between',
@@ -752,13 +752,29 @@ export function MedicationsList() {
                                                     }}
                                                 >
                                                     <div style={{ minWidth: 0 }}>
-                                                        <div style={{ fontSize: 'var(--text-sm)', fontWeight: 500, color: toneColor }}>
-                                                            {stock.amount}{stock.flag ? `, ${stock.flag}` : ''}
-                                                        </div>
-                                                        {stock.lasts && (
-                                                            <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>
-                                                                {stock.lasts}
-                                                            </div>
+                                                        {stock.tone === 'out' ? (
+                                                            <>
+                                                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', fontSize: 'var(--text-sm)', fontWeight: 600, color: toneColor }}>
+                                                                    <TriangleAlert size={15} strokeWidth={2} aria-hidden style={{ color: 'var(--app-warning-text)', flexShrink: 0 }} />
+                                                                    <span>{stock.amount}</span>
+                                                                </div>
+                                                                {stock.flag && (
+                                                                    <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>
+                                                                        {stock.flag.charAt(0).toUpperCase() + stock.flag.slice(1)}
+                                                                    </div>
+                                                                )}
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <div style={{ fontSize: 'var(--text-sm)', fontWeight: 500, color: toneColor }}>
+                                                                    {stock.amount}{stock.flag ? `, ${stock.flag}` : ''}
+                                                                </div>
+                                                                {stock.lasts && (
+                                                                    <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>
+                                                                        {stock.lasts}
+                                                                    </div>
+                                                                )}
+                                                            </>
                                                         )}
                                                     </div>
                                                     <MdButton
@@ -775,7 +791,7 @@ export function MedicationsList() {
                                     {(med.course_status ? med.course_status === 'active' : med.is_active) && (
                                         // Logging a dose is its own action, not a tap on the card
                                         // (a disabled button's click must not open the form either).
-                                        <div style={{ marginTop: 'var(--spacing-sm)' }} onClick={(e) => e.stopPropagation()}>
+                                        <div style={{ marginTop: 'var(--spacing-xs)' }} onClick={(e) => e.stopPropagation()}>
                                             <MdButton
                                                 block
                                                 variant={doneToday(med) || awaitingSend(med) ? 'outlined' : pastSlotToday(med) ? 'filled' : 'tonal'}
@@ -791,7 +807,7 @@ export function MedicationsList() {
                                                             : `Отметить приём: ${med.name}`
                                                 }
                                             >
-                                                {awaitingSend(med) ? 'Не отправлено' : doneToday(med) ? 'На сегодня всё' : `Отметить приём (${formatAmount(med.default_dose || 1)} ${med.dose_unit || ''})`}
+                                                {awaitingSend(med) ? 'Не отправлено' : doneToday(med) ? 'На сегодня всё' : `Отметить приём сейчас (${formatAmount(med.default_dose || 1)} ${med.dose_unit || ''})`}
                                             </MdButton>
                                             <div className="med-card__aside-row" onClick={(e) => e.stopPropagation()}>
                                                 {!doneToday(med) && (
@@ -804,7 +820,7 @@ export function MedicationsList() {
                                                             aria-label={`Другое время или доза: ${med.name}`}
                                                         >
                                                             <Clock size={14} strokeWidth={2} aria-hidden />
-                                                            Другое время / доза
+                                                            Другое время или доза
                                                         </button>
                                                         {med.schedule.times.length > 0 && (
                                                             <button

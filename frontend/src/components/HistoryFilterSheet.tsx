@@ -43,7 +43,7 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
       label="Фильтр по типу записи"
     >
       <h2 className="md-sheet__title">
-        Показать записи
+        Фильтр записей
       </h2>
 
       <div className="filter-list">

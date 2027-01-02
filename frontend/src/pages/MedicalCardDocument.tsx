@@ -480,7 +480,7 @@ function overdueItems(card: Card, hidden: ReadonlySet<string>): OverdueItem[] {
       items.push({
         id: r._id,
         title: r.title,
-        text: recordStatusText('overdue', r.days_left).toLowerCase(),
+        text: r.days_left !== null ? `просрочена на ${Math.abs(r.days_left)} ${daysWord(Math.abs(r.days_left))}` : 'просрочена',
         prevDate: r.date ? formatDate(r.date) : undefined,
         nextDue: r.next_due ? formatDate(r.next_due) : undefined,
         targetLabel: r.kind === 'parasite' && r.target ? PARASITE_TARGET_LABELS[r.target].toLowerCase() : undefined,
@@ -1121,7 +1121,7 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
         id="medcard-clinic"
         title="Клиника и врачи"
         links={owner && card.profile.clinics.length > 0 ? [{ label: 'Изменить', onClick: () => navigate(`${profileTo}?section=clinic`) }] : undefined}
-        add={owner ? { label: 'клинику и врачей', onClick: () => navigate(`${profileTo}?section=clinic`) } : undefined}
+        add={owner && card.profile.clinics.length === 0 ? { label: 'клинику и врачей', onClick: () => navigate(`${profileTo}?section=clinic`) } : undefined}
       >
         {card.profile.clinics.length === 0 ? (
           <p className="medcard__empty">{shared ? 'Клиника не указана' : 'Клиника не указана. Её телефон врач увидит в карте'}</p>
@@ -1138,7 +1138,7 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
         id="medcard-life"
         title="Питание и условия"
         links={owner && hasLife(card.profile) ? [{ label: 'Изменить', onClick: () => navigate(`${profileTo}?section=life`) }] : undefined}
-        add={owner ? { label: 'питание и условия', onClick: () => navigate(`${profileTo}?section=life`) } : undefined}
+        add={owner && !hasLife(card.profile) ? { label: 'питание и условия', onClick: () => navigate(`${profileTo}?section=life`) } : undefined}
       >
         {hasLife(card.profile) ? (
           <ul className="medcard__list">

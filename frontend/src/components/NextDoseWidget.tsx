@@ -70,7 +70,11 @@ function formatOtherMedToday(med: Medication, currentUsername: string | null | u
             return `${med.name} (сегодня в ${timePart}${byOther})`;
         }
     }
-    return `${med.name} (сегодня не давали)`;
+    const asNeeded = med.as_needed ?? med.schedule.times.length === 0;
+    if (asNeeded) {
+        return `${med.name}, по необходимости`;
+    }
+    return `${med.name} (сегодня не отмечено)`;
 }
 
 function MedFormIcon({ factor }: { factor?: Medication['form_factor'] }) {
@@ -442,13 +446,18 @@ export function NextDoseWidget() {
                         fontSize: 'var(--text-xs)',
                     }}>
                         <TriangleAlert size={15} strokeWidth={2} style={{ display: 'block', flexShrink: 0, color: 'var(--app-warning-text)' }} />
-                        <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {nextDoseOut
-                                ? nextCourse?.dose_unit
-                                    ? `Остаток 0 ${nextCourse.dose_unit}, отметить можно`
-                                    : 'Остаток 0, отметить можно'
-                                : 'Заканчивается, пора купить'}
-                        </span>
+                        <div style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
+                            {nextDoseOut ? (
+                                <>
+                                    <div style={{ fontWeight: 600, color: 'var(--app-warning-text)' }}>
+                                        {nextCourse?.dose_unit ? `Осталось 0 ${nextCourse.dose_unit}` : 'Осталось 0'}
+                                    </div>
+                                    <div>Приём всё равно запишется</div>
+                                </>
+                            ) : (
+                                <span>Заканчивается, пора купить</span>
+                            )}
+                        </div>
                         <button
                             type="button"
                             className="touch-target"
@@ -469,7 +478,7 @@ export function NextDoseWidget() {
                         loading={pendingKind === 'now'}
                         disabled={busy}
                     >
-                        {nextDoseText ? `Отметить приём (${nextDoseText})` : 'Отметить приём'}
+                        {nextDoseText ? `Отметить приём сейчас (${nextDoseText})` : 'Отметить приём сейчас'}
                     </MdButton>
                     <div className="dose-card__links">
                         {minutesUntil < 0 && (
@@ -488,7 +497,7 @@ export function NextDoseWidget() {
                             onClick={() => navigate(`/medications?log=${nextDose.medication_id}`)}
                             disabled={busy}
                         >
-                            Другое время / доза
+                            Другое время или доза
                         </button>
                     </div>
                     {due && (
@@ -514,11 +523,11 @@ export function NextDoseWidget() {
                 >
                     <span className="feed-meds__compact-text">
                         {otherActive.length === 1
-                            ? `Ещё: ${formatOtherMedToday(otherActive[0], username)}`
+                            ? formatOtherMedToday(otherActive[0], username)
                             : `Ещё лекарства: ${otherActive.map((m) => m.name).join(', ')}`}
                     </span>
                     <span className="feed-meds__compact-all">
-                        {`Все (${activeCourses.length})`}
+                        {`Все лекарства (${activeCourses.length})`}
                         <ChevronRight size={15} strokeWidth={2.2} aria-hidden />
                     </span>
                 </button>

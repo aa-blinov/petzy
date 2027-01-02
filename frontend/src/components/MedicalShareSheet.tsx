@@ -110,7 +110,7 @@ export function MedicalShareSheet({
             <div className="shsheet__group" style={{ marginTop: 'var(--spacing-xs)' }}>
               <Segmented label="Сколько действует ссылка" value={days} options={DAYS.map((d) => ({ value: d.value, label: d.label }))} onChange={setDays} />
             </div>
-            <p className="shsheet__note">Ссылку вы отправите сами. Карту с фото и PDF анализов откроет любой, у кого есть ссылка, только для чтения и без входа. Отозвать доступ можно здесь же в любой момент</p>
+            <p className="shsheet__note">Ссылку вы отправите сами. Карту (аллергии, лекарства, прививки, визиты и список анализов без вложенных файлов и страховки) откроет любой по ссылке, только для чтения и без входа. Отозвать можно здесь же</p>
             {active > 0 && (
               <p className="shsheet__note">
                 Активных ссылок: {active} из {MAX_ACTIVE_SHARES}

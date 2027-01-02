@@ -48,7 +48,7 @@ export function buildPetSummaryStats(
     );
     const walkEmpty = totalMinutes <= 0 && todayWalks.length === 0;
     secondStat = {
-      label: walkEmpty ? 'Нет записей' : 'Выгул сегодня',
+      label: walkEmpty ? 'Сегодня нет' : 'Выгул сегодня',
       value:
         totalMinutes > 0
           ? `${formatAmount(totalMinutes)} мин`
@@ -65,7 +65,7 @@ export function buildPetSummaryStats(
       value:
         todayItems.length > 0
           ? `${todayItems.length} ${pluralRu(todayItems.length, 'запись', 'записи', 'записей')}`
-          : 'Нет записей',
+          : 'Пока нет',
       ...(todayItems.length === 0 ? { empty: true } : {}),
     };
   }
@@ -91,7 +91,7 @@ export function buildPetSummaryStats(
 
   return [
     {
-      label: feedingEmpty ? 'Нет записей' : 'Кормление сегодня',
+      label: feedingEmpty ? 'Сегодня нет' : 'Кормление сегодня',
       value: feedingValue,
       actionPath: '/form/feeding',
       ariaLabel: 'Записать кормление',
@@ -99,7 +99,7 @@ export function buildPetSummaryStats(
     },
     secondStat,
     {
-      label: latestWeightDate ? `Вес, ${latestWeightDate}` : latestWeight === null ? 'Нет записей' : 'Вес',
+      label: latestWeightDate ? `Вес, ${latestWeightDate}` : latestWeight === null ? 'Вес не записан' : 'Вес',
       value: latestWeight !== null ? `${formatAmount(latestWeight)} кг` : 'Вес',
       actionPath: '/form/weight',
       ariaLabel: 'Записать вес',

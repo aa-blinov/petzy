@@ -261,6 +261,58 @@ export function Settings() {
                 )}
               </div>
             )}
+          </Group>
+
+          <Group title="Питомец" badge={petBadge}>
+            <SettingsRow
+              icon={<HeartPulse size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Данные для врача"
+              description={petRowText('Анкета медкарты: аллергии, хроника, чип и клиники')}
+              {...petRow(`/pets/${selectedPetId}/medical-profile`)}
+            />
+            <SettingsRow
+              icon={<LayoutGrid size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Кнопки в меню «+»"
+              description={
+                getSelectedPet && getSelectedPet.current_user_is_owner === false
+                  ? 'Меняет только владелец питомца'
+                  : petRowText('Что показывать в меню «Записать» и в каком порядке')
+              }
+              {...(getSelectedPet && getSelectedPet.current_user_is_owner === false ? {} : petRow('/pet-events'))}
+            />
+            <SettingsRow
+              icon={<Sparkles size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Свои типы записей"
+              description="Создать свой вид записи с нужными полями"
+              chevron
+              onIntent={intent('/event-types')}
+              onClick={() => navigate('/event-types')}
+            />
+            <SettingsRow
+              icon={<SlidersHorizontal size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Значения по умолчанию"
+              description={petRowText('Запомненные значения в формах: корм, порции и другое')}
+              {...petRow('/form-defaults')}
+            />
+            <SettingsRow
+              icon={<Download size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Экспорт записей"
+              description={petRowText('Скачать записи питомца таблицей (CSV, Excel)')}
+              {...(selectedPetId
+                ? { chevron: true, onClick: () => setExportVisible(true) }
+                : petsLoading
+                  ? {}
+                  : { chevron: true, onIntent: intent('/pets'), onClick: () => navigate('/pets') })}
+            />
+            <SettingsRow
+              icon={<Palette size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Оформление питомца"
+              description={petRowText('Цвет, шрифт, рамка и фон. Видно всей семье')}
+              {...petRow('/pet-look')}
+            />
+          </Group>
+
+          <Group title="Внешний вид">
             <div className="setting-theme-block">
               <div className="settings-theme-block__head">
                 <div className="setting-row__icon" aria-hidden>
@@ -282,55 +334,6 @@ export function Settings() {
                 onChange={setTheme}
               />
             </div>
-          </Group>
-
-          <Group title="Питомец" badge={petBadge}>
-            <SettingsRow
-              icon={<HeartPulse size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Данные для врача"
-              description={petRowText('Анкета медкарты: аллергии, хроника, чип и клиники')}
-              {...petRow(`/pets/${selectedPetId}/medical-profile`)}
-            />
-            <SettingsRow
-              icon={<LayoutGrid size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Кнопки в меню «+»"
-              description={
-                getSelectedPet && getSelectedPet.current_user_is_owner === false
-                  ? 'Меняет только владелец питомца'
-                  : petRowText('Какие записи показывать и в каком порядке')
-              }
-              {...(getSelectedPet && getSelectedPet.current_user_is_owner === false ? {} : petRow('/pet-events'))}
-            />
-            <SettingsRow
-              icon={<Sparkles size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Свои типы записей"
-              description="Создать свой вид записи с нужными полями"
-              chevron
-              onIntent={intent('/event-types')}
-              onClick={() => navigate('/event-types')}
-            />
-            <SettingsRow
-              icon={<SlidersHorizontal size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Значения по умолчанию"
-              description={petRowText('Запомненные значения в формах: корм, порции и другое')}
-              {...petRow('/form-defaults')}
-            />
-            <SettingsRow
-              icon={<Download size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Экспорт записей"
-              description={petRowText('Скачать записи питомца таблицей')}
-              {...(selectedPetId
-                ? { chevron: true, onClick: () => setExportVisible(true) }
-                : petsLoading
-                  ? {}
-                  : { chevron: true, onIntent: intent('/pets'), onClick: () => navigate('/pets') })}
-            />
-            <SettingsRow
-              icon={<Palette size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Оформление питомца"
-              description={petRowText('Цвет, шрифт, рамка и фон. Видно всей семье')}
-              {...petRow('/pet-look')}
-            />
           </Group>
 
           {/* The email is what a forgotten password is recovered with, so its state is on the row itself. */}
@@ -434,7 +437,7 @@ export function Settings() {
           </Group>
 
           {/* All sign-out actions and account deletion together at the bottom. */}
-          <Group title="Выход">
+          <Group title="Выход и удаление аккаунта">
             <SettingsRow
               icon={<LogOut size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Выйти из аккаунта"
@@ -523,7 +526,7 @@ function VersionFooter() {
   const { data: server } = useQuery(serverVersionQuery());
   const date = built ? new Date(built).toLocaleDateString('ru-RU') : '';
   const parts = [app ? `Приложение ${app}${date ? ` от ${date}` : ''}` : 'Приложение: локальная сборка'];
-  if (server) parts.push(server.known ? `сервер ${server.short}` : 'сервер: локальный');
+  if (server?.known) parts.push(`сервер ${server.short}`);
   return (
     <footer className="settings-version">
       <span className="settings-version__label">Версия</span>

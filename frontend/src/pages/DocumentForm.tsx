@@ -736,7 +736,30 @@ export function DocumentForm() {
                     ) : field.value === 'vaccination' && !isEditing ? (
                       'Срок следующей прививки и напоминание появятся, когда оформите её записью в медкарте. Предложим это после сохранения'
                     ) : !isEditing ? (
-                      'Файл сохранится в «Документах». Чтобы обновить срок прививки или добавить визит, запишите их в «Медкарте»'
+                      <>
+                        <span>Файл сохранится в «Документах». Чтобы обновить срок прививки или добавить визит, запишите их в «Медкарте»</span>
+                        {selectedPetId && (
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/pets/${selectedPetId}/medical-records/new`)}
+                            style={{
+                              display: 'block',
+                              marginTop: '2px',
+                              padding: 0,
+                              border: 'none',
+                              background: 'none',
+                              color: 'var(--app-accent-deep)',
+                              font: 'inherit',
+                              fontWeight: 500,
+                              minHeight: 32,
+                              textAlign: 'left',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Записать прививку или визит в медкарте
+                          </button>
+                        )}
+                      </>
                     ) : undefined
                   }
                   onChange={(next) => {

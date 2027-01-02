@@ -19,7 +19,8 @@ async def main():
             # поэтому проверяем смысл, а не прежнюю формулировку.
             check(
                 "the pet's rows say what they do, not «сначала выберите питомца»",
-                "Всё, что врач спросит о выбранном питомце" in body and "Скачать записи питомца таблицей" in body,
+                "Анкета медкарты: аллергии, хроника, чип и клиники" in body
+                and "Скачать записи питомца таблицей" in body,
                 body[:200].replace(chr(10), " | "),
             )
             check("no toast about a missing pet on a screen that has one", "Сначала выберите питомца" not in body)

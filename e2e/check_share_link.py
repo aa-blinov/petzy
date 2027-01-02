@@ -20,7 +20,10 @@ async def main():
         await pg.get_by_role("button", name="Показать врачу").click()
         await settle(pg, 150)
         t = await pg.inner_text("body")
-        check("the sheet says what it is and warns", "без входа" in t and "только врачу" in t)
+        check(
+            "the sheet says what it is and warns",
+            "без входа" in t and "любой по ссылке" in t and "без вложенных файлов и страховки" in t,
+        )
         await pg.get_by_role("button", name="1 день").click()
         await pg.get_by_role("button", name="Создать ссылку").click()
         await settle(pg, 150)

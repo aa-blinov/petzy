@@ -219,7 +219,7 @@ export function Register() {
           // it isn't a guess, the list is the server's.
           description={commonPassword
             ? <FieldError message={COMMON_PASSWORD_NOTE} />
-            : below('password', passwordError, 'От 8 символов, минимум 3 разных (например, kotik2026)')}
+            : below('password', passwordError, 'От 8 символов, минимум 3 разных символа (например, kotik2026)')}
         >
           <MdInput
             type="password"
@@ -280,7 +280,7 @@ export function Register() {
                 политики конфиденциальности
               </a>
               <span style={{ display: 'block', color: 'var(--app-text-secondary)', fontSize: 'var(--text-xs)', marginTop: 2 }}>
-                Откроются в новой вкладке, заполненные поля сохранятся
+                Документы откроются в новой вкладке, заполненные поля сохранятся
               </span>
             </span>
           </MdCheckboxField>

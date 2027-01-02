@@ -559,7 +559,7 @@ export function MedicationForm() {
                         pet={coursePet ?? getSelectedPet}
                         fallbackName={selectedPetName}
                         canSwitch={!isEditing}
-                        className="safe-area-padding form-pet-byline"
+                        className="safe-area-padding form-pet-byline form-pet-byline--compact"
                         onSelect={(p) => selectPet(p)}
                     />
                 )}
@@ -571,7 +571,7 @@ export function MedicationForm() {
                         onFinish={submit}
                         style={{ '--prefix-width': '8.0em' } as React.CSSProperties}
                     >
-                        <MdFormHeader>Основное</MdFormHeader>
+                        {showMore && <MdFormHeader style={{ paddingTop: 0 }}>Основное</MdFormHeader>}
                         <Controller
                             name="name"
                             control={control}
@@ -608,7 +608,7 @@ export function MedicationForm() {
                                                 {formatAmount(typedDose)} {watchedDoseUnit} за раз? Если это миллиграммы с упаковки, впишите их в «Дозировка», а здесь укажите, сколько {PIECES_WORD[watchedDoseUnit ?? ''] ?? 'штук'} давать
                                             </span>
                                         ) : !isEditing && !dirtyFields.default_dose ? (
-                                            'Укажите дозу из назначения врача'
+                                            'Сколько давать за раз (из назначения врача)'
                                         ) : undefined
                                     }
                                 >
@@ -679,8 +679,8 @@ export function MedicationForm() {
                             )}
                         />
 
-                        <MdFormItem className="form-item--plain" label="Частота" required layout="vertical">
-                            <div style={{ marginBottom: 'var(--spacing-sm)' }}>
+                        <MdFormItem className="form-item--plain" label="Частота" required layout="vertical" style={{ paddingBottom: 'var(--spacing-xs)' }}>
+                            <div style={{ marginBottom: 'var(--spacing-xs)' }}>
                                 <Segmented
                                     label="Как давать"
                                     value={asNeeded ? 'as_needed' : 'schedule'}
@@ -704,7 +704,7 @@ export function MedicationForm() {
                                 </div>
                             ) : (
                             <>
-                            <div style={{ marginBottom: 'var(--spacing-sm)' }}>
+                            <div style={{ marginBottom: 'var(--spacing-xs)' }}>
                                 <div className="med-day-presets" role="group" aria-label="Быстрый выбор дней">
                                     {(() => {
                                         const isEveryDay = (watchedDays?.length ?? 0) === ALL_WEEKDAYS.length;
@@ -816,7 +816,7 @@ export function MedicationForm() {
                                             onClick={() => appendTime(nextFreeTime(watchedTimes))}
                                             style={{ flexShrink: 0, whiteSpace: 'nowrap', minHeight: 'var(--touch-min)' }}
                                         >
-                                            + Время
+                                            + Ещё время
                                         </MdButton>
                                     )}
                                 </div>
@@ -849,24 +849,24 @@ export function MedicationForm() {
                             </>
                             )}
                             {!isEditing && !(watchedName ?? '').trim() ? (
-                                <p className="med-summary-line med-summary-line--muted" role="status">
+                                <p className="med-summary-line med-summary-line--muted" role="status" style={{ padding: '4px var(--spacing-sm)', fontSize: 'var(--text-xs)' }}>
                                     Сверьте дозу, дни и время с назначением врача
                                 </p>
                             ) : (
-                                <p className="med-summary-line" role="status">{scheduleSummary}</p>
+                                <p className="med-summary-line" role="status" style={{ padding: '4px var(--spacing-sm)', fontSize: 'var(--text-xs)' }}>{scheduleSummary}</p>
                             )}
                             {!isEditing && !asNeeded && (pushState === 'off' || pushState === 'denied') && (
                                 <div className="med-push-note" role="note">
                                     {pushState === 'denied' ? (
                                         <>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', flexWrap: 'wrap' }}>
-                                                <span>Напоминания заблокированы в браузере</span>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', flexWrap: 'nowrap' }}>
+                                                <span>Телефон не напомнит: доступ закрыт</span>
                                                 <button
                                                     type="button"
                                                     className="form-disclosure tap-feedback touch-target"
                                                     aria-expanded={pushHowOpen}
                                                     onClick={() => setPushHowOpen((v) => !v)}
-                                                    style={{ width: 'auto', minHeight: 24, padding: 0, fontSize: 'var(--text-xs)', fontWeight: 600 }}
+                                                    style={{ width: 'auto', minHeight: 24, padding: 0, fontSize: 'var(--text-xs)', fontWeight: 600, flexShrink: 0, whiteSpace: 'nowrap' }}
                                                 >
                                                     <span>Как включить</span>
                                                     <ChevronDown size={14} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
@@ -891,9 +891,9 @@ export function MedicationForm() {
                             <div className="form-when-summary" style={{ marginTop: 0 }}>
                                 <div className="form-when-summary__body">
                                     <span className="form-when-summary__label">Срок курса</span>
-                                    <span className="form-when-summary__value">
+                                    <span className="form-when-summary__value" style={{ fontSize: 'var(--text-sm)', whiteSpace: 'nowrap' }}>
                                         {watchedStartedOn === getCurrentDate()
-                                            ? 'С сегодня, без даты окончания'
+                                            ? 'С сегодня, без окончания'
                                             : watchedStartedOn
                                                 ? `С ${formatShortRu(watchedStartedOn)}, без окончания`
                                                 : 'Без ограничения'}
@@ -982,7 +982,7 @@ export function MedicationForm() {
                                 aria-expanded={showMore}
                                 onClick={() => setMoreOpen((v) => !v)}
                             >
-                                <span>Дополнительно (форма, дозировка, остаток, врач, заметка)</span>
+                                <span>Дополнительно (форма, остаток, врач)</span>
                                 <ChevronDown size={18} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
                             </button>
                         )}

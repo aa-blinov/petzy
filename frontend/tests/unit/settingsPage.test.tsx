@@ -121,7 +121,11 @@ describe('Settings', () => {
     expect(within(mainSection).getByText('Мои питомцы')).toBeTruthy();
     expect(within(mainSection).getByText('Ссылки на медкарту')).toBeTruthy();
     expect(within(mainSection).getByText('Напоминания')).toBeTruthy();
-    expect(within(mainSection).getByText('Тема оформления')).toBeTruthy();
+    expect(within(mainSection).queryByText('Тема оформления')).toBeNull();
+
+    const appearanceHeading = screen.getByRole('heading', { name: 'Внешний вид' });
+    const appearanceSection = appearanceHeading.closest('section')!;
+    expect(within(appearanceSection).getByText('Тема оформления')).toBeTruthy();
 
     const petHeading = screen.getByRole('heading', { name: 'Питомец' });
     const petSection = petHeading.closest('section')!;
@@ -129,7 +133,7 @@ describe('Settings', () => {
     expect(within(petSection).getByText('Данные для врача')).toBeTruthy();
     expect(within(petSection).getByText('Анкета медкарты: аллергии, хроника, чип и клиники')).toBeTruthy();
     expect(within(petSection).getByText('Кнопки в меню «+»')).toBeTruthy();
-    expect(within(petSection).getByText('Какие записи показывать и в каком порядке')).toBeTruthy();
+    expect(within(petSection).getByText('Что показывать в меню «Записать» и в каком порядке')).toBeTruthy();
     expect(within(petSection).getByText('Свои типы записей')).toBeTruthy();
     expect(within(petSection).getByText('Создать свой вид записи с нужными полями')).toBeTruthy();
     expect(within(petSection).getByText('Значения по умолчанию')).toBeTruthy();

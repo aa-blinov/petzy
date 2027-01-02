@@ -266,17 +266,12 @@
     padding: var(--spacing-sm) var(--spacing-md);
     border-radius: var(--radius-lg);
     background-color: var(--app-card-background);
-    background-image: linear-gradient(rgba(179, 38, 30, 0.06), rgba(179, 38, 30, 0.06));
+    background-image: linear-gradient(var(--app-warning-soft), var(--app-warning-soft));
 }
 
-html[data-prefers-color-scheme='dark'] .medcard__attention {
-    background-image: linear-gradient(rgba(255, 139, 130, 0.10), rgba(255, 139, 130, 0.10));
-}
-
-/* The one alarm of the card: its heading carries the alarm's colour, so the block reads as one
-    thing and not as a quiet title over a coloured box. */
+/* The overdue schedule block uses warm amber while allergies stay red. */
 .medcard__attention .medcard__zone-title {
-    color: var(--app-danger-text);
+    color: var(--app-warning-text);
 }
 
 .medcard__attention-list {
@@ -292,13 +287,13 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
 }
 
 .medcard__attention-item + .medcard__attention-item {
-    border-top: 1px solid var(--app-danger-soft);
+    border-top: 1px solid var(--app-warning-soft);
 }
 
 .medcard__attention-icon {
     flex: none;
     margin-top: 1px;
-    color: var(--app-danger-text);
+    color: var(--app-warning-text);
 }
 
 .medcard__attention-body {
@@ -315,7 +310,7 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
 .medcard__attention-text {
     margin-top: var(--spacing-2xs);
     font-size: var(--text-sm);
-    color: var(--app-danger-text);
+    color: var(--app-warning-text);
 }
 
 .medcard__attention-link {
@@ -331,7 +326,7 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
 .medcard__attention-note {
     margin: var(--spacing-sm) 0 0;
     font-size: var(--text-sm);
-    color: var(--app-danger-text);
+    color: var(--app-warning-text);
 }
 
 /* How far the card is from being complete. Both states are one block. */

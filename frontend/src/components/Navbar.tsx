@@ -235,7 +235,7 @@ export function Navbar() {
                             <span className="truncate" style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>{petShareLine(pet)}</span>
                           )}
                           {alertText(alerts.get(pet._id)) && (
-                            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--app-danger-text)' }}>{alertText(alerts.get(pet._id))}</span>
+                            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--app-warning-text)' }}>{alertText(alerts.get(pet._id))}</span>
                           )}
                         </div>
                       </div>

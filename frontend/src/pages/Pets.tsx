@@ -28,7 +28,7 @@ import { prefetchRoute } from '../utils/routePrefetch';
 
 export function Pets() {
   const navigate = useNavigate();
-  const { pets, isLoading, isError, refetchPets } = usePet();
+  const { pets, selectedPetId, isLoading, isError, refetchPets } = usePet();
 
   const [deleteDialog, setDeleteDialog] = useState<{ visible: boolean; pet: Pet | null }>({
     visible: false,
@@ -115,6 +115,7 @@ export function Pets() {
                 <PetCard
                   key={pet._id}
                   pet={pet}
+                  isSelected={pets.length >= 2 && pet._id === selectedPetId}
                   onEdit={() => handleEditPet(pet)}
                   onDelete={() => handleDeleteClick(pet)}
                   onShare={() => setShareFor(pet._id)}
@@ -181,12 +182,14 @@ export function Pets() {
  */
 function PetCard({
   pet,
+  isSelected,
   onEdit,
   onDelete,
   onShare,
   onImageTap,
 }: {
   pet: Pet;
+  isSelected: boolean;
   onEdit: () => void;
   onDelete: () => void;
   onShare: () => void;
@@ -361,13 +364,32 @@ function PetCard({
             <div
               className="display-headline"
               style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 'var(--spacing-xs)',
+                flexWrap: 'wrap',
                 fontSize: 'var(--text-card-title)',
                 lineHeight: 1.3,
                 fontWeight: 600,
                 overflowWrap: 'anywhere',
               }}
             >
-              {pet.name}
+              <span>{pet.name}</span>
+              {isSelected && (
+                <span
+                  style={{
+                    fontSize: 'var(--text-xs)',
+                    fontWeight: 600,
+                    lineHeight: 1.2,
+                    color: 'var(--app-accent-deep)',
+                    background: 'var(--app-accent-soft)',
+                    padding: '2px 8px',
+                    borderRadius: 'var(--radius-pill)',
+                  }}
+                >
+                  Выбран
+                </span>
+              )}
             </div>
             <div
               style={{
@@ -393,7 +415,7 @@ function PetCard({
             )}
             {pet.current_user_is_owner && pet.shared_with && pet.shared_with.length > 0 && (
               <div style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                {`Доступ открыт: ${pet.shared_with.map((u) => pet.member_names?.[u]?.trim() || u).join(', ')}`}
+                {`Семья: ${pet.shared_with.map((u) => pet.member_names?.[u]?.trim() || u).join(', ')}`}
               </div>
             )}
           </div>
@@ -409,7 +431,7 @@ function PetCard({
               style={{ alignSelf: 'center', marginRight: 'var(--spacing-xs)' }}
             >
               <Users size={15} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} aria-hidden />
-              <span>{pet.shared_with && pet.shared_with.length > 0 ? `Семья (${pet.shared_with.length})` : 'Семья'}</span>
+              <span>Семья</span>
             </button>
           )}
         </div>
