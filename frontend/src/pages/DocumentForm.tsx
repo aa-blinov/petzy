@@ -693,7 +693,7 @@ export function DocumentForm() {
                       transformOrigin: 'left',
                       background: 'var(--app-accent)',
                       // No radius of its own: scaled, it would squash; the track clips the ends.
-                      transition: 'transform 200ms linear',
+                      transition: 'transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-linear)',
                     }}
                   />
                 </div>

@@ -1,5 +1,6 @@
 import type { FieldErrors } from 'react-hook-form';
 import { announce } from './announce';
+import { prefersReducedMotion } from './motion';
 import { pluralRu } from './relativeTime';
 
 function countErrors(errors: FieldErrors): number {
@@ -29,8 +30,7 @@ export function onInvalidSubmit(errors: FieldErrors) {
     const first = document.querySelector('.field-error');
     const item = first?.closest('.md-form-item') ?? first;
     if (!item) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    item.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    item.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     const control = item.matches('[role="button"]')
       ? (item as HTMLElement)
       : item.querySelector<HTMLElement>('input:not([type="hidden"]):not([readonly]), textarea:not([readonly]), button, [role="button"]');

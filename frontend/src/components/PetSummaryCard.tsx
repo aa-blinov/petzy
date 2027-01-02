@@ -128,7 +128,7 @@ export function PetSummaryCard({
             filter: "blur(22px) saturate(1.35)",
             transform: "scale(1.4)",
             opacity: photoReady ? 0.6 : 0,
-            transition: "opacity var(--motion-duration-fast) var(--motion-ease-standard)",
+            transition: "opacity var(--motion-duration-fast) var(--motion-ease-decelerate)",
           }}
         />
       )}

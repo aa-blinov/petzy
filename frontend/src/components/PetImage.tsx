@@ -105,7 +105,7 @@ export function PetImage({ src, alt, size = 48, className, style, species, objec
                         objectFit: 'cover',
                         objectPosition,
                         opacity: isLoaded ? 1 : 0,
-                        transition: `opacity var(--motion-duration-base) var(--motion-ease-standard)`,
+                        transition: `opacity var(--motion-duration-base) var(--motion-ease-decelerate)`,
                         display: 'block',
                     }}
                 />

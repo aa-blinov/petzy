@@ -51,7 +51,7 @@
        without any swipe. Gate it on the drag instead of relying on one
        element covering another pixel-for-pixel. */
     opacity: 0;
-    transition: opacity var(--motion-duration-instant) linear;
+    transition: opacity var(--motion-duration-instant) var(--motion-ease-linear);
     top: 6px;
     bottom: 6px;
     /* Sit at the row's edge but inset by 6px — the action reads as a
@@ -155,7 +155,7 @@
     background: transparent;
     box-shadow: none;
     color: var(--app-text-secondary);
-    transition: opacity var(--motion-duration-instant) linear;
+    transition: opacity var(--motion-duration-instant) var(--motion-ease-linear);
 }
 
 /* A tall card: the button stands in the top right corner, clear of the buttons that close the card. */
@@ -168,10 +168,4 @@
 .swipeable-row--menu-visible.swipeable-row--revealed .swipeable-row__menu {
     opacity: 0;
     pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .swipeable-row__surface {
-        transition: none;
-    }
 }

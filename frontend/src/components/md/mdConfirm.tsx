@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { MOTION } from '../../utils/motion';
 import { MdDialog } from './MdDialog';
-
-const CLOSE_FALLBACK_MS = 350;
 
 export interface MdConfirmOptions {
   title?: ReactNode;
@@ -65,7 +64,7 @@ export function mdConfirm(options: MdConfirmOptions): Promise<boolean> {
       if (settled) return;
       settled = true;
       renderDialog(false);
-      cleanupTimer = window.setTimeout(cleanup, CLOSE_FALLBACK_MS + 100);
+      cleanupTimer = window.setTimeout(cleanup, MOTION.dialogCloseFallbackMs + 100);
       resolve(result);
     };
 

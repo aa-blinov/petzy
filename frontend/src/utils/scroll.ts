@@ -14,6 +14,10 @@
  * sessionStorage, so a reload comes back to the same place too.
  */
 
+import { prefersReducedMotion } from './motion';
+
+export { prefersReducedMotion };
+
 const STORAGE_KEY = 'petzy:scroll';
 const MAX_ENTRIES = 60;
 /** How long to wait for a lazy, data-driven page to grow tall enough. */
@@ -55,10 +59,6 @@ export function savePosition(key: string, y: number, path: string) {
 export function savedPosition(key: string, path: string): number | null {
   const saved = read()[key];
   return saved && saved.path === path && saved.y > 0 ? saved.y : null;
-}
-
-export function prefersReducedMotion(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
 /** Straight to the top, before the new screen is painted. */

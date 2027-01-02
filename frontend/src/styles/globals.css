@@ -81,36 +81,63 @@
     /* Material 3 primary-container (tone 90 of the copper seed): the tinted fill behind selected and active things. */
     --app-accent-soft: var(--md-sys-color-primary-container);
 
-    /* Motion design tokens — single source of truth for durations,
-       easings, and stagger so the whole UI feels uniform.
-       Anything that previously hard-coded 200ms / 240ms / 280ms / 300ms
-       with `cubic-bezier(0.4,0,0.2,1)` or `(0.34,1.56,0.64,1)` now
-       reads from these. Four durations cover every interaction:
-         - instant:  micro-feedback on hover/press
-         - fast:     tap targets, color transitions, going back
-         - base:     screen and step entrances, route changes
-         - slow:     springs back after a drag, illustration entrances
-       Four easings (spring below):
-         - standard:  the everyday decelerate curve (Material 3 "standard")
-         - decelerate: gentler at the end (elements coming in) — Material 3
-                       "standard-decelerate"
-         - emphasized: snappier mid-curve (popups, FAB, primary taps) — Material 3
-                       "emphasized-decelerate"
+    /* ── Material Design 3 (v0.192) motion system tokens ───────────────
+       Single source of truth for durations and easing curves, mirrored
+       in `utils/motion.ts`. Full 16-step duration ladder and M3 curves. */
+    --md-sys-motion-duration-short1:      50ms;
+    --md-sys-motion-duration-short2:      100ms;
+    --md-sys-motion-duration-short3:      150ms;
+    --md-sys-motion-duration-short4:      200ms;
+    --md-sys-motion-duration-medium1:     250ms;
+    --md-sys-motion-duration-medium2:     300ms;
+    --md-sys-motion-duration-medium3:     350ms;
+    --md-sys-motion-duration-medium4:     400ms;
+    --md-sys-motion-duration-long1:       450ms;
+    --md-sys-motion-duration-long2:       500ms;
+    --md-sys-motion-duration-long3:       550ms;
+    --md-sys-motion-duration-long4:       600ms;
+    --md-sys-motion-duration-extra-long1: 700ms;
+    --md-sys-motion-duration-extra-long2: 800ms;
+    --md-sys-motion-duration-extra-long3: 900ms;
+    --md-sys-motion-duration-extra-long4: 1000ms;
 
-       The three curves are the specification's own (material-foundation/material-tokens,
-       css/motion.css). Two of them used to be Material 2's. */
-    --motion-duration-instant: 80ms;
-    --motion-duration-fast:    160ms;
-    --motion-duration-base:    240ms;
-    --motion-duration-slow:    320ms;
-
-    --motion-ease-standard:    cubic-bezier(0.2, 0, 0, 1);
-    --motion-ease-decelerate:  cubic-bezier(0, 0, 0, 1);
-    --motion-ease-emphasized:  cubic-bezier(0.05, 0.7, 0.1, 1);
+    --md-sys-motion-easing-linear:                 cubic-bezier(0, 0, 1, 1);
+    --md-sys-motion-easing-standard:               cubic-bezier(0.2, 0, 0, 1);
+    --md-sys-motion-easing-standard-decelerate:    cubic-bezier(0, 0, 0, 1);
+    --md-sys-motion-easing-standard-accelerate:    cubic-bezier(0.3, 0, 1, 1);
+    --md-sys-motion-easing-emphasized:             cubic-bezier(0.2, 0, 0, 1);
+    --md-sys-motion-easing-emphasized-decelerate:  cubic-bezier(0.05, 0.7, 0.1, 1);
+    --md-sys-motion-easing-emphasized-accelerate:  cubic-bezier(0.3, 0, 0.8, 0.15);
     /* Overshoots past the target and settles. Only for a thing the finger let go of, which really springs back to rest (the
        swipeable row below its threshold, the sheet that was dragged and not dismissed). Never for something that just
-       appears or is selected: that decelerates (--motion-ease-emphasized). */
-    --motion-ease-spring:      cubic-bezier(0.34, 1.56, 0.64, 1);
+       appears or is selected: that decelerates (--md-sys-motion-easing-emphasized-decelerate). */
+    --md-sys-motion-easing-spring:                 cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* Semantic aliases bridged onto --md-sys-motion-*. */
+    --motion-duration-instant: var(--md-sys-motion-duration-short2);
+    --motion-duration-fast:    var(--md-sys-motion-duration-short3);
+    --motion-duration-base:    var(--md-sys-motion-duration-medium1);
+    --motion-duration-slow:    var(--md-sys-motion-duration-medium2);
+
+    --motion-ease-standard:               var(--md-sys-motion-easing-standard);
+    --motion-ease-decelerate:             var(--md-sys-motion-easing-standard-decelerate);
+    --motion-ease-accelerate:             var(--md-sys-motion-easing-standard-accelerate);
+    --motion-ease-emphasized:             var(--md-sys-motion-easing-emphasized-decelerate);
+    --motion-ease-emphasized-accelerate:  var(--md-sys-motion-easing-emphasized-accelerate);
+    --motion-ease-linear:                 var(--md-sys-motion-easing-linear);
+    --motion-ease-spring:                 var(--md-sys-motion-easing-spring);
+
+    /* Delay, loop, and onboarding ambient motion tokens. */
+    --motion-delay-progress:         120ms;
+    --motion-delay-spinner:          var(--md-sys-motion-duration-medium1);
+    --motion-delay-skeleton:         var(--md-sys-motion-duration-medium2);
+    --motion-duration-spin:          var(--md-sys-motion-duration-extra-long1);
+    --motion-duration-shimmer:       1400ms;
+    --motion-duration-ambient-glow:  2400ms;
+    --motion-duration-ambient-bob:   2000ms;
+    --motion-duration-ambient-ring:  2600ms;
+    --motion-duration-ambient-ripple: 1800ms;
+    --motion-duration-ambient-burst: 1100ms;
 
     /* 4.5:1 on the soft accent, and not only on its default: the pet's colour may be any of
        the seven, and the selected mode chip sits on all of them. #9F4F2A was 4.481 against
@@ -1052,8 +1079,8 @@ select {
     padding-top: var(--safe-area-top);
     box-shadow: none;
     will-change: transform;
-    transition: background-color 180ms var(--motion-ease-standard),
-        border-color 180ms var(--motion-ease-standard);
+    transition: background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+        border-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
 }
 
 .app-header--scrolled {
@@ -1289,9 +1316,9 @@ select {
     background: transparent;
     transform: translateX(-50%) scaleX(0.65);
     opacity: 0;
-    transition: transform var(--motion-duration-fast) var(--motion-ease-emphasized),
-        opacity var(--motion-duration-fast) var(--motion-ease-standard),
-        background-color var(--motion-duration-fast) var(--motion-ease-standard);
+    transition: transform var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-emphasized-decelerate),
+        opacity var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-linear),
+        background-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }
 
 .app-tab-bar__item--active .app-tab-bar__icon::before {
@@ -1427,7 +1454,7 @@ textarea {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: height var(--motion-duration-fast) var(--motion-ease-standard);
+    transition: height var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-emphasized-decelerate);
 }
 
 .md-pull-to-refresh__head--dragging {
@@ -1449,6 +1476,11 @@ textarea {
     --md-circular-progress-active-indicator-color: var(--app-primary-fill);
 }
 
+@keyframes md-viewer-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
 /* Full-screen image viewer (MdImageViewer). */
 .md-image-viewer {
     position: fixed;
@@ -1458,6 +1490,7 @@ textarea {
     display: flex;
     flex-direction: column;
     touch-action: manipulation;
+    animation: md-viewer-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard-decelerate) both;
 }
 
 .md-image-viewer__bar {
@@ -1503,7 +1536,7 @@ textarea {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-    transition: transform var(--motion-duration-fast) var(--motion-ease-standard);
+    transition: transform var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-emphasized-decelerate);
     cursor: zoom-in;
 }
 
@@ -2165,11 +2198,11 @@ md-dialog.md-dialog {
     position: fixed;
     inset: 0;
     background: var(--app-scrim);
-    animation: md-sheet-scrim-in var(--motion-duration-fast) var(--motion-ease-standard) both;
+    animation: md-sheet-scrim-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-linear) both;
 }
 
 .md-sheet--closing .md-sheet__scrim {
-    animation: md-sheet-scrim-out var(--motion-duration-fast) var(--motion-ease-standard) both;
+    animation: md-sheet-scrim-out var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-linear) both;
 }
 
 .md-sheet__body {
@@ -2179,11 +2212,11 @@ md-dialog.md-dialog {
     margin-inline: auto;
     width: 100%;
     max-width: min(560px, 100vw);
-    animation: md-sheet-slide-up var(--motion-duration-base) var(--motion-ease-emphasized) both;
+    animation: md-sheet-slide-up var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate) both;
 }
 
 .md-sheet--closing .md-sheet__body {
-    animation: md-sheet-slide-down var(--motion-duration-fast) var(--motion-ease-standard) both;
+    animation: md-sheet-slide-down var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-accelerate) both;
 }
 
 .md-sheet__card {
@@ -2509,7 +2542,7 @@ html.keyboard-open .md-sheet__content {
 @keyframes motion-push-in {
     from {
         opacity: 0.4;
-        transform: translate3d(20px, 0, 0);
+        transform: translate3d(24px, 0, 0);
     }
 
     to {
@@ -2594,7 +2627,7 @@ html.keyboard-open .md-sheet__content {
     color: var(--md-sys-color-inverse-on-surface);
     box-shadow: var(--md-sys-elevation-3);
     text-align: center;
-    animation: motion-scale-in var(--motion-duration-fast) var(--motion-ease-emphasized) both;
+    animation: motion-scale-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate) both;
 }
 
 .md-loading-overlay__card md-circular-progress {
@@ -2630,15 +2663,15 @@ html.keyboard-open .md-sheet__content {
 }
 
 .route-transition--tab {
-    animation: motion-tab-in 160ms var(--motion-ease-decelerate) backwards;
+    animation: motion-tab-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard-decelerate) backwards;
 }
 
 .route-transition--push {
-    animation: motion-push-in 220ms var(--motion-ease-emphasized) backwards;
+    animation: motion-push-in var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-emphasized-decelerate) backwards;
 }
 
 .route-transition--pop {
-    animation: motion-pop-in 180ms var(--motion-ease-standard) backwards;
+    animation: motion-pop-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate) backwards;
 }
 
 .route-progress {
@@ -2655,7 +2688,7 @@ html.keyboard-open .md-sheet__content {
     --md-linear-progress-active-indicator-height: 2.5px;
     --md-linear-progress-track-color: transparent;
     --md-linear-progress-active-indicator-color: var(--app-primary-fill);
-    animation: skeleton-list-in var(--motion-duration-fast) var(--motion-ease-standard) 120ms forwards;
+    animation: skeleton-list-in var(--motion-duration-fast) var(--motion-ease-decelerate) var(--motion-delay-progress) forwards;
 }
 
 /* ============================================================
@@ -2774,8 +2807,8 @@ textarea:focus-visible {
         var(--app-border-color) 100%
     );
     background-size: 200% 100%;
-    /* Loop, not a state change — outside the 80-320 ms scale on purpose. */
-    animation: skeleton-shimmer 1400ms ease-in-out infinite;
+    /* Loop, not a state change — driven by the shimmer duration token. */
+    animation: skeleton-shimmer var(--motion-duration-shimmer) var(--motion-ease-standard) infinite;
     border-radius: var(--radius-sm);
 }
 
@@ -2790,12 +2823,12 @@ textarea:focus-visible {
    skeleton, content. Only a load that is actually slow gets it. */
 .skeleton-list {
     opacity: 0;
-    animation: skeleton-list-in var(--motion-duration-fast) var(--motion-ease-standard) 300ms forwards;
+    animation: skeleton-list-in var(--motion-duration-fast) var(--motion-ease-decelerate) var(--motion-delay-skeleton) forwards;
 }
 
 .loading-spinner--delayed {
     opacity: 0;
-    animation: skeleton-list-in var(--motion-duration-fast) var(--motion-ease-standard) 250ms forwards;
+    animation: skeleton-list-in var(--motion-duration-fast) var(--motion-ease-decelerate) var(--motion-delay-spinner) forwards;
 }
 
 @keyframes skeleton-list-in {
@@ -2858,6 +2891,15 @@ textarea:focus-visible {
     select:autofill {
         transition-delay: 600000s !important;
     }
+
+    .swipeable-row__surface,
+    md-fab.app-fab--away {
+        transition: none;
+    }
+
+    .snackbar {
+        animation: none;
+    }
 }
 
 /* M3 Floating Action Button rendered by @material/web md-fab. */
@@ -2877,8 +2919,8 @@ md-fab.app-fab {
     --md-fab-hover-container-elevation: 2;
     --md-fab-focus-container-elevation: 1;
     --md-fab-pressed-container-elevation: 1;
-    transition: opacity var(--motion-duration-fast) var(--motion-ease-standard),
-        transform var(--motion-duration-fast) var(--motion-ease-standard);
+    transition: opacity var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard-decelerate),
+        transform var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-emphasized-decelerate);
 }
 
 /* Stepped aside while the page is read downward: out of the way of the links at the edge, back on a scroll up. */
@@ -2886,13 +2928,7 @@ md-fab.app-fab--away {
     opacity: 0;
     visibility: hidden;
     transform: translateY(16px);
-    transition: opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard), visibility 0s linear var(--motion-duration-fast);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    md-fab.app-fab--away {
-        transition: none;
-    }
+    transition: opacity var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard-accelerate), transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-emphasized-accelerate), visibility 0s var(--motion-ease-linear) var(--md-sys-motion-duration-short3);
 }
 
 /* A visually hidden file input (PetForm, DocumentForm) takes the

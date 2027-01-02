@@ -40,7 +40,7 @@
        screens now settles within ~5s: motion that keeps going next to
        text the person is reading pulls the eye away from it (and WCAG
        2.2.2 asks for anything longer to be pausable). */
-    animation: onb-glow 2.4s var(--motion-ease-decelerate) both;
+    animation: onb-glow var(--motion-duration-ambient-glow) var(--md-sys-motion-easing-standard-decelerate) both;
 }
 
 .onb__top {
@@ -219,8 +219,8 @@
    screen feels alive, then comes to rest. */
 .onb-float {
     animation:
-        onb-rise var(--motion-duration-slow) var(--motion-ease-decelerate) var(--d, 0ms) both,
-        onb-bob 2s ease-in-out calc(var(--d, 0ms) + var(--motion-duration-slow)) 2;
+        onb-rise var(--motion-duration-slow) var(--md-sys-motion-easing-emphasized-decelerate) var(--d, 0ms) both,
+        onb-bob var(--motion-duration-ambient-bob) var(--md-sys-motion-easing-standard) calc(var(--d, 0ms) + var(--motion-duration-slow)) 2;
 }
 
 .onb-card {
@@ -425,7 +425,7 @@
     font-size: var(--text-md);
     font-weight: 500;
     cursor: pointer;
-    animation: onb-rise var(--motion-duration-slow) var(--motion-ease-decelerate) var(--d, 0ms) both;
+    animation: onb-rise var(--motion-duration-slow) var(--md-sys-motion-easing-emphasized-decelerate) var(--d, 0ms) both;
 }
 
 
@@ -543,7 +543,7 @@
     box-shadow: none;
 }
 
-.onb-bell svg { animation: onb-ring 2.6s ease-in-out 700ms 2; transform-origin: 50% 8%; }
+.onb-bell svg { animation: onb-ring var(--motion-duration-ambient-ring) var(--md-sys-motion-easing-standard) var(--md-sys-motion-duration-extra-long1) 2; transform-origin: 50% 8%; }
 
 /* ── Done: avatar + rings + confetti ─────────────────────────────── */
 .onb-done {
@@ -565,7 +565,7 @@
     overflow: hidden;
     color: var(--app-text-on-dark);
     box-shadow: none;
-    animation: onb-pop 480ms var(--motion-ease-emphasized) 120ms both;
+    animation: onb-pop var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-emphasized-decelerate) var(--motion-delay-progress) both;
 }
 
 .onb-done__avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -576,7 +576,7 @@
     border-radius: var(--radius-xl);
     border: 2px solid var(--app-accent);
     opacity: 0;
-    animation: onb-ring-out 1.8s ease-out var(--d, 0ms) 2 both;
+    animation: onb-ring-out var(--motion-duration-ambient-ripple) var(--md-sys-motion-easing-standard-decelerate) var(--d, 0ms) 2 both;
 }
 
 .onb-confetti {
@@ -588,7 +588,7 @@
     border-radius: var(--radius-xs);
     background: var(--c, var(--app-accent));
     opacity: 0;
-    animation: onb-burst 1100ms var(--motion-ease-decelerate) calc(260ms + var(--d, 0ms)) both;
+    animation: onb-burst var(--motion-duration-ambient-burst) var(--md-sys-motion-easing-emphasized-decelerate) calc(var(--md-sys-motion-duration-medium1) + var(--d, 0ms)) both;
 }
 
 /* Add-to-Home-Screen steps on the iPhone push step. */

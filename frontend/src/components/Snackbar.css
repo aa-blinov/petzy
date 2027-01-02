@@ -22,7 +22,7 @@
     color: var(--md-sys-color-inverse-on-surface);
     box-shadow: var(--md-sys-elevation-3);
     font-size: var(--text-sm);
-    animation: snackbar-in var(--motion-duration-base) var(--motion-ease-standard);
+    animation: snackbar-in var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-emphasized-decelerate) both;
 }
 
 .snackbar__text {
@@ -86,12 +86,6 @@
    it (it's at 96px, 56px tall). */
 body:has(.app-fab) .snackbar {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 164px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .snackbar {
-        animation: none;
-    }
 }
 
 /* The new-release offer (UpdateBanner.tsx): under the top bar, so it never covers a «Отменить» at the bottom. */

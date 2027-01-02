@@ -152,7 +152,8 @@ Checked against the specification's own files, and every value below is taken fr
 | What | The specification | The app |
 |---|---|---|
 | Color system | `--md-sys-color-*` tonal palette (primary, secondary, surface + 5 containers, outline/outline-variant, error, inverse) | Full `--md-sys-color-*` light & dark schemes in `globals.css`, seeded from warm ginger copper |
-| The three easings | `md.sys.motion.easing.standard` (0.2, 0, 0, 1), `…standard-decelerate` (0, 0, 0, 1), `…emphasized-decelerate` (0.05, 0.7, 0.1, 1) | the same three, to the digit (`--motion-ease-standard`, `--motion-ease-decelerate`, `--motion-ease-emphasized`) |
+| The three easings | `md.sys.motion.easing.standard` (0.2, 0, 0, 1), `…standard-decelerate` (0, 0, 0, 1), `…emphasized-decelerate` (0.05, 0.7, 0.1, 1) | full M3 v0.192 easing set (`--md-sys-motion-easing-*`) mirrored in `utils/motion.ts` |
+| Motion durations | `md.sys.motion.duration.*` (`short1` 50ms to `extra-long4` 1000ms) | all 16 M3 v0.192 duration tokens (`--md-sys-motion-duration-*`), semantic aliases, and `MD3_DURATION` / `MOTION` in `utils/motion.ts` |
 | Route transitions | Fade Through for lateral tabs, Shared Axis X for hierarchical push/pop | `.route-transition--tab` (Fade Through), `--push` (slide + fade from right), `--pop` (slide + fade from left) |
 | The state layer of a control | `md.sys.state.pressed-state-layer-opacity` = 12% over the surface | the same 12% on buttons, cards, chips and controls (`--app-accent-wash` / active wash) |
 | The FAB | `md.comp.fab.primary.container.height` and `.width` = 56px, `16px` corners, `icon-size` 24px | 56×56, `border-radius: 16px`, flat elevation 2, icon 24px (`components/Fab.tsx`) |
@@ -173,7 +174,6 @@ Checked against the specification's own files, and every value below is taken fr
 | The type scale | 15 roles | seven sizes | A phone diary needs fewer sizes; every size kept is one of M3's own |
 | The button's height | 40px | 48px (`--btn-height`), smallest touch target 44px | Better one-handed thumb ergonomics on a phone |
 | The navigation bar in landscape | 80px | 40px plus safe area, icon beside label | Keeps content visible on short landscape screens |
-| The motion durations | 50–600ms | 80 / 160 / 240 / 320ms | Crisp, fast transitions tailored to daily logging |
 | Component primitives | native Material Web | antd-mobile + shared Petzy M3 components | Preserves form/accessibility/test contracts while presenting authentic M3 |
 
 Two of the easings used to be Material 2's and are now the specification's own. The rest of the table is a decision, not an oversight.
@@ -314,6 +314,48 @@ Material Design 3 functional shape scale (`--md-sys-shape-corner-*`, bridged to 
 - `extra-large` (28px, `--radius-xl`): modal bottom sheets (top corners), dialogs, onboarding hero squircles.
 - `full` (9999px, `--radius-pill`): all buttons (Filled, Filled Tonal, Outlined, Text, sheet/crop actions), segmented buttons, search bars, switches, progress tracks, sheet drag handles, nav indicator pills, top bar back pill and pet switcher pill.
 - `round` (50%, `--radius-round`): circular avatars, colour swatches, icon buttons, status dots.
+
+## Motion
+
+Motion follows the official Material Design 3 (v0.192) specification. CSS custom properties in `frontend/src/styles/globals.css` (`--md-sys-motion-*`) and TypeScript constants in `frontend/src/utils/motion.ts` (`MD3_DURATION`, `MD3_EASING`, `MOTION`) share a single 1-to-1 contract verified by `frontend/tests/unit/motionTokens.test.tsx`.
+
+### Duration ladder
+All 16 M3 tokens are defined in `:root` and `MD3_DURATION`:
+- `short1..short4`: `50ms`, `100ms`, `150ms`, `200ms` (state layers, exits, tab fades, scrims)
+- `medium1..medium4`: `250ms`, `300ms`, `350ms`, `400ms` (entrances, sheets, dialogs, pushes, snackbar)
+- `long1..long4`: `450ms`, `500ms`, `550ms`, `600ms` (larger expressive entrances such as onboarding pop)
+- `extra-long1..extra-long4`: `700ms`, `800ms`, `900ms`, `1000ms` (spinners and longer ambient beats)
+
+Semantic aliases bridge existing rules onto the M3 ladder: `--motion-duration-instant` (`short2` 100ms), `--motion-duration-fast` (`short3` 150ms), `--motion-duration-base` (`medium1` 250ms), `--motion-duration-slow` (`medium2` 300ms).
+
+### Easing roles
+- `standard` (`cubic-bezier(0.2, 0, 0, 1)`): in-place state, colour, border, and surface changes.
+- `standard-decelerate` (`cubic-bezier(0, 0, 0, 1)`): subtle fades, image reveals, tab transitions, viewer open.
+- `standard-accelerate` (`cubic-bezier(0.3, 0, 1, 1)`): subtle fade-outs (such as FAB stepping aside).
+- `emphasized-decelerate` (`cubic-bezier(0.05, 0.7, 0.1, 1)`): spatial entrances (sheets, dialogs, pushes, pops, snackbar, nav active pill, FAB return, zoom).
+- `emphasized-accelerate` (`cubic-bezier(0.3, 0, 0.8, 0.15)`): spatial exits (sheets, dialogs, FAB stepping aside).
+- `linear` (`cubic-bezier(0, 0, 1, 1)`): opacity scrims, upload progress bar, spinners, swipe action reveal.
+- `spring` (`cubic-bezier(0.34, 1.56, 0.64, 1)`): gesture release settle only (swipeable row or dragged sheet returning to rest).
+
+### Asymmetric enter and exit
+Entrances decelerate onto the screen and take longer than exits; exits accelerate off the screen and finish faster. No raw durations, raw `cubic-bezier(...)` values, or legacy keywords (`ease`, `ease-in`, `ease-out`, `ease-in-out`) appear outside `:root` tokens and `utils/motion.ts`.
+
+### Pattern map
+| Pattern | Enter / active | Exit |
+|---|---|---|
+| Tab switch (`.route-transition--tab`) | Fade Through, opacity only, `short4` (200ms) `standard-decelerate`, `backwards` | None (no `will-change`, keeps pet scene stable) |
+| Hierarchical push (`.route-transition--push`) | Shared Axis X (`24px`), `medium1` (250ms) `emphasized-decelerate`, `backwards` | Pop (`-16px`), `short4` (200ms) `emphasized-decelerate`, `backwards` |
+| Bottom sheet (`MdBottomSheet`) | Slide up `medium2` (300ms) `emphasized-decelerate`; scrim `short4` (200ms) `linear` | Slide down `short4` (200ms) `emphasized-accelerate`; scrim `short4` (200ms) `linear` |
+| Dialog (`MdDialog` / `mdConfirm`) | Slide + scale `0.94 -> 1` + fade `medium1` (250ms) `emphasized-decelerate`; scrim `short4` (200ms) `linear` | Slide + scale `1 -> 0.96` + fade `short3` (150ms) `emphasized-accelerate`; scrim `short3` (150ms) `linear` |
+| Image viewer (`MdImageViewer`) | Fade `short4` (200ms) `standard-decelerate`; zoom `medium1` (250ms) `emphasized-decelerate` | Instant unmount |
+| Snackbar (`.snackbar`) | Rise + fade `medium1` (250ms) `emphasized-decelerate` | Dismissed cleanly by timer or tap |
+| FAB (`md-fab.app-fab`) | Opacity `short4` `standard-decelerate`, transform `medium1` `emphasized-decelerate` | Opacity `short3` `standard-accelerate`, transform `short3` `emphasized-accelerate` |
+| Navigation active pill | Transform `medium1` `emphasized-decelerate`, opacity `short3` `linear`, fill `short3` `standard` | Same |
+| State layers | `short2` (100ms) `standard` | Same |
+| Loading delays and loops | Progress `120ms`, spinner `medium1` (250ms), skeleton `medium2` (300ms), spin `extra-long1` (700ms) `linear`, shimmer `1400ms` `standard` | Stopped when reduced motion is active |
+
+### Reduced motion
+One `@media (prefers-reduced-motion: reduce)` block in `frontend/src/styles/globals.css` disables CSS animations and transitions (keeping autofill frozen via its `600000s` delay), and one `prefersReducedMotion()` helper in `frontend/src/utils/motion.ts` disables JS animations (`MdDialog` sets `quick={true}`, `MdBottomSheet` closes immediately, smooth scrolls jump directly).
 
 ## Components
 

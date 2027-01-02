@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-
-const CLOSE_MS = 200;
+import { MOTION, prefersReducedMotion } from '../../utils/motion';
 
 /** Downward travel that commits the dismiss, in CSS px. */
 const DISMISS_AFTER_PX = 90;
@@ -31,12 +30,6 @@ function unlockBodyScroll() {
   if (activeSheetCount === 0) {
     document.body.style.overflow = previousBodyOverflow;
   }
-}
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    : false;
 }
 
 export interface MdBottomSheetProps {
@@ -131,13 +124,13 @@ export function MdBottomSheet({
       const card = cardRef.current;
       if (!card || card.contains(document.activeElement)) return;
       card.querySelector<HTMLElement>(FIRST_FOCUS_SELECTOR)?.focus({ preventScroll: true });
-    }, 250);
+    }, MOTION.sheetFocusDelayMs);
     return () => window.clearTimeout(focusTimer);
   }, [visible]);
 
   useEffect(() => {
     if (visible || !rendered) return;
-    const delay = prefersReducedMotion() ? 0 : CLOSE_MS;
+    const delay = prefersReducedMotion() ? 0 : MOTION.sheetCloseMs;
     const timer = window.setTimeout(() => {
       setRendered(false);
       afterCloseRef.current?.();

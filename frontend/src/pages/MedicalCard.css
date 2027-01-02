@@ -768,7 +768,7 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
 
 /* The wait is shown where the icon was: the button keeps its place and its words. */
 .medcard__spin {
-    animation: spin 700ms linear infinite;
+    animation: spin var(--motion-duration-spin) var(--motion-ease-linear) infinite;
 }
 
 .medcard__pdf-button {

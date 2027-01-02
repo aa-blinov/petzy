@@ -2,6 +2,12 @@ import React, { useCallback, useEffect, useRef, useState, type ReactNode } from 
 import { createPortal } from 'react-dom';
 import { createComponent, type EventName } from '@lit/react';
 import { MdDialog as MdDialogWeb } from '@material/web/dialog/dialog.js';
+import {
+  MOTION,
+  getMd3DialogCloseAnimation,
+  getMd3DialogOpenAnimation,
+  prefersReducedMotion,
+} from '../../utils/motion';
 import { MdButton } from './MdButton';
 
 const MdDialogEl = createComponent({
@@ -38,8 +44,6 @@ export interface MdDialogProps {
   className?: string;
 }
 
-const CLOSE_FALLBACK_MS = 350;
-
 /** Declarative MD3 modal dialog backed by official @material/web md-dialog. */
 export function MdDialog({
   visible,
@@ -61,6 +65,15 @@ export function MdDialog({
   const afterCloseFiredRef = useRef(false);
   const fallbackTimerRef = useRef<number | null>(null);
   const afterCloseRef = useRef(afterClose);
+
+  // Assign dialog animation callbacks directly on the element instance:
+  // @material/web declares them as constructor fields rather than prototype
+  // properties, so @lit/react would otherwise treat them as DOM attributes.
+  const setDialogRef = useCallback((node: MdDialogWeb | null) => {
+    if (!node) return;
+    node.getOpenAnimation = getMd3DialogOpenAnimation;
+    node.getCloseAnimation = getMd3DialogCloseAnimation;
+  }, []);
 
   if (visible !== prevVisible) {
     setPrevVisible(visible);
@@ -104,7 +117,7 @@ export function MdDialog({
 
     if (!rendered) return;
     closingRef.current = true;
-    fallbackTimerRef.current = window.setTimeout(finishClose, CLOSE_FALLBACK_MS);
+    fallbackTimerRef.current = window.setTimeout(finishClose, MOTION.dialogCloseFallbackMs);
     return () => {
       if (fallbackTimerRef.current !== null) {
         window.clearTimeout(fallbackTimerRef.current);
@@ -140,8 +153,10 @@ export function MdDialog({
   return createPortal(
     <div className="md-dialog-layer" onClick={(event) => event.stopPropagation()}>
       <MdDialogEl
+        ref={setDialogRef}
         className={className ? `md-dialog ${className}` : 'md-dialog'}
         open={visible}
+        quick={prefersReducedMotion()}
         aria-label={ariaLabel}
         onCancel={(event) => {
           event.preventDefault();
