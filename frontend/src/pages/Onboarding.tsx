@@ -349,8 +349,8 @@ function OnboardingFlow({ initialReplay }: { initialReplay: boolean }) {
   switch (step) {
     case 'welcome':
       art = <WelcomeArt />;
-      title = 'Забота о питомце в одном месте';
-      lead = 'Кормление, вес, лекарства и документы без блокнотов и напоминалок в телефоне';
+      title = 'Дневник здоровья питомца';
+      lead = 'Кормление, вес, лекарства и медкарта в одном месте для вас и близких';
       cta = ctaButton('Далее', next);
       break;
     case 'diary':

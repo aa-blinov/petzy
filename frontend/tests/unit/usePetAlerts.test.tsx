@@ -82,7 +82,7 @@ describe('alertText', () => {
   })
 
   it('прививка и обработка вместе говорятся одной фразой', () => {
-    expect(alertText({ vaccination: true, parasite: true, medication: false })).toBe('Просрочены прививка и обработка')
+    expect(alertText({ vaccination: true, parasite: true, medication: false })).toBe('Просрочены: прививка и обработка')
   })
 
   it('неотмеченный приём лекарства говорится своей фразой', () => {

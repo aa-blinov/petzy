@@ -81,15 +81,11 @@
 }
 
 .medcard__anchors {
-    position: sticky;
-    top: calc(var(--safe-area-top) + 56px);
-    z-index: 4;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-xs);
     padding: var(--spacing-xs) 0;
-    background: var(--pet-scene-bg, var(--app-page-background));
 }
 
 .medcard__anchor {
@@ -452,7 +448,7 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
 .medcard__section {
     padding-top: var(--spacing-lg);
     border-top: 1px solid var(--md-sys-color-outline-variant);
-    scroll-margin-top: calc(var(--safe-area-top) + 150px);
+    scroll-margin-top: calc(var(--safe-area-top) + 76px);
 }
 
 .medcard__block {

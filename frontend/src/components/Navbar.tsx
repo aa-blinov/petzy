@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { MdBottomSheet, MdButton } from './md';
 import { usePet } from '../hooks/usePet';
 import { alertText, usePetAlerts } from '../hooks/usePetAlerts';
-import { AlertTriangle, ArrowLeft, Check, ChevronDown } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown } from 'lucide-react';
 import { hapticFeedback } from '../utils/haptic';
 import { PetImage } from './PetImage';
 import { getSpecies, speciesLabel } from '../utils/species';
@@ -56,12 +56,9 @@ export function Navbar() {
     setSearchParams(rest, { replace: true });
   }, [searchParams, setSearchParams, isFetched, pets, selectedPetId, selectPet]);
   const hiddenPage = isPublicPage(location.pathname) || location.pathname === '/welcome' || location.pathname === '/oauth/authorize';
-  // With one pet there is no switcher to mark; with several, something overdue on a pet that is not chosen is
-  // shown on the switcher (a dot) and, once it is open, on that pet (in words).
+  // With one pet there is no switcher to mark; with several, overdue items on another pet are shown in words
+  // inside the pet switcher sheet rather than in the top bar.
   const alerts = usePetAlerts(pets, pets.length >= 2 && !hiddenPage);
-  const otherAlertPets = pets.filter((pet) => pet._id !== selectedPetId && Boolean(alertText(alerts.get(pet._id))));
-  const otherAlertCount = otherAlertPets.length;
-  const elsewhere = otherAlertCount > 0;
 
   const handlePetSelect = (pet: Pet) => {
     hapticFeedback('light');
@@ -135,26 +132,6 @@ export function Navbar() {
     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end', height: '100%', minWidth: 0, maxWidth: '100%' }}>
       {selectedPetName && isFetched && (canSwitchPet || PET_SCOPED_PATH.test(location.pathname)) && (
         <>
-          {canSwitchPet && elsewhere && (
-            <button
-              type="button"
-              className="app-navbar__other-alert tap-feedback touch-target"
-              onClick={() => {
-                hapticFeedback('light');
-                setPickerVisible(true);
-              }}
-              aria-label={
-                otherAlertPets.length === 1
-                  ? `У питомца ${otherAlertPets[0].name} есть просроченное, выбрать питомца`
-                  : `У других питомцев (${otherAlertPets.length}) есть просроченное, выбрать питомца`
-              }
-            >
-              <AlertTriangle size={13} strokeWidth={2.2} aria-hidden style={{ flexShrink: 0 }} />
-              <span className="app-navbar__other-alert-name">
-                {otherAlertPets.length === 1 ? otherAlertPets[0].name : `Ещё ${otherAlertPets.length}`}
-              </span>
-            </button>
-          )}
           <button
             type="button"
             className={`app-navbar__pet tap-feedback touch-target${canSwitchPet ? '' : ' app-navbar__pet--static'}`}

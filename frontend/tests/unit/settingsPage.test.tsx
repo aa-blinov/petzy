@@ -139,7 +139,7 @@ describe('Settings', () => {
     expect(within(petSection).getByText('Оформление питомца')).toBeTruthy();
 
     expect(screen.queryByText('Доступ для ассистентов')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Дополнительно (внешние помощники)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Дополнительно (ИИ-ассистенты и скрипты)' }));
     expect(screen.getByText('Доступ для ассистентов')).toBeTruthy();
     expect(screen.getByText('Подключить внешнего ИИ-помощника')).toBeTruthy();
 

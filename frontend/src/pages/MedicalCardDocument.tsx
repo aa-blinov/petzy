@@ -782,7 +782,7 @@ export interface CardDocumentProps {
 }
 
 const MEDCARD_ANCHORS = [
-  { id: 'medcard-risks', label: 'Главное' },
+  { id: 'medcard-risks', label: 'Аллергии' },
   { id: 'medcard-meds', label: 'Лекарства' },
   { id: 'medcard-prevention', label: 'Прививки' },
   { id: 'medcard-visits', label: 'Визиты' },
@@ -810,7 +810,7 @@ export function CardDocument({ card, petId, hidden, owner, petPhoto, petSpecies,
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible[0]?.target?.id) setActiveAnchor(visible[0].target.id);
       },
-      { rootMargin: '-140px 0px -60% 0px', threshold: 0 },
+      { rootMargin: '-80px 0px -60% 0px', threshold: 0 },
     );
     sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();

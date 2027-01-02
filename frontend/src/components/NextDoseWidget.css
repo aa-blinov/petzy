@@ -25,14 +25,6 @@
     cursor: default;
 }
 
-.dose-card__undo-hint {
-    margin: -2px 0 0;
-    font-size: 11px;
-    line-height: 1.25;
-    color: var(--app-text-secondary);
-    text-align: center;
-}
-
 .feed-meds__compact-row {
     width: 100%;
     min-height: var(--touch-min);

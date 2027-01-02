@@ -80,8 +80,8 @@ describe('AuthShell subtitle', () => {
   });
 });
 
-describe('Navbar cross-pet alert badge', () => {
-  it('shows a separate named alert button beside the clean active pet switcher for one other pet', () => {
+describe('Navbar pet switcher alerts', () => {
+  it('keeps the top bar clean and shows overdue alert text for another pet inside the switcher sheet', () => {
     mockUsePet.mockReturnValue({
       pets: [
         { _id: 'p1', name: 'Рекс', species: 'dog', owner: 'demo', current_user_is_owner: true },
@@ -98,7 +98,7 @@ describe('Navbar cross-pet alert badge', () => {
     );
 
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
+    const { container } = render(
       <QueryClientProvider client={client}>
         <MemoryRouter initialEntries={['/']}>
           <Navbar />
@@ -109,14 +109,16 @@ describe('Navbar cross-pet alert badge', () => {
     const switcher = screen.getByRole('button', { name: 'Рекс, сменить питомца' });
     expect(switcher.querySelector('.app-navbar__pet-dot')).toBeNull();
     expect(switcher.querySelector('.app-navbar__pet-other')).toBeNull();
+    expect(container.querySelector('.app-navbar__other-alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Мурзик/ })).toBeNull();
 
-    const alertBtn = screen.getByRole('button', { name: 'У питомца Мурзик есть просроченное, выбрать питомца' });
-    expect(alertBtn.textContent).toBe('Мурзик');
-    fireEvent.click(alertBtn);
+    fireEvent.click(switcher);
     expect(screen.getByText('Выбрать питомца')).toBeTruthy();
+    expect(screen.getByText('Мурзик')).toBeTruthy();
+    expect(screen.getByText('Просрочена обработка')).toBeTruthy();
   });
 
-  it('shows «Ещё N» on the separate alert button when multiple other pets have overdue items', () => {
+  it('does not render any top-bar alert pill when multiple other pets have overdue items', () => {
     mockUsePet.mockReturnValue({
       pets: [
         { _id: 'p1', name: 'Рекс', species: 'dog', owner: 'demo', current_user_is_owner: true },
@@ -137,7 +139,7 @@ describe('Navbar cross-pet alert badge', () => {
     );
 
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
+    const { container } = render(
       <QueryClientProvider client={client}>
         <MemoryRouter initialEntries={['/']}>
           <Navbar />
@@ -145,7 +147,10 @@ describe('Navbar cross-pet alert badge', () => {
       </QueryClientProvider>,
     );
 
-    const alertBtn = screen.getByRole('button', { name: 'У других питомцев (2) есть просроченное, выбрать питомца' });
-    expect(alertBtn.textContent).toBe('Ещё 2');
+    expect(container.querySelector('.app-navbar__other-alert')).toBeNull();
+    expect(screen.queryByText('Ещё 2')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Рекс, сменить питомца' }));
+    expect(screen.getByText('Просрочена обработка')).toBeTruthy();
+    expect(screen.getByText('Просрочена прививка')).toBeTruthy();
   });
 });

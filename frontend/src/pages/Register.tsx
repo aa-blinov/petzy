@@ -116,7 +116,7 @@ export function Register() {
   return (
     <AuthShell
       title="Новый аккаунт"
-      subtitle="Дневник здоровья питомца для вас и всей семьи"
+      subtitle="Дневник здоровья питомца: кормления, вес, лекарства и медкарта"
       align="top"
       footer={
         <>

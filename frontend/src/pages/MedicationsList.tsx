@@ -511,7 +511,7 @@ export function MedicationsList() {
                       </h1>
                     </div>
                     <p className="screen-subtitle">
-                      Курсы, регулярные препараты и остатки. Прививки и сезонные обработки ведутся в Медкарте
+                      Курсы, регулярные препараты и остатки. Календарь прививок и обработок от клещей ведётся в Медкарте
                     </p>
                 </div>
 
@@ -735,9 +735,8 @@ export function MedicationsList() {
                                                     }}
                                                 >
                                                     <div style={{ minWidth: 0 }}>
-                                                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 'var(--spacing-sm)', fontSize: 'var(--text-sm)', fontWeight: 500, color: toneColor }}>
-                                                            <span>{stock.amount}</span>
-                                                            {stock.flag && <span>{stock.flag}</span>}
+                                                        <div style={{ fontSize: 'var(--text-sm)', fontWeight: 500, color: toneColor }}>
+                                                            {stock.amount}{stock.flag ? `, ${stock.flag}` : ''}
                                                         </div>
                                                         {stock.lasts && (
                                                             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>
@@ -777,11 +776,6 @@ export function MedicationsList() {
                                             >
                                                 {awaitingSend(med) ? 'Не отправлено' : doneToday(med) ? 'На сегодня всё' : `Дали сейчас (${formatAmount(med.default_dose || 1)} ${med.dose_unit || ''})`}
                                             </MdButton>
-                                            {!doneToday(med) && !awaitingSend(med) && stockSummary(med)?.tone === 'out' && (
-                                                <p className="dose-card__undo-hint" style={{ marginTop: 'var(--spacing-xs)' }}>
-                                                    Отметить можно и при нуле в учёте, запись легко отменить
-                                                </p>
-                                            )}
                                             <div className="med-card__aside-row" onClick={(e) => e.stopPropagation()}>
                                                 {!doneToday(med) && (
                                                     <>

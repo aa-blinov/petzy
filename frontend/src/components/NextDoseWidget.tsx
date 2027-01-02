@@ -50,7 +50,7 @@ function activeMedMeta(med: Medication): { text: string; tone: 'normal' | 'warni
         ? `По ${formatAmount(med.default_dose)}${med.dose_unit ? ` ${med.dose_unit}` : ''}`
         : med.dosage?.trim() || '';
     if (med.inventory_enabled && (med.inventory_current ?? 0) <= 0) {
-        return { text: [dose, 'по учёту 0'].filter(Boolean).join(', '), tone: 'danger' };
+        return { text: [dose, 'осталось 0'].filter(Boolean).join(', '), tone: 'danger' };
     }
     if (med.inventory_low) {
         return { text: [dose, 'заканчивается'].filter(Boolean).join(', '), tone: 'warning' };
@@ -410,8 +410,8 @@ export function NextDoseWidget() {
                         <span style={{ flex: 1 }}>
                             {nextDoseOut
                                 ? nextCourse?.dose_unit
-                                    ? `По учёту 0 ${nextCourse.dose_unit}, пора купить`
-                                    : 'По учёту осталось 0, пора купить'
+                                    ? `Осталось 0 ${nextCourse.dose_unit}, пора купить`
+                                    : 'Осталось 0, пора купить'
                                 : 'Заканчивается, пора купить'}
                         </span>
                         <button
@@ -436,11 +436,6 @@ export function NextDoseWidget() {
                     >
                         {nextDoseText ? `Дали сейчас (${nextDoseText})` : 'Дали сейчас'}
                     </MdButton>
-                    <p className="dose-card__undo-hint">
-                        {nextDoseOut
-                            ? 'Отметить можно и при нуле в учёте, запись легко отменить'
-                            : 'Если отметили по ошибке, запись можно сразу отменить'}
-                    </p>
                     <div className="dose-card__links">
                         {minutesUntil < 0 && (
                             <button
@@ -486,7 +481,7 @@ export function NextDoseWidget() {
                         {`Ещё в курсе: ${otherActive.map((m) => m.name).join(', ')}`}
                     </span>
                     <span className="feed-meds__compact-all">
-                        {`Все (${activeCourses.length})`}
+                        {`Все лекарства (${activeCourses.length})`}
                         <ChevronRight size={15} strokeWidth={2.2} aria-hidden />
                     </span>
                 </button>

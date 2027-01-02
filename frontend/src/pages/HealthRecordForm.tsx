@@ -670,7 +670,7 @@ export function HealthRecordForm() {
       )}
       {!isEditing && field.type === 'number' && (recentValues[field.name]?.length ?? 0) > 0 && (
         <div className="choice-block">
-          <span className="choice-block__hint" aria-hidden>Как раньше</span>
+          <span className="choice-block__hint" aria-hidden>Как раньше (подставить в поле)</span>
           <ChoiceChips
             label="Как раньше"
             columns={

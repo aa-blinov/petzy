@@ -679,7 +679,7 @@ export function MedicationForm() {
                         />
 
                         <MdFormItem className="form-item--plain" label="Частота" required layout="vertical">
-                            <div style={{ marginBottom: 'var(--spacing-lg)' }}>
+                            <div style={{ marginBottom: 'var(--spacing-md)' }}>
                                 <Segmented
                                     label="Как давать"
                                     value={asNeeded ? 'as_needed' : 'schedule'}
@@ -703,29 +703,41 @@ export function MedicationForm() {
                                 </div>
                             ) : (
                             <>
-                            <div style={{ marginBottom: 'var(--spacing-lg)' }}>
+                            <div style={{ marginBottom: 'var(--spacing-md)' }}>
                                 <div className="med-day-presets" role="group" aria-label="Быстрый выбор дней">
-                                    <button
-                                        type="button"
-                                        className="med-day-preset tap-feedback"
-                                        onClick={() => setValue('schedule.days', [...ALL_WEEKDAYS], { shouldDirty: true, shouldValidate: true })}
-                                    >
-                                        Каждый день
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="med-day-preset tap-feedback"
-                                        onClick={() => setValue('schedule.days', [0, 1, 2, 3, 4], { shouldDirty: true, shouldValidate: true })}
-                                    >
-                                        Будни
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="med-day-preset tap-feedback"
-                                        onClick={() => setValue('schedule.days', [], { shouldDirty: true, shouldValidate: true })}
-                                    >
-                                        Сбросить
-                                    </button>
+                                    {(() => {
+                                        const isEveryDay = (watchedDays?.length ?? 0) === ALL_WEEKDAYS.length;
+                                        const isWeekdays =
+                                            (watchedDays?.length ?? 0) === 5 &&
+                                            [0, 1, 2, 3, 4].every((d) => watchedDays?.includes(d));
+                                        return (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    aria-pressed={isEveryDay}
+                                                    className={`med-day-preset${isEveryDay ? ' med-day-preset--active' : ''} tap-feedback`}
+                                                    onClick={() => setValue('schedule.days', [...ALL_WEEKDAYS], { shouldDirty: true, shouldValidate: true })}
+                                                >
+                                                    Каждый день
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    aria-pressed={isWeekdays}
+                                                    className={`med-day-preset${isWeekdays ? ' med-day-preset--active' : ''} tap-feedback`}
+                                                    onClick={() => setValue('schedule.days', [0, 1, 2, 3, 4], { shouldDirty: true, shouldValidate: true })}
+                                                >
+                                                    Будни
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="med-day-preset med-day-preset--quiet tap-feedback"
+                                                    onClick={() => setValue('schedule.days', [], { shouldDirty: true, shouldValidate: true })}
+                                                >
+                                                    Очистить дни
+                                                </button>
+                                            </>
+                                        );
+                                    })()}
                                 </div>
                                 <Controller
                                     name="schedule.days"
@@ -831,7 +843,7 @@ export function MedicationForm() {
                             )}
                             {!isEditing && !asNeeded && (pushState === 'off' || pushState === 'denied') && (
                                 <p className="med-push-note" role="note">
-                                    Напоминания на этом телефоне сейчас не придут: включить можно в Настройках
+                                    Напоминания выключены: включить можно в Настройках
                                 </p>
                             )}
                         </MdFormItem>

@@ -133,7 +133,7 @@ describe('NextDoseWidget active medications block', () => {
     expect(screen.getByText('Мелоксидил')).toBeTruthy();
     expect(screen.getByText('По 2,5 мл, по необходимости')).toBeTruthy();
     expect(screen.getByText('Дронтал Плюс')).toBeTruthy();
-    expect(screen.getByText('По 1 таб, по учёту 0')).toBeTruthy();
+    expect(screen.getByText('По 1 таб, осталось 0')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Дали сейчас: Мелоксидил' }));
@@ -181,7 +181,7 @@ describe('NextDoseWidget active medications block', () => {
     expect(screen.getByText('Дали сейчас (1 таб)')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Другое время / доза' })).toBeTruthy();
     expect(screen.getByText('Ещё в курсе: Мелоксидил')).toBeTruthy();
-    expect(screen.getByText('Все (2)')).toBeTruthy();
+    expect(screen.getByText('Все лекарства (2)')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Дали сейчас: Синулокс' })).toBeNull();
   });
 
@@ -213,8 +213,8 @@ describe('NextDoseWidget active medications block', () => {
 
     renderWidget();
 
-    expect(await screen.findByText('По учёту 0 таб, пора купить')).toBeTruthy();
-    expect(screen.getByText('Отметить можно и при нуле в учёте, запись легко отменить')).toBeTruthy();
+    expect(await screen.findByText('Осталось 0 таб, пора купить')).toBeTruthy();
+    expect(screen.queryByText(/при нуле в учёте/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
   });
 });

@@ -75,7 +75,7 @@ export function Dashboard() {
   });
   const overdueMedicalText =
     alerts.data?.vaccination && alerts.data?.parasite
-      ? 'Просрочены прививка и обработка'
+      ? 'Просрочены: прививка и обработка'
       : alerts.data?.vaccination
         ? 'Просрочена прививка'
         : alerts.data?.parasite

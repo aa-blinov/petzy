@@ -1212,33 +1212,6 @@ select {
     white-space: nowrap;
 }
 
-.app-navbar__other-alert {
-    height: 32px;
-    max-width: 112px;
-    min-width: 0;
-    padding: 0 8px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    border: none;
-    border-radius: var(--md-sys-shape-corner-full);
-    background: var(--app-danger-soft);
-    color: var(--app-danger-text);
-    font: inherit;
-    font-size: var(--text-xs);
-    font-weight: 600;
-    line-height: 1.2;
-    cursor: pointer;
-    flex-shrink: 1;
-}
-
-.app-navbar__other-alert-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 .app-navbar__pet-row {
     display: flex;
     align-items: center;
@@ -3699,6 +3672,18 @@ html.keyboard-open .form-sticky-action {
     cursor: pointer;
 }
 
+.med-day-preset--active {
+    background: var(--md-sys-color-secondary-container);
+    border-color: transparent;
+    color: var(--md-sys-color-on-secondary-container);
+}
+
+.med-day-preset--quiet {
+    border-color: transparent;
+    padding: 0 var(--spacing-xs);
+    font-weight: 500;
+}
+
 .med-push-note {
     margin: var(--spacing-xs) 0 0;
     font-size: var(--text-xs);
@@ -4234,8 +4219,8 @@ html.keyboard-open .look-sticky {
 }
 
 .pet-summary__stat-plus--quiet {
-    color: var(--app-text-secondary);
-    opacity: 0.7;
+    color: var(--app-accent-deep);
+    opacity: 0.85;
 }
 
 .pet-summary__stat-label {
