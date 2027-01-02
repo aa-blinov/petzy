@@ -29,7 +29,7 @@ const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
 
 /** The password rules the server applies (web/auth.py password_problem), in one line under the field. A
     password of one letter passed this form and was refused by the server, with no word about why. */
-const PASSWORD_RULES = 'Не короче 8 символов, не из трёх одинаковых, не простой и не равный логину';
+const PASSWORD_RULES = 'От 8 символов, минимум 3 разных знака, не простой и не совпадает с логином';
 
 // A new user needs a password; an edit leaves it blank to keep the old one.
 // The rules themselves are the shared ones (utils/authForms, the same

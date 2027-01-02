@@ -93,7 +93,7 @@ class TestDataExport:
         assert response.content_type == content_type
         content = response.data.decode("utf-8")
         assert "Пользователь" not in content
-        assert "Дефекация" in content or format_type == "tsv"  # tsv has no title line
+        assert "Стул" in content or format_type == "tsv"  # tsv has no title line
 
     def test_export_medications_csv(self, client, mock_db, regular_user_token, test_pet):
         """Medications keep their own static export spec, unaffected by the registry."""

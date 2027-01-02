@@ -166,7 +166,7 @@ export function PetEvents() {
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
-            <h1 className="screen-title">Типы записей питомца</h1>
+            <h1 className="screen-title">Кнопки в меню «+»</h1>
           </div>
           {getSelectedPet && (
             <>

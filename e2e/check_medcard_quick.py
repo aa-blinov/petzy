@@ -18,9 +18,12 @@ async def main():
         await settle(pg)
 
         passport = pg.locator(".medcard__passport")
+        passport_btns = [t.strip() for t in await passport.get_by_role("button").all_inner_texts()]
         check(
-            "the passport carries no door to another screen, only the copy of the chip",
-            await passport.locator("a").count() == 0 and await passport.get_by_role("button").count() <= 1,
+            "the passport only offers editing the pet and copying the chip",
+            await passport.locator("a").count() == 0
+            and len(passport_btns) <= 2
+            and all(b in ("Изменить",) or "Чип:" in b for b in passport_btns),
             (await passport.inner_text()).replace(chr(10), " | "),
         )
         check(
@@ -39,7 +42,7 @@ async def main():
         check(
             "the overdue block offers the repeat itself, not the name of a section",
             await zone.locator(".medcard__attention-link").count() >= 1
-            and "Записать повторную прививку" in await zone.inner_text(),
+            and "Отметить сделанную прививку" in await zone.inner_text(),
             (await zone.inner_text()).replace(chr(10), " | "),
         )
         titles = await zone.locator(".medcard__attention-title").all_inner_texts()

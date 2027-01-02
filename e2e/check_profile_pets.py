@@ -84,16 +84,25 @@ async def main():
             )
             check(
                 "but is not offered the link itself",
-                "Ссылка для врача" not in coowner_view,
-                [line for line in coowner_view.split(chr(10)) if "Ссылка" in line][:2],
+                await other.get_by_role("button", name="Показать врачу").count() == 1,
+                [line for line in coowner_view.split(chr(10)) if "врачу" in line][:2],
             )
+            await other.get_by_role("button", name="Показать врачу").click()
+            await settle(other, 150)
+            check(
+                "co-owner sheet offers PDF without link creation",
+                "Ссылка для врача" not in await other.inner_text("body")
+                and "Скачать PDF" in await other.inner_text("body"),
+            )
+            await other.locator(".md-sheet__close").click()
+            await settle(other, 150)
             # The owner still gets both doors.
             await pg.goto(BASE + f"/pets/{pet_id}/medical-card")
             await wait_until(pg, lambda t: "Скачать PDF" in t, timeout=10_000)
             check(
                 "the owner still has both",
                 await pg.get_by_role("button", name="Скачать PDF").count() == 1
-                and await pg.get_by_role("button", name="Ссылка для врача").count() == 1,
+                and await pg.get_by_role("button", name="Показать врачу").count() == 1,
                 (await pg.inner_text("body"))[-160:].replace(chr(10), " | "),
             )
             check("no horizontal scroll", not await other.evaluate("document.documentElement.scrollWidth > innerWidth"))

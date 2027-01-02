@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, SlidersHorizontal, Stethoscope } from 'lucide-react';
+import { ChevronDown, Pill, SlidersHorizontal, Stethoscope } from 'lucide-react';
 
 import { buildTiles, byTileOrder, isTileShown } from '../utils/tilesConfig';
 import { buildEventDisplayConfigs } from '../utils/eventDisplay';
@@ -23,7 +23,7 @@ interface QuickAddSheetProps {
 
 export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
   const navigate = useNavigate();
-  const { selectedPetId, getSelectedPet } = usePet();
+  const { selectedPetId, selectedPetName, getSelectedPet } = usePet();
   const { tilesSettings } = usePetTilesSettings(selectedPetId);
   const { eventTypes } = useEventTypes();
   const displayConfigs = useMemo(() => buildEventDisplayConfigs(eventTypes), [eventTypes]);
@@ -61,7 +61,6 @@ export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
           label={tile.title}
           icon={displayConfigs[tile.id]?.icon}
           color={tile.color}
-          badge={tile.custom ? 'Свой' : undefined}
           onClick={() => {
             close();
             navigate(`/form/${tile.id}`);
@@ -72,7 +71,11 @@ export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
   );
 
   return (
-    <AddSheet visible={visible} onClose={close}>
+    <AddSheet
+      visible={visible}
+      onClose={close}
+      subtitle={selectedPetName ? `Питомец: ${selectedPetName}` : undefined}
+    >
       {tiles.length === 0 && (
         // Every tile is hidden in the settings: said, with the way back, not an empty sheet.
         <div className="addsheet__note">
@@ -93,6 +96,18 @@ export function QuickAddSheet({ visible, onClose }: QuickAddSheetProps) {
       {/* Secondary actions grouped cleanly beneath a hairline divider with directional cues. */}
       {(selectedPetId || (tiles.length > 0 && (others.length > 0 || isOwner))) && (
         <div className="addsheet__links">
+          {selectedPetId && (
+            <AddLink
+              icon={Pill}
+              trailing="chevron"
+              onClick={() => {
+                close();
+                navigate('/medications');
+              }}
+            >
+              Отметить приём лекарства
+            </AddLink>
+          )}
           {selectedPetId && (
             <AddLink
               icon={Stethoscope}

@@ -99,7 +99,7 @@ export function VisitPrepForm() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['medical-card', id] });
       // What happened to the note, said as it happened: only a note that was there can be taken away.
-      showToast.success(empty && saved ? 'Заметка к приёму убрана' : empty ? 'Заметка не заполнена' : 'Записано к приёму');
+      showToast.success(empty && saved ? 'Заметка к визиту убрана' : empty ? 'Заметка не заполнена' : 'Записано к визиту');
       release();
       goBack(navigate, cardPath);
     },
@@ -157,7 +157,7 @@ export function VisitPrepForm() {
       <div className="max-width-container">
         <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-lg)' }}>
           <div className="screen-head">
-            <h1 className="screen-title">К приёму</h1>
+            <h1 className="screen-title">Заметки к визиту</h1>
           </div>
           <p className="medrec__pet">
             Питомец: <strong className="pet-name" style={{ color: 'var(--app-text-primary)' }}>{query.data.pet.name}</strong>
@@ -194,14 +194,14 @@ export function VisitPrepForm() {
         </MdForm>
 
         <div className="form-sticky-action safe-area-padding">
-          <SpinnerButton loading={save.isPending} onClick={() => save.mutate()}>
-            {empty && saved ? 'Убрать заметку' : 'Сохранить'}
-          </SpinnerButton>
-        </div>
-        <div className="safe-area-padding form-actions">
-          <MdButton block variant="outlined" neutral size="large" onClick={() => goBack(navigate, cardPath)}>
-            Отмена
-          </MdButton>
+          <div className="form-sticky-action__pair">
+            <MdButton block variant="outlined" neutral size="large" onClick={() => goBack(navigate, cardPath)}>
+              Отмена
+            </MdButton>
+            <SpinnerButton loading={save.isPending} onClick={() => save.mutate()}>
+              {empty && saved ? 'Убрать заметку' : 'Сохранить'}
+            </SpinnerButton>
+          </div>
         </div>
       </div>
       {leaveDialog}

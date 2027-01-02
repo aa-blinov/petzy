@@ -94,7 +94,7 @@ export function AccountPassword() {
           <MdFormItem label="Текущий пароль" description={shows('current') && !current ? <FieldError message="Введите текущий пароль" /> : undefined}>
             <MdInput type="password" value={current} onChange={setCurrent} onBlur={touch('current')} autoComplete="current-password" />
           </MdFormItem>
-          <MdFormItem label="Новый пароль" description={shows('next') && nextError ? <FieldError message={nextError} /> : 'Не короче 8 символов, хотя бы три разных и не логин'}>
+          <MdFormItem label="Новый пароль" description={shows('next') && nextError ? <FieldError message={nextError} /> : 'От 8 символов, минимум 3 разных знака и не логин'}>
             <MdInput type="password" value={next} onChange={setNext} onBlur={touch('next')} autoComplete="new-password" />
           </MdFormItem>
           <MdFormItem label="Новый пароль ещё раз" description={shows('repeat') && repeatError ? <FieldError message={repeatError} /> : undefined}>

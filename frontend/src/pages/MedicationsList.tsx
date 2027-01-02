@@ -11,7 +11,8 @@ import { getApiErrorMessage } from '../utils/apiError';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MdBottomSheet, MdButton, MdDialog, MdInput, MdSearchBar } from '../components/md';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Clock, Pill, Droplets, Syringe, Pencil, Trash2 } from 'lucide-react';
+import { Clock, Pill, Droplets, Syringe, Pencil, SkipForward, Trash2 } from 'lucide-react';
+import { formatScheduleDays } from '../utils/medicationSchedule';
 import { medicationsListQuery, medicationsService, type IntakeInput, type Medication } from '../services/medications.service';
 import { IntakeDeclined, logIntakeAsking } from '../utils/duplicateIntake';
 import { AppPullToRefresh } from '../components/AppPullToRefresh';
@@ -56,8 +57,17 @@ function todayProgress(med: Medication): string {
     const next = open.find((t) => t > now);
     // More doses than the schedule has (a vet said so, a missed one made up): said, not hidden behind «1 из 1».
     const extra = open.length === 0 ? (med.intakes_today ?? 0) - total : 0;
+    const doneCount = total - open.length;
+    if (doneCount === 0 && total <= 1 && missed.length > 0) {
+        return [
+            `Сегодня не отмечено в ${missed.join(', ')}`,
+            next ? `дальше в ${next}` : '',
+        ]
+            .filter(Boolean)
+            .join(', ');
+    }
     return [
-        `Сегодня ${total - open.length} из ${total}`,
+        doneCount === 0 && total <= 1 ? 'Сегодня не отмечено' : `Сегодня ${doneCount} из ${total}`,
         extra > 0 ? `ещё приёмов: ${extra}` : '',
         missed.length > 0 ? `не отмечено в ${missed.join(', ')}` : '',
         next ? `дальше в ${next}` : '',
@@ -232,7 +242,7 @@ export function MedicationsList() {
                 message: skipped
                     ? `${name}: приём пропущен`
                     : ran_out
-                        ? `${name}: принято, лекарство закончилось. Пополните остаток`
+                        ? `${name}: принято, лекарство закончилось. Обновите остаток`
                         : atNow
                             ? `${name}: приём отмечен`
                             : `${name}: отмечено, дали ${whenPhrase(when)}`,
@@ -349,10 +359,10 @@ export function MedicationsList() {
         onSuccess: (current, { id }) => {
             queryClient.invalidateQueries({ queryKey: ['medications'] });
             const med = medications.find((m) => m._id === id);
-            showToast.success(`Остаток пополнен: ${formatAmount(current)} ${med?.dose_unit || 'доз'}`);
+            showToast.success(`Остаток обновлён: ${formatAmount(current)} ${med?.dose_unit || 'доз'}`);
         },
         onError: (err: unknown) => {
-            showToast.failure(getApiErrorMessage(err, 'Не удалось пополнить остаток'));
+            showToast.failure(getApiErrorMessage(err, 'Не удалось обновить остаток'));
         },
     });
     const openRestock = (med: Medication) => {
@@ -407,7 +417,7 @@ export function MedicationsList() {
         // the press put the message away from the field it was about, and the dialog
         // stayed open with nothing to explain why.
         if (!amount || amount <= 0) {
-            setRestock((prev) => ({ ...prev, error: 'Укажите, сколько купили' }));
+            setRestock((prev) => ({ ...prev, error: 'Укажите, сколько добавили' }));
             return;
         }
         restockMutation.mutate({ id: restock.medication._id, amount });
@@ -606,7 +616,7 @@ export function MedicationsList() {
                                             <span>
                                                 {isAsNeeded(med)
                                                     ? 'По необходимости'
-                                                    : `${med.schedule.days.length === 7 ? 'Ежедневно' : 'В выбранные дни'} в ${med.schedule.times.join(', ')}`}
+                                                    : `${formatScheduleDays(med.schedule.days)} в ${med.schedule.times.join(', ')}`}
                                             </span>
                                         </div>
 
@@ -727,7 +737,7 @@ export function MedicationsList() {
                                                         onClick={() => openRestock(med)}
                                                         style={{ flexShrink: 0, minHeight: 'var(--touch-min)' }}
                                                     >
-                                                        Пополнить
+                                                        Обновить остаток
                                                     </MdButton>
                                                 </div>
                                             );
@@ -738,7 +748,7 @@ export function MedicationsList() {
                                         <div style={{ marginTop: 'var(--spacing-md)' }} onClick={(e) => e.stopPropagation()}>
                                             <MdButton
                                                 block
-                                                variant="outlined"
+                                                variant={doneToday(med) || awaitingSend(med) ? 'outlined' : pastSlotToday(med) ? 'filled' : 'tonal'}
                                                 neutral={doneToday(med) || awaitingSend(med)}
                                                 onClick={() => logNow(med)}
                                                 loading={intakeMutation.isPending && intakeMutation.variables?.id === med._id}
@@ -753,28 +763,45 @@ export function MedicationsList() {
                                             >
                                                 {awaitingSend(med) ? 'Не отправлено' : doneToday(med) ? 'На сегодня всё' : `Дали сейчас (${formatAmount(med.default_dose || 1)} ${med.dose_unit || ''})`}
                                             </MdButton>
-                                            {/* The card keeps one button: the dose that is due. The other two are rare
-                                                and used to stand as loud as it did, three full-width blocks to a course,
-                                                which turned the list into a panel of buttons. As quiet doors on one line
-                                                they are still one tap away, and the record stays the loudest thing. */}
                                             <div className="med-card__aside-row" onClick={(e) => e.stopPropagation()}>
                                                 {!doneToday(med) && (
-                                                    <button
-                                                        type="button"
-                                                        className="med-card__aside touch-target"
-                                                        onClick={() => handleLogIntake(med)}
-                                                        disabled={awaitingSend(med)}
-                                                        aria-label={`Другое время или доза: ${med.name}`}
-                                                    >
-                                                        Другое время или доза
-                                                    </button>
+                                                    <>
+                                                        <button
+                                                            type="button"
+                                                            className="med-card__aside tap-feedback touch-target"
+                                                            onClick={() => handleLogIntake(med)}
+                                                            disabled={awaitingSend(med)}
+                                                            aria-label={`Другое время или доза: ${med.name}`}
+                                                        >
+                                                            <Clock size={14} strokeWidth={2} aria-hidden />
+                                                            Другое время / доза
+                                                        </button>
+                                                        {med.schedule.times.length > 0 && (
+                                                            <button
+                                                                type="button"
+                                                                className="med-card__aside med-card__aside--muted tap-feedback touch-target"
+                                                                disabled={awaitingSend(med) || intakeMutation.isPending}
+                                                                aria-label={`Пропустить приём: ${med.name}`}
+                                                                onClick={() => {
+                                                                    const slot = pastSlotToday(med);
+                                                                    intakeMutation.mutate({
+                                                                        id: med._id,
+                                                                        when: slot ? { date: nowWhen().date, time: slot } : nowWhen(),
+                                                                        skipped: true,
+                                                                        slot,
+                                                                    });
+                                                                }}
+                                                            >
+                                                                <SkipForward size={14} strokeWidth={2} aria-hidden />
+                                                                Пропустить
+                                                            </button>
+                                                        )}
+                                                    </>
                                                 )}
                                                 {doneToday(med) && (
-                                                    // Every dose of the day is handled, and one more was given (a vet said so, a missed
-                                                    // one made up): written down on purpose, not through a stale screen.
                                                     <button
                                                         type="button"
-                                                        className="med-card__aside touch-target"
+                                                        className="med-card__aside tap-feedback touch-target"
                                                         onClick={() => handleLogIntake(med)}
                                                         aria-label={`Записать дополнительный приём: ${med.name}`}
                                                     >
@@ -804,6 +831,7 @@ export function MedicationsList() {
             {medications.length > 0 && (
                 <Fab
                     label="Добавить лекарство"
+                    text="Лекарство"
                     onIntent={() => void loadMedicationForm().catch(() => undefined)}
                     onClick={() => navigate('/medications/new')}
                 />
@@ -898,8 +926,8 @@ export function MedicationsList() {
 
             <MdDialog
                 visible={!!restock.medication}
-                title="Пополнить остаток"
-                aria-label="Пополнить остаток"
+                title="Обновить остаток"
+                aria-label="Обновить остаток"
                 content={
                     restock.medication && (
                         <div style={{ textAlign: 'center' }}>
@@ -907,7 +935,7 @@ export function MedicationsList() {
                                 {restock.medication.name}: сейчас {formatAmount(Math.max(0, restock.medication.inventory_current ?? 0))} {restock.medication.dose_unit || 'доз'}
                             </div>
                             <div style={{ fontSize: 'var(--text-lg)', fontWeight: 500, marginBottom: 'var(--spacing-lg)' }}>
-                                Сколько купили?
+                                Сколько добавили?
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
                                 <MdInput
@@ -916,7 +944,7 @@ export function MedicationsList() {
                                     inputMode="decimal"
                                     placeholder="0"
                                     autoFocus
-                                    aria-label="Сколько купили"
+                                    aria-label="Сколько добавили"
                                     aria-invalid={!!restock.error}
                                     aria-describedby={restock.error ? 'restock-amount-error' : undefined}
                                     onChange={(val) => {

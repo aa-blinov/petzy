@@ -14,13 +14,13 @@ async def main():
         await pg.goto(BASE + card)
         await settle(pg)
         check(
-            "the reading view offers «Ссылка для врача»",
-            await pg.get_by_role("button", name="Ссылка для врача").count() == 1,
+            "the reading view offers «Показать врачу»",
+            await pg.get_by_role("button", name="Показать врачу").count() == 1,
         )
-        await pg.get_by_role("button", name="Ссылка для врача").click()
+        await pg.get_by_role("button", name="Показать врачу").click()
         await settle(pg, 150)
         t = await pg.inner_text("body")
-        check("the sheet says what it is and warns", "без входа и только прочитает" in t and "только врачу" in t)
+        check("the sheet says what it is and warns", "без входа" in t and "только врачу" in t)
         await pg.get_by_role("button", name="1 день").click()
         await pg.get_by_role("button", name="Создать ссылку").click()
         await settle(pg, 150)
@@ -52,7 +52,7 @@ async def main():
         check(
             "with a PDF and without the link door",
             await vet.get_by_role("button", name="Скачать PDF").count() >= 1
-            and await vet.get_by_role("button", name="Ссылка для врача").count() == 0,
+            and await vet.get_by_role("button", name="Показать врачу").count() == 0,
         )
         check("it says until when", "Ссылка действует до" in t)
         check("the pet's name is the title of the page", (await vet.locator("h1").all_inner_texts()) == ["Рекс"])

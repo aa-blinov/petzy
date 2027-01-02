@@ -45,21 +45,24 @@ describe('единая шторка MdBottomSheet', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  it('ручка едина: интерактивная при обычном закрытии и статичная при closeOnMaskClick={false}', () => {
+  it('кнопка закрытия видна при обычном закрытии и скрыта при closeOnMaskClick={false}', () => {
     const { rerender } = render(
       <MdBottomSheet visible onClose={() => undefined} label="Обычная шторка">
         <p>текст</p>
       </MdBottomSheet>,
     )
+    const closeButton = document.body.querySelector('.md-sheet__close')!
+    expect(closeButton.getAttribute('aria-label')).toBe('Закрыть')
     const interactiveHandle = document.body.querySelector('.md-sheet__handle')!
-    expect(interactiveHandle.getAttribute('role')).toBe('button')
-    expect(interactiveHandle.getAttribute('aria-label')).toBe('Закрыть')
+    expect(interactiveHandle.getAttribute('role')).toBeNull()
+    expect(interactiveHandle.getAttribute('aria-hidden')).toBe('true')
 
     rerender(
       <MdBottomSheet visible closeOnMaskClick={false} onClose={() => undefined} label="Форма с подтверждением">
         <p>текст</p>
       </MdBottomSheet>,
     )
+    expect(document.body.querySelector('.md-sheet__close')).toBeNull()
     const staticHandle = document.body.querySelector('.md-sheet__handle')!
     expect(staticHandle.className).toContain('md-sheet__handle--static')
     expect(staticHandle.getAttribute('role')).toBeNull()

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Settings } from '../../src/pages/Settings';
@@ -116,25 +116,31 @@ describe('Settings', () => {
   it('groups global pet settings separately from selected pet settings and renders clear descriptions', async () => {
     renderSettings();
 
-    const allPetsHeading = screen.getByRole('heading', { name: 'Все питомцы' });
-    const allPetsSection = allPetsHeading.closest('section')!;
-    expect(within(allPetsSection).getByText('Мои питомцы')).toBeTruthy();
-    expect(within(allPetsSection).getByText('Ссылки на медкарту')).toBeTruthy();
-    expect(within(allPetsSection).getByText('Типы записей')).toBeTruthy();
-    expect(within(allPetsSection).getByText('Свои виды записей для всех питомцев')).toBeTruthy();
+    const mainHeading = screen.getByRole('heading', { name: 'Питомцы и напоминания' });
+    const mainSection = mainHeading.closest('section')!;
+    expect(within(mainSection).getByText('Мои питомцы')).toBeTruthy();
+    expect(within(mainSection).getByText('Напоминания')).toBeTruthy();
+    expect(within(mainSection).getByText('Тема оформления')).toBeTruthy();
 
     const petHeading = screen.getByRole('heading', { name: 'Питомец' });
     const petSection = petHeading.closest('section')!;
     expect(within(petSection).getByText('Рекс')).toBeTruthy();
-    expect(within(petSection).getByText('Оформление питомца')).toBeTruthy();
     expect(within(petSection).getByText('Данные для врача')).toBeTruthy();
-    expect(within(petSection).getByText('Типы записей питомца')).toBeTruthy();
-    expect(within(petSection).getByText('Какие записи в меню «+» и в каком порядке')).toBeTruthy();
+    expect(within(petSection).getByText('Кнопки в меню «+»')).toBeTruthy();
+    expect(within(petSection).getByText('Какие записи показывать и в каком порядке')).toBeTruthy();
+    expect(within(petSection).getByText('Свои типы записей')).toBeTruthy();
+    expect(within(petSection).getByText('Создать свой вид записи с нужными полями')).toBeTruthy();
     expect(within(petSection).getByText('Значения по умолчанию')).toBeTruthy();
     expect(within(petSection).getByText('Запомненные поля форм: корм, дозы и другое')).toBeTruthy();
+    expect(within(petSection).getByText('Ссылки на медкарту')).toBeTruthy();
     expect(within(petSection).getByText('Экспорт записей')).toBeTruthy();
+    expect(within(petSection).getByText('Оформление питомца')).toBeTruthy();
 
-    expect(screen.getByText('Подключить ИИ-ассистента по OAuth или токену')).toBeTruthy();
+    expect(screen.queryByText('Доступ для ассистентов')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Дополнительно' }));
+    expect(screen.getByText('Доступ для ассистентов')).toBeTruthy();
+    expect(screen.getByText('Подключить внешнего ИИ-помощника')).toBeTruthy();
+
     expect(screen.getByText('Только на этом устройстве')).toBeTruthy();
     expect(screen.getByText('Закрыть вход на других телефонах и в браузерах')).toBeTruthy();
     expect(screen.getByText('Сохраняется на этом устройстве')).toBeTruthy();
@@ -161,7 +167,7 @@ describe('Settings', () => {
     });
     renderSettings();
 
-    const rowLabel = screen.getByText('Типы записей питомца');
+    const rowLabel = screen.getByText('Кнопки в меню «+»');
     expect(rowLabel.closest('button')).toBeNull();
     expect(screen.getByText('Меняет только владелец питомца')).toBeTruthy();
   });
@@ -176,6 +182,6 @@ describe('Settings', () => {
     const footer = await screen.findByText(/сервер 230fe5d/);
     expect(footer.closest('footer')?.className).toBe('settings-version');
     expect(within(footer.closest('footer')!).getByText('Версия')).toBeTruthy();
-    expect(footer.textContent).toMatch(/^Приложение/);
+    expect(footer.textContent).toBe('Приложение: локальная сборка, сервер 230fe5d');
   });
 });

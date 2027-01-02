@@ -11,7 +11,7 @@ import asyncio
 from common import BASE, api, async_playwright, check, login, new_page, summary, settle
 
 PET = "qa-strip-owner"
-LINK = "Записать повторную прививку"
+LINK = "Отметить сделанную прививку"
 
 
 async def main():

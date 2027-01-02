@@ -9,7 +9,7 @@ import asyncio
 from common import BASE, api, async_playwright, check, login, new_page, summary, settle
 
 COURSE = "Тест-Ссылка"
-TITLE = "Пополнить остаток"
+TITLE = "Обновить остаток"
 
 
 async def main():

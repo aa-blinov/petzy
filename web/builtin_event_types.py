@@ -98,7 +98,7 @@ BUILTIN_EVENT_TYPES: list[dict[str, Any]] = [
     },
     {
         "key": "defecation",
-        "label": "Дефекация",
+        "label": "Стул",
         "icon": "toilet",
         "color": "green",
         "fields": [
@@ -130,7 +130,7 @@ BUILTIN_EVENT_TYPES: list[dict[str, Any]] = [
     },
     {
         "key": "eye_drops",
-        "label": "Закапывание глаз",
+        "label": "Капли в глаза",
         "icon": "eye",
         "color": "teal",
         "fields": [
@@ -487,6 +487,8 @@ def backfill_litter_type(db) -> int:
 _OLD_DEFAULT_LABELS = {
     "feeding": ("Дневная порция", "Кормление"),
     "cage_cleaning": ("Уборка клетки", "Уборка клетки или террариума"),
+    "defecation": ("Дефекация", "Стул"),
+    "eye_drops": ("Закапывание глаз", "Капли в глаза"),
 }
 _OLD_DEFAULT_FIELD_LABELS = {("feeding", "food_weight"): ("Вес корма", "Вес корма (г)")}
 

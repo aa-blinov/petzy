@@ -58,7 +58,10 @@ async def open_weight_form(pg):
     weight_in_sheet = sheet.get_by_text("Вес", exact=True).first
     await weight_in_sheet.wait_for(state="visible", timeout=8000)
     await weight_in_sheet.click()
-    await wait_until(pg, lambda t: "/form/weight" in pg.url and "Когда было" in t)
+    await wait_until(pg, lambda t: "/form/weight" in pg.url and "Вес (кг)" in t)
+    await pg.get_by_role("button", name="Изменить", exact=True).click()
+    await pg.locator("button.form-disclosure").click()
+    await wait_until(pg, lambda t: "Когда было" in t)
 
 
 async def main():

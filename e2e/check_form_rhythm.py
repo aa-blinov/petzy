@@ -93,6 +93,9 @@ async def main() -> None:
         # 1. The row height, in three forms whose one-field rows hold a switch, a text input and
         #    a picker at once — the three that used to disagree.
         await pg.goto(BASE + "/form/weight")
+        await wait_until(pg, lambda t: "Вес (кг)" in t)
+        await pg.get_by_role("button", name="Изменить", exact=True).click()
+        await pg.locator("button.form-disclosure").click()
         await wait_until(pg, lambda t: "Корм" in t)
         await pg.wait_for_timeout(500)
         await check_rows_one_height(pg, "запись веса")
@@ -103,7 +106,9 @@ async def main() -> None:
         await check_byline(pg, "запись веса", TITLE_BLOCK, ".safe-area-padding p")
 
         await pg.goto(BASE + "/medications/new")
-        await wait_until(pg, lambda t: "На упаковке" in t)
+        await wait_until(pg, lambda t: "Частота" in t)
+        await pg.locator("button.form-disclosure").click()
+        await wait_until(pg, lambda t: "Дозировка" in t)
         await pg.wait_for_timeout(500)
         await check_rows_one_height(pg, "лекарство")
         await check_byline(pg, "лекарство", TITLE_BLOCK, "p.safe-area-padding")
@@ -128,7 +133,7 @@ async def main() -> None:
         await check_byline(pg, "значения по умолчанию", "h1", ".safe-area-padding p")
 
         await pg.goto(BASE + "/pet-events")
-        await wait_until(pg, lambda t: "Типы записей питомца" in t)
+        await wait_until(pg, lambda t: "Кнопки в меню «+»" in t)
         await pg.wait_for_timeout(500)
         await check_byline(pg, "типы записей питомца", "h1", ".safe-area-padding p")
 

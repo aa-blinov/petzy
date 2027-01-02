@@ -116,6 +116,7 @@ export function Register() {
   return (
     <AuthShell
       title="Новый аккаунт"
+      subtitle="Дневник здоровья питомца для вас и всей семьи"
       align="top"
       footer={
         <>
@@ -161,7 +162,7 @@ export function Register() {
       <MdForm layout="vertical" onFinish={handleSubmit}>
         <MdFormItem
           label={<span style={labelStyle}>Логин</span>}
-          description={below('username', usernameError, 'По нему вас найдут для общего доступа')}
+          description={below('username', usernameError, 'Латинские буквы и цифры для входа и приглашения в семью')}
         >
           <MdInput
             placeholder="например, vera"
@@ -176,7 +177,7 @@ export function Register() {
         </MdFormItem>
         <MdFormItem
           label={<span style={labelStyle}>Как к вам обращаться</span>}
-          description={below('name', nameError, 'Видят те, с кем вы делитесь питомцем')}
+          description={below('name', nameError, 'Будет видно рядом с вашими записями для семьи')}
         >
           <MdInput
             placeholder="Имя"
@@ -213,7 +214,7 @@ export function Register() {
           // it isn't a guess, the list is the server's.
           description={commonPassword
             ? <FieldError message={COMMON_PASSWORD_NOTE} />
-            : below('password', passwordError, 'Не короче 8 символов, хотя бы три разных')}
+            : below('password', passwordError, 'От 8 символов, минимум 3 разных знака (например, слово и цифры)')}
         >
           <MdInput
             type="password"
@@ -274,7 +275,7 @@ export function Register() {
                 политики конфиденциальности
               </a>
               <span style={{ display: 'block', color: 'var(--app-text-secondary)', fontSize: 'var(--text-xs)', marginTop: 2 }}>
-                Тексты откроются в новой вкладке
+                Откроются в новой вкладке, заполненные поля сохранятся
               </span>
             </span>
           </MdCheckboxField>

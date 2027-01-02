@@ -136,17 +136,17 @@ function ActiveMedicationsCard({
                                     className="feed-meds__action feed-meds__action--outlined touch-target"
                                     onClick={() => onRestock(med._id)}
                                 >
-                                    Пополнить
+                                    Обновить остаток
                                 </button>
                             ) : (
                                 <button
                                     type="button"
                                     className="feed-meds__action touch-target"
-                                    aria-label={`Дали: ${med.name}`}
+                                    aria-label={`Дали сейчас: ${med.name}`}
                                     disabled={busy}
                                     onClick={() => onQuickGive(med)}
                                 >
-                                    {busy ? '…' : 'Дали'}
+                                    {busy ? '…' : 'Дали сейчас'}
                                 </button>
                             )}
                         </div>
@@ -204,7 +204,7 @@ export function NextDoseWidget() {
                 kind === 'skip'
                     ? `${dose.name}: приём пропущен`
                     : ran_out
-                        ? `${dose.name}: принято, лекарство закончилось. Пополните остаток`
+                        ? `${dose.name}: принято, лекарство закончилось. Обновите остаток`
                         : kind === 'scheduled'
                             ? `${dose.name}: отмечено, дали в ${dose.time}${dose.carried_over ? ' вчера' : ''}`
                             : -minutesUntilDose(dose) > DUE_WINDOW_MINUTES
@@ -249,7 +249,7 @@ export function NextDoseWidget() {
             showUndo({
                 duration: INTAKE_UNDO_MS,
                 message: ran_out
-                    ? `${med.name}: принято, лекарство закончилось. Пополните остаток`
+                    ? `${med.name}: принято, лекарство закончилось. Обновите остаток`
                     : `${med.name}: приём отмечен`,
                 onUndo: async () => {
                     await medicationsService.deleteIntake(id);
@@ -326,6 +326,11 @@ export function NextDoseWidget() {
 
     // The next of today's doses: an overdue one first (the list is in time order).
     const nextDose = todays[0];
+    const nextCourse = activeCourses.find((m) => m._id === nextDose.medication_id);
+    const nextDoseOut = Boolean(nextCourse?.inventory_enabled && (nextCourse.inventory_current ?? 0) <= 0);
+    const nextDoseText = nextCourse?.default_dose
+        ? `${formatAmount(nextCourse.default_dose)}${nextCourse.dose_unit ? ` ${nextCourse.dose_unit}` : ''}`
+        : nextCourse?.dosage?.trim() || '';
     const sameTimeAsNext = todays.filter((d) => d !== nextDose && d.date === nextDose.date && d.time === nextDose.time).length;
     const minutesUntil = minutesUntilDose(nextDose);
     const due = nextDose.is_overdue || minutesUntil <= DUE_WINDOW_MINUTES;
@@ -335,14 +340,14 @@ export function NextDoseWidget() {
 
     return (
         <>
-            <div className="card-soft" style={{ padding: 'var(--spacing-lg)' }}>
+            <div className="card-soft" style={{ padding: 'var(--spacing-md)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--spacing-md)' }}>
                     <div style={{ display: 'flex', gap: 'var(--spacing-md)', minWidth: 0 }}>
                         <div
                             aria-hidden
                             style={{
-                                width: 44,
-                                height: 44,
+                                width: 40,
+                                height: 40,
                                 borderRadius: 'var(--radius-md)',
                                 background: 'var(--app-accent-soft)',
                                 color: 'var(--app-accent-deep)',
@@ -355,7 +360,7 @@ export function NextDoseWidget() {
                             <Pill size={20} strokeWidth={2} style={{ display: 'block' }} />
                         </div>
                         <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: 'var(--text-xs)', color: due ? 'var(--app-accent-deep)' : 'var(--app-text-secondary)', fontWeight: due ? 700 : 400, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                            <div style={{ fontSize: 'var(--text-xs)', color: due ? 'var(--app-accent-deep)' : 'var(--app-text-secondary)', fontWeight: due ? 600 : 500 }}>
                                 {due ? 'Пора дать лекарство' : 'Следующий приём'}
                             </div>
                             <h2
@@ -374,6 +379,7 @@ export function NextDoseWidget() {
                                 {nextDose.carried_over
                                     ? `вчера в ${nextDose.time}, не отмечено`
                                     : due ? `по расписанию в ${nextDose.time}` : `сегодня в ${nextDose.time}`}
+                                {nextDoseText ? `, ${nextDoseText}` : ''}
                             </div>
                             {todays.length > 1 && (
                                 <div style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>
@@ -388,10 +394,10 @@ export function NextDoseWidget() {
 
                 {nextDose.inventory_warning && (
                     <div style={{
-                        marginTop: 'var(--spacing-md)',
+                        marginTop: 'var(--spacing-sm)',
                         backgroundColor: 'var(--app-danger-soft)',
                         color: 'var(--app-danger-text)',
-                        padding: 'var(--spacing-sm) var(--spacing-md)',
+                        padding: 'var(--spacing-xs) var(--spacing-md)',
                         borderRadius: 'var(--radius-sm)',
                         display: 'flex',
                         alignItems: 'center',
@@ -399,19 +405,23 @@ export function NextDoseWidget() {
                         fontSize: 'var(--text-xs)',
                     }}>
                         <TriangleAlert size={16} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} />
-                        <span style={{ flex: 1 }}>{nextDose.name} заканчивается, пора купить</span>
+                        <span style={{ flex: 1 }}>
+                            {nextDoseOut
+                                ? `${nextDose.name}: закончилось, пора купить`
+                                : `${nextDose.name} заканчивается, пора купить`}
+                        </span>
                         <button
                             type="button"
                             className="touch-target"
                             onClick={() => navigate(`/medications?restock=${nextDose.medication_id}`)}
-                            style={{ border: 'none', background: 'transparent', color: 'inherit', font: 'inherit', fontWeight: 500, textDecoration: 'underline', padding: 'var(--spacing-xs)' }}
+                            style={{ border: 'none', background: 'transparent', color: 'inherit', font: 'inherit', fontWeight: 500, textDecoration: 'underline', padding: 'var(--spacing-xs)', whiteSpace: 'nowrap' }}
                         >
-                            Пополнить
+                            Обновить остаток
                         </button>
                     </div>
                 )}
 
-                <div style={{ marginTop: 'var(--spacing-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
+                <div style={{ marginTop: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
                     <MdButton
                         block
                         variant={due ? 'filled' : 'tonal'}

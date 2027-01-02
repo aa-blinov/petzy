@@ -92,6 +92,7 @@ export function Login() {
   return (
     <AuthShell
       title="Вход"
+      subtitle="Дневник здоровья питомца: кормления, вес, лекарства и медкарта"
       footer={
         <>
           <MdButton
@@ -150,7 +151,7 @@ export function Login() {
                   the two together read as the same sentence twice. The example also leaves the line a height,
                   so an empty field shows a caret instead of a gap. */}
               <MdInput
-                placeholder="например, demo"
+                placeholder="например, vera"
                 value={username}
                 onChange={(val) => setUsername(val)}
                 disabled={isLoading}

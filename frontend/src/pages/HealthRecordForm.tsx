@@ -32,7 +32,7 @@ import { LoadingSpinner } from '../components/LoadingSpinner';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
 import { NoPetState } from '../components/NoPetState';
-import { PawPrint } from 'lucide-react';
+import { ChevronDown, PawPrint } from 'lucide-react';
 import { onInvalidSubmit } from '../utils/formErrors';
 import { wallDate, wallTime } from '../utils/timezone';
 import './HealthRecordForm.css';
@@ -308,6 +308,8 @@ export function HealthRecordForm() {
   // the clock, because «two hours ago» is a moving target: recomputed a minute into filling the
   // form it would unmark itself under the finger that had just pressed it.
   const [whenChoice, setWhenChoice] = useState<{ label: string; date: string; time: string } | null>(null);
+  const [whenExpanded, setWhenExpanded] = useState(false);
+  const [extraExpanded, setExtraExpanded] = useState(false);
   const values = useWatch({ control: methods.control }) as Record<string, unknown>;
   const whenIs = (label: string) =>
     whenChoice?.label === label && whenChoice.date === values?.date && whenChoice.time === values?.time;
@@ -320,7 +322,7 @@ export function HealthRecordForm() {
 
   const {
     handleSubmit,
-    formState: { isSubmitting, isDirty },
+    formState: { isSubmitting, isDirty, errors },
     reset
   } = methods;
   const { dialog: leaveDialog, release } = useUnsavedChangesGuard(isDirty);
@@ -612,6 +614,79 @@ export function HealthRecordForm() {
   const textDefault = (value: unknown): string | undefined =>
     value === undefined || value === null ? undefined : String(value);
 
+  const requiredFields = fields.filter((f) => f.required);
+  const primaryFields = isEditing || requiredFields.length === 0 ? fields : requiredFields;
+  const primaryNames = new Set(primaryFields.map((f) => f.name));
+  const optionalFields = isEditing ? [] : fields.filter((f) => !primaryNames.has(f.name));
+  const hasOptionalErrors = optionalFields.some((f) => Boolean(errors[f.name]));
+  const filledFromOptionalDefaults = filledFromDefaults.some((f) => !primaryNames.has(f.name));
+  const showWhen = isEditing || whenExpanded || Boolean(errors.date || errors.time) || typedDates.blocked;
+  const showExtra = isEditing || extraExpanded || hasOptionalErrors || filledFromOptionalDefaults;
+
+  const whenSummary = (() => {
+    const rawDate = String(values?.date ?? '');
+    const rawTime = String(values?.time ?? '').slice(0, 5);
+    const shortDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? `${rawDate.slice(8, 10)}.${rawDate.slice(5, 7)}` : rawDate;
+    const isNow = rawDate === getCurrentDate() && (!whenChoice || whenChoice.label === 'Сейчас');
+    const prefix = whenChoice && whenChoice.date === rawDate && whenChoice.time === rawTime
+      ? whenChoice.label
+      : isNow
+        ? 'Сейчас'
+        : '';
+    if (prefix) return `${prefix} (${shortDate}${rawTime ? `, ${rawTime}` : ''})`;
+    return [shortDate, rawTime].filter(Boolean).join(', ') || 'Не выбрано';
+  })();
+
+  const renderFieldBlock = (field: FormFieldType) => (
+    <Fragment key={field.id}>
+      <FormField
+        field={field}
+        defaultValue={textDefault(defaultValues[field.name])}
+      />
+      {field.name === filledFromDefaults[filledFromDefaults.length - 1]?.name && (
+        <p style={{ margin: '0 var(--spacing-md) var(--spacing-sm)', fontSize: 'var(--text-xs)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
+          Подставлено из значений по умолчанию питомца: {filledFromDefaults.map((f) => f.label.toLowerCase()).join(', ')}. Чтобы убрать, выключите «Запоминать значения» под полем
+        </p>
+      )}
+      {defaultableNames.has(field.name) && (
+        <div className="choice-block choice-block--remember">
+          <div className="remember-row">
+            <span className="remember-row__label">Запоминать значения</span>
+            <div onMouseDown={(event) => event.preventDefault()}>
+              <MdSwitch
+                aria-label="Запоминать значения"
+                checked={isPinned(field.name)}
+                onChange={() => setPinChanged((prev) => ({ ...prev, [field.name]: !isPinned(field.name) }))}
+              />
+            </div>
+          </div>
+          <span className="choice-block__hint">Подставлять в следующие записи этого вида</span>
+        </div>
+      )}
+      {!isEditing && field.type === 'number' && (recentValues[field.name]?.length ?? 0) > 0 && (
+        <div className="choice-block">
+          <span className="choice-block__hint" aria-hidden>Как раньше</span>
+          <ChoiceChips
+            label="Как раньше"
+            columns={
+              recentValues[field.name].length === 3
+                ? 3
+                : recentValues[field.name].length >= 2
+                  ? 2
+                  : undefined
+            }
+          >
+            {recentValues[field.name].map((value) => (
+              <ChoiceChip key={value} pressed={recentIs(field.name, value)} onClick={() => methods.setValue(field.name, value, { shouldDirty: true, shouldValidate: true })}>
+                {value.replace('.', ',')}
+              </ChoiceChip>
+            ))}
+          </ChoiceChips>
+        </div>
+      )}
+    </Fragment>
+  );
+
   return (
     <div className="page-container page-container--bottom-cta">
       <div className="max-width-container">
@@ -657,132 +732,118 @@ export function HealthRecordForm() {
                 '--prefix-width': '7em'
               } as React.CSSProperties}
             >
-              {!isEditing && (
-                <div className="choice-block">
-                  <span className="choice-block__hint" aria-hidden>Когда было</span>
-                  {/* Written down afterwards: the common «when» is one tap, not two wheels turned by a finger. */}
-                  <ChoiceChips label="Когда" columns={2}>
-                    {WHEN_CHOICES.map((choice) => (
-                      <ChoiceChip
-                        key={choice.label}
-                        pressed={whenIs(choice.label)}
-                        onClick={() => {
-                          const at = choice.at(new Date());
-                          const date = formatDate(at);
-                          const time = formatTime(at);
-                          setWhenChoice({ label: choice.label, date, time });
-                          methods.setValue('date', date, { shouldDirty: true, shouldValidate: true });
-                          methods.setValue('time', time, { shouldDirty: true, shouldValidate: true });
-                        }}
-                      >
-                        {choice.label}
-                      </ChoiceChip>
-                    ))}
-                  </ChoiceChips>
+              {primaryFields.map(renderFieldBlock)}
+
+              {!showWhen ? (
+                <div className="form-when-summary" style={{ marginTop: 'var(--spacing-xs)' }}>
+                  <div className="form-when-summary__body">
+                    <span className="form-when-summary__label">Когда</span>
+                    <span className="form-when-summary__value">{whenSummary}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="form-when-summary__action tap-feedback"
+                    aria-expanded={false}
+                    onClick={() => setWhenExpanded(true)}
+                  >
+                    Изменить
+                  </button>
                 </div>
-              )}
-              <FormField field={{ name: 'date', type: 'date', label: 'Дата', required: true, id: 'event-date' }} defaultValue={textDefault(defaultValues.date)} onTypedProblem={typedDates.report('date')} refusals={typedDates.refusals} />
-              <FormField field={{ name: 'time', type: 'time', label: 'Время', required: true, id: 'event-time' }} defaultValue={textDefault(defaultValues.time)} />
-              {fields.map((field) => (
-                <Fragment key={field.id}>
-                  {/* No field opens the keyboard by itself. On a phone the form then arrives with the
-                      keys up: half the screen is covered, the page is already scrolled, and iOS pans the
-                      visual viewport to show the field, which is what left the header under the clock and
-                      the tab bar off its edge. The person taps the field they want to fill. */}
-                  <FormField
-                    field={field}
-                    defaultValue={textDefault(defaultValues[field.name])}
-                  />
-                  {field.name === filledFromDefaults[filledFromDefaults.length - 1]?.name && (
-                    // Under the last field that came filled, so that a value already there is not a surprise: where it came from and where to change it.
-                    <p style={{ margin: '0 var(--spacing-md) var(--spacing-sm)', fontSize: 'var(--text-xs)', lineHeight: 1.5, color: 'var(--app-text-secondary)' }}>
-                      Подставлено из значений по умолчанию питомца: {filledFromDefaults.map((f) => f.label.toLowerCase()).join(', ')}. Чтобы убрать, выключите «Запоминать значения» под полем
-                    </p>
-                  )}
-                  {defaultableNames.has(field.name) && (
-                    // Remembered for this pet: the next record of this kind starts with what is typed here, and another pet has its own.
-                    // A switch, not one of the chips above: this is a setting that stays, not an answer to the field. A chip said the
-                    // opposite of itself when pressed («Запомнить» became «Запомняется», a longer word), so the target grew under the
-                    // thumb that was already on it, and the row below re-wrapped.
-                    // A block of its own, not a row of the form: the label column here is 7em, and any label of two words
-                    // breaks onto a second line and takes the row from 48px to 70px. It also has room to say what the switch does.
-                    <div className="choice-block choice-block--remember">
-                      <div className="remember-row">
-                        <span className="remember-row__label">Запоминать значения</span>
-                        <div onMouseDown={(event) => event.preventDefault()}>
-                          {/* The same reason as on ChoiceChip: the form opens with the first field holding the focus,
-                              and leaving it puts a message about that field under it, which pushes this row down
-                              before the finger is up. The tap would land on the row that used to be there. */}
-                          <MdSwitch
-                            aria-label="Запоминать значения"
-                            checked={isPinned(field.name)}
-                            onChange={() => setPinChanged((prev) => ({ ...prev, [field.name]: !isPinned(field.name) }))}
-                          />
-                        </div>
-                      </div>
-                      <span className="choice-block__hint">Подставлять в следующие записи этого вида</span>
-                    </div>
-                  )}
-                  {!isEditing && field.type === 'number' && (recentValues[field.name]?.length ?? 0) > 0 && (
-                    // What was given or weighed last time is one tap, not typed from the start again.
+              ) : (
+                <>
+                  {!isEditing && (
                     <div className="choice-block">
-                      <span className="choice-block__hint" aria-hidden>Как раньше</span>
-                      <ChoiceChips
-                        label="Как раньше"
-                        columns={
-                          recentValues[field.name].length === 3
-                            ? 3
-                            : recentValues[field.name].length >= 2
-                              ? 2
-                              : undefined
-                        }
-                      >
-                        {recentValues[field.name].map((value) => (
-                          <ChoiceChip key={value} pressed={recentIs(field.name, value)} onClick={() => methods.setValue(field.name, value, { shouldDirty: true, shouldValidate: true })}>
-                            {value.replace('.', ',')}
+                      <span className="choice-block__hint" aria-hidden>Когда было</span>
+                      <ChoiceChips label="Когда" columns={2}>
+                        {WHEN_CHOICES.map((choice) => (
+                          <ChoiceChip
+                            key={choice.label}
+                            pressed={whenIs(choice.label)}
+                            onClick={() => {
+                              const at = choice.at(new Date());
+                              const date = formatDate(at);
+                              const time = formatTime(at);
+                              setWhenChoice({ label: choice.label, date, time });
+                              methods.setValue('date', date, { shouldDirty: true, shouldValidate: true });
+                              methods.setValue('time', time, { shouldDirty: true, shouldValidate: true });
+                            }}
+                          >
+                            {choice.label}
                           </ChoiceChip>
                         ))}
                       </ChoiceChips>
                     </div>
                   )}
-                </Fragment>
-              ))}
-              <FormField
-                field={{ name: 'comment', type: 'textarea', label: 'Заметка', placeholder: 'Необязательно', rows: 2, id: 'event-comment' }}
-                defaultValue={textDefault(defaultValues.comment)}
-              />
+                  <FormField field={{ name: 'date', type: 'date', label: 'Дата', required: true, id: 'event-date' }} defaultValue={textDefault(defaultValues.date)} onTypedProblem={typedDates.report('date')} refusals={typedDates.refusals} />
+                  <FormField field={{ name: 'time', type: 'time', label: 'Время', required: true, id: 'event-time' }} defaultValue={textDefault(defaultValues.time)} />
+                </>
+              )}
+
+              {!isEditing && (
+                <>
+                  <button
+                    type="button"
+                    className="form-disclosure tap-feedback"
+                    aria-expanded={showExtra}
+                    onClick={() => setExtraExpanded((v) => !v)}
+                  >
+                    <span>
+                      {optionalFields.length > 0
+                        ? `Дополнительно (${[...optionalFields.map((f) => f.label.toLowerCase()), 'заметка'].join(', ')})`
+                        : 'Дополнительно (заметка)'}
+                    </span>
+                    <ChevronDown size={18} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
+                  </button>
+                  {showExtra && (
+                    <>
+                      {optionalFields.map(renderFieldBlock)}
+                      <FormField
+                        field={{ name: 'comment', type: 'textarea', label: 'Заметка', placeholder: 'Необязательно', rows: 2, id: 'event-comment' }}
+                        defaultValue={textDefault(defaultValues.comment)}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+
+              {isEditing && (
+                <FormField
+                  field={{ name: 'comment', type: 'textarea', label: 'Заметка', placeholder: 'Необязательно', rows: 2, id: 'event-comment' }}
+                  defaultValue={textDefault(defaultValues.comment)}
+                />
+              )}
             </MdForm>
           </FormProvider>
 
-          {/* A long form: the main button stays above the tab bar (the hidden submit keeps Enter working). */}
+          {/* A long form: Cancel and the main button stay side by side above the tab bar so Cancel is never pushed under it. */}
           <div className="form-sticky-action safe-area-padding">
             <button
               style={{ display: 'none' }}
               type="submit"
               onClick={(e) => { e.preventDefault(); submit(); }}
             />
-            <MdButton
-              block
-              size="large"
-              onClick={submit}
-              loading={isSubmitting}
-            >
-              {id ? 'Сохранить' : 'Добавить'}
-            </MdButton>
+            <div className="form-sticky-action__pair">
+              <MdButton
+                block
+                variant="outlined"
+                neutral
+                size="large"
+                onClick={() => goBack(navigate, '/')}
+              >
+                Отмена
+              </MdButton>
+              <MdButton
+                block
+                size="large"
+                onClick={submit}
+                loading={isSubmitting}
+              >
+                {id ? 'Сохранить' : 'Добавить'}
+              </MdButton>
+            </div>
           </div>
-          <div className="safe-area-padding form-actions" style={{ paddingBottom: 'var(--spacing-xl)' }}>
-            <MdButton
-              block
-              variant="outlined"
-              neutral
-              size="large"
-              onClick={() => goBack(navigate, '/')}
-            >
-              Отмена
-            </MdButton>
-            {id && (
-              // Like the swipe on the timeline: no «Удалить эту запись?», the
-              // record goes and «Отменить» waits at the bottom.
+          {id && (
+            <div className="safe-area-padding form-actions" style={{ paddingBottom: 'var(--spacing-xl)' }}>
               <MdButton
                 block
                 size="large"
@@ -798,17 +859,14 @@ export function HealthRecordForm() {
                           ['timeline', 'history-timeline', 'stats', 'pet-summary', 'medical-card'].includes(query.queryKey[0] as string),
                       }),
                   });
-                  // In the app, not back in history: a form opened by its address has a previous page of another
-                  // document, and going back to it unloads this one. The page's exit then sends the delete at once,
-                  // with no «Отменить» left to offer. The bar lives in the app and survives this move.
                   release();
                   navigate('/', { replace: true });
                 }}
               >
                 Удалить запись
               </MdButton>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
       {leaveDialog}

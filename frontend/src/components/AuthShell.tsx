@@ -12,11 +12,13 @@ import { Link } from 'react-router-dom';
  */
 export function AuthShell({
   title,
+  subtitle,
   footer,
   align = 'center',
   children,
 }: {
   title?: string;
+  subtitle?: string;
   footer?: ReactNode;
   align?: 'center' | 'top';
   children: ReactNode;
@@ -59,6 +61,19 @@ export function AuthShell({
                screen's name belongs. A screen without a title keeps the
                wordmark as its `h1`. */}
             {title ? wordmark : <h1 style={{ margin: 0 }}>{wordmark}</h1>}
+            {subtitle && (
+              <p
+                style={{
+                  margin: '0 0 var(--spacing-md)',
+                  fontSize: 'var(--text-sm)',
+                  lineHeight: 1.45,
+                  textAlign: 'center',
+                  color: 'var(--app-text-secondary)',
+                }}
+              >
+                {subtitle}
+              </p>
+            )}
             {title && (
               <h1
                 style={{

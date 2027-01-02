@@ -17,18 +17,21 @@ export function AddSheet({
   visible,
   onClose,
   title = ADD_SHEET_TITLE,
+  subtitle,
   maxHeight = '75vh',
   children,
 }: {
   visible: boolean;
   onClose: () => void;
   title?: string;
+  subtitle?: string;
   maxHeight?: string;
   children: ReactNode;
 }) {
   return (
     <MdBottomSheet visible={visible} onClose={onClose} maxHeight={maxHeight} label={title}>
       <h2 className="md-sheet__title">{title}</h2>
+      {subtitle && <p className="md-sheet__subtitle">{subtitle}</p>}
       {children}
     </MdBottomSheet>
   );

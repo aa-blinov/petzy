@@ -27,7 +27,7 @@ async def main():
             check(
                 "no tab bar and no edit buttons: it stays a copy",
                 await pg.locator(".app-tab-bar, .bottom-tab-bar-container").count() == 0
-                and await pg.get_by_role("button", name="Ссылка для врача").count() == 0
+                and await pg.get_by_role("button", name="Показать врачу").count() == 0
                 and await pg.locator(".app-fab").count() == 0,
             )
             check("no horizontal scroll", await pg.evaluate("document.documentElement.scrollWidth - innerWidth") == 0)

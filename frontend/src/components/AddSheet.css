@@ -144,3 +144,57 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Vertical checklist layout for HistoryFilterSheet so filtering never looks like QuickAddSheet tiles. */
+.filter-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+}
+
+.filter-list__row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    width: 100%;
+    min-height: 48px;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: transparent;
+    color: var(--app-text-primary);
+    font: inherit;
+    font-size: var(--text-md);
+    font-weight: 400;
+    text-align: left;
+    cursor: pointer;
+}
+
+.filter-list__row--active {
+    background: var(--md-sys-color-primary-container);
+    color: var(--app-accent-deep);
+    font-weight: 600;
+}
+
+.filter-list__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--app-text-on-tile);
+}
+
+.filter-list__label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.filter-list__check {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--app-accent-deep);
+}

@@ -73,14 +73,14 @@ async def main() -> None:
                 ("профилактика", f"/pets/{pid}/medical-card/prevention", "Прививки"),
                 ("визиты", f"/pets/{pid}/medical-card/visits", "Визиты"),
                 ("данные для врача", f"/pets/{pid}/medical-profile", "Данные для врача"),
-                ("к приёму", f"/pets/{pid}/visit-prep", "К приёму"),
+                ("заметки к визиту", f"/pets/{pid}/visit-prep", "Заметки к визиту"),
                 ("настройки", "/settings", "Настройки"),
                 ("почта", "/settings/email", "Почта"),
                 ("пароль", "/settings/password", "Текущий пароль"),
                 ("значения по умолчанию", "/form-defaults", "Значения по умолчанию"),
-                ("типы записей питомца", "/pet-events", "Типы записей питомца"),
+                ("кнопки в меню +", "/pet-events", "Кнопки в меню «+»"),
                 ("оформление", "/pet-look", "Образы"),
-                ("типы записей", "/event-types", "Типы записей"),
+                ("свои типы записей", "/event-types", "Свои типы записей"),
                 ("новый тип записи", "/event-types/new", "Поля"),
             ]
             for name, path, ready in screens:

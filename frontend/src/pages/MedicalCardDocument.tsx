@@ -215,7 +215,7 @@ function RecordRow({ record, onOpen, onRepeat, onStop }: { record: MedicalRecord
       {/* Only where a repeat is asked for: a vaccination in its term has nothing to repeat yet (the «+» does it in two taps). */}
       {repeating && onRepeat && !record.superseded && (record.status === 'overdue' || record.status === 'soon') && (
         <button type="button" className="medcard__row-action" onClick={onRepeat}>
-          {record.kind === 'parasite' ? 'Записать повторную обработку' : 'Записать повторную прививку'}
+          {record.kind === 'parasite' ? 'Отметить сделанную обработку' : 'Отметить сделанную прививку'}
         </button>
       )}
       {onStop && record.status === 'overdue' && !record.superseded && (
@@ -335,7 +335,21 @@ function PrepRows({ prep }: { prep: VisitPrep }) {
  * The weight comes with it and with the day it was taken: it is what the doses are counted from,
  * and an old one is seen as old.
  */
-function Passport({ pet, weight, chip, bloodType, canCopy }: { pet: Card['pet']; weight: Card['weight']; chip: string | null; bloodType: string | null; canCopy: boolean }) {
+function Passport({
+  pet,
+  weight,
+  chip,
+  bloodType,
+  canCopy,
+  onEdit,
+}: {
+  pet: Card['pet'];
+  weight: Card['weight'];
+  chip: string | null;
+  bloodType: string | null;
+  canCopy: boolean;
+  onEdit?: () => void;
+}) {
   const identity = petIdentity(pet);
   const facts = petFacts(pet);
   const birthDate = petBirthDate(pet);
@@ -350,8 +364,17 @@ function Passport({ pet, weight, chip, bloodType, canCopy }: { pet: Card['pet'];
   return (
     <div className="medcard__passport">
       <div className="medcard__passport-body">
-        {identity && <div className="medcard__pet-facts">{identity}</div>}
-        {facts && <div className="medcard__pet-more">{facts}</div>}
+        <div className="medcard__passport-top">
+          <div style={{ minWidth: 0, flex: 1 }}>
+            {identity && <div className="medcard__pet-facts">{identity}</div>}
+            {facts && <div className="medcard__pet-more">{facts}</div>}
+          </div>
+          {onEdit && (
+            <button type="button" className="medcard__link medcard__link--quiet touch-target" onClick={onEdit} style={{ flexShrink: 0, marginTop: 0 }}>
+              Изменить
+            </button>
+          )}
+        </div>
         {birthDate && (
           <div className="medcard__pet-line">
             <span className="medcard__pet-dim">{birthDate}</span>
@@ -370,15 +393,16 @@ function Passport({ pet, weight, chip, bloodType, canCopy }: { pet: Card['pet'];
         </div>
         {bloodType && (
           <div className="medcard__pet-line">
-            <span className="medcard__pet-dim">Группа крови: {bloodType}</span>
+            <span className="medcard__pet-dim">Группа крови: {bloodType} (для врача)</span>
           </div>
         )}
         {chip && (
           <div className="medcard__pet-line">
             {canCopy ? (
               <button type="button" className="medcard__copy touch-target" onClick={copyChip} aria-label={`Скопировать номер чипа ${chip}`}>
-                Чип: {chip}
+                <span>Чип: {chip}</span>
                 <Copy size={14} strokeWidth={2.2} aria-hidden />
+                <span style={{ fontWeight: 500 }}>Скопировать</span>
               </button>
             ) : (
               <span className="medcard__pet-dim">Чип: {chip}</span>
@@ -433,9 +457,10 @@ function AttentionZone({ items, canAct, shared, petId }: { items: OverdueItem[];
         {items.map((item) => {
           const action = item.recordId
             ? item.kind === 'parasite'
-              ? 'Записать повторную обработку'
-              : 'Записать повторную прививку'
+              ? 'Отметить сделанную обработку'
+              : 'Отметить сделанную прививку'
             : 'Оформить как запись';
+          const prefix = item.kind === 'parasite' ? 'Просрочена обработка' : 'Просрочена прививка';
           const to = item.recordId
             ? `/pets/${petId}/medical-records/new?kind=${item.kind}&from=${item.recordId}`
             : `/pets/${petId}/medical-records/new?kind=vaccination&doc=${item.certId}`;
@@ -443,7 +468,7 @@ function AttentionZone({ items, canAct, shared, petId }: { items: OverdueItem[];
             <li key={item.id} className="medcard__attention-item">
               <AlertTriangle size={20} strokeWidth={2.2} aria-hidden className="medcard__attention-icon" />
               <div className="medcard__attention-body">
-                <div className="medcard__attention-title">{item.title}</div>
+                <div className="medcard__attention-title">{`${prefix}: ${item.title}`}</div>
                 <div className="medcard__attention-text">{item.text}</div>
                 {canAct && (
                   <a className="medcard__attention-link" href={to}>
@@ -743,7 +768,16 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, hand
 
   return (
     <div className="medcard medcard--document">
-      <Passport pet={card.pet} weight={weight} chip={card.profile.chip_number ?? null} bloodType={card.profile.blood_type ?? null} canCopy={owner} />
+      <AttentionZone items={items} canAct={canAct} shared={!!shared} petId={petId} />
+
+      <Passport
+        pet={card.pet}
+        weight={weight}
+        chip={card.profile.chip_number ?? null}
+        bloodType={card.profile.blood_type ?? null}
+        canCopy={owner}
+        onEdit={owner ? () => navigate(profileTo) : undefined}
+      />
 
       {/* An untouched copy by a link says so in this same line: a second lead paragraph
           below would duplicate the element the card's gaps are measured on. */}
@@ -760,10 +794,28 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, hand
 
       {afterPassport}
 
-      <AttentionZone items={items} canAct={canAct} shared={!!shared} petId={petId} />
-
       {/* How far the owner is from a complete card is the owner's business: the doctor opens a copy, not a task list. */}
       {!shared && <ReadinessBlock card={card} petId={petId} canAct={canAct} navigate={navigate} />}
+
+      <nav className="medcard__anchors" aria-label="Разделы медкарты">
+        {[
+          { id: 'medcard-risks', label: 'Главное' },
+          { id: 'medcard-meds', label: 'Лекарства' },
+          { id: 'medcard-prevention', label: 'Прививки' },
+          { id: 'medcard-visits', label: 'Визиты' },
+          { id: 'medcard-documents', label: 'Анализы' },
+          { id: 'medcard-clinic', label: 'Клиника' },
+        ].map((anchor) => (
+          <button
+            key={anchor.id}
+            type="button"
+            className="medcard__anchor tap-feedback"
+            onClick={() => document.getElementById(anchor.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            {anchor.label}
+          </button>
+        ))}
+      </nav>
 
       {/* What could harm comes first: allergies and conditions are read before anything else on the card. */}
       <DocSection
@@ -776,7 +828,7 @@ export function CardDocument({ card, petId, hidden, owner, navigate, onPdf, hand
 
       <DocSection
         id="medcard-prep"
-        title="К приёму"
+        title="Заметки к визиту"
         links={owner ? [{ label: card.visit_prep ? 'Изменить' : 'Добавить', onClick: () => navigate(`/pets/${petId}/visit-prep`) }] : undefined}
       >
         {card.visit_prep ? (

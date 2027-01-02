@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Download } from 'lucide-react';
 import { MdBottomSheet, MdButton } from './md';
 
 import { getApiErrorMessage } from '../utils/apiError';
@@ -23,12 +24,28 @@ export const MAX_ACTIVE_SHARES = 10;
  * once. The address is shown once, as it was made (the server keeps only a hash of its secret), then only the links that still
  * work are listed, each with «Отозвать».
  */
-export function MedicalShareSheet({ visible, petId, petName, onClose }: { visible: boolean; petId: string; petName: string; onClose: () => void }) {
+export function MedicalShareSheet({
+  visible,
+  petId,
+  petName,
+  canShareLink = true,
+  onPdf,
+  saving = false,
+  onClose,
+}: {
+  visible: boolean;
+  petId: string;
+  petName: string;
+  canShareLink?: boolean;
+  onPdf?: () => void;
+  saving?: boolean;
+  onClose: () => void;
+}) {
   const queryClient = useQueryClient();
   const [days, setDays] = useState<'1' | '7' | '30'>('7');
   const [made, setMade] = useState<CreatedShare | null>(null);
 
-  const shares = useQuery({ queryKey: ['medical-shares', petId], queryFn: () => medicalShareService.list(petId), enabled: visible });
+  const shares = useQuery({ queryKey: ['medical-shares', petId], queryFn: () => medicalShareService.list(petId), enabled: visible && canShareLink });
   const create = useMutation({
     mutationFn: () => medicalShareService.create(petId, Number(days) as 1 | 7 | 30),
     onSuccess: (result) => {
@@ -72,16 +89,25 @@ export function MedicalShareSheet({ visible, petId, petName, onClose }: { visibl
   };
 
   return (
-    <MdBottomSheet visible={visible} onClose={close} maxHeight="85vh" label="Ссылка для врача">
-      <h2 className="md-sheet__title">Ссылка для врача</h2>
-        <p className="shsheet__lead">Врач откроет карту {petName} без входа и только прочитает её. Ссылка перестанет работать через выбранное время, её можно отозвать в любой момент</p>
+    <MdBottomSheet visible={visible} onClose={close} maxHeight="85vh" label="Показать врачу">
+      <h2 className="md-sheet__title">Показать врачу</h2>
+        <p className="shsheet__lead">Скачайте PDF или создайте ссылку для чтения карты {petName} без входа</p>
 
-        {!made && (
+        {onPdf && (
+          <div className="shsheet__group">
+            <MdButton block variant="tonal" size="large" icon={<Download size={18} strokeWidth={2.2} />} loading={saving} disabled={saving} onClick={onPdf}>
+              Скачать PDF
+            </MdButton>
+          </div>
+        )}
+
+        {canShareLink && !made && (
           <>
-            <div className="shsheet__group">
+            <h3 className="shsheet__list-title" style={{ marginTop: 'var(--spacing-lg)' }}>Ссылка для врача</h3>
+            <div className="shsheet__group" style={{ marginTop: 'var(--spacing-xs)' }}>
               <Segmented label="Сколько действует ссылка" value={days} options={DAYS.map((d) => ({ value: d.value, label: d.label }))} onChange={setDays} />
             </div>
-            <p className="shsheet__note">Врач увидит разделы «Здоровье и аллергии», «К приёму», «Лекарства», «Вес», «Прививки и обработки», «Визиты и операции», «Анализы и заключения», «Клиника и врачи» с телефонами и «Питание и условия». Отправляйте ссылку только врачу</p>
+            <p className="shsheet__note">Врач увидит разделы «Здоровье и аллергии», «Заметки к визиту», «Лекарства», «Вес», «Прививки и обработки», «Визиты и операции», «Анализы и заключения», «Клиника и врачи» с телефонами и «Питание и условия». Отправляйте ссылку только врачу</p>
             <p className="shsheet__note">
               Занято {active} из {MAX_ACTIVE_SHARES} ссылок
               {active >= MAX_ACTIVE_SHARES ? ', отзовите ненужные, чтобы создать новую' : ''}
@@ -92,7 +118,7 @@ export function MedicalShareSheet({ visible, petId, petName, onClose }: { visibl
           </>
         )}
 
-        {made && (
+        {canShareLink && made && (
           <div className="shsheet__made" role="group" aria-label="Новая ссылка">
             <p className="shsheet__url" data-testid="share-url">{url}</p>
             <p className="shsheet__note">Действует до {formatEnd(made.share.expires_at)}. Адрес показан один раз: потом его не восстановить, можно только сделать новую ссылку</p>

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, ChevronDown } from 'lucide-react';
-import { ChoiceSheet } from '../components/ChoiceSheetField';
+import { Check } from 'lucide-react';
 import { MdButton, MdDialog, MdForm, MdFormItem, MdInput, mdConfirm } from '../components/md';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
@@ -200,38 +199,26 @@ type TabKey = (typeof TABS)[number]['key'];
 
 const hint: CSSProperties = { margin: '8px 0 0', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--app-text-secondary)' };
 
-/** What to change, one at a time: the card above stays in view, so each change is seen where it is made. */
+/** What to change, one at a time: all sections stay visible in a horizontal tab rail above the options. */
 function SectionPicker({ value, onChange }: { value: TabKey; onChange: (key: TabKey) => void }) {
-  const [open, setOpen] = useState(false);
-  const current = TABS.find((t) => t.key === value) ?? TABS[0];
   return (
-    <>
-      <button
-        type="button"
-        className="look-section-picker tap-feedback"
-        aria-label="Что менять"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen(true)}
-      >
-        <span className="look-section-picker__label">Раздел</span>
-        <span className="look-section-picker__value">
-          <span>{current.label}</span>
-          <ChevronDown size={18} strokeWidth={2} className="look-section-picker__chevron" aria-hidden />
-        </span>
-      </button>
-      <ChoiceSheet
-        visible={open}
-        title="Что менять"
-        options={TABS.map((t) => ({ value: t.key, label: t.label }))}
-        value={value}
-        onClose={() => setOpen(false)}
-        onSelect={(next) => {
-          onChange(next as TabKey);
-          setOpen(false);
-        }}
-      />
-    </>
+    <div role="tablist" aria-label="Разделы оформления" className="look-tabs">
+      {TABS.map((t) => {
+        const active = value === t.key;
+        return (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            className={`look-tabs__item tap-feedback${active ? ' look-tabs__item--active' : ''}`}
+            onClick={() => onChange(t.key)}
+          >
+            {t.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

@@ -10,7 +10,7 @@ from common import BASE, async_playwright, check, login, new_page, summary, sett
 # The blocks of the card, in the order a vet asks in.
 BLOCKS = [
     "Здоровье и аллергии",
-    "К приёму",
+    "Заметки к визиту",
     "Лекарства",
     "Вес",
     "Прививки и обработки",
@@ -55,13 +55,14 @@ async def main():
             "() => {\n"
             "  const lines = [...document.querySelectorAll('.medcard__passport-body > *')].map((l) => l.innerText.trim());\n"
             "  const i = lines.findIndex((t) => t.startsWith('Дата рождения'));\n"
-            "  return { i, before: i > 0 ? lines[i - 1] : '', text: i >= 0 ? lines[i] : '' };\n"
+            "  const more = document.querySelector('.medcard__pet-more')?.innerText.trim() || '';\n"
+            "  return { i, more, text: i >= 0 ? lines[i] : '' };\n"
             "}"
         )
         check(
             "the day the pet was born is a line of its own, right after the age",
-            born["i"] > 0
-            and born["before"].startswith("5 лет")
+            born["i"] == 1
+            and born["more"].startswith("5 лет")
             and re.search(r"\d{2}\.\d{2}\.\d{4}", born["text"]) is not None,
             str(born),
         )
@@ -100,8 +101,8 @@ async def main():
         )
         check(
             "the overdue says the kind of its own action, not one phrase for everything",
-            "Записать повторную прививку" in await pg.locator(".medcard__attention").inner_text()
-            and "Записать повторную обработку" in await pg.locator(".medcard__attention").inner_text(),
+            "Отметить сделанную прививку" in await pg.locator(".medcard__attention").inner_text()
+            and "Отметить сделанную обработку" in await pg.locator(".medcard__attention").inner_text(),
             (await pg.locator(".medcard__attention").inner_text()).replace(chr(10), " | "),
         )
         check(
@@ -123,16 +124,16 @@ async def main():
         # The file and the link stand in the document, under the passport, where the passport is
         # read: no bar pinned over the card any more.
         check(
-            "the share link icon sits in the top header and the full-width PDF button sits at the bottom",
+            "the share link button sits in the top header and the full-width PDF button sits at the bottom",
             await pg.locator(".medcard__bar").count() == 0
             and await pg.get_by_role("button", name="Скачать PDF").count() == 1
-            and await pg.get_by_role("button", name="Ссылка для врача").count() == 1,
+            and await pg.get_by_role("button", name="Показать врачу").count() == 1,
         )
         handover = await pg.evaluate(
             """() => {
                 const pdf = [...document.querySelectorAll('.medcard__pdf-button')].find((b) => b.textContent.includes('Скачать PDF'));
                 const life = document.querySelector('#medcard-life');
-                const share = document.querySelector('.screen-head button[aria-label="Ссылка для врача"]');
+                const share = document.querySelector('.screen-head button[aria-label="Показать врачу"]');
                 if (!pdf || !life || !share) return null;
                 return {
                     pdfBelowLife: pdf.getBoundingClientRect().top > life.getBoundingClientRect().bottom - 4,

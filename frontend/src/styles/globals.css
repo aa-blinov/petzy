@@ -1211,6 +1211,14 @@ select {
     white-space: nowrap;
 }
 
+.app-navbar__pet-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-round);
+    background: var(--app-danger-color);
+    flex-shrink: 0;
+}
+
 .app-navbar__pet-row {
     display: flex;
     align-items: center;
@@ -1752,6 +1760,12 @@ md-filter-chip.md-filter-chip--compact {
     --md-filter-chip-icon-label-space: 0px;
     --md-filter-chip-icon-size: 0px;
     --md-filter-chip-label-text-size: var(--text-xs);
+    --md-filter-chip-outline-color: var(--md-sys-color-outline);
+    --md-filter-chip-selected-container-color: var(--app-primary-fill);
+    --md-filter-chip-selected-label-text-color: var(--app-text-on-dark);
+    --md-filter-chip-selected-hover-label-text-color: var(--app-text-on-dark);
+    --md-filter-chip-selected-focus-label-text-color: var(--app-text-on-dark);
+    --md-filter-chip-selected-pressed-label-text-color: var(--app-text-on-dark);
     --md-filter-chip-selected-leading-icon-color: transparent;
 }
 
@@ -2220,12 +2234,30 @@ md-dialog.md-dialog {
 }
 
 .md-sheet__card {
+    position: relative;
     display: flex;
     flex-direction: column;
     background: var(--md-sys-color-surface-container-low);
     border-radius: var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large) 0 0;
     box-shadow: var(--md-sys-elevation-2);
     overflow: hidden;
+}
+
+.md-sheet__close {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    z-index: 2;
+    width: var(--touch-min);
+    height: var(--touch-min);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: var(--radius-round);
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    cursor: pointer;
 }
 
 .md-sheet__handle {
@@ -2277,10 +2309,19 @@ html.keyboard-open .md-sheet__content {
 
 .md-sheet__title {
     margin: 0 0 var(--spacing-md);
+    padding-right: 44px;
     font-size: var(--text-xl);
     font-weight: 600;
     line-height: 1.3;
     color: var(--app-text-primary);
+}
+
+.md-sheet__subtitle {
+    margin: calc(var(--spacing-md) * -1 + var(--spacing-2xs)) 0 var(--spacing-md);
+    padding-right: 44px;
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    color: var(--app-text-secondary);
 }
 
 .md-action-sheet .md-sheet__content {
@@ -2942,8 +2983,14 @@ md-fab.app-fab {
     translate: 0 var(--vv-shift, 0px);
     --md-fab-primary-container-color: var(--app-primary-fill);
     --md-fab-primary-icon-color: var(--app-on-primary-fill);
+    --md-fab-primary-label-text-color: var(--app-on-primary-fill);
+    --md-fab-primary-hover-label-text-color: var(--app-on-primary-fill);
+    --md-fab-primary-focus-label-text-color: var(--app-on-primary-fill);
+    --md-fab-primary-pressed-label-text-color: var(--app-on-primary-fill);
     --md-fab-primary-hover-state-layer-color: var(--app-on-primary-fill);
     --md-fab-primary-pressed-state-layer-color: var(--app-on-primary-fill);
+    --md-fab-label-text-font: var(--font-sans);
+    --md-fab-label-text-weight: 600;
     --md-fab-container-shape: var(--md-sys-shape-corner-large);
     --md-fab-container-elevation: 1;
     --md-fab-hover-container-elevation: 2;
@@ -3519,6 +3566,94 @@ html.keyboard-open .form-sticky-action {
     margin-top: calc(var(--spacing-md) - var(--spacing-sm));
 }
 
+.form-sticky-action__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: var(--spacing-md);
+    align-items: center;
+}
+
+.form-when-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    min-height: 52px;
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-low);
+}
+
+.form-when-summary__body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+}
+
+.form-when-summary__label {
+    font-size: var(--text-xs);
+    color: var(--app-text-secondary);
+}
+
+.form-when-summary__value {
+    font-size: var(--text-md);
+    font-weight: 500;
+    color: var(--app-text-primary);
+}
+
+.form-when-summary__action {
+    flex-shrink: 0;
+    min-height: var(--touch-min);
+    padding: 0 var(--spacing-sm);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--app-accent-deep);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.form-disclosure {
+    width: 100%;
+    min-height: var(--touch-min);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs) var(--spacing-xs);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: transparent;
+    color: var(--app-accent-deep);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.form-disclosure__chevron {
+    flex-shrink: 0;
+    transition: transform var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.form-disclosure[aria-expanded='true'] .form-disclosure__chevron {
+    transform: rotate(180deg);
+}
+
+.med-summary-line {
+    margin: var(--spacing-sm) 0 0;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--app-accent-soft);
+    color: var(--app-text-primary);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+}
+
 /* Mobile thumb-zone primary action layout: pushes footer CTA to the bottom of the
    viewport when content is short, and keeps sticky list CTAs anchored above the tab bar. */
 @media (max-width: 1023px) {
@@ -3901,14 +4036,32 @@ html.keyboard-open .look-sticky {
 }
 
 /* Pet summary card integrated daily stats strip */
+.pet-summary__share {
+    flex-shrink: 0;
+    align-self: flex-start;
+    min-height: 36px;
+    padding: 0 var(--spacing-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--md-sys-color-surface-container-lowest);
+    color: var(--app-accent-deep);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+}
+
 .pet-summary__strip {
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--spacing-sm);
-    padding: 10px var(--spacing-lg);
+    gap: var(--spacing-xs);
+    padding: 8px var(--spacing-md);
     border-top: 1px solid color-mix(in srgb, var(--app-accent-deep) 14%, var(--md-sys-color-outline-variant));
-    background: color-mix(in srgb, var(--app-card-background) 76%, transparent);
+    background: color-mix(in srgb, var(--app-card-background) 80%, transparent);
 }
 
 .pet-summary__stat {
@@ -3916,6 +4069,17 @@ html.keyboard-open .look-sticky {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2xs);
+}
+
+.pet-summary__stat--interactive {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
 }
 
 .pet-summary__stat + .pet-summary__stat {
@@ -3937,7 +4101,39 @@ html.keyboard-open .look-sticky {
 .pet-summary__stat-label {
     font-size: var(--text-xs);
     color: var(--app-text-secondary);
-    line-height: 1.25;
+    line-height: 1.2;
+}
+
+.feed-overdue-banner {
+    width: 100%;
+    min-height: var(--touch-min);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs) var(--spacing-md);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--app-danger-soft);
+    color: var(--app-danger-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+
+.feed-overdue-banner__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.feed-overdue-banner__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 /* The feed's block of medicine notices: its room comes with it, and goes when it has nothing to say. */
@@ -4126,15 +4322,21 @@ html.keyboard-open .look-sticky {
 }
 
 .feed-filter-btn {
-    width: var(--touch-min);
-    height: var(--touch-min);
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    padding: 0 var(--spacing-md);
     flex-shrink: 0;
-    border-radius: var(--radius-round);
+    border-radius: var(--radius-pill);
     border: 1px solid var(--md-sys-color-outline);
     background: var(--md-sys-color-surface-container-lowest);
-    color: var(--md-sys-color-on-surface-variant);
-    display: grid;
-    place-items: center;
+    color: var(--md-sys-color-on-surface);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
     cursor: pointer;
     transition: background-color var(--motion-duration-fast) var(--motion-ease-standard),
         color var(--motion-duration-fast) var(--motion-ease-standard),
@@ -4302,51 +4504,40 @@ html.keyboard-open .look-sticky {
     pointer-events: auto;
 }
 
-/* Full-width M3 outlined section selector on PetLookSettings opening the unified ChoiceSheet. */
-.look-section-picker {
+/* Horizontal visible tab strip on PetLookSettings replacing the hidden section dropdown. */
+.look-tabs {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-md);
-    width: 100%;
-    min-height: 48px;
+    gap: var(--spacing-xs);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0;
+}
+
+.look-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.look-tabs__item {
+    flex-shrink: 0;
+    min-height: var(--touch-min);
     padding: 0 var(--spacing-md);
-    border: none;
-    border-radius: var(--md-sys-shape-corner-medium);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--radius-pill);
     background: var(--md-sys-color-surface-container-lowest);
-    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline);
     color: var(--app-text-primary);
     font: inherit;
-    cursor: pointer;
-    transition:
-        box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
-        background-color var(--motion-duration-instant) var(--motion-ease-standard);
-}
-
-.look-section-picker:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--app-primary-fill);
-}
-
-.look-section-picker__label {
     font-size: var(--text-sm);
     font-weight: 500;
-    color: var(--app-text-secondary);
+    white-space: nowrap;
+    cursor: pointer;
 }
 
-.look-section-picker__value {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    font-size: var(--text-md);
+.look-tabs__item--active {
+    border-color: transparent;
+    background: var(--md-sys-color-primary-container);
+    color: var(--app-accent-deep);
     font-weight: 600;
-    color: var(--app-text-primary);
-}
-
-.look-section-picker__chevron {
-    flex-shrink: 0;
-    color: var(--app-text-secondary);
 }
 
 /* Non-input rows (switches, checkboxes, species tiles, photos, chips, action buttons, notes)
@@ -4395,6 +4586,15 @@ html.keyboard-open .look-sticky {
 div:has(> .md-form-item:not(.form-item--plain)) + .md-form-item.form-item--plain,
 div:has(> .md-form-item:not(.form-item--plain)) + div > .md-form-item.form-item--plain:first-child {
     border-top: none;
+}
+
+.md-form__body > :first-child > .md-form-item--horizontal.form-item--plain .md-form-item__row,
+.md-form-header + .md-form-item--horizontal.form-item--plain .md-form-item__row,
+.md-form-header + * > .md-form-item--horizontal.form-item--plain:first-child .md-form-item__row,
+.md-form-item:not(.form-item--plain) + .md-form-item--horizontal.form-item--plain .md-form-item__row,
+div:has(> .md-form-item:not(.form-item--plain)) + .md-form-item--horizontal.form-item--plain .md-form-item__row,
+div:has(> .md-form-item:not(.form-item--plain)) + div > .md-form-item--horizontal.form-item--plain:first-child .md-form-item__row {
+    min-height: calc(var(--form-row-height) - 2 * var(--spacing-sm));
 }
 
 /* M3 Text / Pill actions (replacing boxy bordered text links). */

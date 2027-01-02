@@ -43,8 +43,8 @@ async def main():
             )
             card = f"/pets/{pid}/medical-card"
             await pg.goto(f"{BASE}/pets/{pid}/medical-records/{rid}")
-            await wait_until(pg, lambda t: "Записать повторную прививку" in t)
-            await pg.get_by_role("button", name="Записать повторную прививку").click()
+            await wait_until(pg, lambda t: "Отметить сделанную прививку" in t)
+            await pg.get_by_role("button", name="Отметить сделанную прививку").click()
             await wait_until(pg, lambda t: "Повторная прививка" in t)
             check("the repeat form opened", "/medical-records/new" in pg.url and "from=" in pg.url, pg.url)
             await pg.get_by_role("button", name="Добавить", exact=True).click()

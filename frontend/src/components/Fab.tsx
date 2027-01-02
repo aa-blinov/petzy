@@ -4,15 +4,16 @@ import { Plus } from 'lucide-react';
 import { useFabAway } from '../hooks/useFabAway';
 import { MdFabElement } from './md';
 
-/** The round «+» that adds a thing to a list: at the bottom right under the thumb on every screen that has one (the feed, the
-    medical card, the documents, the medicines, the pets). In a portal, so that no page-level containing block moves it, and
+/** The round «+» (or extended pill with `text`) that adds a thing to a list: at the bottom right under the thumb on every screen that has one (the feed, the
+    documents, the medicines, the pets). In a portal, so that no page-level containing block moves it, and
     stepping aside on a scroll down. `popup`: it opens a sheet and not a screen. */
-export function Fab({ label, onClick, onIntent, popup = false }: { label: string; onClick: () => void; onIntent?: () => void; popup?: boolean }) {
+export function Fab({ label, text, onClick, onIntent, popup = false }: { label: string; text?: string; onClick: () => void; onIntent?: () => void; popup?: boolean }) {
   const away = useFabAway();
   return createPortal(
     <MdFabElement
       variant="primary"
       className={`app-fab${away ? ' app-fab--away' : ''}`}
+      label={text}
       aria-label={label}
       aria-haspopup={popup ? 'dialog' : undefined}
       onClick={onClick}

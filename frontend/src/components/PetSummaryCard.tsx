@@ -9,7 +9,7 @@
  */
 
 import { createElement, useEffect, useState, type KeyboardEvent } from 'react';
-import { Share2 } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { PhotoViewer } from './PhotoViewer';
 
@@ -45,7 +45,7 @@ export function PetSummaryCard({
   // a thumb, the name and the age, so the history starts higher. The look (colour, backdrop, frame) stays.
   // The compact card is the same card in miniature, for a place where it is pinned over something else (the look settings):
   // a smaller picture with its frame scaled to match, the name and the line, no age and breed.
-  const slot = dense ? 44 : compact ? 72 : 112;
+  const slot = dense ? 44 : compact ? 68 : 84;
   const look = lookOverride ?? petLookOf(pet);
   const accentAttr = petAccentAttr(look);
   const font = petFontOf(look);
@@ -109,7 +109,7 @@ export function PetSummaryCard({
         overflow: "hidden",
         position: "relative",
         marginBottom: 0,
-        padding: hasStats ? 0 : dense ? "8px 12px" : compact ? "12px 16px" : "16px",
+        padding: hasStats ? 0 : dense ? "8px 12px" : compact ? "10px 14px" : "12px 14px",
         borderColor: backdrop !== "plain" ? "color-mix(in srgb, var(--app-accent-deep) 18%, var(--md-sys-color-outline-variant))" : undefined,
         // What lies behind the card: the owner's choice, else a tint of the pet's colour, else the plain card.
         ...petBackdropStyle(backdrop, petAccentHex(look)),
@@ -163,7 +163,7 @@ export function PetSummaryCard({
           display: "flex",
           alignItems: "center",
           gap: dense ? "var(--spacing-sm)" : "var(--spacing-md)",
-          ...(hasStats ? { padding: "16px" } : {}),
+          ...(hasStats ? { padding: "12px 14px" } : {}),
         }}
       >
         {/* A shape frame is a mask, and a mask cuts away any shadow on the element it is on: the outline is drawn by a
@@ -365,38 +365,37 @@ export function PetSummaryCard({
         {canShare && (
           <button
             type="button"
-            className="tap-feedback touch-target"
-            aria-label={`Поделиться: ${pet.name}`}
+            className="pet-summary__share tap-feedback touch-target"
+            aria-label={`Доступ для семьи: ${pet.name}`}
             onClick={() => setShareOpen(true)}
-            style={{
-              flexShrink: 0,
-              alignSelf: dense ? "center" : "flex-start",
-              margin: dense ? 0 : "-6px -8px 0 0",
-              width: "var(--touch-min)",
-              height: "var(--touch-min)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              border: "none",
-              borderRadius: "var(--radius-round)",
-              background: "transparent",
-              color: "var(--md-sys-color-on-surface-variant)",
-              cursor: "pointer",
-            }}
           >
-            <Share2 size={20} strokeWidth={2} style={{ display: "block" }} aria-hidden />
+            <Users size={15} strokeWidth={2} style={{ display: "block", flexShrink: 0 }} aria-hidden />
+            <span>Семья</span>
           </button>
         )}
       </div>
 
       {hasStats && stats && (
         <div className="pet-summary__strip">
-          {stats.map((stat) => (
-            <div key={stat.label} className="pet-summary__stat">
-              <span className="pet-summary__stat-val">{stat.value}</span>
-              <span className="pet-summary__stat-label">{stat.label}</span>
-            </div>
-          ))}
+          {stats.map((stat) =>
+            stat.actionPath ? (
+              <button
+                key={stat.label}
+                type="button"
+                className="pet-summary__stat pet-summary__stat--interactive tap-feedback"
+                aria-label={stat.ariaLabel ?? stat.label}
+                onClick={() => navigate(stat.actionPath!)}
+              >
+                <span className="pet-summary__stat-val">{stat.value}</span>
+                <span className="pet-summary__stat-label">{stat.label}</span>
+              </button>
+            ) : (
+              <div key={stat.label} className="pet-summary__stat">
+                <span className="pet-summary__stat-val">{stat.value}</span>
+                <span className="pet-summary__stat-label">{stat.label}</span>
+              </div>
+            ),
+          )}
         </div>
       )}
 

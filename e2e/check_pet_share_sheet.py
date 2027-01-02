@@ -38,8 +38,8 @@ async def main():
             # The feed card has the door, and it opens the sheet
             await pg.goto(BASE)
             await settle(pg)
-            door = pg.get_by_role("button", name="Поделиться: Тест-М")
-            check("the owner sees «Поделиться» on the pet card in the feed", await door.count() == 1)
+            door = pg.get_by_role("button", name="Доступ для семьи: Тест-М")
+            check("the owner sees «Семья» on the pet card in the feed", await door.count() == 1)
             await door.click()
             await settle(pg, 300)
             sheet = pg.get_by_role("dialog", name="Поделиться питомцем")
@@ -80,7 +80,7 @@ async def main():
             await api(other, "POST", f"/pets/{pet_id}/invite/accept")
             await pg.reload()
             await settle(pg)
-            await pg.get_by_role("button", name="Поделиться: Тест-М").click()
+            await pg.get_by_role("button", name="Доступ для семьи: Тест-М").click()
             await settle(pg, 300)
             sheet = pg.get_by_role("dialog", name="Поделиться питомцем")
             check("after the answer it says «Есть доступ»", "Есть доступ" in await sheet.inner_text())
@@ -96,15 +96,15 @@ async def main():
             await other.goto(BASE)
             await settle(other)
             check(
-                "a non-owner sees the card but no «Поделиться» on it",
+                "a non-owner sees the card but no «Семья» on it",
                 "Тест-М" in await other.inner_text("body")
-                and await other.get_by_role("button", name="Поделиться: Тест-М").count() == 0,
+                and await other.get_by_role("button", name="Доступ для семьи: Тест-М").count() == 0,
             )
             await other.goto(BASE + "/pets")
             await settle(other)
             check(
                 "and none in the list of pets",
-                await other.get_by_role("button", name="Поделиться: Тест-М").count() == 0,
+                await other.get_by_role("button", name="Доступ для семьи: Тест-М").count() == 0,
             )
 
             # The list of pets has the door for the owner
@@ -112,8 +112,8 @@ async def main():
             await settle(pg, 300)
             await pg.goto(BASE + "/pets")
             await settle(pg)
-            door = pg.get_by_role("button", name="Поделиться: Тест-М")
-            check("the owner has «Поделиться» on the row in the list of pets", await door.count() == 1)
+            door = pg.get_by_role("button", name="Доступ для семьи: Тест-М")
+            check("the owner has «Семья» on the row in the list of pets", await door.count() == 1)
             await door.click()
             await settle(pg, 300)
             sheet = pg.get_by_role("dialog", name="Поделиться питомцем")

@@ -11,7 +11,7 @@ import re
 from common import BASE, api, async_playwright, check, login, new_page, summary, settle
 
 COURSE = "Тест-Касание"
-TITLE = "Пополнить остаток"
+TITLE = "Обновить остаток"
 
 
 async def tap(cdp, x, y, drift=0):
@@ -65,7 +65,7 @@ async def main():
             await pg.goto(BASE + "/medications")
             card = pg.locator(".card-soft", has_text=COURSE).first
 
-            restock = card.get_by_role("button", name="Пополнить")
+            restock = card.get_by_role("button", name="Обновить остаток")
             await restock.wait_for()
             x, y = await centre(restock)
             await tap(cdp, x, y, drift=6)
@@ -74,7 +74,7 @@ async def main():
                 opened = True
             except Exception:
                 opened = False
-            check("a 6 px drift on «Пополнить» still opens its dialog", opened)
+            check("a 6 px drift on «Обновить остаток» still opens its dialog", opened)
             cancel = pg.locator("md-dialog[open]").get_by_text("Отмена", exact=True)
             if await cancel.count():
                 await cancel.first.click(timeout=3000)

@@ -81,9 +81,9 @@ describe('unified border-radius token system', () => {
     expect(emptyState).not.toContain('<button')
 
     const historyFilter = read('components/HistoryFilterSheet.tsx')
-    expect(historyFilter).toContain('addsheet__grid')
-    expect(historyFilter).toContain('addsheet__tile')
-    expect(historyFilter).toContain('addsheet__check')
+    expect(historyFilter).toContain('filter-list')
+    expect(historyFilter).toContain('filter-list__row')
+    expect(historyFilter).toContain('filter-list__check')
 
     const globals = read('styles/globals.css')
     expect(globals).toMatch(/\.pill-icon--feed\s*\{[^}]*border-radius:\s*var\(--radius-md\);/)

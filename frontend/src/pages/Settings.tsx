@@ -5,6 +5,7 @@ import { MdDialog, MdSwitch } from '../components/md';
 import {
   Bell,
   Bot,
+  ChevronDown,
   CircleHelp,
   Compass,
   Download,
@@ -74,6 +75,7 @@ export function Settings() {
   const queryClient = useQueryClient();
   const { pets, selectedPetId, selectedPetName, getSelectedPet, isLoading: petsLoading } = usePet();
   const [exportVisible, setExportVisible] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const { theme, setTheme } = useTheme();
   const { logout, username } = useAuth();
   const { isAdmin } = useAdmin();
@@ -218,101 +220,15 @@ export function Settings() {
               settings (theme and reminders), the person's account, admin (when applicable), help and legal
               info, sign-out/deletion, and a quiet version footer at the bottom. */}
 
-          <Group title="Все питомцы" first>
+          <Group title="Питомцы и напоминания" first>
             <SettingsRow
               icon={<PawPrint size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Мои питомцы"
-              description={!petsLoading && pets.length === 0 ? 'Добавьте первого питомца' : 'Список питомцев, добавление и общий доступ'}
+              description={!petsLoading && pets.length === 0 ? 'Добавьте первого питомца' : 'Список питомцев, добавление и доступ для семьи'}
               chevron
               onIntent={intent('/pets')}
               onClick={() => navigate('/pets')}
             />
-            <SettingsRow
-              icon={<Link2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Ссылки на медкарту"
-              description="Общие ссылки на медкарты по всем питомцам: отозвать может любой, у кого есть доступ к питомцу"
-              chevron
-              onIntent={intent('/settings/medical-links')}
-              onClick={() => navigate('/settings/medical-links')}
-            />
-            <SettingsRow
-              icon={<Sparkles size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Типы записей"
-              description="Свои виды записей для всех питомцев"
-              chevron
-              onIntent={intent('/event-types')}
-              onClick={() => navigate('/event-types')}
-            />
-          </Group>
-
-          <Group title="Питомец" badge={petBadge}>
-            <SettingsRow
-              icon={<Palette size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Оформление питомца"
-              description={petRowText('Цвет, шрифт, рамка и фон карточки')}
-              {...petRow('/pet-look')}
-            />
-            <SettingsRow
-              icon={<HeartPulse size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Данные для врача"
-              description={petRowText('Всё, что врач спросит о выбранном питомце')}
-              {...petRow(`/pets/${selectedPetId}/medical-profile`)}
-            />
-            <SettingsRow
-              icon={<LayoutGrid size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Типы записей питомца"
-              description={
-                getSelectedPet && getSelectedPet.current_user_is_owner === false
-                  ? 'Меняет только владелец питомца'
-                  : petRowText('Какие записи в меню «+» и в каком порядке')
-              }
-              {...(getSelectedPet && getSelectedPet.current_user_is_owner === false ? {} : petRow('/pet-events'))}
-            />
-            <SettingsRow
-              icon={<SlidersHorizontal size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Значения по умолчанию"
-              description={petRowText('Запомненные поля форм: корм, дозы и другое')}
-              {...petRow('/form-defaults')}
-            />
-            <SettingsRow
-              icon={<Download size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Экспорт записей"
-              description={petRowText('Скачать записи питомца таблицей')}
-              {...(selectedPetId
-                ? { chevron: true, onClick: () => setExportVisible(true) }
-                : petsLoading
-                  ? {}
-                  : { chevron: true, onIntent: intent('/pets'), onClick: () => navigate('/pets') })}
-            />
-          </Group>
-
-          {/* Both settings below live on this device/browser rather than syncing across devices. */}
-          <Group title="Приложение">
-            <div className="setting-theme-block">
-              <div className="settings-theme-block__head">
-                <div className="setting-row__icon" aria-hidden>
-                  <SunMoon size={18} strokeWidth={2} style={{ display: 'block' }} />
-                </div>
-                <div className="setting-row__body">
-                  <div className="setting-row__label" id="theme-label">Тема оформления</div>
-                  <div className="setting-row__description">Сохраняется на этом устройстве</div>
-                </div>
-              </div>
-              <Segmented
-                label="Тема оформления"
-                value={theme}
-                options={[
-                  { value: 'light', label: 'Светлая' },
-                  { value: 'dark', label: 'Тёмная' },
-                  { value: 'system', label: 'Системная' },
-                ]}
-                onChange={setTheme}
-              />
-            </div>
-            {/* The row itself only ever shows a switch: the states where it cannot be turned on disable it and
-                say, in the row, both why and what to do about it. On iPhone push works in an app added to the
-                home screen, so plain Safari is not «браузер не поддерживает» (the same wording is in
-                components/PushOffNotice.tsx). */}
             <SettingsRow
               icon={<Bell size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Напоминания"
@@ -336,12 +252,88 @@ export function Settings() {
                 />
               }
             />
+            <div className="setting-theme-block">
+              <div className="settings-theme-block__head">
+                <div className="setting-row__icon" aria-hidden>
+                  <SunMoon size={18} strokeWidth={2} style={{ display: 'block' }} />
+                </div>
+                <div className="setting-row__body">
+                  <div className="setting-row__label" id="theme-label">Тема оформления</div>
+                  <div className="setting-row__description">Сохраняется на этом устройстве</div>
+                </div>
+              </div>
+              <Segmented
+                label="Тема оформления"
+                value={theme}
+                options={[
+                  { value: 'light', label: 'Светлая' },
+                  { value: 'dark', label: 'Тёмная' },
+                  { value: 'system', label: 'Системная' },
+                ]}
+                onChange={setTheme}
+              />
+            </div>
+          </Group>
+
+          <Group title="Питомец" badge={petBadge}>
+            <SettingsRow
+              icon={<HeartPulse size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Данные для врача"
+              description={petRowText('Всё, что врач спросит о выбранном питомце')}
+              {...petRow(`/pets/${selectedPetId}/medical-profile`)}
+            />
+            <SettingsRow
+              icon={<LayoutGrid size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Кнопки в меню «+»"
+              description={
+                getSelectedPet && getSelectedPet.current_user_is_owner === false
+                  ? 'Меняет только владелец питомца'
+                  : petRowText('Какие записи показывать и в каком порядке')
+              }
+              {...(getSelectedPet && getSelectedPet.current_user_is_owner === false ? {} : petRow('/pet-events'))}
+            />
+            <SettingsRow
+              icon={<Sparkles size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Свои типы записей"
+              description="Создать свой вид записи с нужными полями"
+              chevron
+              onIntent={intent('/event-types')}
+              onClick={() => navigate('/event-types')}
+            />
+            <SettingsRow
+              icon={<SlidersHorizontal size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Значения по умолчанию"
+              description={petRowText('Запомненные поля форм: корм, дозы и другое')}
+              {...petRow('/form-defaults')}
+            />
+            <SettingsRow
+              icon={<Link2 size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Ссылки на медкарту"
+              description="Общие ссылки на медкарты по всем питомцам: отозвать может любой, у кого есть доступ к питомцу"
+              chevron
+              onIntent={intent('/settings/medical-links')}
+              onClick={() => navigate('/settings/medical-links')}
+            />
+            <SettingsRow
+              icon={<Download size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Экспорт записей"
+              description={petRowText('Скачать записи питомца таблицей')}
+              {...(selectedPetId
+                ? { chevron: true, onClick: () => setExportVisible(true) }
+                : petsLoading
+                  ? {}
+                  : { chevron: true, onIntent: intent('/pets'), onClick: () => navigate('/pets') })}
+            />
+            <SettingsRow
+              icon={<Palette size={18} strokeWidth={2} style={{ display: 'block' }} />}
+              label="Оформление питомца"
+              description={petRowText('Цвет, шрифт, рамка и фон карточки')}
+              {...petRow('/pet-look')}
+            />
           </Group>
 
           {/* The email is what a forgotten password is recovered with, so its state is on the row itself. */}
           <Group title="Аккаунт">
-            {/* The profile is not only something you look at when someone else opens it: it is the answer to
-                «кто я у человека, с которым делюсь питомцем». */}
             <SettingsRow
               icon={<UserRound size={18} strokeWidth={2} style={{ display: 'block' }} />}
               label="Мой профиль"
@@ -372,15 +364,31 @@ export function Settings() {
               onIntent={intent('/settings/password')}
               onClick={() => navigate('/settings/password')}
             />
-            <SettingsRow
-              icon={<Bot size={18} strokeWidth={2} style={{ display: 'block' }} />}
-              label="Доступ для ассистентов"
-              description="Подключить ИИ-ассистента по OAuth или токену"
-              chevron
-              onIntent={intent('/settings/assistants')}
-              onClick={() => navigate('/settings/assistants')}
-            />
           </Group>
+
+          <section style={{ marginTop: 'var(--space-section)' }}>
+            <button
+              type="button"
+              className="form-disclosure tap-feedback"
+              aria-expanded={advancedOpen}
+              onClick={() => setAdvancedOpen((v) => !v)}
+            >
+              <span>Дополнительно</span>
+              <ChevronDown size={18} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
+            </button>
+            {advancedOpen && (
+              <div className="settings-group" style={{ marginTop: 'var(--spacing-xs)' }}>
+                <SettingsRow
+                  icon={<Bot size={18} strokeWidth={2} style={{ display: 'block' }} />}
+                  label="Доступ для ассистентов"
+                  description="Подключить внешнего ИИ-помощника"
+                  chevron
+                  onIntent={intent('/settings/assistants')}
+                  onClick={() => navigate('/settings/assistants')}
+                />
+              </div>
+            )}
+          </section>
 
           {/* Admin: used to be its own bottom-tab entry shown only to admins, a whole tab-bar slot for one link. As a row here it
               needs no dedicated chrome and is reached like every other secondary screen. */}

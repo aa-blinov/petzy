@@ -50,6 +50,66 @@
     border: none;
 }
 
+.medcard__passport-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+}
+
+.medcard__share-btn {
+    flex-shrink: 0;
+    min-height: var(--touch-min);
+    padding: 0 var(--spacing-md);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--md-sys-color-primary-container);
+    color: var(--app-accent-deep);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.medcard__share-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.medcard__anchors {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0;
+    margin-inline: calc(var(--spacing-xs) * -1);
+    padding-inline: var(--spacing-xs);
+}
+
+.medcard__anchors::-webkit-scrollbar {
+    display: none;
+}
+
+.medcard__anchor {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 var(--spacing-md);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--radius-pill);
+    background: var(--md-sys-color-surface-container-lowest);
+    color: var(--app-text-primary);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
 .medcard__passport-body {
     min-width: 0;
     flex: 1;
@@ -432,6 +492,7 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
 .medcard__link--quiet {
     color: var(--app-text-secondary);
     font-size: var(--text-sm);
+    font-weight: 500;
 }
 
 /* The quiet doors under a block: they belong to the block, not to its head. */

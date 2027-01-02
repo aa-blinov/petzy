@@ -47,7 +47,7 @@ async def main():
             await pg.locator(".app-fab").click()
             await settle(pg, 200)
             await pg.wait_for_timeout(400)
-            await pg.get_by_role("button", name="Дефекация").first.click()
+            await pg.get_by_role("button", name="Стул").first.click()
             await settle(pg, 300)
             await pg.wait_for_timeout(700)
             check(

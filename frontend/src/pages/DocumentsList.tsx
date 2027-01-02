@@ -72,6 +72,7 @@ import { LoadError } from '../components/LoadError';
 import { DocumentFab, DocumentSheet } from '../components/DocumentSheet';
 import { AttachToRecordSheet } from '../components/AttachToRecordSheet';
 import { UserAvatar } from '../components/UserAvatar';
+import { CardChevron } from '../components/CardChevron';
 import { SkeletonList, MedicationCardSkeleton } from '../components/Skeletons';
 import { loadDocumentForm } from '../utils/routePrefetch';
 
@@ -374,6 +375,9 @@ export function DocumentsList() {
               Документы
             </h1>
           </div>
+          <p style={{ margin: 'var(--spacing-xs) 0 0', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', lineHeight: 1.4 }}>
+            Фото и PDF анализов, паспортов и справок. Файлы из визитов и прививок попадают сюда автоматически
+          </p>
         </div>
 
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-section)' }}>
@@ -432,7 +436,20 @@ export function DocumentsList() {
                           key={doc._id}
                           itemLabel={doc.title}
                           openAction={{ label: doc.scan ? 'Скачать' : 'Открыть', onTrigger: () => handleOpen(doc) }}
-                          extraActions={[{ label: 'Прикрепить к записи', onTrigger: () => setAttachTo(doc) }]}
+                          extraActions={[
+                            {
+                              label: 'Поделиться',
+                              onTrigger: () => {
+                                const shareTarget = doc.scan ? null : documentsService.getFileUrl(doc._id);
+                                if (shareTarget && typeof navigator.share === 'function') {
+                                  void navigator.share({ title: doc.title, url: new URL(shareTarget, window.location.origin).toString() }).catch(() => undefined);
+                                } else {
+                                  handleOpen(doc);
+                                }
+                              },
+                            },
+                            { label: 'Прикрепить к записи', onTrigger: () => setAttachTo(doc) },
+                          ]}
                           // Tap opens the file here, so edit and delete sit
                           // behind a visible button as well as the swipe.
                           menuVisible
@@ -596,6 +613,7 @@ export function DocumentsList() {
                                   </button>
                                 )}
                               </div>
+                              <span style={{ alignSelf: 'center', opacity: 0.45, flexShrink: 0 }}><CardChevron /></span>
                             </div>
                           </div>
                         </SwipeableRow>

@@ -60,8 +60,7 @@ async def main():
                 "the look screen is open on the pet of this check",
                 "Тест-М" in await pg.inner_text("body"),
             )
-            await pg.get_by_role("button", name="Что менять").click()
-            await pg.get_by_role("option", name="Подпись и шрифт").click()
+            await pg.get_by_role("tab", name="Подпись и шрифт").click()
             await settle(pg, 150)
             field = pg.locator("#pet-tagline")
             # A space at the end: the saved line is 13 characters, the typed one 14.
@@ -93,7 +92,7 @@ async def main():
             )
             check(
                 "and the events of the pet are on the screen once they are",
-                "В окне «+»" in late and "Типы записей питомца" in late,
+                "В окне «+»" in late and "Кнопки в меню «+»" in late,
                 late[:160].replace(chr(10), " | "),
             )
 
@@ -110,9 +109,9 @@ async def main():
                 "меняет владелец" in t,
                 t[:140].replace(chr(10), " | "),
             )
-            events_row = other.get_by_text("Типы записей питомца", exact=True)
+            events_row = other.get_by_text("Кнопки в меню «+»", exact=True)
             check(
-                "«Типы записей питомца» is offered to someone the pet is shared with",
+                "«Кнопки в меню «+»» is offered to someone the pet is shared with",
                 await events_row.count() == 1,
                 t[:140].replace(chr(10), " | "),
             )

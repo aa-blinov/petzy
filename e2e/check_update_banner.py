@@ -58,7 +58,7 @@ async def main():
             "a release that takes over offers «Обновить»", await pg.get_by_text("Вышла новая версия Petzy").count() == 1
         )
         async with pg.expect_navigation(timeout=10000):
-            await pg.get_by_role("button", name="Обновить").click()
+            await pg.get_by_role("button", name="Обновить", exact=True).click()
         await settle(pg, 150)
         check(
             "«Обновить» loads the release, and the offer is gone",

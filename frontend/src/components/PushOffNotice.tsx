@@ -51,7 +51,7 @@ export function PushOffNotice() {
         </span>
       </div>
       {state === 'off' && (
-        <MdButton size="small" loading={busy} onClick={turnOn}>
+        <MdButton size="small" variant="outlined" loading={busy} onClick={turnOn}>
           Включить напоминания
         </MdButton>
       )}

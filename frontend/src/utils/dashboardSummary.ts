@@ -7,6 +7,8 @@ import { wallDate } from './timezone';
 export interface PetSummaryStat {
   label: string;
   value: string;
+  actionPath?: string;
+  ariaLabel?: string;
 }
 
 function positiveNumber(raw: unknown): number | null {
@@ -29,7 +31,7 @@ export function buildPetSummaryStats(
       ? `${formatAmount(totalGrams)} г`
       : feedings.length > 0
         ? `${feedings.length} ${pluralRu(feedings.length, 'раз', 'раза', 'раз')}`
-        : 'Пока нет';
+        : 'Не было';
 
   const todayWalks = todayItems.filter((item) => item.record_type === 'walk');
   const tracksWalk =
@@ -43,30 +45,37 @@ export function buildPetSummaryStats(
       0,
     );
     secondStat = {
-      label: 'Выгул',
+      label: 'Выгул сегодня',
       value:
         totalMinutes > 0
           ? `${formatAmount(totalMinutes)} мин`
           : todayWalks.length > 0
             ? `${todayWalks.length} ${pluralRu(todayWalks.length, 'раз', 'раза', 'раз')}`
-            : 'Пока нет',
+            : 'Не было',
+      actionPath: '/form/walk',
+      ariaLabel: 'Записать выгул',
     };
   } else {
     secondStat = {
-      label: 'Сегодня',
+      label: 'Записей сегодня',
       value:
         todayItems.length > 0
           ? `${todayItems.length} ${pluralRu(todayItems.length, 'запись', 'записи', 'записей')}`
-          : 'Пока нет',
+          : 'Нет',
     };
   }
 
   let latestWeight: number | null = null;
+  let latestWeightDate: string | null = null;
   for (const item of items) {
     if (item.record_type === 'weight') {
       const w = positiveNumber(item.fields?.weight);
       if (w !== null) {
         latestWeight = w;
+        const d = wallDate(String(item.date_time ?? ''));
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+          latestWeightDate = `${d.slice(8, 10)}.${d.slice(5, 7)}`;
+        }
         break;
       }
     }
@@ -76,8 +85,13 @@ export function buildPetSummaryStats(
   }
 
   return [
-    { label: 'Кормление', value: feedingValue },
+    { label: 'Кормление сегодня', value: feedingValue, actionPath: '/form/feeding', ariaLabel: 'Записать кормление' },
     secondStat,
-    { label: 'Вес', value: latestWeight !== null ? `${formatAmount(latestWeight)} кг` : 'Не указан' },
+    {
+      label: latestWeightDate ? `Вес, ${latestWeightDate}` : 'Вес',
+      value: latestWeight !== null ? `${formatAmount(latestWeight)} кг` : 'Не указан',
+      actionPath: '/form/weight',
+      ariaLabel: 'Записать вес',
+    },
   ];
 }

@@ -46,7 +46,7 @@ export function PetAddedSheet({
         </div>
 
         <p style={{ margin: '0 4px var(--spacing-lg)', color: 'var(--app-text-secondary)', lineHeight: 1.5 }}>
-          В окне «+» уже есть: {labels.join(', ').toLowerCase()}. Остальное добавляется в «Типы записей питомца», когда понадобится
+          В окне «+» уже есть: {labels.join(', ').toLowerCase()}. Остальное добавляется в «Кнопки в меню «+»», когда понадобится
         </p>
 
         <MdButton

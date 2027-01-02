@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, useMemo, type ReactNode } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { MdButton } from '../components/md';
-import { ListFilter, PawPrint, Notebook } from 'lucide-react';
+import { AlertTriangle, ChevronRight, ListFilter, PawPrint, Notebook } from 'lucide-react';
+import { medicalCardService } from '../services/medicalCard.service';
 
 import { buildEventDisplayConfigs } from '../utils/eventDisplay';
 import { buildPetSummaryStats } from '../utils/dashboardSummary';
@@ -66,6 +67,20 @@ export function Dashboard() {
   // After the first week the pet's card is one line: the history starts higher for someone who knows the card by heart.
   const [denseCard] = useState(readDenseFeedCard);
   const invites = usePetInvites();
+  const alerts = useQuery({
+    queryKey: ['medical-card', selectedPetId, 'alerts'],
+    queryFn: () => medicalCardService.alerts(selectedPetId!),
+    enabled: !!selectedPetId,
+    staleTime: 120_000,
+  });
+  const overdueMedicalText =
+    alerts.data?.vaccination && alerts.data?.parasite
+      ? 'Просрочены прививка и обработка'
+      : alerts.data?.vaccination
+        ? 'Просрочена прививка'
+        : alerts.data?.parasite
+          ? 'Просрочена обработка'
+          : null;
   useEffect(() => {
     if (pets.length > 0) rememberHavingPets(username);
   }, [pets.length, username]);
@@ -141,13 +156,22 @@ export function Dashboard() {
     const today = new Date();
     const yesterday = new Date(today);
     yesterday.setDate(today.getDate() - 1);
+    const dayBefore = new Date(today);
+    dayBefore.setDate(today.getDate() - 2);
 
     const pad = (n: number) => n.toString().padStart(2, '0');
-    const todayIso = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
-    const yesterdayIso = `${yesterday.getFullYear()}-${pad(yesterday.getMonth() + 1)}-${pad(yesterday.getDate())}`;
+    const toIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-    if (dateStr === todayIso) return 'Сегодня';
-    if (dateStr === yesterdayIso) return 'Вчера';
+    if (dateStr === toIso(today)) return 'Сегодня';
+    if (dateStr === toIso(yesterday)) return 'Вчера';
+    if (dateStr === toIso(dayBefore)) return 'Позавчера';
+
+    const parsed = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (!Number.isNaN(parsed.getTime())) {
+      return Number(parts[0]) === today.getFullYear()
+        ? parsed.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
+        : parsed.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\s?г\.$/, '');
+    }
 
     return `${parts[2]}.${parts[1]}.${parts[0]}`;
   };
@@ -232,6 +256,21 @@ export function Dashboard() {
               <PetSummaryCard pet={getSelectedPet} dense={denseCard} stats={summaryStats} />
             )}
 
+            {selectedPetId && overdueMedicalText && (
+              <button
+                type="button"
+                className="feed-overdue-banner tap-feedback"
+                onClick={() => navigate(`/pets/${selectedPetId}/medical-card`)}
+              >
+                <AlertTriangle size={16} strokeWidth={2.2} aria-hidden style={{ flexShrink: 0 }} />
+                <span className="feed-overdue-banner__text">{overdueMedicalText}</span>
+                <span className="feed-overdue-banner__cta">
+                  Медкарта
+                  <ChevronRight size={15} strokeWidth={2.2} aria-hidden />
+                </span>
+              </button>
+            )}
+
             {/* Widget for upcoming doses and active medications */}
             <div className="feed-widgets">
               <PendingIntakesNotice />
@@ -275,7 +314,8 @@ export function Dashboard() {
                     aria-pressed={activeFilter !== 'all'}
                     onClick={() => setFilterSheetVisible(true)}
                   >
-                    <ListFilter size={18} strokeWidth={2} aria-hidden />
+                    <ListFilter size={16} strokeWidth={2} aria-hidden />
+                    <span>{activeFilter === 'all' ? 'Фильтр' : (historyConfig[activeFilter]?.displayName ?? 'Фильтр')}</span>
                   </button>
                 </div>
 
@@ -369,7 +409,7 @@ export function Dashboard() {
       {/* The round «+» is the one every list has (components/Fab): in a portal, and stepping aside on a scroll down, so that it
           does not stand over the time and the arrow of the cards it passes. A real button: a keyboard or a screen reader adds a
           record with it too. */}
-      <Fab label="Добавить запись" onClick={() => setActionSheetVisible(true)} popup />
+      <Fab label="Добавить запись" text="Записать" onClick={() => setActionSheetVisible(true)} popup />
 
       {/* Add Record — quick-add grid */}
       <QuickAddSheet

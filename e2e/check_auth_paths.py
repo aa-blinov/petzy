@@ -127,7 +127,7 @@ async def main():
         )
         check(
             "and spells the rules out",
-            await pg.get_by_text("Не короче 8 символов, хотя бы три разных и не логин").count() >= 1,
+            await pg.get_by_text("От 8 символов, минимум 3 разных знака и не логин").count() >= 1,
         )
         await pg.get_by_label("Новый пароль", exact=True).fill("Тест-М-123")
         await pg.get_by_label("Новый пароль ещё раз").fill("Тест-М-123")

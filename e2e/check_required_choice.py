@@ -27,7 +27,7 @@ async def main():
         try:
             await pg.goto(BASE + "/form/defecation")
             await settle(pg)
-            check("the form of «Дефекация» opened", "/form/defecation" in pg.url, pg.url.replace(BASE, ""))
+            check("the form of «Стул» opened", "/form/defecation" in pg.url, pg.url.replace(BASE, ""))
             # What the person reads before saving: both required lists say their first option, nothing is a bare «Выберите».
             check(
                 "«Тип стула» shows an option before the person picks anything",

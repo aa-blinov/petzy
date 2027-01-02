@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 import { MOTION, prefersReducedMotion } from '../../utils/motion';
 
 /** Downward travel that commits the dismiss, in CSS px. */
@@ -316,6 +317,7 @@ export function MdBottomSheet({
   const rootClasses = ['md-sheet', closing ? 'md-sheet--closing' : '', className ?? '']
     .filter(Boolean)
     .join(' ');
+  const showClose = Boolean(padded && closeOnMaskClick && onClose);
 
   return createPortal(
     <div className={rootClasses} onClick={(event) => event.stopPropagation()}>
@@ -339,6 +341,16 @@ export function MdBottomSheet({
             transition: dragging ? 'none' : 'transform var(--motion-duration-slow) var(--motion-ease-spring)',
           }}
         >
+          {showClose && (
+            <button
+              type="button"
+              className="md-sheet__close tap-feedback"
+              aria-label="Закрыть"
+              onClick={() => onCloseRef.current?.()}
+            >
+              <X size={20} strokeWidth={2} aria-hidden />
+            </button>
+          )}
           {dragMode !== 'none' ? (
             <div
               className="md-sheet__handle"
@@ -346,15 +358,19 @@ export function MdBottomSheet({
               onPointerMove={onHandlePointerMove}
               onPointerUp={onHandlePointerUp}
               onPointerCancel={onHandlePointerUp}
-              role="button"
-              tabIndex={0}
-              aria-label="Закрыть"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
-                  e.preventDefault();
-                  onCloseRef.current?.();
-                }
-              }}
+              {...(showClose
+                ? { 'aria-hidden': true as const }
+                : {
+                    role: 'button' as const,
+                    tabIndex: 0,
+                    'aria-label': 'Закрыть',
+                    onKeyDown: (e: React.KeyboardEvent) => {
+                      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+                        e.preventDefault();
+                        onCloseRef.current?.();
+                      }
+                    },
+                  })}
             >
               <div className="md-sheet__handle-bar" aria-hidden="true" />
             </div>

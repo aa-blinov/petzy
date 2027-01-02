@@ -1172,7 +1172,7 @@ export function MedicalRecordForm() {
         <div className="safe-area-padding form-actions">
           {isEditing && repeating && (
             <MdButton block size="large" variant="outlined" onClick={() => navigate(`/pets/${petId}/medical-records/new?kind=${kind}&from=${recordId}`, { replace: true })}>
-              {kind === 'parasite' ? 'Записать повторную обработку' : 'Записать повторную прививку'}
+              {kind === 'parasite' ? 'Отметить сделанную обработку' : 'Отметить сделанную прививку'}
             </MdButton>
           )}
           <MdButton block variant="outlined" neutral size="large" onClick={() => goBack(navigate, cardPath)}>

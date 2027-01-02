@@ -84,7 +84,8 @@ export function DocumentForm() {
   const presetCategory = presetParam in DOCUMENT_CATEGORY_LABELS ? presetParam : '';
   const isEditing = !!id;
   const navigate = useNavigate();
-  const { selectedPetId } = usePet();
+  const { selectedPetId, selectedPetName, getSelectedPet } = usePet();
+  const petName = getSelectedPet?.name || selectedPetName;
   const queryClient = useQueryClient();
 
   // «Прикрепить к записи»: the sheet of the pet's records, and the record being let go of (so its button waits).
@@ -456,12 +457,17 @@ export function DocumentForm() {
 
   // The heading is the same on the form and on the screen that says the document did not load.
   const pageHead = (
-    <div style={{ marginBottom: '16px', padding: '0 max(16px, env(safe-area-inset-left))' }}>
+    <div style={{ marginBottom: petName ? 'var(--spacing-md)' : '16px', padding: '0 max(16px, env(safe-area-inset-left))' }}>
       <div className="screen-head">
         <h1 className="screen-title">
           {isEditing ? 'Изменить документ' : 'Новый документ'}
         </h1>
       </div>
+      {petName && (
+        <p style={{ margin: 'var(--spacing-xs) 0 0', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
+          Питомец: <strong className="pet-name" style={{ color: 'var(--app-text-primary)' }}>{petName}</strong>
+        </p>
+      )}
     </div>
   );
 
@@ -812,7 +818,7 @@ export function DocumentForm() {
             )}
           </MdForm>
 
-          {/* A long form: the main button stays above the tab bar, not three screens down. */}
+          {/* Cancel and Save stay side by side above the tab bar. */}
           <div className="form-sticky-action safe-area-padding">
             <button
               style={{ display: 'none' }}
@@ -822,23 +828,23 @@ export function DocumentForm() {
                 submit();
               }}
             />
-            <SpinnerButton loading={isLoading} onClick={() => submit()}>
-              {isEditing ? 'Сохранить' : isUploading ? 'Загружаем…' : 'Добавить'}
-            </SpinnerButton>
+            <div className="form-sticky-action__pair">
+              <MdButton
+                block
+                variant="outlined"
+                neutral
+                size="large"
+                onClick={() => goBack(navigate, '/documents')}
+              >
+                Отмена
+              </MdButton>
+              <SpinnerButton loading={isLoading} onClick={() => submit()}>
+                {isEditing ? 'Сохранить' : isUploading ? 'Загружаем…' : 'Добавить'}
+              </SpinnerButton>
+            </div>
           </div>
-          <div className="safe-area-padding form-actions" style={{ paddingBottom: 'var(--spacing-xl)' }}>
-            <MdButton
-              block
-              variant="outlined"
-              neutral
-              size="large"
-              // The upload is aborted when the form unmounts, so leaving is
-              // enough; aborting here would cancel it even if «Остаться» is chosen.
-              onClick={() => goBack(navigate, '/documents')}
-            >
-              Отмена
-            </MdButton>
-            {isEditing && id && document && (
+          {isEditing && id && document && (
+            <div className="safe-area-padding form-actions" style={{ paddingBottom: 'var(--spacing-xl)' }}>
               <FormDangerButton
                 label="Удалить документ"
                 confirmTitle="Удаление документа"
@@ -860,8 +866,8 @@ export function DocumentForm() {
                   goBack(navigate, '/documents');
                 }}
               />
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
       {isEditing && id && selectedPetId && attachOpen && (

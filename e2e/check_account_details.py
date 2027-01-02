@@ -138,7 +138,7 @@ async def main():
         await settle(pg)
         check(
             "the consent links say they open in a new tab",
-            await pg.get_by_text("Тексты откроются в новой вкладке").count() == 1,
+            await pg.get_by_text("Откроются в новой вкладке, заполненные поля сохранятся").count() == 1,
         )
         await pg.get_by_placeholder("например, vera").fill("e2e-form")
         await pg.wait_for_timeout(300)
@@ -218,10 +218,11 @@ async def main():
         rules = await pg.inner_text("body")
         check(
             "the password rules are said without the hash's own words",
-            "байт" not in rules and "Не короче 8 символов" in rules,
+            "байт" not in rules and "От 8 символов" in rules,
             [line for line in rules.split(chr(10)) if "символ" in line][:2],
         )
         await pg.get_by_label("Новый пароль", exact=True).fill("коротк")
+        await pg.get_by_label("Новый пароль", exact=True).blur()
         await pg.wait_for_timeout(400)
         check(
             "a short password is said under the field",

@@ -112,7 +112,7 @@ describe('NextDoseWidget active medications block', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('shows «Препараты» with quick «Дали» and «Пополнить» when no scheduled dose is due today', async () => {
+  it('shows «Препараты» with quick «Дали сейчас» and «Обновить остаток» when no scheduled dose is due today', async () => {
     getUpcomingMock.mockResolvedValue([]);
     getListMock.mockResolvedValue([
       makeMed({ _id: 'm1', name: 'Мелоксидил', as_needed: true }),
@@ -134,9 +134,9 @@ describe('NextDoseWidget active medications block', () => {
     expect(screen.getByText('По 2,5 мл, по необходимости')).toBeTruthy();
     expect(screen.getByText('Дронтал Плюс')).toBeTruthy();
     expect(screen.getByText('По 1 таб, закончилось')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Пополнить' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Дали: Мелоксидил' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Дали сейчас: Мелоксидил' }));
     await waitFor(() => {
       expect(logIntakeAskingMock).toHaveBeenCalledWith(
         'm1',
@@ -178,6 +178,38 @@ describe('NextDoseWidget active medications block', () => {
     expect(screen.getByText('Синулокс')).toBeTruthy();
     expect(screen.getByText('Другие препараты')).toBeTruthy();
     expect(screen.getByText('Мелоксидил')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Дали: Синулокс' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Дали сейчас: Синулокс' })).toBeNull();
+  });
+
+  it('reports out-of-stock consistently on the due dose card when inventory_current is 0', async () => {
+    const today = formatDate(new Date());
+    getUpcomingMock.mockResolvedValue([
+      {
+        medication_id: 'm-empty',
+        name: 'Дронтал Плюс',
+        type: 'Таблетка',
+        time: '10:00',
+        date: today,
+        is_overdue: false,
+        inventory_warning: true,
+      },
+    ]);
+    getListMock.mockResolvedValue([
+      makeMed({
+        _id: 'm-empty',
+        name: 'Дронтал Плюс',
+        as_needed: false,
+        default_dose: 1,
+        dose_unit: 'таб',
+        schedule: { days: [5], times: ['10:00'] },
+        inventory_enabled: true,
+        inventory_current: 0,
+      }),
+    ]);
+
+    renderWidget();
+
+    expect(await screen.findByText('Дронтал Плюс: закончилось, пора купить')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
   });
 });

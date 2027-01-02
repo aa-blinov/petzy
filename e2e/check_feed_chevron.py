@@ -1,4 +1,4 @@
-"""On the feed the chevron sits at the card's right edge, and the date sits at the top right, in line with it.
+"""On the feed the actions menu button sits at the card's right edge, and the date sits clear of it.
 
 The round «+» may stand over the end of a date while the list is scrolled: that was the trade-off the owner asked for.
 """
@@ -14,39 +14,39 @@ async def main():
         ctx, pg = await new_page(browser, sw=False)
         await login(pg)
         await pg.goto(BASE + "/")
-        cards = pg.locator(".card-soft--interactive", has=pg.locator("svg.lucide-chevron-right"))
-        await cards.first.wait_for(timeout=15000)
-        chevron_gaps, date_gaps, date_tops, overlaps, edges = [], [], [], [], []
-        for i in range(await cards.count()):
-            card = cards.nth(i)
-            box = await card.bounding_box()
-            chevron = await card.locator("svg.lucide-chevron-right").bounding_box()
-            chevron_gaps.append(round(box["x"] + box["width"] - (chevron["x"] + chevron["width"]), 1))
-            date = await card.locator(".feed-date").first.bounding_box()
+        rows = pg.locator(".swipeable-row--menu-visible", has=pg.locator(".swipeable-row__menu"))
+        await rows.first.wait_for(timeout=15000)
+        menu_gaps, date_gaps, date_tops, overlaps = [], [], [], []
+        for i in range(await rows.count()):
+            row = rows.nth(i)
+            box = await row.bounding_box()
+            menu = await row.locator(".swipeable-row__menu").bounding_box()
+            menu_gaps.append(round(box["x"] + box["width"] - (menu["x"] + menu["width"]), 1))
+            date = await row.locator(".feed-date").first.bounding_box()
             if date:
-                edges.append(abs((date["x"] + date["width"]) - (chevron["x"] + chevron["width"])) <= 2)
-                date_gaps.append(round(box["x"] + box["width"] - (date["x"] + date["width"]), 1))
+                date_gaps.append(round(menu["x"] - (date["x"] + date["width"]), 1))
                 date_tops.append(round(date["y"] - box["y"], 1))
                 overlaps.append(
-                    date["y"] < chevron["y"] + chevron["height"]
-                    and date["y"] + date["height"] > chevron["y"]
-                    and date["x"] < chevron["x"] + chevron["width"]
-                    and date["x"] + date["width"] > chevron["x"]
+                    date["y"] < menu["y"] + menu["height"]
+                    and date["y"] + date["height"] > menu["y"]
+                    and date["x"] < menu["x"] + menu["width"]
+                    and date["x"] + date["width"] > menu["x"]
                 )
         check(
-            "each feed card's chevron sits at its own right edge",
-            bool(chevron_gaps) and max(chevron_gaps) <= 24,
-            f"gaps {chevron_gaps}",
+            "each feed row's actions button sits at its right edge",
+            bool(menu_gaps) and max(menu_gaps) <= 16,
+            f"gaps {menu_gaps}",
         )
         check(
-            "each feed card's date sits at its top right, in line with the chevron",
-            bool(date_gaps) and all(0 <= g <= 22 for g in date_gaps) and all(t <= 30 for t in date_tops),
-            f"right gaps {date_gaps}, tops {date_tops}",
+            "each feed row's date sits at its top right, clear of the actions button",
+            bool(date_gaps) and all(g >= -1 for g in date_gaps) and all(t <= 36 for t in date_tops),
+            f"menu gaps {date_gaps}, tops {date_tops}",
         )
-        check("the date never runs into the chevron", bool(overlaps) and not any(overlaps), f"overlaps {overlaps}")
-        check("the date and the chevron share their right edge", bool(edges) and all(edges), f"aligned {edges}")
+        check(
+            "the date never runs into the actions button", bool(overlaps) and not any(overlaps), f"overlaps {overlaps}"
+        )
         await browser.close()
-    summary("feed chevron and date")
+    summary("feed actions button and date")
 
 
 asyncio.run(main())

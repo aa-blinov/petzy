@@ -78,14 +78,14 @@ export function EventTypesSettings() {
         <div className="safe-area-padding" style={{ marginBottom: 'var(--space-screen-head)' }}>
           <div className="screen-head">
             <h1 className="screen-title">
-              Типы записей
+              Свои типы записей
             </h1>
           </div>
           <p style={{ margin: 'var(--spacing-xs) 0 0 0', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
             Свои типы можно создать с нуля, набор полей вы задаёте сами. Их видят те, с кем вы делитесь питомцем.{' '}
             {isAdmin
               ? 'Встроенные типы в списке ниже, меняет их администратор'
-              : 'Встроенных типов здесь нет, добавляются они питомцу в «Типы записей питомца»'}
+              : 'Встроенных типов здесь нет, добавляются они питомцу в «Кнопки в меню «+»»'}
           </p>
         </div>
 
@@ -98,7 +98,7 @@ export function EventTypesSettings() {
           <EmptyState
             icon={Sparkles}
             title="Здесь будут ваши типы записей"
-            description="Добавьте тип записи, чтобы записывать что-то своё. Готовые типы добавляются в «Типы записей питомца»"
+            description="Добавьте тип записи, чтобы записывать что-то своё. Готовые типы добавляются в «Кнопки в меню «+»»"
           />
         ) : (
           <div className="safe-area-padding">

@@ -46,7 +46,7 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
         Показать записи
       </h2>
 
-      <div className="addsheet__grid">
+      <div className="filter-list">
         {options.map((option) => {
           const active = option.id === activeId;
           const bg = pastelColorMap[option.color] ?? 'var(--tile-blue)';
@@ -55,26 +55,25 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
             <button
               key={option.id}
               type="button"
-              className={`addsheet__tile tap-feedback${active ? ' addsheet__tile--active' : ''}`}
+              className={`filter-list__row tap-feedback${active ? ' filter-list__row--active' : ''}`}
               onClick={() => {
                 hapticFeedback('light');
                 onSelect(option.id);
                 onClose();
               }}
               aria-pressed={active}
-              style={{ background: bg }}
             >
-              {Icon && (
-                <span className="addsheet__icon" aria-hidden>
-                  <Icon size={20} strokeWidth={2} style={{ display: 'block' }} />
-                </span>
-              )}
-              <span className="addsheet__text" style={{ flex: 1 }}>
-                <span className="addsheet__label">{option.label}</span>
+              <span
+                className="filter-list__icon"
+                style={{ background: option.id === 'all' ? 'var(--md-sys-color-surface-container-highest)' : bg }}
+                aria-hidden
+              >
+                {Icon && <Icon size={16} strokeWidth={2} style={{ display: 'block' }} />}
               </span>
+              <span className="filter-list__label">{option.label}</span>
               {active && (
-                <span className="addsheet__check" aria-hidden>
-                  <Check size={12} strokeWidth={3} style={{ color: bg }} />
+                <span className="filter-list__check" aria-hidden>
+                  <Check size={18} strokeWidth={2.5} />
                 </span>
               )}
             </button>

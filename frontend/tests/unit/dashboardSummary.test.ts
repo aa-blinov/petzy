@@ -21,9 +21,9 @@ describe('buildPetSummaryStats', () => {
     ];
 
     expect(buildPetSummaryStats({ species: 'собака', latest_weight: 28.5 }, items, '2027-01-01')).toEqual([
-      { label: 'Кормление', value: '396 г' },
-      { label: 'Выгул', value: '45 мин' },
-      { label: 'Вес', value: '29,1 кг' },
+      { label: 'Кормление сегодня', value: '396 г', actionPath: '/form/feeding', ariaLabel: 'Записать кормление' },
+      { label: 'Выгул сегодня', value: '45 мин', actionPath: '/form/walk', ariaLabel: 'Записать выгул' },
+      { label: 'Вес, 30.12', value: '29,1 кг', actionPath: '/form/weight', ariaLabel: 'Записать вес' },
     ]);
   });
 
@@ -34,17 +34,17 @@ describe('buildPetSummaryStats', () => {
     ];
 
     expect(buildPetSummaryStats({ species: 'кошка', latest_weight: 4.6 }, items, '2027-01-01')).toEqual([
-      { label: 'Кормление', value: '1 раз' },
-      { label: 'Сегодня', value: '2 записи' },
-      { label: 'Вес', value: '4,6 кг' },
+      { label: 'Кормление сегодня', value: '1 раз', actionPath: '/form/feeding', ariaLabel: 'Записать кормление' },
+      { label: 'Записей сегодня', value: '2 записи' },
+      { label: 'Вес', value: '4,6 кг', actionPath: '/form/weight', ariaLabel: 'Записать вес' },
     ]);
   });
 
   it('shows calm empty states when there are no records today and no weight', () => {
     expect(buildPetSummaryStats({ species: 'собака' }, [], '2027-01-01')).toEqual([
-      { label: 'Кормление', value: 'Пока нет' },
-      { label: 'Выгул', value: 'Пока нет' },
-      { label: 'Вес', value: 'Не указан' },
+      { label: 'Кормление сегодня', value: 'Не было', actionPath: '/form/feeding', ariaLabel: 'Записать кормление' },
+      { label: 'Выгул сегодня', value: 'Не было', actionPath: '/form/walk', ariaLabel: 'Записать выгул' },
+      { label: 'Вес', value: 'Не указан', actionPath: '/form/weight', ariaLabel: 'Записать вес' },
     ]);
   });
 
@@ -53,8 +53,10 @@ describe('buildPetSummaryStats', () => {
       makeRecord({ _id: '1', record_type: 'walk', date_time: '2027-01-01 10:00', fields: { minutes: 30 } }),
     ];
     expect(buildPetSummaryStats({ species: 'dog' }, items, '2027-01-01')[1]).toEqual({
-      label: 'Выгул',
+      label: 'Выгул сегодня',
       value: '30 мин',
+      actionPath: '/form/walk',
+      ariaLabel: 'Записать выгул',
     });
   });
 });

@@ -18,7 +18,8 @@ import { LoadingSpinner } from '../components/LoadingSpinner';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
 import { isMissing } from '../utils/notFound';
-import { Pill, Trash2 } from 'lucide-react';
+import { ChevronDown, Pill, Trash2 } from 'lucide-react';
+import { formatMedicationSummary } from '../utils/medicationSchedule';
 import { newFormKey } from '../utils/idempotency';
 import { SpinnerButton } from '../components/SpinnerButton';
 import { FieldError } from '../components/FieldError';
@@ -159,6 +160,7 @@ export function MedicationForm() {
     const [activeTimeIndex, setActiveTimeIndex] = useState<number | null>(null);
     const [timePickerVisible, setTimePickerVisible] = useState(false);
     const [unitPickerVisible, setUnitPickerVisible] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
 
     // Time picker columns
     const hours = Array.from({ length: 24 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i.toString().padStart(2, '0') }));
@@ -211,11 +213,11 @@ export function MedicationForm() {
             }
             : {
                 name: '',
-                type: '',
-                form_factor: 'other',
+                type: 'Таблетка',
+                form_factor: 'tablet',
                 as_needed: false,
                 strength: '',
-                dose_unit: '',
+                dose_unit: 'таб',
                 default_dose: 1,
                 schedule: {
                     days: course.days,
@@ -350,6 +352,7 @@ export function MedicationForm() {
         setValue('form_factor', common.form_factor, filled);
         setValue('strength', common.strength, filled);
         setValue('dose_unit', common.dose_unit, filled);
+        setMoreOpen(true);
     };
 
     const { dialog: leaveDialog, release } = useUnsavedChangesGuard(isDirty);
@@ -490,8 +493,25 @@ export function MedicationForm() {
         );
     }
 
+    const hasMoreErrors = Boolean(
+        errors.type ||
+        errors.inventory_current ||
+        errors.inventory_total ||
+        errors.inventory_warning_days ||
+        errors.ended_on ||
+        errors.started_on,
+    );
+    const showMore = isEditing || moreOpen || hasMoreErrors;
+    const scheduleSummary = formatMedicationSummary({
+        dose: String(watchedDefaultDose ?? ''),
+        unit: doseUnit,
+        asNeeded: Boolean(asNeeded),
+        days: watchedDays ?? [],
+        times: watchedTimes ?? [],
+    });
+
     return (
-        <div className="page-container">
+        <div className="page-container page-container--bottom-cta">
             <div className="max-width-container">
                 <div className="safe-area-padding" style={{
                     marginBottom: selectedPetName ? 0 : 'var(--spacing-lg)',
@@ -505,23 +525,20 @@ export function MedicationForm() {
                       </h1>
                     </div>
                 </div>
-                {/* The pet's name is the line the title is about, so it sits 4px under it (the
-                    spacing table's title and the line it is about) and carries the room before
-                    the form. The title block's own margin is that room only when there is no line. */}
                 {selectedPetName && (
                     <p className="safe-area-padding" style={{ margin: 'var(--spacing-xs) 0 var(--spacing-md)', color: 'var(--app-text-secondary)' }}>
                         Питомец: <strong className="pet-name" style={{ color: 'var(--app-text-primary)' }}>{selectedPetName}</strong>
                     </p>
                 )}
 
-                <div>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                     <MdForm
                         layout="horizontal"
                         mode="card"
                         onFinish={submit}
                         style={{ '--prefix-width': '8.8em' } as React.CSSProperties}
                     >
-                        <MdFormHeader>Лекарство</MdFormHeader>
+                        <MdFormHeader>Основное</MdFormHeader>
                         <Controller
                             name="name"
                             control={control}
@@ -544,77 +561,6 @@ export function MedicationForm() {
                         />
 
                         <Controller
-                            name="type"
-                            control={control}
-                            render={({ field }) => (
-                                <>
-                                    <MdFormItem
-                                        label="Форма выпуска"
-                                        required
-                                        onClick={() => setTypePickerVisible(true)}
-                                        description={errors.type?.message ? <FieldError message={errors.type.message} /> : undefined}
-                                        style={{ cursor: 'pointer' }}
-                                        arrow
-                                    >
-                                        <PickerValue value={field.value} placeholder="Выберите" />
-                                    </MdFormItem>
-                                    {(showCustomType || (!!field.value && !COMMON_TYPES.includes(field.value))) && (
-                                        <MdFormItem label="Какая форма" required>
-                                            <MdInput value={field.value} onChange={field.onChange} placeholder="Например, ушные капли" maxLength={50} clearable />
-                                        </MdFormItem>
-                                    )}
-                                    {/* A list, not a wheel: a tap chooses and closes, and «Готово» cannot accept the first line unseen. */}
-                                    <ChoiceSheet
-                                        visible={typePickerVisible}
-                                        title="Форма выпуска"
-                                        options={[...COMMON_TYPES, OTHER_TYPE].map((t) => ({ label: t === OTHER_TYPE ? 'Другое' : t, value: t }))}
-                                        onClose={() => setTypePickerVisible(false)}
-                                        // A saved form that is not in the list stands on «Другое».
-                                        value={showCustomType || (!!field.value && !COMMON_TYPES.includes(field.value)) ? OTHER_TYPE : field.value}
-                                        onSelect={(selected) => {
-                                            if (selected === OTHER_TYPE) {
-                                                setShowCustomType(true);
-                                                if (COMMON_TYPES.includes(field.value)) field.onChange('');
-                                            } else {
-                                                setShowCustomType(false);
-                                                field.onChange(selected);
-
-                                                if (!watchedDoseUnit && UNIT_FOR_TYPE[selected]) setValue('dose_unit', UNIT_FOR_TYPE[selected]);
-                                                if (selected === 'Таблетка' || selected === 'Капсула') setValue('form_factor', 'tablet');
-                                                else if (selected === 'Сироп' || selected === 'Суспензия' || selected === 'Капли') setValue('form_factor', 'liquid');
-                                                else if (selected === 'Укол') setValue('form_factor', 'injection');
-                                            }
-                                            setTypePickerVisible(false);
-                                        }}
-                                    />
-                                </>
-                            )}
-                        />
-
-                        <Controller
-                            name="strength"
-                            control={control}
-                            render={({ field }) => (
-                                <MdFormItem
-                                    label="На упаковке"
-                                    description={fieldNote({
-                                        value: field.value,
-                                        max: 50,
-                                    })}
-                                >
-                                    <MdInput
-                                        onBlur={field.onBlur}
-                                        value={field.value}
-                                        onChange={field.onChange}
-                                        placeholder="300 мг или 0,5 мг/мл"
-                                        maxLength={50}
-                                    />
-                                </MdFormItem>
-                            )}
-                        />
-
-                        <MdFormHeader>Схема приёма</MdFormHeader>
-                        <Controller
                             name="default_dose"
                             control={control}
                             render={({ field }) => (
@@ -626,9 +572,7 @@ export function MedicationForm() {
                                             <FieldError message={errors.default_dose.message} />
                                         ) : doseLooksLikeStrength ? (
                                             <span style={{ color: 'var(--app-warning-text)' }}>
-                                                {/* The other field by its own label: «выше» pointed at a direction, and
-                                                    the box field sits two rows up, not immediately above. */}
-                                                {formatAmount(typedDose)} {watchedDoseUnit} за раз? Если это миллиграммы с упаковки, впишите их в «На упаковке», а здесь укажите, сколько {PIECES_WORD[watchedDoseUnit ?? ''] ?? 'штук'} давать
+                                                {formatAmount(typedDose)} {watchedDoseUnit} за раз? Если это миллиграммы с упаковки, впишите их в «Дозировка», а здесь укажите, сколько {PIECES_WORD[watchedDoseUnit ?? ''] ?? 'штук'} давать
                                             </span>
                                         ) : undefined
                                     }
@@ -645,21 +589,22 @@ export function MedicationForm() {
                                             style={{ flex: '1 1 48px', minWidth: 44, maxWidth: 80 }}
                                         />
 
-                                        <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--app-border-color)', margin: `0 var(--spacing-xs)` }} />
+                                        <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--app-border-color)', margin: '0 var(--spacing-xs)' }} />
 
-                                        <div style={{ flex: '0 0 auto', minWidth: 64 }}>
+                                        <div style={{ flex: '0 0 auto', minWidth: 76 }}>
                                             <Controller
                                                 name="dose_unit"
                                                 control={control}
                                                 render={({ field: unitField }) => (
                                                     <button
                                                         type="button"
-                                                        // The 44px to press come from the hit area, not from the height: a taller row would
-                                                        // push the amount off the line of its label.
                                                         className="touch-target"
                                                         onClick={() => setUnitPickerVisible(true)}
                                                         style={{
-                                                            display: 'block',
+                                                            display: 'inline-flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'center',
+                                                            gap: 2,
                                                             width: '100%',
                                                             height: 24,
                                                             lineHeight: '24px',
@@ -678,6 +623,7 @@ export function MedicationForm() {
                                                             placeholder="Единица"
                                                             style={{ textAlign: 'center', color: 'var(--app-primary-text)', lineHeight: '24px' }}
                                                         />
+                                                        <ChevronDown size={15} strokeWidth={2} aria-hidden style={{ color: 'var(--md-sys-color-on-surface-variant)', flexShrink: 0 }} />
                                                     </button>
                                                 )}
                                             />
@@ -708,9 +654,6 @@ export function MedicationForm() {
                                         const needed = mode === 'as_needed';
                                         setValue('as_needed', needed, { shouldDirty: true });
                                         if (needed) return;
-                                        // The days and times a course was written with stay in the form while
-                                        // the mode flips, so returning to a schedule fills in what is missing
-                                        // rather than starting from an empty week.
                                         if ((getValues('schedule.times') ?? []).length === 0) {
                                             setValue('schedule.times', ['08:00'], { shouldDirty: true });
                                         }
@@ -742,8 +685,6 @@ export function MedicationForm() {
                                         />
                                     )}
                                 />
-                                {/* Right under the chips it is about, not at the
-                                    bottom of the whole schedule block. */}
                                 {errors.schedule?.days?.message && <FieldError message={errors.schedule.days.message} />}
                             </div>
 
@@ -824,7 +765,90 @@ export function MedicationForm() {
                             />
                             </>
                             )}
+                            <p className="med-summary-line" role="status">{scheduleSummary}</p>
                         </MdFormItem>
+
+                        {!isEditing && (
+                            <button
+                                type="button"
+                                className="form-disclosure tap-feedback"
+                                aria-expanded={showMore}
+                                onClick={() => setMoreOpen((v) => !v)}
+                            >
+                                <span>Дополнительно (форма, остаток, курс, врач, заметка)</span>
+                                <ChevronDown size={18} strokeWidth={2} className="form-disclosure__chevron" aria-hidden />
+                            </button>
+                        )}
+
+                        {showMore && (
+                        <>
+                        <MdFormHeader>Форма и дозировка</MdFormHeader>
+                        <Controller
+                            name="type"
+                            control={control}
+                            render={({ field }) => (
+                                <>
+                                    <MdFormItem
+                                        label="Форма выпуска"
+                                        onClick={() => setTypePickerVisible(true)}
+                                        description={errors.type?.message ? <FieldError message={errors.type.message} /> : undefined}
+                                        style={{ cursor: 'pointer' }}
+                                        arrow
+                                    >
+                                        <PickerValue value={field.value} placeholder="Выберите" />
+                                    </MdFormItem>
+                                    {(showCustomType || (!!field.value && !COMMON_TYPES.includes(field.value))) && (
+                                        <MdFormItem label="Какая форма" required>
+                                            <MdInput value={field.value} onChange={field.onChange} placeholder="Например, ушные капли" maxLength={50} clearable />
+                                        </MdFormItem>
+                                    )}
+                                    <ChoiceSheet
+                                        visible={typePickerVisible}
+                                        title="Форма выпуска"
+                                        options={[...COMMON_TYPES, OTHER_TYPE].map((t) => ({ label: t === OTHER_TYPE ? 'Другое' : t, value: t }))}
+                                        onClose={() => setTypePickerVisible(false)}
+                                        value={showCustomType || (!!field.value && !COMMON_TYPES.includes(field.value)) ? OTHER_TYPE : field.value}
+                                        onSelect={(selected) => {
+                                            if (selected === OTHER_TYPE) {
+                                                setShowCustomType(true);
+                                                if (COMMON_TYPES.includes(field.value)) field.onChange('');
+                                            } else {
+                                                setShowCustomType(false);
+                                                field.onChange(selected);
+
+                                                if (!watchedDoseUnit && UNIT_FOR_TYPE[selected]) setValue('dose_unit', UNIT_FOR_TYPE[selected]);
+                                                if (selected === 'Таблетка' || selected === 'Капсула') setValue('form_factor', 'tablet');
+                                                else if (selected === 'Сироп' || selected === 'Суспензия' || selected === 'Капли') setValue('form_factor', 'liquid');
+                                                else if (selected === 'Укол') setValue('form_factor', 'injection');
+                                            }
+                                            setTypePickerVisible(false);
+                                        }}
+                                    />
+                                </>
+                            )}
+                        />
+
+                        <Controller
+                            name="strength"
+                            control={control}
+                            render={({ field }) => (
+                                <MdFormItem
+                                    label="Дозировка"
+                                    description={fieldNote({
+                                        value: field.value,
+                                        max: 50,
+                                    })}
+                                >
+                                    <MdInput
+                                        onBlur={field.onBlur}
+                                        value={field.value}
+                                        onChange={field.onChange}
+                                        placeholder="300 мг или 0,5 мг/мл"
+                                        maxLength={50}
+                                    />
+                                </MdFormItem>
+                            )}
+                        />
 
                         <Controller
                             name="inventory_enabled"
@@ -833,7 +857,6 @@ export function MedicationForm() {
                                 <MdFormItem
                                     className="form-item--plain"
                                     label="Следить за остатком"
-                                    // The whole row toggles, not only the small switch (which stops its own tap from reaching the row).
                                     clickable
                                     arrow={false}
                                     onClick={() => field.onChange(!field.value)}
@@ -885,7 +908,7 @@ export function MedicationForm() {
                                             description={
                                                 error?.message
                                                     ? <FieldError message={error.message} />
-                                                    : 'Подставится, когда нажмёте «Пополнить»'
+                                                    : 'Подставится, когда нажмёте «Обновить остаток»'
                                             }
                                         >
                                             <MdInput
@@ -912,9 +935,6 @@ export function MedicationForm() {
                                                 error?.message ? (
                                                     <FieldError message={error.message} />
                                                 ) : (
-                                                    // The 60-day ceiling is said here, not only in the error
-                                                    // that appears after the value is refused: a stock that
-                                                    // lasts a season is not what this field can warn about.
                                                     'До того, как лекарство закончится, не больше 60 дней'
                                                 )
                                             }
@@ -1024,27 +1044,30 @@ export function MedicationForm() {
                                 </MdFormItem>
                             )}
                         />
+                        </>
+                        )}
                     </MdForm>
 
-                    {/* A long form: the main button stays above the tab bar, not three screens down. */}
+                    {/* Cancel and Save stay side by side above the tab bar. */}
                     <div className="form-sticky-action safe-area-padding">
-                        <SpinnerButton loading={mutation.isPending || isSubmitting} onClick={submit}>
-                            {/* «Добавить» for a new course, as on the document form («Сохранить» while editing). */}
-                            {isEditing ? 'Сохранить' : 'Добавить'}
-                        </SpinnerButton>
+                        <div className="form-sticky-action__pair">
+                            <MdButton
+                                block
+                                variant="outlined"
+                                neutral
+                                size="large"
+                                onClick={() => goBack(navigate, '/medications')}
+                            >
+                                Отмена
+                            </MdButton>
+                            <SpinnerButton loading={mutation.isPending || isSubmitting} onClick={submit}>
+                                {isEditing ? 'Сохранить' : 'Добавить'}
+                            </SpinnerButton>
+                        </div>
                     </div>
-                    <div className="safe-area-padding form-actions" style={{ paddingBottom: 'var(--spacing-xl)' }}>
-                        <MdButton
-                            block
-                            variant="outlined"
-                            neutral
-                            size="large"
-                            onClick={() => goBack(navigate, '/medications')}
-                        >
-                            Отмена
-                        </MdButton>
-                        {isEditing && id && med && (
-                            med.course_status !== 'ended' ? (
+                    {isEditing && id && med && (
+                        <div className="safe-area-padding form-actions" style={{ paddingBottom: 'var(--spacing-xl)' }}>
+                            {med.course_status !== 'ended' ? (
                                 <MdButton
                                     block
                                     size="large"
@@ -1068,9 +1091,7 @@ export function MedicationForm() {
                                 >
                                     Возобновить курс
                                 </MdButton>
-                            )
-                        )}
-                        {isEditing && id && med && (
+                            )}
                             <FormDangerButton
                                 label="Удалить лекарство"
                                 confirmTitle="Удаление лекарства"
@@ -1081,8 +1102,8 @@ export function MedicationForm() {
                                     goBack(navigate, '/medications');
                                 }}
                             />
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </div>
             </div>
 

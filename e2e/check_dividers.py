@@ -93,8 +93,8 @@ LINES = """() => {
 }"""
 
 FORMS = [
-    ("запись веса", "/form/weight", "Корм"),
-    ("лекарство", "/medications/new", "На упаковке"),
+    ("запись веса", "/form/weight", "Вес (кг)"),
+    ("лекарство", "/medications/new", "Частота"),
     ("питомец, новый", "/pets/new", "Имя питомца"),
     ("документ, новый", "/documents/new", "Название"),
     ("тип записи, новый", "/event-types/new", "Поля"),
@@ -155,6 +155,11 @@ async def open_form(pg, path, ready):
     else:
         await pg.goto(BASE + path)
     await wait_until(pg, lambda t: ready in t, timeout=15_000)
+    if path in ("/form/weight", "/medications/new"):
+        disc = pg.locator("button.form-disclosure")
+        if await disc.count() and await disc.first.get_attribute("aria-expanded") == "false":
+            await disc.first.click()
+            await settle(pg, 150)
     await settle(pg)
     await animations_done(pg)
 

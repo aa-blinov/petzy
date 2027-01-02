@@ -76,16 +76,16 @@ async def main():
                 )
             )["json"]["id"]
 
-            # ---- «Пополнить»: пустое поле говорит под собой, а не тостом после нажатия.
+            # ---- «Обновить остаток»: пустое поле говорит под собой, а не тостом после нажатия.
             await pg.goto(BASE + "/medications")
             card = pg.locator(".card-soft", has_text=COURSE).first
-            await card.get_by_role("button", name="Пополнить").click()
+            await card.get_by_role("button", name="Обновить остаток").click()
             await pg.locator("md-dialog[open]").get_by_text("Добавить", exact=True).click()
-            await wait_until(pg, lambda t: "Укажите, сколько купили" in t)
+            await wait_until(pg, lambda t: "Укажите, сколько добавили" in t)
             check(
                 "an empty amount is said under the field, and the dialog stays open",
-                await pg.get_by_text("Укажите, сколько купили").count() == 1
-                and await pg.get_by_text("Пополнить остаток").count() == 1,
+                await pg.get_by_text("Укажите, сколько добавили").count() == 1
+                and await pg.get_by_text("Обновить остаток").count() >= 1,
                 (await pg.inner_text("body"))[-160:].replace(chr(10), " | "),
             )
             await pg.locator("md-dialog[open]").get_by_text("Отмена", exact=True).click()
@@ -103,10 +103,10 @@ async def main():
             )
             # The warning is only there once the dose looks like the strength, so it has to be provoked.
             await pg.get_by_label("За один приём").fill("10")
-            await wait_until(pg, lambda t: "впишите их в «На упаковке»" in t)
+            await wait_until(pg, lambda t: "впишите их в «Дозировка»" in t)
             check(
                 "the dose hint names the box field, not a direction on the page",
-                "впишите их в «На упаковке»" in await pg.inner_text("body"),
+                "впишите их в «Дозировка»" in await pg.inner_text("body"),
                 (await pg.inner_text("body"))[:200].replace(chr(10), " | "),
             )
             check("no horizontal scroll", await pg.evaluate("document.documentElement.scrollWidth - innerWidth") == 0)

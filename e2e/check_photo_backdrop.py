@@ -6,7 +6,7 @@ A pet without that backdrop has no halo at all. A throwaway pet is made for the 
 
 import asyncio
 
-from common import BASE, api, async_playwright, check, login, new_page, summary, settle, wait_until
+from common import BASE, api, async_playwright, check, login, new_page, summary, settle
 
 PET = "qa-plate-r7"
 
@@ -36,8 +36,8 @@ async def main():
                 [pid, PET],
             )
             await api(pg, "PUT", f"/pets/{pid}/look", {"tagline": "Хозяин дивана", "backdrop": "stripes"})
-            await pg.goto(BASE + "/")
-            await wait_until(pg, lambda t: PET in t)
+            await pg.goto(BASE + f"/?pet={pid}")
+            await pg.locator(".display-headline", has_text=PET).wait_for(timeout=15000)
             await settle(pg)
             plain = await name_column_background(pg)
             check(
@@ -47,8 +47,8 @@ async def main():
             )
 
             await api(pg, "PUT", f"/pets/{pid}/look", {"tagline": "Хозяин дивана", "backdrop": "photo"})
-            await pg.goto(BASE + "/")
-            await wait_until(pg, lambda t: PET in t)
+            await pg.goto(BASE + f"/?pet={pid}")
+            await pg.locator(".display-headline", has_text=PET).wait_for(timeout=15000)
             await settle(pg)
             plate = await name_column_background(pg)
             check(

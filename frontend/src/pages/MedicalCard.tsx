@@ -127,33 +127,18 @@ export function MedicalCard() {
   return (
     <div className="page-container">
       <div className="max-width-container safe-area-padding">
-        <div className="screen-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-screen-head)' }}>
+        <div className="screen-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--spacing-sm)', marginBottom: 'var(--space-screen-head)' }}>
           <h1 className="screen-title screen-title--display display-headline">Медкарта</h1>
-          {isOwner && (
-            <button
-              type="button"
-              className="tap-feedback touch-target"
-              aria-label="Ссылка для врача"
-              disabled={!canHandOver}
-              onClick={() => setShareOpen(true)}
-              style={{
-                width: 'var(--touch-min)',
-                height: 'var(--touch-min)',
-                marginRight: '-10px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                border: 'none',
-                borderRadius: 'var(--radius-round)',
-                background: 'transparent',
-                color: 'var(--md-sys-color-on-surface-variant)',
-                opacity: canHandOver ? 1 : 0.38,
-                cursor: canHandOver ? 'pointer' : 'not-allowed',
-              }}
-            >
-              <Share2 size={20} strokeWidth={2} aria-hidden />
-            </button>
-          )}
+          <button
+            type="button"
+            className="medcard__share-btn tap-feedback touch-target"
+            aria-label="Показать врачу"
+            disabled={!canHandOver}
+            onClick={() => setShareOpen(true)}
+          >
+            <Share2 size={16} strokeWidth={2} aria-hidden />
+            <span>Показать врачу</span>
+          </button>
         </div>
 
         <AppPullToRefresh onRefresh={() => query.refetch()}>
@@ -170,7 +155,15 @@ export function MedicalCard() {
         </AppPullToRefresh>
       </div>
 
-      <MedicalShareSheet visible={shareOpen} petId={id!} petName={card.pet.name} onClose={() => setShareOpen(false)} />
+      <MedicalShareSheet
+        visible={shareOpen}
+        petId={id!}
+        petName={card.pet.name}
+        canShareLink={isOwner}
+        onPdf={downloadPdf}
+        saving={saving}
+        onClose={() => setShareOpen(false)}
+      />
     </div>
   );
 }

@@ -13,9 +13,9 @@ import { INTAKE_UNDO_MS } from '../utils/stock';
 import { refreshAfterIntake } from '../utils/intakeViews';
 import { pastelColorMap } from '../utils/constants';
 import { useAuth } from '../hooks/useAuth';
+import { usePet } from '../hooks/usePet';
 import { SwipeableRow, type SwipeAction } from './SwipeableRow';
 import { UserAvatar } from './UserAvatar';
-import { CardChevron } from './CardChevron';
 import { IntakeTimePicker } from './IntakeTimePicker';
 import { whenLabel, whenPhrase, type IntakeWhen } from '../utils/intakeWhen';
 import { wallDate, wallTime } from '../utils/timezone';
@@ -32,6 +32,7 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { username: currentUsername } = useAuth();
+  const { getSelectedPet } = usePet();
   const pillBg = pastelColorMap[config.color] || 'var(--tile-blue)';
   const PillIcon = config.icon;
   // A medication intake isn't a form: its tap offers what can change
@@ -41,9 +42,11 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
   // antd keeps the title a plain <div>: the name a screen reader says is set here, so both read the same.
   const intakeTitle = item.skipped ? 'Пропущенный приём' : 'Приём лекарства';
 
-  // Hide the author chip when the record was logged by the current user —
-  // single-owner households shouldn't see "admin" on every row.
-  const showAuthor = item.username && item.username !== currentUsername;
+  // For a shared pet show who logged each entry («Вы» or the member's login) so the family sees at a glance who acted.
+  // Single-owner households don't see their own name on every row.
+  const isSharedPet = (getSelectedPet?.shared_with?.length ?? 0) > 0 || getSelectedPet?.current_user_is_owner === false;
+  const isOwnRecord = item.username === currentUsername;
+  const showAuthor = Boolean(item.username && (isSharedPet || !isOwnRecord));
   const isIntake = type === 'medications';
   const canEdit = !isIntake;
   const intakeDate = wallDate(item.date_time);
@@ -163,6 +166,7 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
       <SwipeableRow
         leftAction={leftAction}
         rightAction={rightAction}
+        menuVisible
         disabled={intakeInfoVisible || timePickerVisible}
         itemLabel={`${config.displayName}, ${formatRelativeDateTime(item.date_time)}`}
       >
@@ -182,16 +186,14 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
           onClick={canEdit ? handleEdit : () => setIntakeInfoVisible(true)}
           style={{
             cursor: 'pointer',
-            // A grid: the icon, then the title and the details, then the chevron's own column (18px, the chevron's width).
-            // The header row spans the last two columns, so the date ends where the chevron ends. Every item starts at the
-            // top, so the icon sits on the first text line (the title).
+            // Reserve 40px on the right for the visible «...» actions button so time and details never collide with it.
             display: 'grid',
-            gridTemplateColumns: 'auto minmax(0, 1fr) 18px',
+            gridTemplateColumns: 'auto minmax(0, 1fr)',
             gridTemplateRows: 'auto auto',
             columnGap: '12px',
             rowGap: '3px',
             alignItems: 'start',
-            padding: 'var(--space-row-y) 0',
+            padding: 'var(--space-row-y) 40px var(--space-row-y) 0',
           }}
         >
           {/* Pill-icon on the left — soft rounded square with category icon */}
@@ -207,9 +209,8 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
             {PillIcon ? <PillIcon size={18} strokeWidth={1.75} style={{ display: 'block' }} /> : null}
           </div>
 
-          {/* What it is (the title) and when (the time, at the top right, where the chevron's edge is); an icon alone does not
-              say «Смена лотка». */}
-          <div style={{ gridColumn: '2 / span 2', gridRow: 1, minWidth: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 'var(--spacing-md)' }}>
+          {/* What it is (the title) and when (the time, aligned to the right before the menu button). */}
+          <div style={{ gridColumn: 2, gridRow: 1, minWidth: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 'var(--spacing-md)' }}>
             <span className="display-headline" style={{ minWidth: 0, fontSize: 'var(--text-md)', fontWeight: 500 }}>
               {config.displayName}
             </span>
@@ -219,7 +220,7 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
           </div>
 
           {/* Who wrote it, and the details, under the title */}
-          <div style={{ gridColumn: 2, gridRow: 2, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ gridColumn: 2, gridRow: 2, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {showAuthor && (
               <button
                 type="button"
@@ -231,7 +232,7 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 'var(--spacing-sm)',
+                  gap: 'var(--spacing-xs)',
                   alignSelf: 'flex-start',
                   background: 'none',
                   border: 'none',
@@ -243,7 +244,7 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
                 }}
               >
                 <UserAvatar username={item.username!} size={16} />
-                {item.username}
+                {isOwnRecord ? 'Вы' : item.username}
               </button>
             )}
 
@@ -268,8 +269,6 @@ export const HistoryItem = memo(function HistoryItem({ item, config, type }: His
               ))}
             </div>
           </div>
-          {/* The chevron: at the card's right edge, under the date, centred on the lines beside it. */}
-          <span style={{ gridColumn: 3, gridRow: 2, alignSelf: 'center', justifySelf: 'end', opacity: 0.45 }}><CardChevron /></span>
         </div>
       </SwipeableRow>
 

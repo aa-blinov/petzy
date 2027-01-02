@@ -636,7 +636,7 @@ export function PetForm() {
           // One place for the pet's events: its own screen. This row takes the person there for this pet.
           <MdForm layout="horizontal" mode="card">
             <MdFormItem
-              label="Типы записей питомца"
+              label="Кнопки в меню «+»"
               description="Какие записи предлагает «+» и в каком порядке"
               clickable
               arrow

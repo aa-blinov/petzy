@@ -162,6 +162,7 @@ export function Navbar() {
               </span>
             )}
             <span className="app-navbar__pet-name">{selectedPetName}</span>
+            {canSwitchPet && elsewhere && <span className="app-navbar__pet-dot" aria-hidden />}
             {canSwitchPet && <ChevronDown size={15} strokeWidth={2.2} aria-hidden style={{ color: 'var(--md-sys-color-on-surface-variant)', flexShrink: 0 }} />}
           </button>
 
@@ -177,6 +178,7 @@ export function Navbar() {
             }}
           >
             <h2 className="md-sheet__title">Выбрать питомца</h2>
+            <p className="md-sheet__subtitle">Нажмите на питомца, чтобы переключиться</p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
                 {pets.map(pet => {
                   const selected = pet._id === selectedPetId;
@@ -247,7 +249,7 @@ export function Navbar() {
                       setPendingNavigate('/pets');
                     }}
                   >
-                    Управление питомцами
+                    Мои питомцы
                   </MdButton>
                 </div>
               </div>

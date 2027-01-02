@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MdDialog, MdImageViewer } from '../components/md';
 import { AppPullToRefresh } from '../components/AppPullToRefresh';
-import { Pencil, Trash2, Cat, LogOut, Share2 } from 'lucide-react';
+import { Pencil, Trash2, Cat, LogOut, Users } from 'lucide-react';
 import { type Pet } from '../services/pets.service';
 import { petWeightSummaryQuery, type EventListResponse, type TimelinePage } from '../services/healthRecords.service';
 import type { MedicalCard } from '../services/medicalCard.service';
@@ -80,6 +80,9 @@ export function Pets() {
               Мои питомцы
             </h1>
           </div>
+          <p style={{ margin: 'var(--spacing-xs) 0 0', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
+            Нажмите на питомца, чтобы изменить имя, фото или породу
+          </p>
         </div>
 
         <div className="safe-area-padding">
@@ -127,6 +130,7 @@ export function Pets() {
       {/* A pet is added from the bottom right, as everything else in the app. */}
       <Fab
         label="Добавить питомца"
+        text="Питомец"
         onIntent={() => prefetchRoute('/pets/new', queryClient, null)}
         onClick={handleAddPet}
       />
@@ -385,40 +389,28 @@ function PetCard({
             </div>
             {pet.current_user_is_owner === false && pet.owner && (
               <div style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                {`Владелец: ${pet.owner}`}
+                {`Доступ открыл: ${pet.owner}`}
               </div>
             )}
             {pet.current_user_is_owner && pet.shared_with && pet.shared_with.length > 0 && (
               <div style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                {`Общий доступ${pet.shared_with.length > 1 ? ` (${pet.shared_with.length})` : ''}`}
+                {`Доступ открыт: ${pet.shared_with.join(', ')}`}
               </div>
             )}
           </div>
           {pet.current_user_is_owner && (
             <button
               type="button"
-              className="tap-feedback touch-target"
-              aria-label={`Поделиться: ${pet.name}`}
+              className="pet-summary__share tap-feedback touch-target"
+              aria-label={`Доступ для семьи: ${pet.name}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onShare();
               }}
-              style={{
-                flexShrink: 0,
-                alignSelf: 'center',
-                width: 'var(--touch-min)',
-                height: 'var(--touch-min)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                border: 'none',
-                borderRadius: 'var(--radius-round)',
-                background: 'transparent',
-                color: 'var(--md-sys-color-on-surface-variant)',
-                cursor: 'pointer',
-              }}
+              style={{ alignSelf: 'center' }}
             >
-              <Share2 size={18} strokeWidth={2} style={{ display: 'block' }} aria-hidden />
+              <Users size={15} strokeWidth={2} style={{ display: 'block', flexShrink: 0 }} aria-hidden />
+              <span>Семья</span>
             </button>
           )}
           <span style={{ alignSelf: 'center', opacity: 0.45 }}><CardChevron /></span>
