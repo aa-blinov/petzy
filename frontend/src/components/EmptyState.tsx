@@ -11,6 +11,7 @@
 
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { MdButton } from './md';
 
 interface EmptyStateProps {
   /** Lucide icon component to render inside the tinted circle. */
@@ -95,28 +96,14 @@ export function EmptyState({
       )}
 
       {actionLabel && onAction && (
-        <button
-          type="button"
+        <MdButton
+          variant="filled"
+          size="large"
           onClick={onAction}
-          className="tap-feedback"
-          style={{
-            marginTop: 'var(--spacing-lg)',
-            background: 'var(--app-primary-fill)',
-            color: 'var(--app-on-primary-fill)',
-            border: 'none',
-            borderRadius: 'var(--md-sys-shape-corner-full)',
-            minHeight: 'var(--touch-min)',
-            padding: '0 24px',
-            fontSize: 'var(--text-md)',
-            fontWeight: 500,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 'var(--spacing-sm)',
-          }}
+          style={{ marginTop: 'var(--spacing-lg)' }}
         >
           {actionLabel}
-        </button>
+        </MdButton>
       )}
 
       {children && (

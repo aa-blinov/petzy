@@ -221,7 +221,7 @@ export function PetSummaryCard({
               size: slot / 2,
               strokeWidth: 1.6,
               style: Object.keys(frame.box).length
-                ? { display: "block", background: "var(--app-card-background)", borderRadius: "50%", padding: slot / 12, boxSizing: "content-box" }
+                ? { display: "block", background: "var(--app-card-background)", borderRadius: "var(--radius-round)", padding: slot / 12, boxSizing: "content-box" }
                 : { display: "block" },
               "aria-hidden": true,
             })
@@ -378,7 +378,7 @@ export function PetSummaryCard({
               alignItems: "center",
               justifyContent: "center",
               border: "none",
-              borderRadius: "50%",
+              borderRadius: "var(--radius-round)",
               background: "transparent",
               color: "var(--md-sys-color-on-surface-variant)",
               cursor: "pointer",

@@ -65,7 +65,7 @@ describe('pet-dependent loading and error states', () => {
       });
       renderScreen(node);
       expect(screen.queryByText('Сначала добавьте питомца')).toBeNull();
-      expect(screen.getByRole('button', { name: 'Повторить' })).toBeTruthy();
+      expect(screen.getByText('Повторить').tagName.toLowerCase()).toBe('md-filled-button');
     });
 
     it(`${name} shows NoPetState only after pets fetched empty`, () => {

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronDown } from 'lucide-react';
 import { ChoiceSheet } from '../components/ChoiceSheetField';
-import { MdDialog, MdForm, MdFormItem, MdInput, mdConfirm } from '../components/md';
+import { MdButton, MdDialog, MdForm, MdFormItem, MdInput, mdConfirm } from '../components/md';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
 import { petsService, type Pet } from '../services/pets.service';
@@ -63,7 +63,7 @@ const optionBase: CSSProperties = {
 const optionState = (on: boolean): CSSProperties => ({
   border: 'none',
   boxShadow: on
-    ? 'inset 0 0 0 2px var(--app-accent-deep)'
+    ? 'inset 0 0 0 2px var(--app-primary-fill)'
     : 'inset 0 0 0 1px var(--md-sys-color-outline-variant)',
   background: on
     ? 'var(--app-accent-soft)'
@@ -113,7 +113,7 @@ function Swatches({ label, value, onChange, noneLabel }: { label: string; value:
               style={{
                 width: 'var(--touch-min)',
                 height: 'var(--touch-min)',
-                borderRadius: '50%',
+                borderRadius: 'var(--radius-round)',
                 border: on ? '2px solid var(--app-text-primary)' : '2px solid transparent',
                 outline: on ? '2px solid var(--app-card-background)' : 'none',
                 outlineOffset: -4,
@@ -454,7 +454,7 @@ function PetLookFor({ pet }: { pet: Pet }) {
                         cursor: 'pointer',
                       }}
                     >
-                      <span aria-hidden style={{ width: '12px', height: '12px', borderRadius: '50%', flexShrink: 0, background: PET_ACCENTS.find((a) => a.key === v.look.accent)?.swatch }} />
+                      <span aria-hidden style={{ width: '12px', height: '12px', borderRadius: 'var(--radius-round)', flexShrink: 0, background: PET_ACCENTS.find((a) => a.key === v.look.accent)?.swatch }} />
                       <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.label}</span>
                     </button>
                     );
@@ -606,25 +606,9 @@ function PetLookFor({ pet }: { pet: Pet }) {
                   </div>
                 ))}
                 {frame && pet.photo_url && (
-                  <button
-                    type="button"
-                    className="tap-feedback"
-                    onClick={() => setCropping(frame)}
-                    style={{
-                      width: '100%',
-                      minHeight: 'var(--touch-min)',
-                      borderRadius: 'var(--radius-pill)',
-                      border: '1px solid var(--app-text-secondary)',
-                      background: 'var(--app-card-background)',
-                      color: 'var(--app-text-primary)',
-                      fontFamily: 'inherit',
-                      fontSize: 'var(--text-md)',
-                      fontWeight: 500,
-                      cursor: 'pointer',
-                    }}
-                  >
+                  <MdButton variant="outlined" neutral block onClick={() => setCropping(frame)}>
                     Выбрать часть фото
-                  </button>
+                  </MdButton>
                 )}
               </>
             )}

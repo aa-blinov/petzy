@@ -114,7 +114,7 @@
     justify-content: center;
     padding: 0;
     border: 1px solid var(--app-border-color);
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     background: var(--app-card-background);
     color: var(--app-text-color);
     font-size: 20px;

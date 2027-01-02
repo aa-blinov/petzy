@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import { MdBottomSheet } from './md';
+import { MdBottomSheet, MdButton } from './md';
 
 import type { Pet } from '../services/pets.service';
 import { useEventTypes } from '../hooks/useEventTypes';
@@ -36,7 +36,7 @@ export function PetAddedSheet({
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)', margin: '4px 4px var(--spacing-md)' }}>
           <span
             aria-hidden
-            style={{ width: 56, height: 56, flexShrink: 0, borderRadius: 'var(--radius-md)', background: species.gradient, color: 'var(--app-text-on-dark)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 56, height: 56, flexShrink: 0, borderRadius: 'var(--md-sys-shape-corner-large)', background: species.gradient, color: 'var(--app-text-on-dark)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           >
             {createElement(species.icon, { size: 30, strokeWidth: 2 })}
           </span>
@@ -49,30 +49,33 @@ export function PetAddedSheet({
           В окне «+» уже есть: {labels.join(', ').toLowerCase()}. Остальное добавляется в «Типы записей питомца», когда понадобится
         </p>
 
-        <button
-          type="button"
-          className="tap-feedback"
+        <MdButton
+          variant="filled"
+          block
+          size="large"
           onClick={() => onRecord(first, firstLabel)}
-          style={{ width: '100%', minHeight: 'var(--btn-height)', border: 'none', borderRadius: 'var(--radius-pill)', background: 'var(--app-primary-fill, var(--app-accent))', color: 'var(--app-text-on-dark)', fontFamily: 'inherit', fontSize: 'var(--text-md)', fontWeight: 500, cursor: 'pointer' }}
         >
           Записать: {firstLabel.toLowerCase()}
-        </button>
-        <button
-          type="button"
-          className="tap-feedback"
+        </MdButton>
+        <MdButton
+          variant="outlined"
+          neutral
+          block
+          size="large"
           onClick={onLook}
-          style={{ width: '100%', minHeight: 'var(--btn-height)', marginTop: 'var(--spacing-md)', borderRadius: 'var(--radius-pill)', border: '1px solid var(--app-border-color)', background: 'var(--app-card-background)', color: 'var(--app-text-primary)', fontFamily: 'inherit', fontSize: 'var(--text-md)', fontWeight: 500, cursor: 'pointer' }}
+          style={{ marginTop: 'var(--spacing-md)' }}
         >
           Оформить карточку
-        </button>
-        <button
-          type="button"
-          className="tap-feedback"
+        </MdButton>
+        <MdButton
+          variant="text"
+          neutral
+          block
           onClick={onClose}
-          style={{ width: '100%', minHeight: 'var(--touch-min)', margin: 'var(--spacing-sm) 0 var(--spacing-md)', background: 'none', border: 'none', font: 'inherit', fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--app-text-secondary)', cursor: 'pointer' }}
+          style={{ margin: 'var(--spacing-sm) 0 var(--spacing-md)' }}
         >
           Закрыть
-      </button>
+        </MdButton>
     </MdBottomSheet>
   );
 }

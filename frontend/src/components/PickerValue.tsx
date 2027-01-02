@@ -5,6 +5,7 @@ interface PickerValueProps {
   value?: string | null;
   placeholder: string;
   id?: string;
+  className?: string;
   style?: CSSProperties;
 }
 
@@ -16,14 +17,18 @@ interface PickerValueProps {
  * on, reading the row twice. As text the value is simply part of the
  * row's name: «Дата рождения, 12.03.2021».
  */
-export function PickerValue({ value, placeholder, id, style }: PickerValueProps) {
+export function PickerValue({ value, placeholder, id, className, style }: PickerValueProps) {
   const empty = !value;
   // A caller's colour is for the value; the placeholder keeps its own.
   const { color, ...rest } = style ?? {};
+  const classes = [
+    empty ? 'picker-value picker-value--empty' : 'picker-value',
+    className,
+  ].filter(Boolean).join(' ');
   return (
     <span
       id={id}
-      className={empty ? 'picker-value picker-value--empty' : 'picker-value'}
+      className={classes}
       style={empty ? rest : { ...rest, ...(color ? { color } : {}) }}
     >
       {empty ? placeholder : value}

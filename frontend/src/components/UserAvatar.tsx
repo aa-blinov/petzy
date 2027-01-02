@@ -48,7 +48,7 @@ export function UserAvatar({ username, fullName, size = 28, style }: UserAvatarP
       style={{
         width: size,
         height: size,
-        borderRadius: '50%',
+        borderRadius: 'var(--radius-round)',
         backgroundColor: color,
         color: 'var(--app-text-on-tile)',
         display: 'flex',

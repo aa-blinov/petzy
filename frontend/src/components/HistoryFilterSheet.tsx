@@ -17,6 +17,7 @@ import type { LucideIcon } from 'lucide-react';
 
 import { pastelColorMap } from '../utils/constants';
 import { hapticFeedback } from '../utils/haptic';
+import './AddSheet.css';
 
 export interface HistoryFilterOption {
   id: string;
@@ -45,82 +46,41 @@ export function HistoryFilterSheet({ visible, onClose, options, activeId, onSele
         Показать записи
       </h2>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--spacing-md)' }}>
-          {options.map(option => {
-            const active = option.id === activeId;
-            const bg = pastelColorMap[option.color] ?? 'var(--tile-blue)';
-            const Icon = option.Icon;
-            return (
-              <div key={option.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    hapticFeedback('light');
-                    onSelect(option.id);
-                    onClose();
-                  }}
-                  aria-pressed={active}
-                  style={{
-                    position: 'relative',
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 'var(--spacing-md)',
-                    padding: '12px',
-                    height: '56px',
-                    width: '100%',
-                    background: bg,
-                    border: active ? '2px solid var(--app-text-on-tile)' : '2px solid transparent',
-                    // Matches .addsheet__tile (M3 large corner, 16px).
-                    borderRadius: 'var(--radius-lg)',
-                    color: 'var(--app-text-on-tile)',
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {Icon && (
-                    <Icon
-                      size={20}
-                      strokeWidth={2}
-                      style={{ display: 'block', flexShrink: 0, color: 'var(--app-text-on-tile)' }}
-                    />
-                  )}
-                  <span
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      fontSize: 'var(--text-sm)',
-                      fontWeight: 500,
-                      lineHeight: 1.25,
-                      letterSpacing: '-0.01em',
-                      // Two lines before anything is cut: «Закапывание глаз» is a whole name, not «Закапывание г…».
-                      overflowWrap: 'anywhere',
-                    }}
-                  >
-                    {option.label}
-                  </span>
-                  {active && (
-                    <div
-                      aria-hidden
-                      style={{
-                        flexShrink: 0,
-                        width: 18,
-                        height: 18,
-                        borderRadius: '50%',
-                        background: 'var(--app-text-on-tile)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Check size={12} strokeWidth={3} style={{ color: bg }} />
-                    </div>
-                  )}
-                </button>
-              </div>
-            );
-          })}
-        </div>
+      <div className="addsheet__grid">
+        {options.map((option) => {
+          const active = option.id === activeId;
+          const bg = pastelColorMap[option.color] ?? 'var(--tile-blue)';
+          const Icon = option.Icon;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              className={`addsheet__tile tap-feedback${active ? ' addsheet__tile--active' : ''}`}
+              onClick={() => {
+                hapticFeedback('light');
+                onSelect(option.id);
+                onClose();
+              }}
+              aria-pressed={active}
+              style={{ background: bg }}
+            >
+              {Icon && (
+                <span className="addsheet__icon" aria-hidden>
+                  <Icon size={20} strokeWidth={2} style={{ display: 'block' }} />
+                </span>
+              )}
+              <span className="addsheet__text" style={{ flex: 1 }}>
+                <span className="addsheet__label">{option.label}</span>
+              </span>
+              {active && (
+                <span className="addsheet__check" aria-hidden>
+                  <Check size={12} strokeWidth={3} style={{ color: bg }} />
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
     </MdBottomSheet>
   );
 }

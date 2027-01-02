@@ -1265,7 +1265,7 @@ select {
     color: var(--app-text-secondary);
     text-decoration: none;
     white-space: nowrap;
-    border-radius: var(--radius-md);
+    border-radius: var(--md-sys-shape-corner-large);
     transition: color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
@@ -1298,7 +1298,7 @@ select {
     right: -5px;
     width: 10px;
     height: 10px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     background: var(--app-danger-color);
     box-shadow: 0 0 0 2px var(--md-sys-color-surface);
 }
@@ -1514,7 +1514,7 @@ textarea {
     background: var(--app-scrim);
     color: var(--app-text-on-dark);
     border: none;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     width: 36px;
     height: 36px;
     display: flex;
@@ -1843,7 +1843,7 @@ md-list-item {
     width: 32px;
     height: 32px;
     border: none;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     background: transparent;
     color: var(--md-sys-color-on-surface-variant);
     cursor: pointer;
@@ -2068,7 +2068,7 @@ select:-webkit-autofill::first-line {
     align-items: center;
     justify-content: center;
     border: none;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     background: transparent;
     color: var(--app-text-tertiary);
     cursor: pointer;
@@ -2366,7 +2366,7 @@ html.keyboard-open .md-sheet__content {
     left: var(--spacing-md);
     right: var(--spacing-md);
     height: 44px;
-    border-radius: var(--md-sys-shape-corner-small);
+    border-radius: var(--md-sys-shape-corner-medium);
     background: var(--md-sys-color-surface-container-highest);
     pointer-events: none;
 }
@@ -2774,6 +2774,36 @@ textarea:focus-visible {
 
 .md-input.input-row:focus-within,
 .md-textarea.input-row:focus-within {
+    box-shadow: inset 0 0 0 2px var(--app-primary-fill);
+}
+
+.md-input.input-row--error,
+.md-input.input-row--error:focus-within {
+    box-shadow: inset 0 0 0 2px var(--md-sys-color-error);
+}
+
+/* Inline outlined picker button sharing the same M3 outlined field contract (e.g. MedicationForm times). */
+.md-picker-box,
+.picker-value.md-picker-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: var(--touch-min);
+    padding: 0 var(--spacing-md);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-lowest);
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline);
+    font-size: var(--text-md);
+    font-weight: 500;
+    text-align: center;
+    transition: box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.md-picker-box:focus-visible,
+.md-picker-box:focus-within {
     box-shadow: inset 0 0 0 2px var(--app-primary-fill);
 }
 
@@ -3769,17 +3799,30 @@ html.keyboard-open .look-sticky {
 /* Two date blocks that belong together (a date and the repeat date, the start and the end of a course) sit in one `.datepair`. */
 .datepair {
     margin: var(--spacing-sm) 0;
-    border: 1px solid var(--app-divider-color);
-    border-radius: var(--radius-md);
-    background: var(--app-field-fill);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-lowest);
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline);
     overflow: hidden;
+    transition: box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.datepair:focus-within {
+    box-shadow: inset 0 0 0 2px var(--app-primary-fill);
+}
+.datepair:has(.field-error) {
+    box-shadow: inset 0 0 0 2px var(--md-sys-color-error);
 }
 /* The rows inside lie on the block's own fill and touch one another: no plate, no round corner, no gap of a row of their own. */
 .datepair .md-form-item {
     margin-bottom: 0;
 }
+.datepair .md-form-item:not(.form-item--plain) .md-form-item__field {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+}
 .datepair > .datefield-group + .datefield-group {
-    border-top: 1px solid var(--app-divider-color);
+    border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 /* DatePickerField: the row that opens the picker. */

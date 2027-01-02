@@ -118,7 +118,7 @@ export function Settings() {
             alt=""
             size={20}
             species={getSelectedPet.species}
-            style={{ width: 20, height: 20, borderRadius: '50%' }}
+            style={{ width: 20, height: 20, borderRadius: 'var(--radius-round)' }}
           />
         ) : (
           SelectedSpeciesIcon && <SelectedSpeciesIcon size={13} strokeWidth={2} aria-hidden />

@@ -154,7 +154,7 @@ export function Navbar() {
                     alt=""
                     size={24}
                     species={getSelectedPet.species}
-                    style={{ width: 24, height: 24, borderRadius: '50%' }}
+                    style={{ width: 24, height: 24, borderRadius: 'var(--radius-round)' }}
                   />
                 ) : (
                   SelectedSpeciesIcon && <SelectedSpeciesIcon size={14} strokeWidth={2} aria-hidden />

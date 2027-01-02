@@ -446,7 +446,7 @@ export function EventTypeForm() {
                 aria-label={TILE_COLOR_LABELS[c]}
                 aria-pressed={color === c}
                 style={{
-                  width: 32, height: 32, borderRadius: '50%',
+                  width: 32, height: 32, borderRadius: 'var(--radius-round)',
                   background: pastelColorMap[c] ?? c,
                   border: color === c ? '3px solid var(--app-primary-color)' : '1px solid var(--app-border-color)',
                   cursor: 'pointer',

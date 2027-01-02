@@ -736,7 +736,7 @@ export function DocumentsList() {
                 background: 'var(--app-accent-soft)',
                 color: 'var(--app-text-color)',
                 border: 'none',
-                borderRadius: '50%',
+                borderRadius: 'var(--radius-round)',
                 width: 32,
                 height: 32,
                 display: 'flex',

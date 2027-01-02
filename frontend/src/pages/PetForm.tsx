@@ -401,7 +401,7 @@ export function PetForm() {
                       style={{
                         width: '32px',
                         height: '32px',
-                        borderRadius: '50%',
+                        borderRadius: 'var(--radius-round)',
                         border: 'none',
                         background: 'var(--app-white-90)',
                         cursor: 'pointer',
@@ -421,7 +421,7 @@ export function PetForm() {
                       style={{
                         width: '32px',
                         height: '32px',
-                        borderRadius: '50%',
+                        borderRadius: 'var(--radius-round)',
                         border: 'none',
                         background: 'var(--app-danger-color)',
                         color: 'var(--app-text-on-dark)',

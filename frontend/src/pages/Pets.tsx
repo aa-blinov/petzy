@@ -412,7 +412,7 @@ function PetCard({
                 alignItems: 'center',
                 justifyContent: 'center',
                 border: 'none',
-                borderRadius: '50%',
+                borderRadius: 'var(--radius-round)',
                 background: 'transparent',
                 color: 'var(--md-sys-color-on-surface-variant)',
                 cursor: 'pointer',

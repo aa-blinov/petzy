@@ -46,13 +46,14 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    border: 1px solid var(--app-border-color);
-    border-radius: var(--radius-md);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container-lowest);
     overflow: hidden;
 }
 
 .prodpick__list li + li {
-    border-top: 1px solid var(--app-border-color);
+    border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .prodpick__row {

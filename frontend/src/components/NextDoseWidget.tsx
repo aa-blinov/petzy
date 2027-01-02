@@ -341,8 +341,8 @@ export function NextDoseWidget() {
                         <div
                             aria-hidden
                             style={{
-                                width: 40,
-                                height: 40,
+                                width: 44,
+                                height: 44,
                                 borderRadius: 'var(--radius-md)',
                                 background: 'var(--app-accent-soft)',
                                 color: 'var(--app-accent-deep)',

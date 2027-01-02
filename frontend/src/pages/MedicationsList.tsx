@@ -923,13 +923,11 @@ export function MedicationsList() {
                                         // A number being typed clears the message: it is about what was there a moment ago.
                                         if (isAmountDraft(val)) setRestock((prev) => ({ ...prev, amount: val, error: undefined }));
                                     }}
+                                    className={restock.error ? 'input-row input-row--error' : 'input-row'}
                                     style={{
                                         '--text-align': 'center',
-                                        width: '80px',
+                                        width: '96px',
                                         fontSize: 'var(--text-lg)',
-                                        border: restock.error ? '1px solid var(--app-danger-text)' : '1px solid var(--app-border-color)',
-                                        borderRadius: 'var(--radius-md)',
-                                        padding: 'var(--spacing-xs)'
                                     }}
                                 />
                                 <span style={{ fontSize: 'var(--text-md)', fontWeight: 500 }}>

@@ -774,15 +774,7 @@ export function MedicationForm() {
                                                 <PickerValue
                                                     value={tField.value}
                                                     placeholder="Выберите время"
-                                                    style={{
-                                                        padding: '10px 12px', /* Roughly var(--spacing-md) */
-                                                        borderRadius: 'var(--radius-md)',
-                                                        backgroundColor: 'var(--md-sys-color-surface-container-high)',
-                                                        border: '1px solid var(--md-sys-color-outline-variant)',
-                                                        fontSize: 'var(--text-md)',
-                                                        fontWeight: 500,
-                                                        textAlign: 'center',
-                                                    }}
+                                                    className="md-picker-box"
                                                 />
                                             )}
                                         />

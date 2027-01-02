@@ -306,14 +306,25 @@ no dim, no lift. A tappable row or card takes the same layer, so every touch is 
 
 ## Shapes
 
-Material Design 3 functional shape scale (`--md-sys-shape-corner-*`, bridged to `--radius-*`). Raw pixel `border-radius` values are forbidden outside `:root` token declarations in `globals.css` and decorative photo frames in `utils/petLook.ts`:
-- `extra-small` (4px, `--radius-xs`): snackbars, micro search highlights, mini icon badges, confetti.
-- `small` (8px, `--radius-sm`): filter/suggestion chips, `.chip`, inline badges, inset notices/previews inside 16px cards.
-- `medium` (12px, `--radius-md`): outlined inputs, pickers, record type icon tiles, square pet avatars, file thumbnails, menu/choice rows.
-- `large` (16px, `--radius-lg`): cards (`.card-soft`), floating action button (`.app-fab`), standalone tonal notices and alerts, add/filter-sheet tiles, species tiles, token/link boxes.
+Material Design 3 functional shape scale (`--md-sys-shape-corner-*`, bridged to `--radius-*`). Raw pixel `border-radius` values and raw `50%` circles are forbidden outside `:root` token declarations in `globals.css` and decorative photo frames in `utils/petLook.ts`:
+- `extra-small` (4px, `--radius-xs`): micro search highlights, mini icon badges, confetti.
+- `small` (8px, `--radius-sm`): filter/suggestion chips, `.chip`, inline badges, inset notices/previews inside 16px cards, swipeable row action pills.
+- `medium` (12px, `--radius-md`): outlined inputs, pickers, paired `.datepair` field containers, `.md-picker-box`, wheel picker selection indicator (`.md-picker__indicator`), snackbars (`.snackbar`), record type icon tiles (44×44), square pet avatars, file thumbnails, menu/choice rows.
+- `large` (16px, `--radius-lg`): cards (`.card-soft`), floating action button (`.app-fab`), standalone tonal notices and alerts, 56×56 hero badges (`EmptyState`, `PetAddedSheet`), concentric grouped list boxes inside 28px bottom sheets (`.shsheet__list ul`, `.pshare__list ul`, `.prodpick__list`), add/filter-sheet tiles (`AddSheet`, `HistoryFilterSheet`), species tiles, token/link boxes, navigation items (`.app-tab-bar__item`).
 - `extra-large` (28px, `--radius-xl`): modal bottom sheets (top corners), dialogs, onboarding hero squircles.
 - `full` (9999px, `--radius-pill`): all buttons (Filled, Filled Tonal, Outlined, Text, sheet/crop actions), segmented buttons, search bars, switches, progress tracks, sheet drag handles, nav indicator pills, top bar back pill and pet switcher pill.
-- `round` (50%, `--radius-round`): circular avatars, colour swatches, icon buttons, status dots.
+- `round` (50%, `--radius-round`): circular avatars, colour swatches, icon buttons, status dots, active check dots.
+
+### Concentric and visual kinship rules
+| Parent / family | Radius / geometry | Nested child or sibling |
+|---|---|---|
+| Bottom sheets (`.md-sheet__card`) | `28px` top (`extra-large`), `12px` pad | `16px` (`large`) tiles & grouped list boxes (`.shsheet__list ul`, `.pshare__list ul`, `.prodpick__list`, `.app-navbar__pet-row`) |
+| Cards (`.card-soft`, `NextDoseWidget`, `PendingInvites`) | `16px` (`large`), `16px` pad | `12px` (`medium`) 44×44 icon tiles, `8px` (`small`) inset warnings |
+| Swipeable rows (`.swipeable-row`) | `16px` (`large`), `6px` inset | `8px` (`small`) action pill |
+| Option tiles (`PetLookSettings`) | `12px` (`medium`), `4px` pad, `var(--app-primary-fill)` active ring | `8px` (`small`) swatch preview |
+| Add and filter sheets (`AddSheet`, `HistoryFilterSheet`) | Shared `.addsheet__grid`, `.addsheet__tile`, `.addsheet__check` | `16px` (`large`) tiles, `var(--radius-round)` active check dot |
+| Outlined fields (`.md-form-item__field`, `.md-input.input-row`, `.datepair`, `.md-picker-box`) | `12px` (`medium`), `1px` outline (`2px` primary on focus, `2px` error on invalid) | Nested `.datepair` rows unboxed (`box-shadow: none`, `border-radius: 0`, hairline divider) |
+| Circles (avatars, swatches, dots, icon buttons) | Strictly `var(--radius-round)` | Never raw `50%` outside `utils/petLook.ts` |
 
 ## Motion
 

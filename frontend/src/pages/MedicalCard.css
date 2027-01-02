@@ -227,8 +227,8 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
 .medcard__ready {
     padding: var(--spacing-md);
     border-radius: var(--radius-lg);
-    background: var(--app-card-background);
-    border: 1px solid var(--app-border-color);
+    background: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .medcard__ready-top {
@@ -393,7 +393,7 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
     content: '';
     position: absolute;
     inset: 4px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     border: none;
     background: transparent;
 }
@@ -708,7 +708,7 @@ html[data-prefers-color-scheme='dark'] .medcard__attention {
     right: 0;
     width: 9px;
     height: 9px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     background: currentColor;
     transform: translate(50%, -50%);
 }
