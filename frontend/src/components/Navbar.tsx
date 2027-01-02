@@ -21,7 +21,7 @@ function petShareLine(pet: Pet): string | null {
   }
   const members = pet.shared_with ?? [];
   if (members.length === 0) return null;
-  return `Семья: ${members.map(display).join(', ')}`;
+  return `Доступ у: ${members.map(display).join(', ')}`;
 }
 
 export function Navbar() {

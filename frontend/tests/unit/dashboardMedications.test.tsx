@@ -297,8 +297,43 @@ describe('NextDoseWidget active medications block', () => {
     renderWidget();
 
     expect(await screen.findByText('Осталось 0 таб')).toBeTruthy();
-    expect(screen.getByText('Приём всё равно запишется')).toBeTruthy();
+    expect(screen.getByText('Приём запишется, остаток будет 0')).toBeTruthy();
     expect(screen.queryByText(/при нуле в учёте/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Обновить остаток' })).toBeTruthy();
+  });
+
+  it('shows calm last-intake status instead of «Сегодня не отмечено» before the scheduled slot is due', async () => {
+    const future = new Date(Date.now() + 2 * 60 * 60 * 1000);
+    const futureDate = formatDate(future);
+    const futureTime = `${String(future.getHours()).padStart(2, '0')}:${String(future.getMinutes()).padStart(2, '0')}`;
+    getUpcomingMock.mockResolvedValue([
+      {
+        medication_id: 'm-future',
+        name: 'Дронтал Плюс',
+        type: 'Таблетка',
+        time: futureTime,
+        date: futureDate,
+        is_overdue: false,
+        inventory_warning: false,
+      },
+    ]);
+    getListMock.mockResolvedValue([
+      makeMed({
+        _id: 'm-future',
+        name: 'Дронтал Плюс',
+        as_needed: false,
+        default_dose: 1,
+        dose_unit: 'таб',
+        schedule: { days: [0, 1, 2, 3, 4, 5, 6], times: [futureTime] },
+        intakes_today: 0,
+        last_taken_at: '2026-12-31T05:00:00Z',
+      }),
+    ]);
+
+    renderWidget();
+
+    expect(await screen.findByText(/Следующий приём/)).toBeTruthy();
+    expect(screen.queryByText(/Сегодня не отмечено/)).toBeNull();
+    expect(screen.getByText(/^Прошлый раз: 31\.12\.2026 в \d{2}:\d{2}$/)).toBeTruthy();
   });
 });

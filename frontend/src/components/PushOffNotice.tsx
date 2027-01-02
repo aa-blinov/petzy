@@ -60,7 +60,7 @@ export function PushOffNotice() {
       setState(next);
       if (next === 'on') showToast.success('Напоминания включены');
       else if (next === 'off') showToast.info('Разрешение есть, осталось включить напоминания');
-      else showToast.info('Уведомления всё ещё заблокированы в браузере');
+      else showToast.info('Уведомления всё ещё отключены в браузере');
     } finally {
       setBusy(false);
     }
@@ -81,7 +81,7 @@ export function PushOffNotice() {
         <BellOff size={18} strokeWidth={2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
         <span style={{ flex: 1, minWidth: 0 }}>
           {state === 'off' && 'Напоминания о приёмах выключены на этом телефоне: лекарство не напомнит о себе'}
-          {state === 'denied' && 'Напоминания заблокированы браузером: о приёмах они не сообщат'}
+          {state === 'denied' && 'Напоминания отключены в браузере'}
           {homeScreen && 'На iPhone напоминания работают, когда Petzy добавлен на экран «Домой». Добавьте его оттуда и включите напоминания в Настройках'}
         </span>
         {state === 'denied' && (

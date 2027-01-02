@@ -45,7 +45,7 @@ import { AppPullToRefresh } from '../components/AppPullToRefresh';
 import { usePet } from '../hooks/usePet';
 import { useAuth } from '../hooks/useAuth';
 import { hapticFeedback } from '../utils/haptic';
-import { formatRelativeDateTime, parseRecordDate, pluralRu } from '../utils/relativeTime';
+import { parseRecordDate, pluralRu } from '../utils/relativeTime';
 import { formatFileSize } from '../utils/fileSize';
 import { showToast } from '../utils/toast';
 import { getApiErrorMessage } from '../utils/apiError';
@@ -55,6 +55,7 @@ import {
   documentsService,
   documentDeleteText,
   documentLocalStamp,
+  formatDocumentAdded,
   isCoveredByMedicalCard,
   isInMedicalCard,
   DOCUMENT_CATEGORY_LABELS,
@@ -631,7 +632,7 @@ export function DocumentsList() {
                                     fontVariantNumeric: 'tabular-nums',
                                   }}
                                 >
-                                  <span>Добавлен {formatRelativeDateTime(documentLocalStamp(doc))}</span>
+                                  <span>Добавлен {formatDocumentAdded(documentLocalStamp(doc))}</span>
                                   {doc.file_size > 0 && <span>{formatFileSize(doc.file_size)}</span>}
                                 </p>
                                 {doc.username && doc.username !== currentUsername && (

@@ -85,7 +85,7 @@ async def main():
                 await pg.locator(".app-fab").count() == 0,
             )
 
-            # The card is stricter than the feed: flat sheets, no portrait. It keeps the pet's scene under it, like every other screen.
+            # The card is stricter than the feed: flat sheets with a compact pet portrait. It keeps the pet's scene under it, like every other screen.
             ground = await pg.evaluate(
                 "() => ({\n"
                 "  plain: document.body.hasAttribute('data-plain-ground'),\n"
@@ -104,8 +104,8 @@ async def main():
                 ground["sheet"],
             )
             check(
-                "the passport has no portrait: the name of the pet is in the bar and the facts in the sheet",
-                ground["photo"] == 0,
+                "the passport shows the pet portrait thumbnail",
+                ground["photo"] == 1,
                 f"{ground['photo']} images",
             )
 

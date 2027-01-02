@@ -3726,6 +3726,18 @@ html.keyboard-open .form-sticky-action {
     color: var(--app-warning-text);
 }
 
+.med-allergy-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--app-danger-soft);
+    color: var(--app-danger-text);
+    font-size: var(--text-xs);
+    line-height: 1.3;
+}
+
 .screen-subtitle {
     margin: var(--spacing-xs) 0 0;
     font-size: var(--text-sm);

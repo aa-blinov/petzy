@@ -7,6 +7,8 @@ import { getApiErrorMessage } from '../utils/apiError';
 import { formatShareEnd as formatEnd, medicalShareService, shareUrl, type CreatedShare } from '../services/medicalShare.service';
 import { showToast } from '../utils/toast';
 import { Segmented } from './Segmented';
+import { FormPetBadge } from './FormPetBadge';
+import type { Pet } from '../services/pets.service';
 import './MedicalShareSheet.css';
 
 const DAYS = [
@@ -28,6 +30,7 @@ export function MedicalShareSheet({
   visible,
   petId,
   petName,
+  pet,
   canShareLink = true,
   onPdf,
   saving = false,
@@ -36,6 +39,7 @@ export function MedicalShareSheet({
   visible: boolean;
   petId: string;
   petName: string;
+  pet?: Pet | null;
   canShareLink?: boolean;
   onPdf?: () => void;
   saving?: boolean;
@@ -91,7 +95,8 @@ export function MedicalShareSheet({
   return (
     <MdBottomSheet visible={visible} onClose={close} maxHeight="85vh" label="Показать врачу">
       <h2 className="md-sheet__title">Показать врачу</h2>
-        <p className="shsheet__lead">Скачайте PDF или создайте ссылку для чтения карты питомца {petName} без входа</p>
+        <FormPetBadge pet={pet} fallbackName={petName} canSwitch={false} className="form-pet-byline form-pet-byline--sheet" />
+        <p className="shsheet__lead" style={{ marginTop: 0 }}>Скачайте PDF или создайте ссылку для чтения карты без входа</p>
 
         {onPdf && (
           <div className="shsheet__group">
@@ -110,7 +115,11 @@ export function MedicalShareSheet({
             <div className="shsheet__group" style={{ marginTop: 'var(--spacing-xs)' }}>
               <Segmented label="Сколько действует ссылка" value={days} options={DAYS.map((d) => ({ value: d.value, label: d.label }))} onChange={setDays} />
             </div>
-            <p className="shsheet__note">Ссылку вы отправите сами. Карту (аллергии, лекарства, прививки, визиты и список анализов без вложенных файлов и страховки) откроет любой по ссылке, только для чтения и без входа. Отозвать можно здесь же</p>
+            <ul className="shsheet__bullets">
+              <li>Откроет любой по ссылке, только для чтения и без входа</li>
+              <li>Внутри: аллергии, лекарства, прививки, визиты и список анализов, без вложенных файлов и страховки</li>
+              <li>Ссылку отправляете сами; отключить можно здесь или в Настройках</li>
+            </ul>
             {active > 0 && (
               <p className="shsheet__note">
                 Активных ссылок: {active} из {MAX_ACTIVE_SHARES}

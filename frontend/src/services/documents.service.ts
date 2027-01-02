@@ -198,6 +198,24 @@ export function documentLocalStamp(doc: Pick<PetDocument, 'created_at' | 'tz'>):
   return utcStampToLocal(doc.created_at);
 }
 
+/** Consistent date/time format for «Добавлен …» on document rows:
+ *  «сегодня в HH:MM», «вчера в HH:MM», «завтра в HH:MM», otherwise «DD.MM.YYYY в HH:MM». */
+export function formatDocumentAdded(dateStr: string, now: Date = new Date()): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(dateStr);
+  if (!m) return dateStr;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const targetMidnight = new Date(y, mo - 1, d).getTime();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const days = Math.round((todayMidnight - targetMidnight) / 86_400_000);
+  const timeSuffix = m[4] && m[5] ? ` в ${m[4]}:${m[5]}` : '';
+  if (days === 0) return `сегодня${timeSuffix}`;
+  if (days === 1) return `вчера${timeSuffix}`;
+  if (days === -1) return `завтра${timeSuffix}`;
+  return `${m[3]}.${m[2]}.${m[1]}${timeSuffix}`;
+}
+
 export interface DocumentCreateInput {
   pet_id: string;
   category: DocumentCategory;

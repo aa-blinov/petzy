@@ -1,7 +1,7 @@
 """The card read as a document: the alarm, the phone of the clinic, the line of the weight, the sheets over it
 and the shape of the loading.
 
-- the one alarm of the card says itself in the alarm's colour: the heading of the block is red, not a quiet title over a coloured box;
+- the one alarm of the card says itself in the warning colour: the heading of the block is amber, keeping red for clinical allergies;
 - the phone of the clinic is an action in copper on a transparent ground, and the door beside it that changes the clinic is quiet;
 - the line of the weight is drawn to the scale of the pet, not to the spread of the series: a change of less than a kilogram
   on a dog of thirty is not a cliff;
@@ -80,13 +80,13 @@ async def main():
             await pg.goto(BASE + f"/pets/{pid}/medical-card")
             await settle(pg)
 
-            # The alarm: its heading is the alarm's colour.
+            # The alarm: its heading uses the calm warning colour (red is reserved for allergies).
             alarm = pg.locator(".medcard__attention").first
             heading = alarm.locator(".medcard__zone-title")
             check(
-                "the heading of the alarm is in the alarm's colour, not a quiet title over a coloured box",
+                "the heading of the alarm is in the warning colour, not a quiet title over a coloured box",
                 await heading.count() == 1
-                and await heading.evaluate("el => getComputedStyle(el).color") == "rgb(179, 38, 30)",
+                and await heading.evaluate("el => getComputedStyle(el).color") == "rgb(154, 88, 0)",
                 await heading.inner_text() if await heading.count() else "нет заголовка",
             )
 

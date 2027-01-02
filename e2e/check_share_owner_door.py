@@ -59,7 +59,7 @@ async def main():
             row = await pg.get_by_text("Ссылки на медкарту", exact=True).locator("xpath=..").inner_text()
             check(
                 "the row says the links are shared and who may use them",
-                "Общие ссылки" in row and "любой, у кого есть доступ к питомцу" in row,
+                "по всем питомцам" in row and "любой, у кого есть доступ к питомцу" in row,
                 row.replace(chr(10), " | "),
             )
             await pg.get_by_text("Ссылки на медкарту", exact=True).click()

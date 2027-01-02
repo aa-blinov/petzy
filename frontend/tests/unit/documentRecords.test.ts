@@ -6,6 +6,7 @@ import {
   withDocumentAdded,
   withDocumentRemoved,
 } from '../../src/utils/documentRecords'
+import { formatDocumentAdded } from '../../src/services/documents.service'
 import type { MedicalRecord } from '../../src/services/medicalRecords.service'
 
 function record(over: Partial<MedicalRecord> = {}): MedicalRecord {
@@ -103,5 +104,20 @@ describe('замена записи целиком', () => {
 
   it('запись без связи с весом остаётся без неё', () => {
     expect(withDocumentAdded(record({ weight_event_id: undefined }), 'd2').weight_event_id).toBeNull()
+  })
+})
+
+describe('формат даты добавления документа', () => {
+  const now = new Date(2027, 0, 2, 10, 0)
+
+  it('сегодня, вчера и завтра остаются словами со временем', () => {
+    expect(formatDocumentAdded('2027-01-02 09:15', now)).toBe('сегодня в 09:15')
+    expect(formatDocumentAdded('2027-01-01 23:40', now)).toBe('вчера в 23:40')
+    expect(formatDocumentAdded('2027-01-03 00:10', now)).toBe('завтра в 00:10')
+  })
+
+  it('даты старше вчерашней выводятся как DD.MM.YYYY в HH:MM', () => {
+    expect(formatDocumentAdded('2026-12-31 12:52', now)).toBe('31.12.2026 в 12:52')
+    expect(formatDocumentAdded('2026-12-20T08:05', now)).toBe('20.12.2026 в 08:05')
   })
 })

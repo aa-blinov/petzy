@@ -20,12 +20,21 @@ async def main():
         await settle(pg)
         # The card is one document: no round plus of its own, and each block has its own in its head.
         check("the card has no round plus of its own", await pg.locator(".app-fab").count() == 0)
-        for part in ("meds", "prevention", "weight", "visits", "documents", "clinic", "life"):
+        for part in ("meds", "prevention", "weight", "visits", "documents"):
             await pg.goto(BASE + f"/pets/{pid}/medical-card/{part}")
             await settle(pg)
             check(
                 f"«{part}» has its own round plus in its head",
                 await pg.locator(f"#medcard-{part} .medcard__add").count() == 1,
+            )
+        for part in ("clinic", "life"):
+            await pg.goto(BASE + f"/pets/{pid}/medical-card/{part}")
+            await settle(pg)
+            section = pg.locator(f"#medcard-{part}")
+            check(
+                f"filled «{part}» hides duplicate round plus and offers «Изменить»",
+                await section.locator(".medcard__add").count() == 0
+                and await section.get_by_role("button", name="Изменить").count() == 1,
             )
         await pg.goto(BASE + f"/pets/{pid}/medical-card")
         await settle(pg)

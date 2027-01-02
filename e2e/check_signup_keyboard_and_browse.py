@@ -9,6 +9,7 @@ Creates one throwaway account on the local stand and deletes it at the end. Need
 petzy-local ... up). Not part of pytest or CI."""
 
 import asyncio
+import re
 import time
 
 from common import BASE, DEMO_PASSWORD, async_playwright, check, new_page, settle, summary
@@ -19,7 +20,7 @@ FOCUS_NOW = "() => { const e = document.activeElement; return e ? (e.tagName + '
 async def consent_by_keyboard(pg) -> None:
     await pg.goto(BASE + "/register")
     await settle(pg)
-    await pg.get_by_label("Логин", exact=True).focus()
+    await pg.get_by_label("Логин").focus()
     reached = False
     for _ in range(12):
         await pg.keyboard.press("Tab")
@@ -35,17 +36,18 @@ async def consent_by_keyboard(pg) -> None:
     check("Space ticks the consent from the keyboard", ticked is True)
 
 
-async def browse_first(pg, username: str) -> None:
+async def browse_first(pg, username: str, on_created) -> None:
     await pg.goto(BASE + "/register")
     await settle(pg)
-    await pg.get_by_label("Логин", exact=True).fill(username)
-    await pg.get_by_label("Как к вам обращаться", exact=True).fill("Тест Просмотр")
-    await pg.get_by_label("Почта", exact=True).fill("browse@example.test")
-    await pg.get_by_label("Пароль", exact=True).fill(DEMO_PASSWORD)
-    await pg.get_by_label("Пароль ещё раз", exact=True).fill(DEMO_PASSWORD)
+    await pg.get_by_label("Логин").fill(username)
+    await pg.get_by_label("Как к вам обращаться").fill("Тест Просмотр")
+    await pg.get_by_label("Почта").fill("browse@example.test")
+    await pg.get_by_label(re.compile(r"^Пароль(\s*\*)?$")).fill(DEMO_PASSWORD)
+    await pg.get_by_label("Пароль ещё раз").fill(DEMO_PASSWORD)
     await pg.get_by_text("Даю согласие на обработку").click()
     await pg.get_by_role("button", name="Создать аккаунт").click()
     await pg.wait_for_url(lambda u: "/welcome" in u, timeout=20000)
+    on_created()
     await settle(pg)
     await pg.get_by_role("button", name="Пропустить").click()
     await settle(pg)
@@ -83,17 +85,28 @@ async def delete_account(pg, username: str) -> None:
 
 async def main():
     username = "tbrowse" + str(int(time.time()))[-6:]
+    created = False
+
+    def mark_created() -> None:
+        nonlocal created
+        created = True
+
     async with async_playwright() as p:
         b = await p.chromium.launch(channel="chrome")
         ctx, pg = await new_page(b, width=390, height=844, sw=False)
         try:
             await consent_by_keyboard(pg)
-            await browse_first(pg, username)
+            await browse_first(pg, username, mark_created)
         finally:
-            try:
-                await delete_account(pg, username)
-            except Exception as exc:  # keep the report honest if the account could not be removed
-                check("the throwaway account is deleted", False, f"{type(exc).__name__}: {str(exc)[:120]} ({username})")
+            if created:
+                try:
+                    await delete_account(pg, username)
+                except Exception as exc:  # keep the report honest if the account could not be removed
+                    check(
+                        "the throwaway account is deleted",
+                        False,
+                        f"{type(exc).__name__}: {str(exc)[:120]} ({username})",
+                    )
             await ctx.close()
             await b.close()
     summary("signup keyboard and browse first")

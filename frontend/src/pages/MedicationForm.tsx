@@ -18,7 +18,7 @@ import { LoadingSpinner } from '../components/LoadingSpinner';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
 import { isMissing } from '../utils/notFound';
-import { ChevronDown, Clock, Pill, Trash2 } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Clock, Pill, Trash2 } from 'lucide-react';
 import { formatMedicationSummary } from '../utils/medicationSchedule';
 import { newFormKey } from '../utils/idempotency';
 import { SpinnerButton } from '../components/SpinnerButton';
@@ -39,6 +39,7 @@ import { getCurrentDate } from '../utils/dateUtils';
 import { refreshMedicationViews } from '../utils/intakeViews';
 import { ALL_WEEKDAYS, newCourseDefaults } from '../utils/medicationDefaults';
 import { FormPetBadge } from '../components/FormPetBadge';
+import { medicalCardQuery } from '../services/medicalCard.service';
 import { getPushSubscriptionState, initialPushState, type PushSupportState } from '../utils/pushNotifications';
 
 function addDaysIso(isoDate: string, days: number): string {
@@ -314,6 +315,12 @@ export function MedicationForm() {
     // whichever pet happened to be selected, so the form waits below rather than drawing.
     const coursePetId = med?.pet_id;
     const coursePet = coursePetId ? pets.find((p) => p._id === coursePetId) : undefined;
+    const allergyPetId = coursePetId ?? selectedPetId ?? '';
+    const { data: petMedicalCard } = useQuery({
+        ...medicalCardQuery(allergyPetId),
+        enabled: !!allergyPetId,
+    });
+    const petAllergies = (petMedicalCard?.profile?.allergies ?? []).map((a) => a.substance.trim()).filter(Boolean);
     useEffect(() => {
         if (coursePet && coursePet._id !== selectedPetId) selectPet(coursePet);
     }, [coursePet, selectedPetId, selectPet]);
@@ -563,6 +570,14 @@ export function MedicationForm() {
                         onSelect={(p) => selectPet(p)}
                     />
                 )}
+                {petAllergies.length > 0 && (
+                    <div className="safe-area-padding" style={{ marginBottom: 'var(--spacing-xs)' }}>
+                        <div className="med-allergy-strip" role="note">
+                            <AlertTriangle size={14} strokeWidth={2.2} aria-hidden style={{ flexShrink: 0 }} />
+                            <span><strong>Аллергии:</strong> {petAllergies.join(', ')}</span>
+                        </div>
+                    </div>
+                )}
 
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                     <MdForm
@@ -607,8 +622,6 @@ export function MedicationForm() {
                                             <span style={{ color: 'var(--app-warning-text)' }}>
                                                 {formatAmount(typedDose)} {watchedDoseUnit} за раз? Если это миллиграммы с упаковки, впишите их в «Дозировка», а здесь укажите, сколько {PIECES_WORD[watchedDoseUnit ?? ''] ?? 'штук'} давать
                                             </span>
-                                        ) : !isEditing && !dirtyFields.default_dose ? (
-                                            'Сколько давать за раз (из назначения врача)'
                                         ) : undefined
                                     }
                                 >
@@ -859,8 +872,8 @@ export function MedicationForm() {
                                 <div className="med-push-note" role="note">
                                     {pushState === 'denied' ? (
                                         <>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', flexWrap: 'nowrap' }}>
-                                                <span>Телефон не напомнит: доступ закрыт</span>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', flexWrap: 'wrap' }}>
+                                                <span>Напоминания отключены в браузере</span>
                                                 <button
                                                     type="button"
                                                     className="form-disclosure tap-feedback touch-target"

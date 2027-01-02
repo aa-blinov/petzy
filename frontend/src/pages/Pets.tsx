@@ -25,10 +25,11 @@ import { PetShareSheet } from '../components/PetShareSheet';
 import { PetDeleteSummary } from '../components/PetDeleteSummary';
 import { useHiddenRecords } from '../utils/deferredDelete';
 import { prefetchRoute } from '../utils/routePrefetch';
+import { showToast } from '../utils/toast';
 
 export function Pets() {
   const navigate = useNavigate();
-  const { pets, selectedPetId, isLoading, isError, refetchPets } = usePet();
+  const { pets, selectedPetId, selectPet, isLoading, isError, refetchPets } = usePet();
 
   const [deleteDialog, setDeleteDialog] = useState<{ visible: boolean; pet: Pet | null }>({
     visible: false,
@@ -80,7 +81,9 @@ export function Pets() {
             </h1>
           </div>
           <p style={{ margin: 'var(--spacing-xs) 0 0', fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)' }}>
-            Нажмите на питомца, чтобы изменить имя, фото или породу
+            {pets.length >= 2
+              ? 'Нажмите на питомца, чтобы изменить анкету, или «Выбрать» для переключения'
+              : 'Нажмите на питомца, чтобы изменить имя, фото или породу'}
           </p>
         </div>
 
@@ -116,6 +119,11 @@ export function Pets() {
                   key={pet._id}
                   pet={pet}
                   isSelected={pets.length >= 2 && pet._id === selectedPetId}
+                  canSelect={pets.length >= 2}
+                  onSelect={() => {
+                    selectPet(pet);
+                    showToast.success(`Выбран питомец: ${pet.name}`);
+                  }}
                   onEdit={() => handleEditPet(pet)}
                   onDelete={() => handleDeleteClick(pet)}
                   onShare={() => setShareFor(pet._id)}
@@ -183,6 +191,8 @@ export function Pets() {
 function PetCard({
   pet,
   isSelected,
+  canSelect,
+  onSelect,
   onEdit,
   onDelete,
   onShare,
@@ -190,6 +200,8 @@ function PetCard({
 }: {
   pet: Pet;
   isSelected: boolean;
+  canSelect: boolean;
+  onSelect: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onShare: () => void;
@@ -288,8 +300,9 @@ function PetCard({
   return (
     <SwipeableRow leftAction={leftAction} rightAction={rightAction} itemLabel={pet.name} menuVisible>
       {/* Clean two-zone M3 card: top zone opens edit, bottom tonal pill bar gives direct access to Medical Card / Look / Share. */}
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         className="card-soft card-soft--interactive"
         {...petAccentAttr(look)}
         aria-label={`Изменить питомца ${pet.name}`}
@@ -298,6 +311,13 @@ function PetCard({
         onPointerDown={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
         onFocus={() => prefetchRoute(`/pets/${pet._id}/edit`, queryClient, pet._id)}
         onClick={onEdit}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onEdit();
+          }
+        }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)', paddingRight: '40px' }}>
           <Avatar
@@ -375,7 +395,7 @@ function PetCard({
               }}
             >
               <span>{pet.name}</span>
-              {isSelected && (
+              {isSelected ? (
                 <span
                   style={{
                     fontSize: 'var(--text-xs)',
@@ -389,7 +409,31 @@ function PetCard({
                 >
                   Выбран
                 </span>
-              )}
+              ) : canSelect ? (
+                <button
+                  type="button"
+                  className="tap-feedback touch-target"
+                  aria-label={`Выбрать питомца ${pet.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelect();
+                  }}
+                  style={{
+                    fontSize: 'var(--text-xs)',
+                    fontWeight: 600,
+                    lineHeight: 1.2,
+                    color: 'var(--app-accent-deep)',
+                    background: 'var(--md-sys-color-surface-container-lowest)',
+                    border: '1px solid var(--md-sys-color-outline-variant)',
+                    padding: '2px 10px',
+                    borderRadius: 'var(--radius-pill)',
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  Выбрать
+                </button>
+              ) : null}
             </div>
             <div
               style={{
@@ -415,7 +459,7 @@ function PetCard({
             )}
             {pet.current_user_is_owner && pet.shared_with && pet.shared_with.length > 0 && (
               <div style={{ fontSize: 'var(--text-xs)', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                {`Семья: ${pet.shared_with.map((u) => pet.member_names?.[u]?.trim() || u).join(', ')}`}
+                {`Доступ у: ${pet.shared_with.map((u) => pet.member_names?.[u]?.trim() || u).join(', ')}`}
               </div>
             )}
           </div>
@@ -435,7 +479,7 @@ function PetCard({
             </button>
           )}
         </div>
-      </button>
+      </div>
     </SwipeableRow>
   );
 }

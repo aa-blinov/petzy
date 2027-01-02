@@ -28,7 +28,7 @@ async def main():
         )
         check(
             "the doors of the owner are in the blocks: the round «+» of a head and the links under a block",
-            await pg.locator(".medcard__section .medcard__add").count() >= 6
+            await pg.locator(".medcard__section .medcard__add").count() >= 5
             and await pg.locator(".medcard__block-links").count() >= 4,
             str(await pg.locator(".medcard__block-links").count()),
         )

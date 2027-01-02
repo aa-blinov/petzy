@@ -16,6 +16,17 @@
     line-height: 1.5;
 }
 
+.shsheet__bullets {
+    margin: var(--spacing-sm) 4px var(--spacing-md);
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--app-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+}
+
 .shsheet__made {
     margin-top: var(--spacing-lg);
 }

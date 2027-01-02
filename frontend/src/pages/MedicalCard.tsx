@@ -167,6 +167,7 @@ export function MedicalCard() {
         visible={shareOpen}
         petId={id!}
         petName={card.pet.name}
+        pet={activePet}
         canShareLink={isOwner}
         onPdf={downloadPdf}
         saving={saving}

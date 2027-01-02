@@ -39,12 +39,12 @@ function minutesUntilDose(dose: UpcomingDose, now = new Date()): number {
 /** «Отметить приём» now, «Дали вовремя» at the slot, or «Пропустить приём». */
 type IntakeKind = 'now' | 'scheduled' | 'skip';
 
-function formatLastDoseStatus(course: Medication | undefined, currentUsername: string | null | undefined): string {
-    if (!course?.last_taken_at) return 'Сегодня ещё не отмечено';
+function formatLastDoseStatus(course: Medication | undefined, currentUsername: string | null | undefined, due: boolean): string {
+    if (!course?.last_taken_at) return due ? 'Сегодня ещё не отмечено' : 'Приёмов ещё не было';
     const local = toDeviceClock(course.last_taken_at, course.last_taken_tz);
     const datePart = local.slice(0, 10);
     const timePart = local.slice(11, 16);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart) || !timePart) return 'Сегодня ещё не отмечено';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart) || !timePart) return due ? 'Сегодня ещё не отмечено' : 'Приёмов ещё не было';
     if ((course.intakes_today ?? 0) > 0) {
         const byOther = course.last_taken_by && course.last_taken_by !== currentUsername ? `, отметил ${course.last_taken_by}` : '';
         return `Сегодня отмечено в ${timePart}${byOther}`;
@@ -58,7 +58,7 @@ function formatLastDoseStatus(course: Medication | undefined, currentUsername: s
             ? `${datePart.slice(8, 10)}.${datePart.slice(5, 7)}.${datePart.slice(0, 4)}`
             : `${datePart.slice(8, 10)}.${datePart.slice(5, 7)}`;
     const when = datePart === yesterday ? `вчера в ${timePart}` : `${dateLabel} в ${timePart}`;
-    return `Сегодня не отмечено, прошлый раз ${when}`;
+    return due ? `Сегодня не отмечено, прошлый раз ${when}` : `Прошлый раз: ${when}`;
 }
 
 function formatOtherMedToday(med: Medication, currentUsername: string | null | undefined): string {
@@ -420,7 +420,7 @@ export function NextDoseWidget() {
                                 {nextDose.name}
                             </h2>
                             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--app-text-secondary)', marginTop: '2px' }}>
-                                {formatLastDoseStatus(nextCourse, username)}
+                                {formatLastDoseStatus(nextCourse, username, due)}
                             </div>
                             {todays.length > 1 && (
                                 <div style={{ fontSize: 'var(--text-sm)', color: 'var(--app-text-secondary)', marginTop: 'var(--spacing-2xs)' }}>
@@ -452,7 +452,7 @@ export function NextDoseWidget() {
                                     <div style={{ fontWeight: 600, color: 'var(--app-warning-text)' }}>
                                         {nextCourse?.dose_unit ? `Осталось 0 ${nextCourse.dose_unit}` : 'Осталось 0'}
                                     </div>
-                                    <div>Приём всё равно запишется</div>
+                                    <div>Приём запишется, остаток будет 0</div>
                                 </>
                             ) : (
                                 <span>Заканчивается, пора купить</span>
